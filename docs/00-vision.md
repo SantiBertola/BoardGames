@@ -45,6 +45,7 @@ El MVP se dimensiona para nuestro grupo (4 personas, aproximadamente una juntada
 - No es una enciclopedia de juegos: el catálogo se arma con datos de BoardGameGeek y va creciendo con los juegos que la gente busca y juega.
 - No calcula puntajes ni aplica las reglas de cada juego: se carga el resultado final.
 - No maneja apuestas ni nada que tenga que ver con plata.
+- No es un negocio, por ahora: la app es **gratuita**, sin publicidad ni funciones pagas. Si algún día crece lo suficiente como para lanzarla en serio, se replantea (por ejemplo, la licencia de BGG solo permite uso no comercial).
 - Por ahora no es una app nativa de Play Store o App Store.
 - Por ahora no funciona sin conexión: para cargar partidas hace falta internet.
 

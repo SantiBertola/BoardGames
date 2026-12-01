@@ -23,10 +23,11 @@ Están en el orden en que conviene construirlas: cada una necesita la anterior.
   - Cerrar sesión.
   - Crear un grupo (quien lo crea queda como administrador).
   - Invitar a otros al grupo con un link de invitación.
+  - Al entrar al grupo con el link, si hay jugadores invitados, la app pregunta **"¿Sos alguno de estos jugadores?"**. Si elige uno, ese jugador queda vinculado a su cuenta y conserva todo su historial.
   - Nombrar a otro miembro como administrador o quitarle ese rol (un grupo puede tener varios administradores, pero siempre al menos uno).
   - Agregar jugadores invitados (sin cuenta) al grupo, solo con un nombre.
   - Ver los miembros y jugadores del grupo.
-- **No incluye:** otros logins sociales (Apple, Facebook, etc.), que un jugador invitado después "reclame" su historial al crearse una cuenta, foto de perfil, grupos públicos o buscables, ni una experiencia pulida para que cualquier desconocido cree su grupo.
+- **No incluye:** otros logins sociales (Apple, Facebook, etc.), unir dos jugadores que ya existen (por ejemplo, si alguien se unió sin elegir su invitado), foto de perfil, grupos públicos o buscables, ni una experiencia pulida para que cualquier desconocido cree su grupo.
 
 ### E2 — Catálogo de juegos
 - **Descripción:** un **catálogo único** de juegos para toda la app, armado con datos de **BoardGameGeek** (BGG) desde el primer momento, para no cargar los juegos uno por uno. Catan existe una sola vez y todos los usuarios usan el mismo.
@@ -85,7 +86,7 @@ Los tres tipos quedan modelados desde el MVP, aunque hoy casi no jueguen a nada 
 |---|---|---|
 | Eventos de partida: tiradas de dados de Catan | La estadística que más pidieron; base para otros módulos por juego | Alta |
 | Registro desde varios celulares en tiempo real | Que cada uno cargue sus tiradas y todos vean todo al instante | Media |
-| Reclamar historial de jugador invitado | Que un invitado que se registra no pierda sus partidas | Media |
+| Unir dos jugadores del mismo grupo | Corregir el caso de alguien que se unió sin elegir su jugador invitado | Baja |
 | Estadísticas cara a cara ("¿quién le gana más a quién?") | Mucho "pique" entre amigos con datos que ya tenemos | Media |
 | Porcentaje de victorias y ranking tipo ELO | Otras formas de medir quién es el mejor | Baja |
 | Cualquier persona crea su grupo sin ayuda | Paso necesario para que la use otra gente | Media |
@@ -103,5 +104,5 @@ Los tres tipos quedan modelados desde el MVP, aunque hoy casi no jueguen a nada 
 
 | Riesgo | Cómo lo mitigamos |
 |---|---|
-| Depender de la API de BGG desde el MVP: tengo entendido que hoy pide registrar la aplicación y aceptar sus condiciones de uso, y tiene límites de consultas | Verificarlo en el Sprint 0, antes de cerrar el stack. Guardar una copia de cada juego en nuestra base: si BGG falla, los juegos que ya están siguen andando y solo no se pueden agregar nuevos. Si BGG no se puede usar, se replantea el MVP antes de empezar a programar |
+| Depender de la API de BGG desde el MVP: pide **registrar la aplicación** para obtener un token, la licencia gratuita es **solo para uso no comercial**, exige mostrar el logo "Powered by BGG" y tiene límites de consultas | La app es **gratuita**, así que la licencia no comercial alcanza. Registrar la app en BGG durante el Sprint 0, antes de programar. Guardar una copia de cada juego en nuestra base: si BGG falla, los juegos que ya están siguen andando y solo no se pueden agregar nuevos. Si BGG no se puede usar, se replantea el MVP antes de empezar a programar |
 | Email y contraseña suma trabajo (recuperar contraseña, verificar mail, seguridad) | Usar una librería o servicio de autenticación en lugar de hacerlo desde cero (se decide en el ADR-0004) |

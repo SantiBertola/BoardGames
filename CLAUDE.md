@@ -10,8 +10,9 @@ App para registrar partidas de juegos de mesa entre grupos de amigos (victorias,
 - Los documentos se editan en Word (`word/`). El `.md` correspondiente en `docs/` es la versión oficial y versionada: Claude lo mantiene sincronizado.
 
 ## Estado actual
-- Sprint 0 en curso (ver `docs/sprints/sprint-00.md`).
-- Stack: a definir en `docs/adr/0001-stack-tecnologico.md` (opciones en debate: Next.js full-stack vs. React/Next + Spring Boot).
+- Sprint 0 en curso (ver `docs/sprints/sprint-00.md`). Cerrados: visión, alcance del MVP, modelo de dominio y ADRs 0001-0004.
+- Stack (ADR-0001 a 0004): Next.js full-stack + TypeScript, Tailwind + shadcn/ui, PostgreSQL en Neon con Prisma, Better Auth (Google + email/contraseña) + Resend, Vitest + Playwright, deploy en Vercel. Monolito modular con módulos identidad, grupos, catalogo, partidas y estadisticas.
+- La app es gratuita (la licencia de la API de BGG es solo no comercial).
 
 ## Ideas de dominio ya charladas (a validar en el modelo de dominio)
 - Partida → Participaciones (posición/puntaje/resultado por jugador), no "partida → ganador". Contemplar empates, equipos, cooperativos.

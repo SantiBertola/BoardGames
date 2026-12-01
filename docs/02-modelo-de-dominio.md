@@ -62,6 +62,8 @@ Esto **todavía no es la base de datos**: es cómo funciona el "mundo" de la app
 - **Reglas:**
   - Solo los administradores crean invitaciones.
   - Una invitación vencida no sirve.
+  - Al unirse con una invitación, si el grupo tiene jugadores invitados **sin usuario**, el nuevo miembro puede elegir "soy este jugador". Ese jugador queda vinculado a su usuario, con todo su historial. Si no elige ninguno, se le crea un jugador nuevo.
+  - Un jugador ya vinculado a un usuario no se puede elegir.
 
 ### Juego
 - **Atributos:** nombre, imagen, año, mínimo y máximo de jugadores, duración estimada, categoría (competitivo, por equipos o cooperativo), ID de BGG.
@@ -172,12 +174,13 @@ erDiagram
 | Se olvidaron de comenzar la partida en la app | Se carga como "ya jugada": se crea directamente finalizada, sin horas de inicio y fin. |
 | Alguien cargó mal al ganador | Un administrador la corrige. Se recalculan los puntos de tabla y queda en el registro de cambios. |
 | Una partida quedó "en curso" y nadie la cerró | Sigue en curso hasta que un administrador la finalice o la cancele. La app le avisa. |
+| Un invitado se crea una cuenta y entra al grupo | Al unirse con el link elige "soy este jugador": el invitado queda vinculado a su usuario y conserva todas sus partidas. |
 | Un amigo deja el grupo | Se le quita la membresía y su jugador se desactiva. Sus partidas viejas siguen contando. |
 
 ## Preparado para el futuro
 Cosas que **no** entran en el MVP, pero que el modelo ya deja la puerta abierta para agregar sin romper nada:
 - **Eventos de partida** (tiradas de dados de Catan): una nueva entidad con partida, tipo de evento, datos (por ejemplo, el número), jugador, quién lo registró, orden y hora. Se cuelga de una partida en curso.
-- **Reclamar historial de invitado:** como el invitado ya es un jugador, alcanza con vincularle un usuario.
+- **Unir dos jugadores:** si alguien se unió sin elegir su invitado, pasar las participaciones de un jugador al otro.
 - **Estadísticas cara a cara y ELO:** salen de las participaciones que ya guardamos.
 - **Juegos cargados a mano:** se agrega un campo de origen (BGG o manual) y el grupo que lo creó.
 - **Ludoteca del grupo** ("nuestros juegos" o favoritos): una relación entre grupo y juego. En el MVP no hace falta, porque al armar la partida se muestran primero los juegos que el grupo más juega.
