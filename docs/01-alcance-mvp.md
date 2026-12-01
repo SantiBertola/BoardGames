@@ -28,17 +28,16 @@ Están en el orden en que conviene construirlas: cada una necesita la anterior.
   - Ver los miembros y jugadores del grupo.
 - **No incluye:** otros logins sociales (Apple, Facebook, etc.), que un jugador invitado después "reclame" su historial al crearse una cuenta, foto de perfil, grupos públicos o buscables, ni una experiencia pulida para que cualquier desconocido cree su grupo.
 
-### E2 — Juegos del grupo
-- **Descripción:** que el grupo tenga sus juegos sin cargarlos uno por uno, trayéndolos desde **BoardGameGeek** (BGG) desde el primer momento.
+### E2 — Catálogo de juegos
+- **Descripción:** un **catálogo único** de juegos para toda la app, armado con datos de **BoardGameGeek** (BGG) desde el primer momento, para no cargar los juegos uno por uno. Catan existe una sola vez y todos los usuarios usan el mismo.
 - **Incluye:**
-  - **Buscar un juego en BGG** por nombre y agregarlo al grupo. Se traen y **se guardan en nuestra base**: nombre, imagen, año, mínimo y máximo de jugadores y duración estimada.
-  - **Cargar un juego a mano** si no está en BGG o si BGG no responde.
-  - Indicar el **tipo de juego**: competitivo, por equipos o cooperativo. Si BGG lo informa, se sugiere automáticamente.
-  - Editar un juego y desactivarlo, por ejemplo si ya no lo tienen. Un juego desactivado no aparece al armar partidas, pero su historial se mantiene.
-  - Ver la lista de juegos del grupo.
-- **No incluye:** expansiones o variantes, ni mantener los datos sincronizados con BGG (se copian una vez al agregarlos).
+  - **Ver y buscar** en el catálogo de juegos de la app.
+  - Si un juego no está en el catálogo, **buscarlo en BGG** y agregarlo. Se traen y **se guardan en nuestra base**: nombre, imagen, año, mínimo y máximo de jugadores y duración estimada. Desde ese momento queda disponible para todos.
+  - Cada juego tiene su **categoría**: competitivo, por equipos o cooperativo. Si BGG la informa, se completa sola; si no, se elige al agregarlo.
+  - Al armar una partida, se muestran primero los juegos que el grupo **más juega**.
+- **No incluye:** cargar juegos a mano, traer el catálogo entero de BGG de una vez (son cientos de miles de juegos y la API tiene límites), expansiones o variantes, ni mantener los datos sincronizados con BGG (se copian una vez al agregarlos).
 
-**Tipos de juego del MVP:**
+**Categorías de juego del MVP:**
 - **Competitivo individual (todos contra todos):** hay un orden de llegada. Por ejemplo, Catan y Splendor. Es lo que más juegan.
 - **Cooperativo:** todos juegan juntos y ganan o pierden como grupo. Por ejemplo, The Mind.
 - **Por equipos:** equipos que compiten entre sí, por ejemplo 2 vs 2.
@@ -91,6 +90,8 @@ Los tres tipos quedan modelados desde el MVP, aunque hoy casi no jueguen a nada 
 | Porcentaje de victorias y ranking tipo ELO | Otras formas de medir quién es el mejor | Baja |
 | Cualquier persona crea su grupo sin ayuda | Paso necesario para que la use otra gente | Media |
 | Modo sin conexión | Cargar partidas sin señal; clave cuando haya tiradas de dados | Media |
+| Cargar juegos a mano (los que no están en BGG) | Juegos caseros, muy nuevos o muy locales; plan B si BGG falla | Baja |
+| Ludoteca del grupo ("nuestros juegos" / favoritos) | Tener a mano los juegos que el grupo tiene en casa | Baja |
 | Expansiones y variantes de juegos | Distinguir Catan base de Catan con expansiones | Baja |
 | Otros logins sociales (Apple, Facebook…) | Más opciones para entrar | Baja |
 | Logros y medallas | Hace la app más divertida y genera ganas de jugar | Baja |
@@ -102,5 +103,5 @@ Los tres tipos quedan modelados desde el MVP, aunque hoy casi no jueguen a nada 
 
 | Riesgo | Cómo lo mitigamos |
 |---|---|
-| Depender de la API de BGG desde el MVP: tengo entendido que hoy pide registrar la aplicación y aceptar sus condiciones de uso, y tiene límites de consultas | Verificarlo en el Sprint 0, antes de cerrar el stack. Guardar una copia de cada juego en nuestra base y permitir la carga manual como plan B |
+| Depender de la API de BGG desde el MVP: tengo entendido que hoy pide registrar la aplicación y aceptar sus condiciones de uso, y tiene límites de consultas | Verificarlo en el Sprint 0, antes de cerrar el stack. Guardar una copia de cada juego en nuestra base: si BGG falla, los juegos que ya están siguen andando y solo no se pueden agregar nuevos. Si BGG no se puede usar, se replantea el MVP antes de empezar a programar |
 | Email y contraseña suma trabajo (recuperar contraseña, verificar mail, seguridad) | Usar una librería o servicio de autenticación en lugar de hacerlo desde cero (se decide en el ADR-0004) |

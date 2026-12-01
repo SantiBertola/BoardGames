@@ -42,7 +42,7 @@ El MVP se dimensiona para nuestro grupo (4 personas, aproximadamente una juntada
 ## Qué NO es la app
 - No es una app para jugar juegos de mesa online: registra partidas jugadas en persona.
 - No es una red social abierta: los grupos son privados, al menos por ahora.
-- No es una enciclopedia de juegos: los juegos se traen desde BoardGameGeek, pero cada grupo solo agrega los que usa.
+- No es una enciclopedia de juegos: el catálogo se arma con datos de BoardGameGeek y va creciendo con los juegos que la gente busca y juega.
 - No calcula puntajes ni aplica las reglas de cada juego: se carga el resultado final.
 - No maneja apuestas ni nada que tenga que ver con plata.
 - Por ahora no es una app nativa de Play Store o App Store.
