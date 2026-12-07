@@ -21,6 +21,7 @@ App para registrar partidas de juegos de mesa entre grupos de amigos (victorias,
 - Web mobile-first (posible PWA).
 
 ## Mapa de documentos
-- `docs/00-vision.md` · `docs/01-alcance-mvp.md` · `docs/02-modelo-de-dominio.md` · `docs/03-acuerdos-de-trabajo.md`
+- `docs/00-vision.md` · `docs/01-alcance-mvp.md` · `docs/02-modelo-de-dominio.md` · `docs/03-acuerdos-de-trabajo.md` · `docs/04-backlog-mvp.md`
+- Tablero: https://github.com/users/SantiBertola/projects/1 · `main` está protegida: todo entra por PR con squash merge.
 - `docs/adr/` — decisiones de arquitectura
 - `docs/sprints/` — planning, review y retro de cada sprint
