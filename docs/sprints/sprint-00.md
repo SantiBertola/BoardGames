@@ -28,6 +28,7 @@
 - [ ] "Hola mundo" desplegado en Vercel, conectado a Neon
 
 ### Backlog
+- [x] Backlog del MVP escrito y aprobado (`docs/04-backlog-mvp.md`): 30 historias, 83 puntos
 - [ ] Historias del MVP cargadas como Issues, con criterios de aceptación
 - [ ] Historias del Sprint 1 estimadas y en "Listo"
 
