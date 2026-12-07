@@ -1,19 +1,35 @@
 # Sprint 0
 
-- **Fechas:** <!-- inicio – fin -->
+- **Fechas:** 2026-11-27 – a definir
 - **Objetivo:** Tener definida la visión, el alcance del MVP, el backlog inicial y el stack, con el entorno funcionando y un "hola mundo" desplegado.
 
 ## Entregables
-- [ ] Visión del producto (`docs/00-vision.md`)
-- [ ] Alcance del MVP (`docs/01-alcance-mvp.md`)
-- [ ] Modelo de dominio (`docs/02-modelo-de-dominio.md`)
+
+### Definición
+- [x] Visión del producto (`docs/00-vision.md`)
+- [x] Alcance del MVP (`docs/01-alcance-mvp.md`)
+- [x] Modelo de dominio (`docs/02-modelo-de-dominio.md` + `docs/diagramas/modelo-de-dominio.drawio`)
+- [x] ADR-0001 a ADR-0004 aceptados
 - [ ] Acuerdos de trabajo (`docs/03-acuerdos-de-trabajo.md`)
-- [ ] ADR-0001 a ADR-0004 aceptados
-- [ ] Repo en GitHub + tablero en GitHub Projects
-- [ ] Backlog del MVP cargado como Issues (con criterios de aceptación)
-- [ ] Proyecto base creado con el stack elegido
-- [ ] CI básico (lint + tests en cada PR)
-- [ ] "Hola mundo" desplegado
+
+### Cuentas y servicios (los hace Santi, con guía)
+- [ ] Repo en GitHub (subir lo que ya está)
+- [ ] Registrar la aplicación en BGG y obtener el token
+- [ ] Cuentas en Vercel y Neon
+- [ ] Proyecto en Google Cloud para el login con Google
+- [ ] Cuenta en Resend para los mails
+
+### Setup técnico
+- [ ] Tablero en GitHub Projects con las columnas acordadas
+- [ ] Protección de la rama `main`
+- [ ] Proyecto Next.js creado con la estructura de módulos (ADR-0002)
+- [ ] CI con GitHub Actions: lint, chequeo de tipos y tests en cada PR
+- [ ] Prueba de la API de BGG: buscar "Catan" y traer sus datos
+- [ ] "Hola mundo" desplegado en Vercel, conectado a Neon
+
+### Backlog
+- [ ] Historias del MVP cargadas como Issues, con criterios de aceptación
+- [ ] Historias del Sprint 1 estimadas y en "Listo"
 
 ## Review
 <!-- Al cierre: ¿qué se completó? ¿qué no y por qué? -->
