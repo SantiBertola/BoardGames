@@ -36,6 +36,7 @@ Están en el orden en que conviene construirlas: cada una necesita la anterior.
   - Si un juego no está en el catálogo, **buscarlo en BGG** y agregarlo. Se traen y **se guardan en nuestra base**: nombre, imagen, año, mínimo y máximo de jugadores y duración estimada. Desde ese momento queda disponible para todos.
   - Cada juego tiene su **categoría**: competitivo, por equipos o cooperativo. Si BGG la informa, se completa sola; si no, se elige al agregarlo.
   - Al armar una partida, se muestran primero los juegos que el grupo **más juega**.
+  - **Condiciones de BGG** (aceptadas al registrar la app): mostrar el logo "Powered by BGG", que cada juego tenga un link a su página en BGG y no modificar los datos que se traen.
 - **No incluye:** cargar juegos a mano, traer el catálogo entero de BGG de una vez (son cientos de miles de juegos y la API tiene límites), expansiones o variantes, ni mantener los datos sincronizados con BGG (se copian una vez al agregarlos).
 
 **Categorías de juego del MVP:**

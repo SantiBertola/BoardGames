@@ -13,8 +13,8 @@
 - [ ] Acuerdos de trabajo (`docs/03-acuerdos-de-trabajo.md`)
 
 ### Cuentas y servicios (los hace Santi, con guía)
-- [ ] Repo en GitHub (subir lo que ya está)
-- [ ] Registrar la aplicación en BGG y obtener el token
+- [x] Repo en GitHub: [SantiBertola/BoardGames](https://github.com/SantiBertola/BoardGames), público, commits con el email anónimo de GitHub
+- [ ] Registrar la aplicación en BGG y obtener el token. Pedido enviado el 2026-12-07 (aplicación 14044), **pendiente de aprobación**
 - [ ] Cuentas en Vercel y Neon
 - [ ] Proyecto en Google Cloud para el login con Google
 - [ ] Cuenta en Resend para los mails

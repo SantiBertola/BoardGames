@@ -1,6 +1,10 @@
 # BoardGames 🎲
 
-> _Completar con el elevator pitch cuando esté lista la visión (`docs/00-vision.md`)._
+App web, pensada para el celular, para que un grupo de amigos registre sus partidas de juegos de mesa y sepa de una vez por todas **quién gana más**, en qué juego y contra quién. Gratuita y sin publicidad.
+
+> 🚧 En desarrollo. Estado actual: Sprint 0 (definición y setup).
+
+**Stack:** Next.js + TypeScript · PostgreSQL (Neon) + Prisma · Better Auth · Tailwind + shadcn/ui · Vercel. Datos de juegos: [BoardGameGeek](https://boardgamegeek.com).
 
 ## Documentación
 | Documento | Para qué sirve |
