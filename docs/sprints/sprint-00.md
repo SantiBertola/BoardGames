@@ -20,8 +20,8 @@
 - [ ] Cuenta en Resend para los mails
 
 ### Setup técnico
-- [ ] Tablero en GitHub Projects con las columnas acordadas
-- [ ] Protección de la rama `main`
+- [x] Tablero en GitHub Projects: [BoardGames - Tablero](https://github.com/users/SantiBertola/projects/1), con las columnas Backlog, Listo, En progreso, En revisión y Hecho, y los campos Sprint (iteraciones semanales) y Puntos
+- [x] Protección de la rama `main` (ruleset "Proteger main"): PR obligatorio, historial lineal, sin force push ni borrado; solo squash merge y borrado automático de ramas mergeadas
 - [ ] Proyecto Next.js creado con la estructura de módulos (ADR-0002)
 - [ ] CI con GitHub Actions: lint, chequeo de tipos y tests en cada PR
 - [ ] Prueba de la API de BGG: buscar "Catan" y traer sus datos
