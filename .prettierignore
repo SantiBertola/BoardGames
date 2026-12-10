@@ -10,3 +10,5 @@ package-lock.json
 
 # Cliente de Prisma generado
 src/generated/
+/test-results/
+/playwright-report/

@@ -29,7 +29,8 @@ npm run dev                 # app en http://localhost:3000
 | Comando | Qué hace |
 |---|---|
 | `npm run dev` | Levanta la app en modo desarrollo |
-| `npm test` | Corre los tests (Vitest) |
+| `npm test` | Corre los tests unitarios (Vitest) |
+| `npm run test:e2e` | Corre los tests end-to-end en celular y escritorio (Playwright). La primera vez: `npx playwright install chromium` |
 | `npm run lint` | Revisa el código con ESLint |
 | `npm run typecheck` | Revisa los tipos de TypeScript |
 | `npm run format` | Formatea el código con Prettier |

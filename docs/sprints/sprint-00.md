@@ -26,6 +26,8 @@
 - [x] Protección de la rama `main` (ruleset "Proteger main"): PR obligatorio, historial lineal, sin force push ni borrado; solo squash merge y borrado automático de ramas mergeadas
 - [x] Proyecto Next.js 16 creado con TypeScript, Tailwind y la estructura de módulos (ADR-0002), con regla de ESLint que protege la API pública de cada módulo
 - [x] Vitest y Prettier configurados
+- [x] shadcn/ui configurado (componentes en `src/components/ui`)
+- [x] Playwright configurado: tests E2E en celular y escritorio, corriendo en el CI
 - [x] CI con GitHub Actions: formato, lint, chequeo de tipos, tests y build en cada PR
 - [x] Prueba de la API de BGG: buscar "Catan" y traer sus datos
 - [x] Prisma 7 conectado a Neon, con endpoint `/api/health` que verifica la base
