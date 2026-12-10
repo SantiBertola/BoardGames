@@ -1,6 +1,6 @@
 # Bocetos · Sprint 1
 
-> Estado: **aprobados** por Santi el 2026-12-10. Son bocetos de baja fidelidad (mobile-first), no el diseño final: colores, logo y nombre se definen después ([#35](https://github.com/SantiBertola/BoardGames/issues/35)).
+> Estado: **aprobados** por Santi el 2026-12-10. Son bocetos de baja fidelidad (mobile-first), no el diseño final: colores y logo se definen después. El nombre provisorio es **¿Quién Ganó?** · *Acá no hay amigos* ([#35](https://github.com/SantiBertola/BoardGames/issues/35)).
 
 **Ver los bocetos:** abrir [`sprint-01.html`](sprint-01.html) en el navegador.
 

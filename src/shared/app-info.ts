@@ -1,7 +1,12 @@
 /** Datos generales de la app, compartidos por todas las pantallas. */
-export const APP_NAME = "BoardGames";
+export const APP_NAME = "¿Quién Ganó?";
 
-export const APP_TAGLINE = "Registrá las partidas de tu grupo y descubrí quién gana más.";
+/** Slogan: aparece debajo del nombre. */
+export const APP_TAGLINE = "Acá no hay amigos.";
+
+/** Descripción para buscadores y para la vista previa al compartir el link. */
+export const APP_DESCRIPTION =
+  "Registrá las partidas de juegos de mesa de tu grupo y descubrí quién gana más.";
 
 /** Página de un juego en BoardGameGeek (condición de uso de la API: linkear cada juego a BGG). */
 export function bggGameUrl(bggId: number): string {

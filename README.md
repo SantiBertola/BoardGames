@@ -1,4 +1,6 @@
-# BoardGames 🎲
+# ¿Quién Ganó? 🎲
+
+> *Acá no hay amigos.*
 
 App web, pensada para el celular, para que un grupo de amigos registre sus partidas de juegos de mesa y sepa de una vez por todas **quién gana más**, en qué juego y contra quién. Gratuita y sin publicidad.
 
