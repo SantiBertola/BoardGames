@@ -33,6 +33,9 @@
 - [x] Prisma 7 conectado a Neon, con endpoint `/api/health` que verifica la base
 - [x] "Hola mundo" desplegado en Vercel: https://board-games-three-rho.vercel.app (con `/api/health` OK contra Neon en la versión de prueba del PR #34)
 
+### Producto
+- [x] Nombre provisorio aplicado: **¿Quién Ganó?**, con el slogan *"Acá no hay amigos."* (se confirma antes de terminar el Sprint 1) ([#35](https://github.com/SantiBertola/BoardGames/issues/35))
+
 ### Backlog
 - [x] Backlog del MVP escrito y aprobado (`docs/04-backlog-mvp.md`): 30 historias, 83 puntos
 - [x] Historias del MVP cargadas como Issues (#3 a #32), con criterios de aceptación y etiquetas por épica
