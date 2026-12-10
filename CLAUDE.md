@@ -28,3 +28,4 @@ App para registrar partidas de juegos de mesa entre grupos de amigos (victorias,
 - Tablero: https://github.com/users/SantiBertola/projects/1 · `main` está protegida: todo entra por PR con squash merge.
 - `docs/adr/` — decisiones de arquitectura
 - `docs/sprints/` — planning, review y retro de cada sprint
+- `docs/bocetos/` — bocetos de pantallas por sprint (HTML para ver + `.md` con las decisiones)
