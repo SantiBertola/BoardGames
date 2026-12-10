@@ -18,7 +18,7 @@
 - [x] Token de BGG generado y guardado en `.env.local` (nunca en el repo); probado buscando "Catan"
 - [x] Cuenta y proyecto en Neon (PostgreSQL, región São Paulo)
 - [x] Cuenta en Vercel y proyecto `board-games` conectado al repo: cada merge a `main` se publica solo y cada PR tiene su versión de prueba (protegida)
-- [ ] Proyecto en Google Cloud para el login con Google
+- [x] Proyecto en Google Cloud (`BoardGames`) con la pantalla de consentimiento en modo prueba y el cliente OAuth "BoardGames web" (claves en `.env.local` y en Vercel)
 - [ ] Cuenta en Resend para los mails
 
 ### Setup técnico
