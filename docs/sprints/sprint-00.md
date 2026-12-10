@@ -17,7 +17,7 @@
 - [x] Registrar la aplicación en BGG: pedido enviado el 2026-12-07 (aplicación 14044) y **aprobado** como no comercial, sin costo. Condición: mostrar el logo "Powered by BGG" en la app
 - [x] Token de BGG generado y guardado en `.env.local` (nunca en el repo); probado buscando "Catan"
 - [x] Cuenta y proyecto en Neon (PostgreSQL, región São Paulo)
-- [ ] Cuenta en Vercel
+- [x] Cuenta en Vercel y proyecto `board-games` conectado al repo: cada merge a `main` se publica solo y cada PR tiene su versión de prueba (protegida)
 - [ ] Proyecto en Google Cloud para el login con Google
 - [ ] Cuenta en Resend para los mails
 
@@ -29,7 +29,7 @@
 - [x] CI con GitHub Actions: formato, lint, chequeo de tipos, tests y build en cada PR
 - [x] Prueba de la API de BGG: buscar "Catan" y traer sus datos
 - [x] Prisma 7 conectado a Neon, con endpoint `/api/health` que verifica la base
-- [ ] "Hola mundo" desplegado en Vercel, conectado a Neon
+- [x] "Hola mundo" desplegado en Vercel: https://board-games-three-rho.vercel.app (con `/api/health` OK contra Neon en la versión de prueba del PR #34)
 
 ### Backlog
 - [x] Backlog del MVP escrito y aprobado (`docs/04-backlog-mvp.md`): 30 historias, 83 puntos
