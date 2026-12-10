@@ -14,7 +14,8 @@
 
 ### Cuentas y servicios (los hace Santi, con guía)
 - [x] Repo en GitHub: [SantiBertola/BoardGames](https://github.com/SantiBertola/BoardGames), público, commits con el email anónimo de GitHub
-- [ ] Registrar la aplicación en BGG y obtener el token. Pedido enviado el 2026-12-07 (aplicación 14044), **pendiente de aprobación**
+- [x] Registrar la aplicación en BGG: pedido enviado el 2026-12-07 (aplicación 14044) y **aprobado** como no comercial, sin costo. Condición: mostrar el logo "Powered by BGG" en la app
+- [ ] Generar el token de BGG y guardarlo en `.env.local` (nunca en el repo)
 - [ ] Cuentas en Vercel y Neon
 - [ ] Proyecto en Google Cloud para el login con Google
 - [ ] Cuenta en Resend para los mails
@@ -22,14 +23,15 @@
 ### Setup técnico
 - [x] Tablero en GitHub Projects: [BoardGames - Tablero](https://github.com/users/SantiBertola/projects/1), con las columnas Backlog, Listo, En progreso, En revisión y Hecho, y los campos Sprint (iteraciones semanales) y Puntos
 - [x] Protección de la rama `main` (ruleset "Proteger main"): PR obligatorio, historial lineal, sin force push ni borrado; solo squash merge y borrado automático de ramas mergeadas
-- [ ] Proyecto Next.js creado con la estructura de módulos (ADR-0002)
-- [ ] CI con GitHub Actions: lint, chequeo de tipos y tests en cada PR
+- [x] Proyecto Next.js 16 creado con TypeScript, Tailwind y la estructura de módulos (ADR-0002), con regla de ESLint que protege la API pública de cada módulo
+- [x] Vitest y Prettier configurados
+- [x] CI con GitHub Actions: formato, lint, chequeo de tipos, tests y build en cada PR
 - [ ] Prueba de la API de BGG: buscar "Catan" y traer sus datos
 - [ ] "Hola mundo" desplegado en Vercel, conectado a Neon
 
 ### Backlog
 - [x] Backlog del MVP escrito y aprobado (`docs/04-backlog-mvp.md`): 30 historias, 83 puntos
-- [ ] Historias del MVP cargadas como Issues, con criterios de aceptación
+- [x] Historias del MVP cargadas como Issues (#3 a #32), con criterios de aceptación y etiquetas por épica
 - [ ] Historias del Sprint 1 estimadas y en "Listo"
 
 ## Review

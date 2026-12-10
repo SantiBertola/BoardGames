@@ -17,4 +17,23 @@ App web, pensada para el celular, para que un grupo de amigos registre sus parti
 | [Sprints](docs/sprints/) | Planning, review y retro de cada sprint |
 
 ## Cómo correr el proyecto
-_Completar cuando exista código._
+Requisitos: **Node.js 22.13 o superior** (recomendado: 26 LTS, ver `.nvmrc`).
+
+```bash
+npm install                 # instalar dependencias
+cp .env.example .env.local  # y completar los valores (nunca se sube al repo)
+npm run dev                 # app en http://localhost:3000
+```
+
+| Comando | Qué hace |
+|---|---|
+| `npm run dev` | Levanta la app en modo desarrollo |
+| `npm test` | Corre los tests (Vitest) |
+| `npm run lint` | Revisa el código con ESLint |
+| `npm run typecheck` | Revisa los tipos de TypeScript |
+| `npm run format` | Formatea el código con Prettier |
+| `npm run build` | Arma la versión de producción |
+
+El CI (GitHub Actions) corre formato, lint, tipos, tests y build en cada Pull Request.
+
+La estructura del código está explicada en [`src/modules/README.md`](src/modules/README.md).

@@ -1,0 +1,8 @@
+# Saltos de línea siempre LF (igual en Windows y en el CI), así Prettier no marca diferencias.
+* text=auto eol=lf
+
+# Binarios
+*.docx binary
+*.ico binary
+*.png binary
+*.jpg binary

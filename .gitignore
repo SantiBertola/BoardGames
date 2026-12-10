@@ -1,2 +1,31 @@
 # Archivos temporales de Word
 ~$*
+
+# Variables de entorno y secretos: NUNCA se suben al repo.
+# El archivo .env.example (sin valores reales) sí se sube, como guía.
+.env
+.env.*
+!.env.example
+
+# Dependencias
+/node_modules
+
+# Tests
+/coverage
+/test-results
+/playwright-report
+
+# Next.js
+/.next/
+/out/
+/build
+next-env.d.ts
+*.tsbuildinfo
+
+# Vercel
+.vercel
+
+# Varios
+.DS_Store
+*.pem
+npm-debug.log*

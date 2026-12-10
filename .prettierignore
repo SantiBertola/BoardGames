@@ -1,0 +1,9 @@
+# La documentación y los Word no se formatean automáticamente
+docs/
+word/
+*.md
+
+# Generados
+.next/
+node_modules/
+package-lock.json
