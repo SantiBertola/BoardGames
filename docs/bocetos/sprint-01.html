@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bocetos · Sprint 1</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 24px; color: #222; background: #f3f3f1; }
+  h1 { font-size: 20px; font-weight: 600; }
+  p.nota { color: #666; font-size: 14px; max-width: 720px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 20px; }
+  .lbl { font-size: 13px; color: #555; margin: 0 0 6px; }
+  .ph { background: #fff; border: 1px solid #ccc; border-radius: 22px; padding: 18px 16px; min-height: 460px; display: flex; flex-direction: column; gap: 10px; font-size: 14px; }
+  .in { border: 1px solid #bbb; border-radius: 8px; padding: 9px 10px; color: #999; }
+  .btn { border-radius: 8px; padding: 10px; text-align: center; font-weight: 600; }
+  .pri { background: #1a1a1a; color: #fff; }
+  .sec { border: 1px solid #bbb; }
+  .link { color: #1f6fd1; }
+  .err { color: #c62828; font-size: 13px; }
+  .muted { color: #888; font-size: 12px; }
+  .row { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid #eee; }
+  .av { width: 30px; height: 30px; border-radius: 50%; background: #eee; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; }
+  .tag { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: #eee; color: #555; }
+  .tag.admin { background: #e3eefc; color: #1f5fa8; }
+  .top { display: flex; justify-content: space-between; align-items: center; font-weight: 600; }
+  .center { text-align: center; }
+</style>
+</head>
+<body>
+<h1>Bocetos · Sprint 1 (mobile)</h1>
+<p class="nota">Bocetos de baja fidelidad para HU-01, HU-02, HU-04 y HU-08. No son el diseño final: colores, logo y nombre se definen después (issue #35). Las decisiones están en <code>sprint-01.md</code>.</p>
+<div class="grid">
+
+<div><p class="lbl">1 · Ingresar — /ingresar (HU-01, HU-02)</p><div class="ph">
+  <div class="center" style="padding:8px 0"><div style="font-size:18px;font-weight:600">BoardGames</div><div class="muted">¿Quién ganó anoche?</div></div>
+  <div class="btn sec">Continuar con Google</div>
+  <div class="center muted">o con tu email</div>
+  <div class="in">Email</div>
+  <div class="in">Contraseña</div>
+  <div class="err">El email o la contraseña no son correctos.</div>
+  <div class="btn pri">Ingresar</div>
+  <div class="center" style="font-size:13px">¿No tenés cuenta? <span class="link">Crear cuenta</span></div>
+  <div class="center muted" style="margin-top:auto">Powered by BGG</div>
+</div></div>
+
+<div><p class="lbl">2 · Crear cuenta — /registrarme (HU-01, HU-02)</p><div class="ph">
+  <div class="center" style="padding:8px 0"><div style="font-size:18px;font-weight:600">Crear cuenta</div></div>
+  <div class="btn sec">Continuar con Google</div>
+  <div class="center muted">o con tu email</div>
+  <div class="in">Nombre</div>
+  <div class="in">Email</div>
+  <div class="err">Ya existe una cuenta con ese email.</div>
+  <div class="in">Contraseña</div>
+  <div class="muted">Mínimo 8 caracteres.</div>
+  <div class="btn pri">Crear cuenta</div>
+  <div class="center" style="font-size:13px">¿Ya tenés cuenta? <span class="link">Ingresar</span></div>
+  <div class="center muted" style="margin-top:auto">Powered by BGG</div>
+</div></div>
+
+<div><p class="lbl">3 · Sin grupo todavía — / (HU-04)</p><div class="ph">
+  <div class="top"><span>Hola, Santi</span><span class="link" style="font-weight:400;font-size:13px">Cerrar sesión</span></div>
+  <div class="center" style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:10px">
+    <div style="font-weight:600;font-size:16px">Armá tu grupo de juego</div>
+    <div style="color:#555">Creá un grupo e invitá a tus amigos, o entrá con el link que te pasaron.</div>
+    <div class="btn pri">Crear un grupo</div>
+    <div class="muted">¿Te pasaron un link? Abrilo y te sumás solo.</div>
+  </div>
+</div></div>
+
+<div><p class="lbl">4 · Crear grupo — /grupos/nuevo (HU-04)</p><div class="ph">
+  <div class="top"><span>← Nuevo grupo</span></div>
+  <div class="muted" style="margin-top:8px">Nombre del grupo</div>
+  <div class="in" style="border-color:#c62828">Los de los jueves</div>
+  <div class="err">Poné un nombre para el grupo.</div>
+  <div class="muted">Vas a quedar como administrador y con tu jugador ya creado.</div>
+  <div class="btn pri" style="margin-top:auto">Crear grupo</div>
+</div></div>
+
+<div><p class="lbl">5 · Jugadores del grupo — /grupos/[id]/jugadores (HU-08)</p><div class="ph">
+  <div class="top"><span>← Los de los jueves · Jugadores</span></div>
+  <div class="row"><div class="av">SB</div><span style="flex:1">Santi</span><span class="tag admin">Admin</span></div>
+  <div class="row"><div class="av">TO</div><span style="flex:1">Tomi</span><span class="tag">Invitado</span></div>
+  <div class="row"><div class="av">JU</div><span style="flex:1">Juli</span><span class="tag">Invitado</span></div>
+  <div class="muted" style="margin-top:6px">Agregar jugador sin cuenta (solo administradores)</div>
+  <div style="display:flex;gap:6px"><div class="in" style="flex:1">Nombre</div><div class="btn pri" style="padding:9px 14px">+</div></div>
+  <div class="err">Ya hay un jugador que se llama así.</div>
+</div></div>
+
+</div>
+</body>
+</html>

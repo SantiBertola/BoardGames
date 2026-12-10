@@ -36,6 +36,7 @@
 ### Backlog
 - [x] Backlog del MVP escrito y aprobado (`docs/04-backlog-mvp.md`): 30 historias, 83 puntos
 - [x] Historias del MVP cargadas como Issues (#3 a #32), con criterios de aceptación y etiquetas por épica
+- [x] Bocetos de las pantallas del Sprint 1 aprobados (`docs/bocetos/sprint-01.md`)
 - [ ] Historias del Sprint 1 estimadas y en "Listo"
 
 ## Review
