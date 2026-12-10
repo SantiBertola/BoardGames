@@ -15,7 +15,7 @@ App para registrar partidas de juegos de mesa entre grupos de amigos (victorias,
 - La app es gratuita (la licencia de la API de BGG es solo no comercial). App aprobada en BGG; el token va en `.env.local` como `BGG_API_TOKEN` (nunca en el repo ni en el chat).
 - Código: Next.js 16 (App Router, `src/`). Antes de escribir código de Next, leer `AGENTS.md` y la guía en `node_modules/next/dist/docs/` (la versión tiene cambios respecto de versiones anteriores).
 - Base de datos: Prisma 7 (`prisma.config.ts`, cliente generado en `src/generated/prisma`, no versionado). `DATABASE_URL` = conexión directa (migraciones); `DATABASE_URL_POOLED` = con pooling (la app, vía `src/shared/db.ts`). `/api/health` verifica la conexión.
-- Antes de cada PR correr: `npm run format:check`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run build` (es lo mismo que corre el CI).
+- Antes de cada PR correr: `npm run format:check`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`, `npm run test:e2e` (es lo mismo que corre el CI). UI: componentes de shadcn/ui en `src/components/ui` (se agregan con `npx shadcn@latest add <componente>`); tests E2E en `e2e/`.
 
 ## Ideas de dominio ya charladas (a validar en el modelo de dominio)
 - Partida → Participaciones (posición/puntaje/resultado por jugador), no "partida → ganador". Contemplar empates, equipos, cooperativos.
