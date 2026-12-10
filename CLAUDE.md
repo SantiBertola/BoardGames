@@ -12,7 +12,9 @@ App para registrar partidas de juegos de mesa entre grupos de amigos (victorias,
 ## Estado actual
 - Sprint 0 en curso (ver `docs/sprints/sprint-00.md`). Cerrados: visión, alcance del MVP, modelo de dominio y ADRs 0001-0004.
 - Stack (ADR-0001 a 0004): Next.js full-stack + TypeScript, Tailwind + shadcn/ui, PostgreSQL en Neon con Prisma, Better Auth (Google + email/contraseña) + Resend, Vitest + Playwright, deploy en Vercel. Monolito modular con módulos identidad, grupos, catalogo, partidas y estadisticas.
-- La app es gratuita (la licencia de la API de BGG es solo no comercial).
+- La app es gratuita (la licencia de la API de BGG es solo no comercial). App aprobada en BGG; el token va en `.env.local` como `BGG_API_TOKEN` (nunca en el repo ni en el chat).
+- Código: Next.js 16 (App Router, `src/`). Antes de escribir código de Next, leer `AGENTS.md` y la guía en `node_modules/next/dist/docs/` (la versión tiene cambios respecto de versiones anteriores).
+- Antes de cada PR correr: `npm run format:check`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run build` (es lo mismo que corre el CI).
 
 ## Ideas de dominio ya charladas (a validar en el modelo de dominio)
 - Partida → Participaciones (posición/puntaje/resultado por jugador), no "partida → ganador". Contemplar empates, equipos, cooperativos.

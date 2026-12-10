@@ -1,0 +1,8 @@
+/**
+ * Módulo `estadisticas`: Tablas de posiciones, juegos más jugados y perfiles (solo lectura).
+ *
+ * Este archivo es la API pública del módulo: los demás módulos y las pantallas
+ * solo pueden importar desde `@/modules/estadisticas`, nunca desde sus carpetas internas.
+ * Ver docs/adr/0002-arquitectura-general.md.
+ */
+export {};
