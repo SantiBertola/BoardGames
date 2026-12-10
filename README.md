@@ -17,7 +17,7 @@ App web, pensada para el celular, para que un grupo de amigos registre sus parti
 | [Sprints](docs/sprints/) | Planning, review y retro de cada sprint |
 
 ## Cómo correr el proyecto
-Requisitos: **Node.js 22.13 o superior** (recomendado: 24, ver `.nvmrc`).
+Requisitos: **Node.js 22.13 o superior** (recomendado: 26 LTS, ver `.nvmrc`).
 
 ```bash
 npm install                 # instalar dependencias
