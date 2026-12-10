@@ -1,0 +1,12 @@
+// Esquema de la base de datos (PostgreSQL en Neon). Ver docs/adr/0003-base-de-datos.md.
+// Las tablas se agregan historia por historia, a partir del modelo de dominio
+// (docs/02-modelo-de-dominio.md) y del glosario de código (docs/03-acuerdos-de-trabajo.md).
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}

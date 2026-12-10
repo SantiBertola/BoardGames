@@ -14,6 +14,7 @@ App para registrar partidas de juegos de mesa entre grupos de amigos (victorias,
 - Stack (ADR-0001 a 0004): Next.js full-stack + TypeScript, Tailwind + shadcn/ui, PostgreSQL en Neon con Prisma, Better Auth (Google + email/contraseña) + Resend, Vitest + Playwright, deploy en Vercel. Monolito modular con módulos identidad, grupos, catalogo, partidas y estadisticas.
 - La app es gratuita (la licencia de la API de BGG es solo no comercial). App aprobada en BGG; el token va en `.env.local` como `BGG_API_TOKEN` (nunca en el repo ni en el chat).
 - Código: Next.js 16 (App Router, `src/`). Antes de escribir código de Next, leer `AGENTS.md` y la guía en `node_modules/next/dist/docs/` (la versión tiene cambios respecto de versiones anteriores).
+- Base de datos: Prisma 7 (`prisma.config.ts`, cliente generado en `src/generated/prisma`, no versionado). `DATABASE_URL` = conexión directa (migraciones); `DATABASE_URL_POOLED` = con pooling (la app, vía `src/shared/db.ts`). `/api/health` verifica la conexión.
 - Antes de cada PR correr: `npm run format:check`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run build` (es lo mismo que corre el CI).
 
 ## Ideas de dominio ya charladas (a validar en el modelo de dominio)

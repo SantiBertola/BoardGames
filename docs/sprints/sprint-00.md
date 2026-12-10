@@ -10,13 +10,14 @@
 - [x] Alcance del MVP (`docs/01-alcance-mvp.md`)
 - [x] Modelo de dominio (`docs/02-modelo-de-dominio.md` + `docs/diagramas/modelo-de-dominio.drawio`)
 - [x] ADR-0001 a ADR-0004 aceptados
-- [ ] Acuerdos de trabajo (`docs/03-acuerdos-de-trabajo.md`)
+- [x] Acuerdos de trabajo (`docs/03-acuerdos-de-trabajo.md`)
 
 ### Cuentas y servicios (los hace Santi, con guía)
 - [x] Repo en GitHub: [SantiBertola/BoardGames](https://github.com/SantiBertola/BoardGames), público, commits con el email anónimo de GitHub
 - [x] Registrar la aplicación en BGG: pedido enviado el 2026-12-07 (aplicación 14044) y **aprobado** como no comercial, sin costo. Condición: mostrar el logo "Powered by BGG" en la app
-- [ ] Generar el token de BGG y guardarlo en `.env.local` (nunca en el repo)
-- [ ] Cuentas en Vercel y Neon
+- [x] Token de BGG generado y guardado en `.env.local` (nunca en el repo); probado buscando "Catan"
+- [x] Cuenta y proyecto en Neon (PostgreSQL, región São Paulo)
+- [ ] Cuenta en Vercel
 - [ ] Proyecto en Google Cloud para el login con Google
 - [ ] Cuenta en Resend para los mails
 
@@ -26,7 +27,8 @@
 - [x] Proyecto Next.js 16 creado con TypeScript, Tailwind y la estructura de módulos (ADR-0002), con regla de ESLint que protege la API pública de cada módulo
 - [x] Vitest y Prettier configurados
 - [x] CI con GitHub Actions: formato, lint, chequeo de tipos, tests y build en cada PR
-- [ ] Prueba de la API de BGG: buscar "Catan" y traer sus datos
+- [x] Prueba de la API de BGG: buscar "Catan" y traer sus datos
+- [x] Prisma 7 conectado a Neon, con endpoint `/api/health` que verifica la base
 - [ ] "Hola mundo" desplegado en Vercel, conectado a Neon
 
 ### Backlog

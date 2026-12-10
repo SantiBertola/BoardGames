@@ -29,3 +29,6 @@ next-env.d.ts
 .DS_Store
 *.pem
 npm-debug.log*
+
+# Cliente de Prisma generado (se regenera con "prisma generate")
+/src/generated/
