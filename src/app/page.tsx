@@ -1,4 +1,9 @@
+import { Suspense } from "react";
+import Link from "next/link";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { getCurrentUser } from "@/modules/identidad";
 import { APP_NAME, APP_TAGLINE } from "@/shared/app-info";
+import { signOutAction } from "./(cuenta)/actions";
 
 export default function Home() {
   return (
@@ -9,9 +14,11 @@ export default function Home() {
         </span>
         <h1 className="text-4xl font-bold tracking-tight">{APP_NAME}</h1>
         <p className="text-lg text-zinc-600 dark:text-zinc-400">{APP_TAGLINE}</p>
-        <p className="rounded-full bg-amber-100 px-4 py-1 text-sm font-medium text-amber-900 dark:bg-amber-900/40 dark:text-amber-200">
-          En construcción · Sprint 0
-        </p>
+        {/* Lo de arriba es igual para todos y se sirve al instante. Lo que depende
+            de la sesión se lee en cada visita y llega un momento después. */}
+        <Suspense fallback={<div className="h-24" />}>
+          <SessionArea />
+        </Suspense>
       </main>
       <footer className="mt-16 text-xs text-zinc-500">
         Datos de juegos:{" "}
@@ -24,6 +31,40 @@ export default function Home() {
           Powered by BGG
         </a>
       </footer>
+    </div>
+  );
+}
+
+async function SessionArea() {
+  const user = await getCurrentUser();
+
+  if (!user) {
+    return (
+      <div className="flex w-full flex-col gap-3">
+        <Link href="/ingresar" className={buttonVariants({ size: "lg", className: "h-10" })}>
+          Ingresar
+        </Link>
+        <Link
+          href="/registrarme"
+          className={buttonVariants({ variant: "outline", size: "lg", className: "h-10" })}
+        >
+          Crear cuenta
+        </Link>
+      </div>
+    );
+  }
+
+  // Por ahora, solo el saludo. La pantalla "Sin grupo todavía" llega con la HU-04.
+  return (
+    <div className="flex flex-col items-center gap-4">
+      <p className="text-lg">
+        Hola, <span className="font-semibold">{user.name}</span> 👋
+      </p>
+      <form action={signOutAction}>
+        <Button type="submit" variant="outline">
+          Cerrar sesión
+        </Button>
+      </form>
     </div>
   );
 }

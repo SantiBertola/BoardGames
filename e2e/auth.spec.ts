@@ -1,0 +1,99 @@
+import { expect, type Page, test } from "@playwright/test";
+import { E2E_EMAIL_DOMAIN } from "./test-users";
+
+/**
+ * HU-01 · Registrarme e ingresar con email y contraseña.
+ * Cada test usa un email nuevo; al terminar, global-teardown.ts borra estos usuarios.
+ */
+
+const PASSWORD = "clave-de-prueba-123";
+
+function newEmail(testInfo: { project: { name: string } }) {
+  const random = Math.random().toString(36).slice(2, 10);
+  return `${testInfo.project.name}-${Date.now()}-${random}@${E2E_EMAIL_DOMAIN}`;
+}
+
+async function register(page: Page, user: { name: string; email: string; password: string }) {
+  await page.goto("/registrarme");
+  await page.getByLabel("Nombre").fill(user.name);
+  await page.getByLabel("Email").fill(user.email);
+  await page.getByLabel("Contraseña").fill(user.password);
+  await page.getByRole("button", { name: "Crear cuenta" }).click();
+}
+
+async function signIn(page: Page, user: { email: string; password: string }) {
+  await page.goto("/ingresar");
+  await page.getByLabel("Email").fill(user.email);
+  await page.getByLabel("Contraseña").fill(user.password);
+  await page.getByRole("button", { name: "Ingresar" }).click();
+}
+
+test("me registro, quedo con la sesión iniciada, salgo y vuelvo a entrar", async ({
+  page,
+}, testInfo) => {
+  const user = { name: "Ana Prueba", email: newEmail(testInfo), password: PASSWORD };
+
+  await register(page, user);
+  await expect(page).toHaveURL("/");
+  await expect(page.getByText("Hola, Ana Prueba")).toBeVisible();
+
+  // La sesión sobrevive a recargar la página.
+  await page.reload();
+  await expect(page.getByText("Hola, Ana Prueba")).toBeVisible();
+
+  await page.getByRole("button", { name: "Cerrar sesión" }).click();
+  await expect(page).toHaveURL("/ingresar");
+  await page.goto("/");
+  await expect(page.getByRole("link", { name: "Ingresar" })).toBeVisible();
+
+  await signIn(page, user);
+  await expect(page).toHaveURL("/");
+  await expect(page.getByText("Hola, Ana Prueba")).toBeVisible();
+});
+
+test("no puedo registrarme con un email que ya tiene cuenta", async ({
+  page,
+  browser,
+}, testInfo) => {
+  const user = { name: "Beto Prueba", email: newEmail(testInfo), password: PASSWORD };
+  await register(page, user);
+  await expect(page).toHaveURL("/");
+
+  // Otra persona (otro navegador, sin sesión) intenta usar el mismo email.
+  const other = await browser.newPage();
+  await register(other, { ...user, name: "Otro" });
+  await expect(other.getByText("Ya existe una cuenta con ese email.")).toBeVisible();
+  await expect(other).toHaveURL("/registrarme");
+  await other.close();
+});
+
+test("no puedo registrarme con una contraseña de menos de 8 caracteres", async ({
+  page,
+}, testInfo) => {
+  await register(page, { name: "Caro Prueba", email: newEmail(testInfo), password: "1234567" });
+
+  await expect(
+    page.getByText("La contraseña tiene que tener al menos 8 caracteres."),
+  ).toBeVisible();
+  await expect(page).toHaveURL("/registrarme");
+  // Lo que ya había escrito sigue ahí.
+  await expect(page.getByLabel("Nombre")).toHaveValue("Caro Prueba");
+});
+
+test("con la contraseña incorrecta veo un error que no dice cuál de los dos falló", async ({
+  page,
+  browser,
+}, testInfo) => {
+  const user = { name: "Dani Prueba", email: newEmail(testInfo), password: PASSWORD };
+  const setup = await browser.newPage();
+  await register(setup, user);
+  await expect(setup).toHaveURL("/");
+  await setup.close();
+
+  await signIn(page, { email: user.email, password: "otra-clave-999" });
+  await expect(page.getByText("El email o la contraseña no son correctos.")).toBeVisible();
+
+  // Con un email que no existe, el mensaje es exactamente el mismo.
+  await signIn(page, { email: newEmail(testInfo), password: PASSWORD });
+  await expect(page.getByText("El email o la contraseña no son correctos.")).toBeVisible();
+});
