@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { APP_DESCRIPTION, APP_NAME } from "@/shared/app-info";
@@ -18,6 +18,9 @@ export const metadata: Metadata = {
   title: { default: APP_NAME, template: `%s · ${APP_NAME}` },
   description: APP_DESCRIPTION,
 };
+
+/** Color de la barra del navegador en el celular: el azul de CasiGano. */
+export const viewport: Viewport = { themeColor: "#25375e" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
