@@ -33,3 +33,4 @@ App para registrar partidas de juegos de mesa entre grupos de amigos (victorias,
 - `docs/adr/` — decisiones de arquitectura
 - `docs/sprints/` — planning, review y retro de cada sprint
 - `docs/bocetos/` — bocetos de pantallas por sprint (HTML para ver + `.md` con las decisiones)
+- `docs/identidad-visual.md` — ícono y colores (azul pizarra `#25375E` + dorado `#FFD60A`)

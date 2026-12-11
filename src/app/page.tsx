@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
+import { AppLogo } from "@/components/app-logo";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { getCurrentUser } from "@/modules/identidad";
 import { APP_NAME, APP_TAGLINE } from "@/shared/app-info";
@@ -9,18 +10,16 @@ export default function Home() {
   return (
     <div className="flex flex-1 flex-col items-center justify-center px-6 py-16">
       <main className="flex w-full max-w-md flex-col items-center gap-6 text-center">
-        <span className="text-6xl" aria-hidden="true">
-          🎲
-        </span>
+        <AppLogo size={96} className="rounded-[22%]" />
         <h1 className="text-4xl font-bold tracking-tight">{APP_NAME}</h1>
-        <p className="text-lg text-zinc-600 dark:text-zinc-400">{APP_TAGLINE}</p>
+        <p className="text-lg text-muted-foreground">{APP_TAGLINE}</p>
         {/* Lo de arriba es igual para todos y se sirve al instante. Lo que depende
             de la sesión se lee en cada visita y llega un momento después. */}
         <Suspense fallback={<div className="h-24" />}>
           <SessionArea />
         </Suspense>
       </main>
-      <footer className="mt-16 text-xs text-zinc-500">
+      <footer className="mt-16 text-xs text-muted-foreground">
         Datos de juegos:{" "}
         <a
           href="https://boardgamegeek.com"

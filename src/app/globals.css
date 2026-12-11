@@ -35,6 +35,8 @@
   --color-secondary: var(--secondary);
   --color-primary-foreground: var(--primary-foreground);
   --color-primary: var(--primary);
+  --color-gold: var(--gold);
+  --color-gold-foreground: var(--gold-foreground);
   --color-popover-foreground: var(--popover-foreground);
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
@@ -49,38 +51,43 @@
 }
 
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
+  /* Identidad visual de CasiGano (docs/identidad-visual.md).
+     Azul pizarra #25375E como color principal y dorado #FFD60A para lo destacado. */
+  --background: #f8f9fc;
+  --foreground: #141c2e;
+  --card: #ffffff;
+  --card-foreground: #141c2e;
+  --popover: #ffffff;
+  --popover-foreground: #141c2e;
+  --primary: #25375e;
+  --primary-foreground: #ffffff;
+  --secondary: #e8ecf5;
+  --secondary-foreground: #25375e;
+  --muted: #eef1f7;
+  --muted-foreground: #5b6478;
+  --accent: #e8ecf5;
+  --accent-foreground: #25375e;
   --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
+  --border: #dde2ec;
+  --input: #d3d9e6;
+  --ring: #4a6aa8;
+  /* Dorado: para el ganador, el podio y lo que se festeja. Como fondo, nunca como texto sobre blanco. */
+  --gold: #ffd60a;
+  --gold-foreground: #3d2e00;
+  --chart-1: #25375e;
+  --chart-2: #ffd60a;
+  --chart-3: #4a6aa8;
+  --chart-4: #9db2e6;
+  --chart-5: #f5b800;
   --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  --sidebar: #ffffff;
+  --sidebar-foreground: #141c2e;
+  --sidebar-primary: #25375e;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #e8ecf5;
+  --sidebar-accent-foreground: #25375e;
+  --sidebar-border: #dde2ec;
+  --sidebar-ring: #4a6aa8;
 }
 
 .dark {
