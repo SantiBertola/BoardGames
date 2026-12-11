@@ -1,4 +1,4 @@
-# CasiGanó 🎲
+# CasiGano 🎲
 
 > *Acá no hay amigos.*
 

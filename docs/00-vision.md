@@ -2,17 +2,17 @@
 
 > Estado: cerrada (v3). Se revisa si cambia algo del producto.
 
-**CasiGanó** es una aplicación para grupos de amigos que quieran tener un registro de sus partidas de juegos de mesa: quiénes ganaron, qué pasó en cada partida y una tabla de quién es el más ganador en cada juego.
+**CasiGano** es una aplicación para grupos de amigos que quieran tener un registro de sus partidas de juegos de mesa: quiénes ganaron, qué pasó en cada partida y una tabla de quién es el más ganador en cada juego.
 
 ## Elevator pitch
-Para **grupos de amigos fanáticos de los juegos de mesa** que quieren llevar un control y registro de sus juegos y partidas, **CasiGanó** es una **app web pensada para el celular** que permite cargar cada partida en segundos y ver quién gana más, en qué juego y contra quién. A diferencia de anotarlo en el grupo de WhatsApp, en papel o confiar en la memoria del más mentiroso del grupo, guarda el historial **de todo el grupo en un solo lugar compartido** y lo convierte en rankings y estadísticas que todos pueden ver.
+Para **grupos de amigos fanáticos de los juegos de mesa** que quieren llevar un control y registro de sus juegos y partidas, **CasiGano** es una **app web pensada para el celular** que permite cargar cada partida en segundos y ver quién gana más, en qué juego y contra quién. A diferencia de anotarlo en el grupo de WhatsApp, en papel o confiar en la memoria del más mentiroso del grupo, guarda el historial **de todo el grupo en un solo lugar compartido** y lo convierte en rankings y estadísticas que todos pueden ver.
 
 **Diferencial:** el foco está en lo **grupal**. Tiene que ser fácil de usar en medio de una juntada de amigos. Cada jugador también tiene su parte individual (sus estadísticas, su historial), pero el centro es el grupo.
 
 ## Nombre
-**CasiGanó**, con el slogan **"Acá no hay amigos."** Lo eligió el grupo el 2026-12-10 ([#35](https://github.com/SantiBertola/BoardGames/issues/35)).
-- "Casi ganó" es lo que dice el que perdió: le pone humor a la derrota, que en una app de rankings es lo que más pasa. El slogan es lo que se dice en cualquier mesa y remata el chiste en una app que es, justamente, para amigos.
-- Se escribe **CasiGanó**, con tilde y la G mayúscula, así no se lee como "casino" ni parece una app de apuestas.
+**CasiGano**, con el slogan **"Acá no hay amigos."** Lo eligió el grupo el 2026-12-10 ([#35](https://github.com/SantiBertola/BoardGames/issues/35)).
+- "Casi gano" es lo que dice de sí mismo el que perdió ("¡uff, casi gano!"): le pone humor a la derrota, que en una app de rankings es lo que más pasa. El slogan es lo que se dice en cualquier mesa y remata el chiste en una app que es, justamente, para amigos.
+- Se escribe **CasiGano**, sin tilde, porque es primera persona: lo dice uno de sí mismo, no otro sobre vos ("casi ganó"). La G mayúscula ayuda a que no se lea como "casino" ni parezca una app de apuestas.
 - Otras opciones que se charlaron: ¿Quién Ganó? (fue el nombre provisorio), EnRacha, La Revancha, La Juntada y Viciados.
 - No encontramos otra app con ese nombre en Google Play ni en la App Store.
 - En URLs y nombres técnicos se escribe `casigano`. El repo, el paquete y los proyectos de Vercel y Google Cloud siguen llamándose `BoardGames` / `board-games` como nombre técnico.

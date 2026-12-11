@@ -1,5 +1,5 @@
 /** Datos generales de la app, compartidos por todas las pantallas. */
-export const APP_NAME = "CasiGanó";
+export const APP_NAME = "CasiGano";
 
 /** Slogan: aparece debajo del nombre. */
 export const APP_TAGLINE = "Acá no hay amigos.";
