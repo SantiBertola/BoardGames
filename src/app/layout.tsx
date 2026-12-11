@@ -1,16 +1,20 @@
 import type { Metadata, Viewport } from "next";
-import { Bricolage_Grotesque, Figtree, Geist_Mono } from "next/font/google";
+import { Figtree, Fraunces, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { APP_DESCRIPTION, APP_NAME } from "@/shared/app-info";
 
 /**
  * Tipografía (docs/identidad-visual.md):
- * - Bricolage Grotesque para títulos y el nombre: tiene personalidad, como un juego de mesa.
+ * - Fraunces para títulos y el nombre: serif con curvas y un toque retro, como la caja
+ *   de un juego de mesa con historia. Lo eligió Santi (docs/identidad-visual.md).
  * - Figtree para el resto: redonda, amable y muy legible en el celular.
  */
-const display = Bricolage_Grotesque({
+const display = Fraunces({
   variable: "--font-display",
   subsets: ["latin", "latin-ext"],
+  style: ["normal", "italic"],
+  // opsz: la letra se ajusta sola según el tamaño (más fina en grande, más robusta en chico).
+  axes: ["opsz"],
 });
 
 const sans = Figtree({

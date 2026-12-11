@@ -24,7 +24,7 @@
 **Regla del dorado:** se usa como **fondo** (con texto oscuro `#3D2E00` encima), nunca como color de texto sobre blanco, porque casi no se lee.
 
 ## Tipografía
-- **Títulos y el nombre: [Bricolage Grotesque](https://fonts.google.com/specimen/Bricolage+Grotesque).** Tiene curvas y quiebres poco comunes, como la tipografía de una caja de juego. Es lo que hace que la app no parezca un template.
+- **Títulos y el nombre: [Fraunces](https://fonts.google.com/specimen/Fraunces).** Serif con curvas marcadas y un toque retro, como la caja de un juego de mesa con historia. Es lo que hace que la app no parezca un template. La eligió Santi entre 13 opciones; antes se probó Bricolage Grotesque y no gustó.
 - **Todo lo demás: [Figtree](https://fonts.google.com/specimen/Figtree).** Es redonda y amable, y se lee muy bien en el celular.
 - Las dos son gratis (Google Fonts) y Next las sirve desde la misma app, sin pedirle nada a Google cuando alguien entra.
 - Reemplazan a Geist, la que trae Next por defecto, que es la que usan miles de apps generadas.
