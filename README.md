@@ -5,7 +5,7 @@
 App web, pensada para el celular, para que un grupo de amigos registre sus partidas de juegos de mesa y sepa de una vez por todas **quién gana más**, en qué juego y contra quién. Gratuita y sin publicidad.
 
 > 🚧 En desarrollo. Estado actual: Sprint 0 (definición y setup).
-> 🌐 App publicada: https://board-games-three-rho.vercel.app
+> 🌐 App publicada: https://casi-gano.vercel.app
 
 **Stack:** Next.js + TypeScript · PostgreSQL (Neon) + Prisma · Better Auth · Tailwind + shadcn/ui · Vercel. Datos de juegos: [BoardGameGeek](https://boardgamegeek.com).
 
