@@ -38,6 +38,10 @@ jobs:
       DATABASE_URL_POOLED: postgresql://casigano:casigano@localhost:5432/casigano
       BETTER_AUTH_SECRET: ci-solo-para-tests-no-es-un-secreto-real-0123456789
       BETTER_AUTH_URL: http://localhost:3000
+      # Cliente de Google de mentira: los E2E solo verifican que el botón mande a Google
+      # (el pedido se intercepta, nunca llega). Sin estas dos, el botón no aparece.
+      GOOGLE_CLIENT_ID: ci-cliente-de-mentira.apps.googleusercontent.com
+      GOOGLE_CLIENT_SECRET: ci-no-es-un-secreto-real
 
     steps:
       - uses: actions/checkout@v4

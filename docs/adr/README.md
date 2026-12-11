@@ -11,3 +11,4 @@ Para crear uno nuevo: copiá [`0000-plantilla.md`](0000-plantilla.md) con el nú
 | [0002](0002-arquitectura-general.md) | Arquitectura general | Aceptado |
 | [0003](0003-base-de-datos.md) | Base de datos | Aceptado |
 | [0004](0004-autenticacion.md) | Estrategia de autenticación | Aceptado |
+| [0005](0005-vincular-cuentas-google.md) | Vincular la cuenta de Google con una cuenta de email existente | Aceptado |

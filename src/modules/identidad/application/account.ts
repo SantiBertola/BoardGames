@@ -8,6 +8,7 @@ import {
   validateRegistration,
   validateSignIn,
 } from "../domain/credentials";
+import { type GoogleSignInOrigin, googleClient } from "../domain/google";
 import { getAuth } from "../infrastructure/auth";
 
 /** Lo que el resto de la app sabe del usuario: solo lo necesario. */
@@ -56,6 +57,28 @@ export async function signInWithEmail(input: SignInInput): Promise<FormResult<Si
     console.error("[identidad] Error al ingresar", error);
     return { ok: false, formError: UNEXPECTED_ERROR };
   }
+}
+
+/** Si el ingreso con Google está disponible (en el CI, por ejemplo, no lo está). */
+export function isGoogleSignInEnabled(): boolean {
+  return googleClient(process.env) !== null;
+}
+
+/**
+ * Empieza el ingreso con Google (HU-02) y devuelve la dirección de Google a la
+ * que hay que mandar a la persona. Sirve tanto para ingresar como para crear la
+ * cuenta: si no existe, Better Auth la crea con el nombre y el email de Google.
+ *
+ * Al volver de Google: si salió bien, va al inicio; si canceló o falló, vuelve a
+ * la pantalla de origen con `?error=...`.
+ */
+export async function startGoogleSignIn(origin: GoogleSignInOrigin): Promise<string> {
+  const { url } = await getAuth().api.signInSocial({
+    body: { provider: "google", callbackURL: "/", errorCallbackURL: origin },
+    headers: await headers(),
+  });
+  if (!url) throw new Error("Better Auth no devolvió la dirección de Google");
+  return url;
 }
 
 /** Cierra la sesión actual (borra la sesión de la base y la cookie). */

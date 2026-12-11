@@ -38,6 +38,7 @@
 - [ ] **Dado** que ya entré antes con Google, **cuando** vuelvo a elegirlo, **entonces** ingreso a mi misma cuenta.
 - [ ] **Dado** que cancelo la autorización en Google, **cuando** vuelvo a la app, **entonces** sigo en la pantalla de ingreso, sin errores.
 - [ ] **Dado** que ya tengo cuenta con email y contraseña, **cuando** entro con Google usando el mismo email, **entonces** ingreso a esa misma cuenta (se vinculan automáticamente, porque Google ya verificó el email).
+  - Decisión (ADR-0005): Better Auth solo vincula si el email de la cuenta con contraseña ya está verificado en CasiGano. Hasta que exista la verificación de email, la app avisa: *"Ya tenés una cuenta con ese email. Ingresá con tu email y contraseña."* (❓ Falta la historia para verificar el email al registrarse: ¿la sumamos al backlog del MVP?)
 
 ### HU-03 · Recuperar mi contraseña · 3 pts
 **Como** usuario que se olvidó la contraseña, **quiero** recibir un mail para crear una nueva **para** no perder mi cuenta.
