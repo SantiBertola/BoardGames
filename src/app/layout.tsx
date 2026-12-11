@@ -1,11 +1,21 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Bricolage_Grotesque, Figtree, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { APP_DESCRIPTION, APP_NAME } from "@/shared/app-info";
 
-const geistSans = Geist({
+/**
+ * Tipografía (docs/identidad-visual.md):
+ * - Bricolage Grotesque para títulos y el nombre: tiene personalidad, como un juego de mesa.
+ * - Figtree para el resto: redonda, amable y muy legible en el celular.
+ */
+const display = Bricolage_Grotesque({
+  variable: "--font-display",
+  subsets: ["latin", "latin-ext"],
+});
+
+const sans = Figtree({
   variable: "--font-sans",
-  subsets: ["latin"],
+  subsets: ["latin", "latin-ext"],
 });
 
 const geistMono = Geist_Mono({
@@ -24,7 +34,10 @@ export const viewport: Viewport = { themeColor: "#25375e" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="es" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
+    <html
+      lang="es"
+      className={`${display.variable} ${sans.variable} ${geistMono.variable} h-full antialiased`}
+    >
       <body className="min-h-full flex flex-col">{children}</body>
     </html>
   );

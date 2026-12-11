@@ -28,7 +28,7 @@ export function SignInForm() {
         error={errors?.password}
       />
       <FormError message={state && !state.ok ? state.formError : undefined} />
-      <Button type="submit" size="lg" className="h-10" disabled={pending}>
+      <Button type="submit" size="lg" className="mt-2 h-12 text-base" disabled={pending}>
         {pending ? "Ingresando…" : "Ingresar"}
       </Button>
       <p className="text-center text-sm text-muted-foreground">

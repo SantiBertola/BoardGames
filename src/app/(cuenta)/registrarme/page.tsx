@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Crear cuenta" };
 export default function RegisterPage() {
   return (
     <>
-      <h1 className="mb-6 text-xl font-semibold">Crear cuenta</h1>
+      <h1 className="mb-6 text-2xl font-bold">Crear cuenta</h1>
       <RegisterForm minPasswordLength={MIN_PASSWORD_LENGTH} />
     </>
   );

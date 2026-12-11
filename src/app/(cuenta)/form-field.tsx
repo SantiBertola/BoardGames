@@ -16,7 +16,7 @@ export function FormField({ name, label, error, ...inputProps }: Props) {
       <Input
         id={name}
         name={name}
-        className="h-10"
+        className="h-11 text-base"
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? errorId : undefined}
         {...inputProps}
