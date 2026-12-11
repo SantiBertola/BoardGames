@@ -212,6 +212,8 @@
 ---
 
 ## Propuesta para el Sprint 1 (14 al 20 de diciembre)
+> En la planning del 2026-12-11 se ajustó: el sprint va del 11 al 20, con HU-01, HU-02 y HU-04 comprometidas y HU-08 si sobra tiempo. Ver `docs/sprints/sprint-01.md`.
+
 **Objetivo:** poder entrar a la app desplegada y tener nuestro grupo armado.
 
 | Historia | Puntos |

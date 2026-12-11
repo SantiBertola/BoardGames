@@ -12,10 +12,12 @@ App para registrar partidas de juegos de mesa entre grupos de amigos (victorias,
 - Los documentos se editan en Word (`word/`). El `.md` correspondiente en `docs/` es la versión oficial y versionada: Claude lo mantiene sincronizado.
 
 ## Estado actual
-- Sprint 0 en curso (ver `docs/sprints/sprint-00.md`). Cerrados: visión, alcance del MVP, modelo de dominio y ADRs 0001-0004.
+- **Sprint 1 en curso** (11 al 20 de diciembre, ver `docs/sprints/sprint-01.md`): HU-01, HU-02 y HU-04, con HU-08 si sobra tiempo. Sprint 0 cerrado: visión, alcance, modelo de dominio, ADRs 0001-0004, backlog y setup técnico.
+- **Acción de la retro:** en cada pieza de código que Claude crea, explicarle a Santi qué hace, por qué así y cómo probarla (sección "Qué aprendemos acá" en cada PR).
 - Stack (ADR-0001 a 0004): Next.js full-stack + TypeScript, Tailwind + shadcn/ui, PostgreSQL en Neon con Prisma, Better Auth (Google + email/contraseña) + Resend, Vitest + Playwright, deploy en Vercel. Monolito modular con módulos identidad, grupos, catalogo, partidas y estadisticas.
 - La app es gratuita (la licencia de la API de BGG es solo no comercial). App aprobada en BGG; el token va en `.env.local` como `BGG_API_TOKEN` (nunca en el repo ni en el chat).
 - Código: Next.js 16 (App Router, `src/`). Antes de escribir código de Next, leer `AGENTS.md` y la guía en `node_modules/next/dist/docs/` (la versión tiene cambios respecto de versiones anteriores).
+- App publicada: https://casi-gano.vercel.app (proyecto `board-games` en Vercel; la dirección `board-games-three-rho.vercel.app` redirige a esta).
 - Base de datos: Prisma 7 (`prisma.config.ts`, cliente generado en `src/generated/prisma`, no versionado). `DATABASE_URL` = conexión directa (migraciones); `DATABASE_URL_POOLED` = con pooling (la app, vía `src/shared/db.ts`). `/api/health` verifica la conexión.
 - Antes de cada PR correr: `npm run format:check`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`, `npm run test:e2e` (es lo mismo que corre el CI). UI: componentes de shadcn/ui en `src/components/ui` (se agregan con `npx shadcn@latest add <componente>`); tests E2E en `e2e/`.
 

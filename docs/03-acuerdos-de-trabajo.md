@@ -7,6 +7,7 @@ Cómo trabajamos Santi (desarrollo) y Claude (PO, arquitectura y revisión de c�
 ## Sprints
 - **Duración:** **1 semana, fija.** Con un solo desarrollador, los sprints cortos dan feedback rápido y permiten ajustar seguido.
 - **Día de inicio / cierre:** de **lunes a domingo**. El domingo se hacen la review y la retro, y el lunes arranca el siguiente con la planning. No depende de las juntadas: el objetivo es avanzar lo más posible.
+- **Excepción:** el **Sprint 1 va del viernes 11 al domingo 20 de diciembre** (10 días), porque el Sprint 0 se cerró antes y esa semana hay dos finales. Desde el lunes 21 se vuelve a lunes–domingo.
 - **Disponibilidad:** es **variable** (facultad, finales). En cada planning se dice cuánto tiempo hay esa semana y se elige el trabajo en función de eso. Si una semana hay poco tiempo, el sprint es más chico, pero no se saltea.
 - **Unidad de estimación:** **story points** con la escala 1, 2, 3, 5, 8. Una historia de más de 8 puntos es demasiado grande y se divide. Los puntos miden tamaño y complejidad, no horas. Después de 2 o 3 sprints vamos a saber cuántos puntos entran por semana (la **velocidad**) y planificar con ese dato.
 ## Ceremonias
