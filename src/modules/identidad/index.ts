@@ -5,4 +5,17 @@
  * solo pueden importar desde `@/modules/identidad`, nunca desde sus carpetas internas.
  * Ver docs/adr/0002-arquitectura-general.md.
  */
-export {};
+export {
+  type CurrentUser,
+  type FormResult,
+  getCurrentUser,
+  registerWithEmail,
+  signInWithEmail,
+  signOut,
+} from "./application/account";
+export { authRouteHandler } from "./infrastructure/route-handler";
+export {
+  MIN_PASSWORD_LENGTH,
+  type RegistrationInput,
+  type SignInInput,
+} from "./domain/credentials";

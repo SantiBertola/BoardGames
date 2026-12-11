@@ -10,3 +10,74 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
+
+// ─── Módulo identidad (HU-01) ────────────────────────────────────────────────
+// Tablas que necesita Better Auth (ADR-0004). Los nombres de los campos los fija
+// la librería; los de las tablas los elegimos nosotros con @@map.
+
+/// Una persona con cuenta en la app. No confundir con Jugador (Player):
+/// un jugador puede no tener cuenta (invitado) y se vincula después.
+model User {
+  id            String    @id
+  name          String
+  email         String    @unique
+  emailVerified Boolean   @default(false)
+  image         String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  sessions      Session[]
+  accounts      Account[]
+
+  @@map("users")
+}
+
+/// Una sesión iniciada (un dispositivo con la cookie de login).
+model Session {
+  id        String   @id
+  token     String   @unique
+  expiresAt DateTime
+  ipAddress String?
+  userAgent String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("sessions")
+}
+
+/// Una forma de entrar de un usuario: "credential" (email y contraseña) o "google".
+/// La contraseña se guarda acá, hasheada (nunca en texto plano).
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([userId])
+  @@map("accounts")
+}
+
+/// Códigos temporales (verificar email, recuperar contraseña: Sprint 2).
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+  @@map("verifications")
+}

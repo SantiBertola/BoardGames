@@ -15,6 +15,30 @@ jobs:
     name: Lint, tipos, tests y build
     runs-on: ubuntu-latest
     timeout-minutes: 15
+
+    # Base de datos de mentira, solo para este job: los tests E2E crean usuarios de verdad.
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: casigano
+          POSTGRES_PASSWORD: casigano
+          POSTGRES_DB: casigano
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U casigano"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    # Valores descartables, solo válidos dentro del CI (no son los de producción).
+    env:
+      DATABASE_URL: postgresql://casigano:casigano@localhost:5432/casigano
+      DATABASE_URL_POOLED: postgresql://casigano:casigano@localhost:5432/casigano
+      BETTER_AUTH_SECRET: ci-solo-para-tests-no-es-un-secreto-real-0123456789
+      BETTER_AUTH_URL: http://localhost:3000
+
     steps:
       - uses: actions/checkout@v4
 
@@ -37,6 +61,9 @@ jobs:
 
       - name: Tests (Vitest)
         run: npm test
+
+      - name: Crear las tablas (migraciones de Prisma)
+        run: npx prisma migrate deploy
 
       - name: Build (Next.js)
         run: npm run build
