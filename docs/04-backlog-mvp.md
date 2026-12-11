@@ -54,7 +54,7 @@
 - [ ] **Dado** que abro el link dentro de las 24 horas, **cuando** se carga, **entonces** mi email queda verificado y veo una confirmación.
 - [ ] **Dado** que el link venció o ya se usó, **cuando** lo abro, **entonces** veo que no sirve y puedo pedir otro.
 - [ ] **Dado** que mi email está verificado, **cuando** entro con Google con ese mismo email, **entonces** ingreso a mi misma cuenta (criterio 4 de la HU-02).
-- (❓ Mientras no verifico el email, ¿puedo usar la app igual? Propuesta: sí, con un aviso para verificarlo, para no frenar a nadie en el primer uso.)
+- [ ] **Dado** que todavía no verifiqué mi email, **cuando** uso la app, **entonces** puedo usarla igual y veo un aviso para verificarlo (con la opción de reenviar el mail). Lo decidió Santi el 2026-12-11: así no frenamos a nadie en el primer uso.
 
 ### HU-04 · Crear un grupo · 2 pts
 **Como** usuario, **quiero** crear un grupo con un nombre **para** empezar a registrar las partidas con mis amigos.
