@@ -13,6 +13,9 @@ App para registrar partidas de juegos de mesa entre grupos de amigos (victorias,
 
 ## Estado actual
 - **Sprint 1 en curso** (11 al 20 de diciembre, ver `docs/sprints/sprint-01.md`): HU-01, HU-02 y HU-04, con HU-08 si sobra tiempo. Sprint 0 cerrado: visión, alcance, modelo de dominio, ADRs 0001-0004, backlog y setup técnico.
+  - **HU-01 lista** (PR #43): registro e ingreso con email y contraseña con Better Auth, módulo `src/modules/identidad`, pantallas en `src/app/(cuenta)`.
+  - **Identidad visual lista** (PRs #44 a #46): ícono del dado con corona, azul pizarra + dorado, Fraunces (títulos) + Figtree (texto), wordmark en `src/components/wordmark.tsx`. Ver `docs/identidad-visual.md`. Sin emojis en la interfaz.
+  - **Sigue HU-02** (login con Google): el cliente OAuth "Casi Gano Web" (proyecto de Google Cloud `board-games-517303`) ya tiene los redirect URIs de localhost y de producción; las variables `GOOGLE_CLIENT_ID` y `GOOGLE_CLIENT_SECRET` ya están en `.env.local` y en Vercel.
 - **Acción de la retro:** en cada pieza de código que Claude crea, explicarle a Santi qué hace, por qué así y cómo probarla (sección "Qué aprendemos acá" en cada PR).
 - Stack (ADR-0001 a 0004): Next.js full-stack + TypeScript, Tailwind + shadcn/ui, PostgreSQL en Neon con Prisma, Better Auth (Google + email/contraseña) + Resend, Vitest + Playwright, deploy en Vercel. Monolito modular con módulos identidad, grupos, catalogo, partidas y estadisticas.
 - La app es gratuita (la licencia de la API de BGG es solo no comercial). App aprobada en BGG; el token va en `.env.local` como `BGG_API_TOKEN` (nunca en el repo ni en el chat).
@@ -33,4 +36,4 @@ App para registrar partidas de juegos de mesa entre grupos de amigos (victorias,
 - `docs/adr/` — decisiones de arquitectura
 - `docs/sprints/` — planning, review y retro de cada sprint
 - `docs/bocetos/` — bocetos de pantallas por sprint (HTML para ver + `.md` con las decisiones)
-- `docs/identidad-visual.md` — ícono y colores (azul pizarra `#25375E` + dorado `#FFD60A`)
+- `docs/identidad-visual.md` — ícono, colores (azul pizarra `#25375E` + dorado `#FFD60A`) y tipografía
