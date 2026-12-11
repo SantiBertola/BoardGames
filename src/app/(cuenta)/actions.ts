@@ -5,9 +5,11 @@ import {
   type FormResult,
   type RegistrationInput,
   type SignInInput,
+  googleSignInOrigin,
   registerWithEmail,
   signInWithEmail,
   signOut,
+  startGoogleSignIn,
 } from "@/modules/identidad";
 
 /**
@@ -42,6 +44,12 @@ export async function signInAction(
   const result = await signInWithEmail(input);
   if (result.ok) redirect("/");
   return { ...result, values: { email: input.email } };
+}
+
+/** "Continuar con Google": manda a la persona a Google (HU-02). */
+export async function googleSignInAction(formData: FormData): Promise<void> {
+  const url = await startGoogleSignIn(googleSignInOrigin(formData.get("origin")));
+  redirect(url);
 }
 
 export async function signOutAction(): Promise<void> {

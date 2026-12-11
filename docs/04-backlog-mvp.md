@@ -13,12 +13,12 @@
 
 | Épica | Historias | Puntos |
 |---|---|---|
-| E1 — Usuarios y grupos | HU-01 a HU-09 | 25 |
+| E1 — Usuarios y grupos | HU-01 a HU-09 y HU-31 | 28 |
 | E2 — Catálogo de juegos | HU-10 a HU-12 | 10 |
 | E3 — Partidas | HU-13 a HU-23 | 32 |
 | E4 — Tabla de posiciones y estadísticas | HU-24 a HU-28 | 12 |
 | Transversales | HU-29 y HU-30 | 4 |
-| **Total** | **30 historias** | **83** |
+| **Total** | **31 historias** | **86** |
 
 ---
 
@@ -38,12 +38,23 @@
 - [ ] **Dado** que ya entré antes con Google, **cuando** vuelvo a elegirlo, **entonces** ingreso a mi misma cuenta.
 - [ ] **Dado** que cancelo la autorización en Google, **cuando** vuelvo a la app, **entonces** sigo en la pantalla de ingreso, sin errores.
 - [ ] **Dado** que ya tengo cuenta con email y contraseña, **cuando** entro con Google usando el mismo email, **entonces** ingreso a esa misma cuenta (se vinculan automáticamente, porque Google ya verificó el email).
+  - Decisión (ADR-0005): Better Auth solo vincula si el email de la cuenta con contraseña ya está verificado en CasiGano. Hasta que exista la verificación de email, la app avisa: *"Ya tenés una cuenta con ese email. Ingresá con tu email y contraseña."* Con la HU-31 (verificar el email) la vinculación queda completa.
 
 ### HU-03 · Recuperar mi contraseña · 3 pts
 **Como** usuario que se olvidó la contraseña, **quiero** recibir un mail para crear una nueva **para** no perder mi cuenta.
 - [ ] **Dado** que ingreso el email de mi cuenta, **cuando** pido recuperar la contraseña, **entonces** recibo un mail con un link para elegir una nueva.
 - [ ] **Dado** que ingreso un email que no tiene cuenta, **cuando** pido recuperar, **entonces** veo el mismo mensaje de "si el email existe, te mandamos un mail" (para no revelar qué emails están registrados).
 - [ ] **Dado** que el link tiene más de 1 hora o ya se usó, **cuando** lo abro, **entonces** veo que venció y puedo pedir uno nuevo.
+
+### HU-31 · Verificar mi email · 3 pts
+> Agregada el 2026-12-11 a partir de la HU-02 (ver ADR-0005).
+
+**Como** usuario que se registró con email y contraseña, **quiero** confirmar mi email **para** demostrar que es mío y poder entrar también con Google a la misma cuenta.
+- [ ] **Dado** que me registro con email y contraseña, **cuando** se crea mi cuenta, **entonces** recibo un mail con un link para verificar mi email.
+- [ ] **Dado** que abro el link dentro de las 24 horas, **cuando** se carga, **entonces** mi email queda verificado y veo una confirmación.
+- [ ] **Dado** que el link venció o ya se usó, **cuando** lo abro, **entonces** veo que no sirve y puedo pedir otro.
+- [ ] **Dado** que mi email está verificado, **cuando** entro con Google con ese mismo email, **entonces** ingreso a mi misma cuenta (criterio 4 de la HU-02).
+- (❓ Mientras no verifico el email, ¿puedo usar la app igual? Propuesta: sí, con un aviso para verificarlo, para no frenar a nadie en el primer uso.)
 
 ### HU-04 · Crear un grupo · 2 pts
 **Como** usuario, **quiero** crear un grupo con un nombre **para** empezar a registrar las partidas con mis amigos.

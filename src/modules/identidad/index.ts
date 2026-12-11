@@ -9,9 +9,11 @@ export {
   type CurrentUser,
   type FormResult,
   getCurrentUser,
+  isGoogleSignInEnabled,
   registerWithEmail,
   signInWithEmail,
   signOut,
+  startGoogleSignIn,
 } from "./application/account";
 export { authRouteHandler } from "./infrastructure/route-handler";
 export {
@@ -19,3 +21,8 @@ export {
   type RegistrationInput,
   type SignInInput,
 } from "./domain/credentials";
+export {
+  type GoogleSignInOrigin,
+  googleSignInErrorMessage,
+  googleSignInOrigin,
+} from "./domain/google";
