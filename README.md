@@ -1,4 +1,4 @@
-# ¿Quién Ganó? 🎲
+# CasiGano 🎲
 
 > *Acá no hay amigos.*
 

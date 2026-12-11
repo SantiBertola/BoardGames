@@ -1,8 +1,8 @@
-# ¿Quién Ganó? — contexto para Claude
+# CasiGano — contexto para Claude
 
 App para registrar partidas de juegos de mesa entre grupos de amigos (victorias, juegos jugados, estadísticas). Hoy: Santi y sus amigos. A futuro: cualquier grupo.
 
-**Nombre (provisorio):** **¿Quién Ganó?**, con el slogan *"Acá no hay amigos."* Todavía no es definitivo: se confirma antes de terminar el Sprint 1 (issue #35). Están centralizados en `src/shared/app-info.ts`. Los nombres técnicos (repo `BoardGames`, paquete `boardgames`, proyecto `board-games` en Vercel y `BoardGames` en Google Cloud) quedan como están.
+**Nombre:** **CasiGano**, con el slogan *"Acá no hay amigos."* Lo eligió el grupo el 2026-12-10 (issue #35). En URLs y nombres técnicos: `casigano`. Están centralizados en `src/shared/app-info.ts`. Los nombres técnicos (repo `BoardGames`, paquete `boardgames`, proyecto `board-games` en Vercel y `BoardGames` en Google Cloud) quedan como están.
 
 ## Cómo trabajamos
 - Santi desarrolla; Claude acompaña como PO / arquitecto / reviewer.
