@@ -27,5 +27,5 @@ Elegimos la **opción A** (lo decidió Santi el 2026-12-11). La configuración e
 
 ## Consecuencias
 - El criterio 4 de la HU-02 queda **parcial**: la vinculación funciona para cuentas con el email verificado, que hoy no existen.
-- Hace falta una historia nueva para **verificar el email al registrarse** (con Resend, como la HU-03). Con eso, la vinculación queda completa sin tocar este código.
+- Se sumó al backlog la **HU-31 · Verificar mi email** (con Resend, como la HU-03). Con eso, la vinculación queda completa sin tocar este código.
 - Quien entra primero con Google y después quiere una contraseña podrá hacerlo con "Recuperar mi contraseña" (HU-03), porque Google ya verificó su email.
