@@ -1,6 +1,6 @@
 # Sprint 1
 
-- **Fechas:** 2026-12-11 – 2026-12-20 (excepción: 10 días, ver acuerdos de trabajo)
+- **Fechas:** 2026-12-11 – 2026-12-20 (excepción: 10 días, ver acuerdos de trabajo). **Se cerró antes, el 2026-12-11**, con todo lo planificado hecho (decisión de Santi, para arrancar el Sprint 2 en la próxima sesión).
 - **Objetivo:** **poder entrar a CasiGano y crear nuestro grupo.**
 - **Disponibilidad:** baja. Finales el lunes 14 y el viernes 18, y el fin de semana del 12 y 13 es de estudio. Los días con más tiempo son el lunes 14 (después del final), el martes 15 y el miércoles 16.
 
@@ -21,6 +21,12 @@
 
 Salió al probar la HU-04 (2026-12-11). Es chica, así que Santi decidió hacerla ya.
 
+| Historia | Puntos | Issue |
+|---|---|---|
+| HU-33 · Cambiarle el nombre a un jugador invitado | 1 | [#56](https://github.com/SantiBertola/BoardGames/issues/56), en el mismo PR que la HU-08 |
+
+Salió al probar la HU-08 (2026-12-11), por la misma razón.
+
 ### Si sobra tiempo
 | Historia | Puntos | Issue |
 |---|---|---|
@@ -36,8 +42,8 @@ Orden sugerido, de a una historia por vez (máximo 1 o 2 en progreso):
 4. **HU-08** (si sobra tiempo): lista de jugadores del grupo con alta de invitados.
 
 ## Acciones de la retro del Sprint 0
-- [ ] Claude explica cada pieza de código que crea: qué hace, por qué así y cómo probarla. En cada PR, una sección "Qué aprendemos acá".
-- [ ] Confirmar antes de cerrar: si una decisión no está explícitamente cerrada, se marca como provisoria.
+- [x] Claude explica cada pieza de código que crea: qué hace, por qué así y cómo probarla. En cada PR, una sección "Qué aprendemos acá".
+- [x] Confirmar antes de cerrar: si una decisión no está explícitamente cerrada, se marca como provisoria. (Ejemplo: la regla de nombres repetidos de la HU-08 quedó provisoria hasta que Santi la decidió.)
 
 ## Para el Sprint 2
 - **Primero, el diseño (decidido por Santi el 2026-12-11).** La planning del Sprint 2 arranca con una tarea de diseño con tiempo de verdad: el inicio con la sesión iniciada, el inicio de cada grupo, cómo se navega dentro del grupo, dónde va la cuenta y cómo se cambia de grupo (HU-30). Salen los bocetos en `docs/bocetos/sprint-02.*`, aprobados por Santi, antes de las historias de partidas.
@@ -48,12 +54,41 @@ Orden sugerido, de a una historia por vez (máximo 1 o 2 en progreso):
 - **Primera vez con Better Auth y Next 16:** hay que leer la documentación antes de programar (ver `AGENTS.md`).
 
 ## Review
-<!-- Al cierre: ¿qué se completó? ¿qué no y por qué? -->
+**Objetivo cumplido**, y además se hizo lo que era "si sobra tiempo". Todo quedó en producción (https://casi-gano.vercel.app).
+
+| Historia | Puntos | PR |
+|---|---|---|
+| HU-01 · Registrarme e ingresar con email y contraseña | 3 | #43 |
+| HU-02 · Ingresar con Google | 2 | #48 |
+| HU-04 · Crear un grupo | 2 | #53 |
+| HU-32 · Cambiarle el nombre a un grupo (agregada) | 1 | #53 |
+| HU-08 · Agregar jugadores invitados (si sobraba tiempo) | 2 | #55 |
+| HU-33 · Cambiarle el nombre a un jugador invitado (agregada) | 1 | #55 |
+| **Total** | **11** (7 comprometidos) | |
+
+- **Extras que no eran historias:** identidad visual (ícono, colores, tipografía y wordmark, PRs #44 a #46) y ADR-0005 (vincular cuentas de Google y de email).
+- **Decisiones de producto que salieron en el camino:**
+  - Nombres de jugadores repetidos: no cuentan las mayúsculas, los espacios de más ni los acentos ("Inés" = "Ines"). El nombre se muestra tal cual se escribió (`docs/02-modelo-de-dominio.md`).
+  - HU-06: si alguien elige "No, soy nuevo" y su nombre ya está en el grupo, la app le pide otro nombre para ese grupo ("Tomi G.").
+  - HU-31: se puede usar la app sin verificar el email, con un aviso.
+  - Borrar un grupo queda en "Futuro" con prioridad alta.
+- **Sobre la velocidad:** 11 puntos, pero todo se hizo el primer día del sprint, con Claude programando y Santi revisando. No sirve todavía como velocidad "normal": hay que ver cómo rinde un sprint con historias más grandes (partidas). (❓ ¿Usamos 8 a 10 puntos como referencia para la planning del Sprint 2?)
 
 ## Retro
+> Borrador de Claude para que Santi lo corrija y complete: lo que piensa Santi es lo que vale.
+
 ### ¿Qué salió bien?
--
+- (❓ Santi) …
+- Las historias chicas que salieron al probar (HU-32, HU-33) se resolvieron enseguida, sin desordenar el sprint.
+- Probar en el celular encontró cosas que los tests no: la HU-32 salió de ahí.
+- Los E2E encontraron un error real que no se veía a simple vista: Next deja las páginas anteriores ocultas en el DOM y los campos de formulario cruzaban sus etiquetas (se arregló en el PR #55).
+
 ### ¿Qué se puede mejorar?
--
+- (❓ Santi) …
+- Varias sesiones de Claude trabajaron en la misma carpeta a la vez y se pisaron los servidores (puertos 3000/3100). Conviene que cada sesión use su propio puerto y no dependa del servidor de otra.
+- Un test E2E de Google falla de vez en cuando (`getByText('o con tu email')` encuentra 2 elementos). El CI lo salva con el reintento, pero hay que arreglarlo.
+
 ### Acciones para el próximo sprint
-- [ ]
+- [ ] (❓ Santi) …
+- [ ] Arreglar el test intermitente de `e2e/google.spec.ts` (buscar con `getByRole`, que ignora las páginas ocultas).
+- [ ] Seguir con "Qué aprendemos acá" en cada PR.
