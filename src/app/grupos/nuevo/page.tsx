@@ -4,7 +4,8 @@ import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/modules/identidad";
 import { MAX_GROUP_NAME_LENGTH } from "@/modules/grupos";
 import { TopBar } from "../top-bar";
-import { CreateGroupForm } from "./create-group-form";
+import { createGroupAction } from "../actions";
+import { GroupNameForm } from "../group-name-form";
 
 export const metadata: Metadata = { title: "Nuevo grupo" };
 
@@ -16,7 +17,13 @@ export default function NewGroupPage() {
       <main className="mx-auto flex w-full max-w-sm flex-1 flex-col px-6 py-6">
         <Suspense fallback={null}>
           <SignedInOnly>
-            <CreateGroupForm maxLength={MAX_GROUP_NAME_LENGTH} />
+            <GroupNameForm
+              action={createGroupAction}
+              maxLength={MAX_GROUP_NAME_LENGTH}
+              hint="Vas a quedar como administrador y con tu jugador ya creado."
+              submitLabel="Crear grupo"
+              pendingLabel="Creando grupo…"
+            />
           </SignedInOnly>
         </Suspense>
       </main>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { planNewGroup, playerNameForUser, validateGroupName } from "./group";
+import { canEditGroup, planNewGroup, playerNameForUser, validateGroupName } from "./group";
 
 describe("validateGroupName", () => {
   it("acepta un nombre y lo ordena", () => {
@@ -48,5 +48,12 @@ describe("planNewGroup", () => {
       membership: { userId: "u1", role: "ADMIN" },
       player: { name: "Santi", userId: "u1" },
     });
+  });
+});
+
+describe("canEditGroup", () => {
+  it("solo un administrador puede cambiar el nombre del grupo", () => {
+    expect(canEditGroup("ADMIN")).toBe(true);
+    expect(canEditGroup("MEMBER")).toBe(false);
   });
 });

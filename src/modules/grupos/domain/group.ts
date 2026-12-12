@@ -12,6 +12,15 @@ export const MAX_PLAYER_NAME_LENGTH = 50;
 export type Role = "ADMIN" | "MEMBER";
 
 export type CreateGroupInput = { name: string };
+export type RenameGroupInput = { name: string };
+
+/**
+ * Si un rol puede cambiar los datos del grupo (por ahora, el nombre: HU-32).
+ * Solo los administradores (docs/02-modelo-de-dominio.md).
+ */
+export function canEditGroup(role: Role): boolean {
+  return role === "ADMIN";
+}
 
 export type GroupNameValidation = { ok: true; value: string } | { ok: false; error: string };
 

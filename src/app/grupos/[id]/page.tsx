@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { notFound, redirect } from "next/navigation";
-import { getMyGroup } from "@/modules/grupos";
+import Link from "next/link";
+import { canEditGroup, getMyGroup } from "@/modules/grupos";
 import { getCurrentUser } from "@/modules/identidad";
+import { buttonVariants } from "@/components/ui/button";
 import { TopBar } from "../top-bar";
 
 export const metadata: Metadata = { title: "Grupo" };
@@ -33,11 +35,21 @@ async function Group({ params }: Pick<PageProps<"/grupos/[id]">, "params">) {
     <div className="flex flex-1 flex-col">
       <TopBar title={group.name} />
       <main className="mx-auto flex w-full max-w-md flex-col gap-6 px-6 py-6">
-        <p className="text-sm text-muted-foreground">
-          {group.role === "ADMIN"
-            ? "Sos administrador de este grupo."
-            : "Sos miembro de este grupo."}
-        </p>
+        <div className="flex items-center justify-between gap-3">
+          <p className="text-sm text-muted-foreground">
+            {group.role === "ADMIN"
+              ? "Sos administrador de este grupo."
+              : "Sos miembro de este grupo."}
+          </p>
+          {canEditGroup(group.role) && (
+            <Link
+              href={`/grupos/${group.id}/editar`}
+              className={buttonVariants({ variant: "outline", className: "h-12 px-4 text-base" })}
+            >
+              Cambiar nombre
+            </Link>
+          )}
+        </div>
         <section className="flex flex-col gap-3">
           <h2 className="text-lg font-semibold">Jugadores</h2>
           <ul className="flex flex-col divide-y divide-border rounded-xl border border-border bg-card">

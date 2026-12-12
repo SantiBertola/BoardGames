@@ -8,9 +8,17 @@
 export {
   type CreateGroupResult,
   type GroupDetail,
+  type GroupFormResult,
   type GroupSummary,
   createGroup,
   getMyGroup,
   listMyGroups,
+  renameGroup,
 } from "./application/groups";
-export { type CreateGroupInput, MAX_GROUP_NAME_LENGTH, type Role } from "./domain/group";
+export {
+  type CreateGroupInput,
+  MAX_GROUP_NAME_LENGTH,
+  type RenameGroupInput,
+  type Role,
+  canEditGroup,
+} from "./domain/group";

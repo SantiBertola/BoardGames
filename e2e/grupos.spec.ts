@@ -41,6 +41,27 @@ test("sin grupos, la app me invita a crear uno; lo creo y quedo como administrad
   await expect(page.getByRole("heading", { name: "Armá tu grupo de juego" })).toHaveCount(0);
 });
 
+test("como administrador, le cambio el nombre al grupo (HU-32)", async ({ page }, testInfo) => {
+  await registerTestUser(page, testInfo, "Hugo Prueba");
+  await page.goto("/grupos/nuevo");
+  await page.getByLabel("Nombre del grupo").fill("Los de los juevs");
+  await page.getByRole("button", { name: "Crear grupo" }).click();
+  await expect(page.getByRole("heading", { name: "Los de los juevs" })).toBeVisible();
+
+  await page.getByRole("link", { name: "Cambiar nombre" }).click();
+  await expect(page.getByLabel("Nombre del grupo")).toHaveValue("Los de los juevs");
+
+  // Vacío no se puede.
+  await page.getByLabel("Nombre del grupo").fill("");
+  await page.getByRole("button", { name: "Guardar" }).click();
+  await expect(page.getByText("Poné un nombre para el grupo.")).toBeVisible();
+
+  await page.getByLabel("Nombre del grupo").fill("Los de los jueves");
+  await page.getByRole("button", { name: "Guardar" }).click();
+  await expect(page.getByRole("heading", { name: "Los de los jueves" })).toBeVisible();
+  await expect(page).toHaveURL(/\/grupos\/[^/]+$/);
+});
+
 test("no puedo ver un grupo del que no soy miembro", async ({ page, browser }, testInfo) => {
   await registerTestUser(page, testInfo, "Fede Prueba");
   await page.goto("/grupos/nuevo");
@@ -56,6 +77,9 @@ test("no puedo ver un grupo del que no soy miembro", async ({ page, browser }, t
   await other.goto(groupUrl);
   await expect(other.getByRole("heading", { name: "No encontramos esta página" })).toBeVisible();
   await expect(other.getByText("Grupo privado")).toHaveCount(0);
+  // Tampoco la pantalla para cambiarle el nombre.
+  await other.goto(`${groupUrl}/editar`);
+  await expect(other.getByRole("heading", { name: "No encontramos esta página" })).toBeVisible();
   await context.close();
 });
 

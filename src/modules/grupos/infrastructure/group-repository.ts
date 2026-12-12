@@ -78,3 +78,16 @@ export async function findGroupForMember(
     })),
   };
 }
+
+/** El rol de un usuario en un grupo, o null si no es miembro (o el grupo no existe). */
+export async function findRole(groupId: string, userId: string): Promise<Role | null> {
+  const membership = await getDb().membership.findUnique({
+    where: { userId_groupId: { userId, groupId } },
+    select: { role: true },
+  });
+  return membership?.role ?? null;
+}
+
+export async function updateGroupName(groupId: string, name: string): Promise<void> {
+  await getDb().group.update({ where: { id: groupId }, data: { name } });
+}

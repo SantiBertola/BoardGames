@@ -1,12 +1,20 @@
 import "server-only";
 import { getCurrentUser } from "@/modules/identidad";
-import { type CreateGroupInput, planNewGroup, validateGroupName } from "../domain/group";
+import {
+  type CreateGroupInput,
+  type RenameGroupInput,
+  canEditGroup,
+  planNewGroup,
+  validateGroupName,
+} from "../domain/group";
 import {
   type GroupDetail,
   type GroupSummary,
   findGroupForMember,
   findGroupsOfUser,
+  findRole,
   insertGroup,
+  updateGroupName,
 } from "../infrastructure/group-repository";
 
 export type { GroupDetail, GroupSummary };
@@ -32,6 +40,37 @@ export async function createGroup(input: CreateGroupInput): Promise<CreateGroupR
     return { ok: true, groupId: id };
   } catch (error) {
     console.error("[grupos] Error al crear el grupo", error);
+    return { ok: false, formError: "Algo salió mal. Probá de nuevo en un rato." };
+  }
+}
+
+/** Resultado de un formulario de grupos: ok, o el error para mostrar. */
+export type GroupFormResult =
+  { ok: true } | { ok: false; fieldErrors?: { name?: string }; formError?: string };
+
+/** Cambia el nombre de un grupo (HU-32). Solo los administradores. */
+export async function renameGroup(
+  groupId: string,
+  input: RenameGroupInput,
+): Promise<GroupFormResult> {
+  const user = await getCurrentUser();
+  if (!user) return { ok: false, formError: "Tu sesión se cerró. Volvé a ingresar." };
+
+  // Se vuelve a chequear acá, aunque la pantalla no le muestre la opción a un
+  // miembro: cualquiera puede llamar a una Server Action a mano.
+  const role = await findRole(groupId, user.id);
+  if (!role || !canEditGroup(role)) {
+    return { ok: false, formError: "Solo los administradores pueden cambiar el nombre." };
+  }
+
+  const validation = validateGroupName(input.name);
+  if (!validation.ok) return { ok: false, fieldErrors: { name: validation.error } };
+
+  try {
+    await updateGroupName(groupId, validation.value);
+    return { ok: true };
+  } catch (error) {
+    console.error("[grupos] Error al cambiar el nombre del grupo", error);
     return { ok: false, formError: "Algo salió mal. Probá de nuevo en un rato." };
   }
 }
