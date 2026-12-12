@@ -10,6 +10,7 @@ export {
   type GroupDetail,
   type GroupFormResult,
   type GroupSummary,
+  addGuestPlayer,
   createGroup,
   getMyGroup,
   listMyGroups,
@@ -18,7 +19,9 @@ export {
 export {
   type CreateGroupInput,
   MAX_GROUP_NAME_LENGTH,
+  MAX_PLAYER_NAME_LENGTH,
   type RenameGroupInput,
   type Role,
   canEditGroup,
 } from "./domain/group";
+export { type AddGuestPlayerInput } from "./domain/player";

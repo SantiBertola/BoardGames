@@ -15,8 +15,8 @@ export type CreateGroupInput = { name: string };
 export type RenameGroupInput = { name: string };
 
 /**
- * Si un rol puede cambiar los datos del grupo (por ahora, el nombre: HU-32).
- * Solo los administradores (docs/02-modelo-de-dominio.md).
+ * Si un rol puede cambiar los datos del grupo: el nombre (HU-32) y los
+ * jugadores invitados (HU-08). Solo los administradores (docs/02-modelo-de-dominio.md).
  */
 export function canEditGroup(role: Role): boolean {
   return role === "ADMIN";
@@ -25,7 +25,7 @@ export function canEditGroup(role: Role): boolean {
 export type GroupNameValidation = { ok: true; value: string } | { ok: false; error: string };
 
 /** Saca los espacios de los costados y deja uno solo entre palabras. */
-function tidy(text: string): string {
+export function tidy(text: string): string {
   return text.trim().replace(/\s+/g, " ");
 }
 

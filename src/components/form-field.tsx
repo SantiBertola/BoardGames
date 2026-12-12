@@ -5,22 +5,34 @@ type Props = React.ComponentProps<"input"> & {
   name: string;
   label: string;
   error?: string;
+  /** Algo para poner al lado del input, en la misma fila (por ejemplo, un botón). */
+  addon?: React.ReactNode;
 };
 
 /** Un campo del formulario: etiqueta, input y el error debajo (si hay). */
-export function FormField({ name, label, error, ...inputProps }: Props) {
+export function FormField({ name, label, error, addon, ...inputProps }: Props) {
   const errorId = `${name}-error`;
+  const input = (
+    <Input
+      id={name}
+      name={name}
+      className="h-11 text-base"
+      aria-invalid={error ? true : undefined}
+      aria-describedby={error ? errorId : undefined}
+      {...inputProps}
+    />
+  );
   return (
     <div className="flex flex-col gap-1.5">
       <Label htmlFor={name}>{label}</Label>
-      <Input
-        id={name}
-        name={name}
-        className="h-11 text-base"
-        aria-invalid={error ? true : undefined}
-        aria-describedby={error ? errorId : undefined}
-        {...inputProps}
-      />
+      {addon ? (
+        <div className="flex items-center gap-2">
+          {input}
+          {addon}
+        </div>
+      ) : (
+        input
+      )}
       {error && (
         <p id={errorId} className="text-sm text-destructive">
           {error}

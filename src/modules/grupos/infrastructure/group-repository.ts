@@ -1,4 +1,5 @@
 import "server-only";
+import { Prisma } from "@/generated/prisma/client";
 import { getDb } from "@/shared/db";
 import type { NewGroup, Role } from "../domain/group";
 
@@ -90,4 +91,27 @@ export async function findRole(groupId: string, userId: string): Promise<Role | 
 
 export async function updateGroupName(groupId: string, name: string): Promise<void> {
   await getDb().group.update({ where: { id: groupId }, data: { name } });
+}
+
+/** Los nombres de todos los jugadores del grupo, también los desactivados. */
+export async function findPlayerNames(groupId: string): Promise<string[]> {
+  const players = await getDb().player.findMany({ where: { groupId }, select: { name: true } });
+  return players.map((player) => player.name);
+}
+
+/**
+ * Guarda un jugador invitado (sin usuario vinculado). Devuelve "taken" si la base
+ * rechaza el nombre por repetido: pasa si dos personas lo agregan a la vez, entre
+ * nuestro chequeo y el insert (error P2002 de Prisma, por `@@unique([groupId, name])`).
+ */
+export async function insertGuestPlayer(groupId: string, name: string): Promise<"ok" | "taken"> {
+  try {
+    await getDb().player.create({ data: { groupId, name } });
+    return "ok";
+  } catch (error) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
+      return "taken";
+    }
+    throw error;
+  }
 }

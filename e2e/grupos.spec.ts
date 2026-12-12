@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { registerTestUser } from "./test-users";
 
 /**
- * HU-04 · Crear un grupo.
+ * HU-04 · Crear un grupo (y HU-32, cambiarle el nombre; HU-08, agregar invitados).
  * Los usuarios de prueba (y sus grupos) se borran al terminar en global-teardown.ts.
  */
 
@@ -60,6 +60,47 @@ test("como administrador, le cambio el nombre al grupo (HU-32)", async ({ page }
   await page.getByRole("button", { name: "Guardar" }).click();
   await expect(page.getByRole("heading", { name: "Los de los jueves" })).toBeVisible();
   await expect(page).toHaveURL(/\/grupos\/[^/]+$/);
+});
+
+test("como administrador, agrego jugadores invitados y no puedo repetir un nombre (HU-08)", async ({
+  page,
+}, testInfo) => {
+  await registerTestUser(page, testInfo, "Iara Prueba");
+  await page.goto("/grupos/nuevo");
+  await page.getByLabel("Nombre del grupo").fill("Los de los jueves");
+  await page.getByRole("button", { name: "Crear grupo" }).click();
+  await expect(page.getByRole("heading", { name: "Los de los jueves" })).toBeVisible();
+
+  const field = page.getByLabel("Agregar jugador sin cuenta");
+  const add = page.getByRole("button", { name: "Agregar" });
+
+  // Vacío no se puede.
+  await add.click();
+  await expect(page.getByText("Poné un nombre para el jugador.")).toBeVisible();
+
+  // Lo agrego: aparece en la lista como invitado y el campo queda vacío.
+  await field.fill("  Tomi ");
+  await add.click();
+  const tomi = page.getByRole("listitem").filter({ hasText: "Tomi" });
+  await expect(tomi.getByText("Invitado")).toBeVisible();
+  await expect(field).toHaveValue("");
+  await expect(page.getByText("Poné un nombre para el jugador.")).toHaveCount(0);
+
+  // El mismo nombre, aunque cambien las mayúsculas, no se puede repetir.
+  await field.fill("tomi");
+  await add.click();
+  await expect(page.getByText("Ya hay un jugador que se llama así.")).toBeVisible();
+  await expect(field).toHaveValue("tomi");
+  await expect(page.getByRole("listitem").filter({ hasText: /tomi/i })).toHaveCount(1);
+
+  // Tampoco el de un jugador con cuenta (el mío).
+  await field.fill("Iara Prueba");
+  await add.click();
+  await expect(page.getByText("Ya hay un jugador que se llama así.")).toBeVisible();
+
+  // Después de recargar, el invitado sigue ahí.
+  await page.reload();
+  await expect(page.getByRole("listitem").filter({ hasText: "Tomi" })).toBeVisible();
 });
 
 test("no puedo ver un grupo del que no soy miembro", async ({ page, browser }, testInfo) => {
