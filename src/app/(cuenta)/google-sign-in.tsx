@@ -4,7 +4,7 @@ import { useFormStatus } from "react-dom";
 import { Button } from "@/components/ui/button";
 import type { GoogleSignInOrigin } from "@/modules/identidad";
 import { googleSignInAction } from "./actions";
-import { FormError } from "./form-field";
+import { FormError } from "@/components/form-field";
 
 type Props = {
   /** Pantalla a la que volver si la persona cancela o algo falla. */

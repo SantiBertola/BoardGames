@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useActionState } from "react";
 import { Button } from "@/components/ui/button";
 import { signInAction } from "../actions";
-import { FormError, FormField } from "../form-field";
+import { FormError, FormField } from "@/components/form-field";
 
 export function SignInForm() {
   const [state, formAction, pending] = useActionState(signInAction, null);

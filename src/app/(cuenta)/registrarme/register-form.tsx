@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useActionState } from "react";
 import { Button } from "@/components/ui/button";
 import { registerAction } from "../actions";
-import { FormError, FormField } from "../form-field";
+import { FormError, FormField } from "@/components/form-field";
 
 export function RegisterForm({ minPasswordLength }: { minPasswordLength: number }) {
   const [state, formAction, pending] = useActionState(registerAction, null);

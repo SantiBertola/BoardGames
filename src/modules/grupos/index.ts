@@ -5,4 +5,12 @@
  * solo pueden importar desde `@/modules/grupos`, nunca desde sus carpetas internas.
  * Ver docs/adr/0002-arquitectura-general.md.
  */
-export {};
+export {
+  type CreateGroupResult,
+  type GroupDetail,
+  type GroupSummary,
+  createGroup,
+  getMyGroup,
+  listMyGroups,
+} from "./application/groups";
+export { type CreateGroupInput, MAX_GROUP_NAME_LENGTH, type Role } from "./domain/group";
