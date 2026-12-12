@@ -91,6 +91,7 @@
 - [ ] **Dado** que el grupo tiene jugadores invitados sin cuenta, **cuando** acepto la invitación, **entonces** la app me pregunta "¿Sos alguno de estos jugadores?".
 - [ ] **Dado** que elijo un jugador invitado, **cuando** confirmo, **entonces** ese jugador queda vinculado a mi cuenta con todas sus partidas.
 - [ ] **Dado** que elijo "No, soy nuevo", **cuando** confirmo, **entonces** se me crea un jugador nuevo con mi nombre.
+- [ ] **Dado** que elijo "No, soy nuevo" y ya hay un jugador con mi nombre en el grupo (sin importar mayúsculas, espacios ni acentos), **cuando** confirmo, **entonces** la app me pide que elija otro nombre para ese grupo (por ejemplo, "Tomi G."). (Decidido por Santi el 2026-12-11.)
 - [ ] **Dado** que ya soy miembro del grupo, **cuando** abro el link, **entonces** voy directo al grupo.
 
 ### HU-07 · Gestionar administradores · 2 pts
