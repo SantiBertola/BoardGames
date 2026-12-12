@@ -14,6 +14,13 @@
 | HU-04 · Crear un grupo | 2 | [#6](https://github.com/SantiBertola/BoardGames/issues/6) |
 | **Total comprometido** | **7** | |
 
+### Agregada durante el sprint
+| Historia | Puntos | Issue |
+|---|---|---|
+| HU-32 · Cambiarle el nombre a un grupo | 1 | Va en el mismo PR que la HU-04 |
+
+Salió al probar la HU-04 (2026-12-11). Es chica, así que Santi decidió hacerla ya.
+
 ### Si sobra tiempo
 | Historia | Puntos | Issue |
 |---|---|---|
@@ -31,6 +38,10 @@ Orden sugerido, de a una historia por vez (máximo 1 o 2 en progreso):
 ## Acciones de la retro del Sprint 0
 - [ ] Claude explica cada pieza de código que crea: qué hace, por qué así y cómo probarla. En cada PR, una sección "Qué aprendemos acá".
 - [ ] Confirmar antes de cerrar: si una decisión no está explícitamente cerrada, se marca como provisoria.
+
+## Para el Sprint 2
+- **Primero, el diseño (decidido por Santi el 2026-12-11).** La planning del Sprint 2 arranca con una tarea de diseño con tiempo de verdad: el inicio con la sesión iniciada, el inicio de cada grupo, cómo se navega dentro del grupo, dónde va la cuenta y cómo se cambia de grupo (HU-30). Salen los bocetos en `docs/bocetos/sprint-02.*`, aprobados por Santi, antes de las historias de partidas.
+- Hasta entonces, las pantallas del grupo y del inicio con sesión son **provisorias**: lo justo para cumplir cada historia.
 
 ## Riesgos
 - **Poco tiempo por los finales:** si se complica, HU-04 pasa al Sprint 2 y el objetivo se reduce a "poder entrar a CasiGano".

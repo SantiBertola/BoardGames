@@ -13,12 +13,12 @@
 
 | Épica | Historias | Puntos |
 |---|---|---|
-| E1 — Usuarios y grupos | HU-01 a HU-09 y HU-31 | 28 |
+| E1 — Usuarios y grupos | HU-01 a HU-09, HU-31 y HU-32 | 29 |
 | E2 — Catálogo de juegos | HU-10 a HU-12 | 10 |
 | E3 — Partidas | HU-13 a HU-23 | 32 |
 | E4 — Tabla de posiciones y estadísticas | HU-24 a HU-28 | 12 |
 | Transversales | HU-29 y HU-30 | 4 |
-| **Total** | **31 historias** | **86** |
+| **Total** | **32 historias** | **87** |
 
 ---
 
@@ -61,6 +61,14 @@
 - [ ] **Dado** que tengo la sesión iniciada, **cuando** creo un grupo con un nombre, **entonces** el grupo se crea, quedo como **administrador** y se me crea mi jugador en ese grupo.
 - [ ] **Dado** que dejo el nombre vacío, **cuando** intento crear el grupo, **entonces** veo un error.
 - [ ] **Dado** que todavía no estoy en ningún grupo, **cuando** entro a la app, **entonces** me invita a crear uno o a unirme con un link.
+
+### HU-32 · Cambiarle el nombre a un grupo · 1 pt
+> Agregada el 2026-12-11, al probar la HU-04. Santi decidió hacerla junto con la HU-04 (mismo PR), porque es chica.
+
+**Como** administrador de un grupo, **quiero** cambiarle el nombre **para** corregirlo si lo escribí mal o si el grupo cambia.
+- [ ] **Dado** que soy administrador, **cuando** cambio el nombre del grupo, **entonces** se guarda y lo ven todos los miembros.
+- [ ] **Dado** que dejo el nombre vacío, **cuando** intento guardarlo, **entonces** veo un error.
+- [ ] **Dado** que soy miembro pero no administrador, **cuando** entro al grupo, **entonces** no veo la opción de cambiar el nombre.
 
 ### HU-05 · Invitar amigos con un link · 3 pts
 **Como** administrador de un grupo, **quiero** generar un link de invitación **para** pasárselo a mis amigos por WhatsApp.

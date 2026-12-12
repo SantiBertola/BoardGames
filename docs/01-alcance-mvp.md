@@ -21,7 +21,7 @@ Están en el orden en que conviene construirlas: cada una necesita la anterior.
   - Registrarse e iniciar sesión de dos formas: **con Google** o con **email y contraseña** (el registro de toda la vida).
   - Recuperar la contraseña por mail (para quienes usan email y contraseña).
   - Cerrar sesión.
-  - Crear un grupo (quien lo crea queda como administrador).
+  - Crear un grupo (quien lo crea queda como administrador) y cambiarle el nombre.
   - Invitar a otros al grupo con un link de invitación.
   - Al entrar al grupo con el link, si hay jugadores invitados, la app pregunta **"¿Sos alguno de estos jugadores?"**. Si elige uno, ese jugador queda vinculado a su cuenta y conserva todo su historial.
   - Nombrar a otro miembro como administrador o quitarle ese rol (un grupo puede tener varios administradores, pero siempre al menos uno).
@@ -85,6 +85,7 @@ Los tres tipos quedan modelados desde el MVP, aunque hoy casi no jueguen a nada 
 
 | Idea / épica futura | Por qué suma | Prioridad |
 |---|---|---|
+| Borrar un grupo (se oculta y se puede recuperar, solo administradores, con confirmación) | Que un grupo que ya no se usa no quede dando vueltas. Santi pidió que no quede para muy lejos (2026-12-11) | Alta |
 | Eventos de partida: tiradas de dados de Catan | La estadística que más pidieron; base para otros módulos por juego | Alta |
 | Registro desde varios celulares en tiempo real | Que cada uno cargue sus tiradas y todos vean todo al instante | Media |
 | Unir dos jugadores del mismo grupo | Corregir el caso de alguien que se unió sin elegir su jugador invitado | Baja |

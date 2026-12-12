@@ -18,15 +18,18 @@ datasource db {
 /// Una persona con cuenta en la app. No confundir con Jugador (Player):
 /// un jugador puede no tener cuenta (invitado) y se vincula después.
 model User {
-  id            String    @id
+  id            String       @id
   name          String
-  email         String    @unique
-  emailVerified Boolean   @default(false)
+  email         String       @unique
+  emailVerified Boolean      @default(false)
   image         String?
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
   sessions      Session[]
   accounts      Account[]
+  memberships   Membership[]
+  players       Player[]
+  createdGroups Group[]
 
   @@map("users")
 }
@@ -80,4 +83,64 @@ model Verification {
 
   @@index([identifier])
   @@map("verifications")
+}
+
+// ─── Módulo grupos (HU-04) ───────────────────────────────────────────────────
+// Ver docs/02-modelo-de-dominio.md: Grupo, Membresía (con su rol) y Jugador.
+
+/// El rol de un usuario dentro de un grupo. Es por grupo: se puede ser
+/// administrador en uno y miembro en otro.
+enum Role {
+  ADMIN
+  MEMBER
+}
+
+/// Un grupo de amigos que juega junto. Todo (partidas, tablas) cuelga de un grupo.
+model Group {
+  id          String       @id @default(cuid())
+  name        String
+  createdAt   DateTime     @default(now())
+  /// Quien lo creó. Es un dato histórico: el rol lo da la membresía.
+  createdById String
+  createdBy   User         @relation(fields: [createdById], references: [id])
+  memberships Membership[]
+  players     Player[]
+
+  @@map("groups")
+}
+
+/// Que un usuario pertenece a un grupo, y con qué rol. Una sola por usuario y grupo.
+model Membership {
+  id       String   @id @default(cuid())
+  role     Role
+  joinedAt DateTime @default(now())
+  userId   String
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  groupId  String
+  group    Group    @relation(fields: [groupId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, groupId])
+  @@index([groupId])
+  @@map("memberships")
+}
+
+/// Quien aparece en las partidas de un grupo. Sin usuario vinculado es un invitado.
+/// No es lo mismo que User: Santi en dos grupos tiene dos jugadores, uno en cada uno.
+model Player {
+  id        String   @id @default(cuid())
+  name      String
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  groupId   String
+  group     Group    @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  /// Si se borrara el usuario, el jugador queda como invitado y conserva su historial.
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  /// El nombre visible no se repite dentro del grupo (para no confundir a dos "Juan").
+  @@unique([groupId, name])
+  /// Un usuario tiene un solo jugador por grupo.
+  @@unique([groupId, userId])
+  @@index([userId])
+  @@map("players")
 }
