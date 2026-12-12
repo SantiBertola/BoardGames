@@ -23,13 +23,18 @@ export function validatePlayerName(name: string): PlayerNameValidation {
 }
 
 /**
- * La forma de comparar dos nombres: sin espacios de más y sin distinguir
- * mayúsculas, así "Juan", "juan" y " JUAN " son el mismo jugador.
- * Los acentos sí cuentan: "Ines" e "Inés" son distintos.
- * (❓ Provisorio: falta que Santi lo confirme.)
+ * La forma de comparar dos nombres para detectar repetidos: sin espacios de más,
+ * sin distinguir mayúsculas y sin acentos. Así "Juan", " JUAN " e "Inés"/"Ines"
+ * cuentan como el mismo nombre: en el celular es mucho más común olvidarse la
+ * tilde que tener dos personas que solo se diferencian por ella (para eso está
+ * el apodo o la inicial: "Ines G."). Solo sirve para comparar: el nombre se
+ * guarda y se muestra tal cual lo escribieron.
  */
 export function nameKey(name: string): string {
-  return tidy(name).toLocaleLowerCase("es");
+  return tidy(name)
+    .normalize("NFD") // "é" → "e" + tilde suelta…
+    .replace(/\p{Diacritic}/gu, "") // …y se saca la tilde.
+    .toLocaleLowerCase("es");
 }
 
 /** Si ya hay un jugador con ese nombre entre los del grupo (activos o no). */

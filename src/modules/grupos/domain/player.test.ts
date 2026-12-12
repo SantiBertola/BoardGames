@@ -26,8 +26,13 @@ describe("nameKey", () => {
     expect(nameKey("  JUAN   Pérez ")).toBe(nameKey("juan pérez"));
   });
 
-  it("los acentos sí cuentan", () => {
-    expect(nameKey("Ines")).not.toBe(nameKey("Inés"));
+  it("no distingue acentos", () => {
+    expect(nameKey("Ines")).toBe(nameKey("Inés"));
+    expect(nameKey("JOSÉ MARÍA")).toBe(nameKey("jose maria"));
+  });
+
+  it("nombres distintos siguen siendo distintos", () => {
+    expect(nameKey("Juan")).not.toBe(nameKey("Juana"));
   });
 });
 
@@ -40,6 +45,10 @@ describe("isPlayerNameTaken (criterio de aceptación: nombre repetido)", () => {
 
   it("encuentra un nombre igual con otras mayúsculas o espacios", () => {
     expect(isPlayerNameTaken("  tOMI ", existing)).toBe(true);
+  });
+
+  it("encuentra un nombre igual escrito sin tilde", () => {
+    expect(isPlayerNameTaken("Ines", ["Inés"])).toBe(true);
   });
 
   it("deja pasar un nombre nuevo", () => {

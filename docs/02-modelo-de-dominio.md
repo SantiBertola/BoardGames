@@ -55,7 +55,7 @@ Esto **todavía no es la base de datos**: es cómo funciona el "mundo" de la app
   - Pertenece a **un solo grupo**. Si Santi está en dos grupos, tiene un jugador en cada uno, los dos vinculados al mismo usuario. Así las estadísticas de cada grupo quedan separadas.
   - Si no tiene usuario vinculado, es un **invitado**.
   - No se puede borrar un jugador que ya jugó partidas: se **desactiva**. Un jugador desactivado no aparece al armar partidas, pero su historial se mantiene.
-  - El nombre visible es único dentro del grupo, para no confundir a dos "Juan". Al comparar no cuentan las mayúsculas ni los espacios de más ("Juan" y " juan " son el mismo nombre), pero sí los acentos ("Ines" e "Inés" son distintos). (❓ Provisorio desde la HU-08: falta que Santi lo confirme.)
+  - El nombre visible es único dentro del grupo, para no confundir a dos "Juan". Al comparar no cuentan las mayúsculas, los espacios de más ni los acentos: "Juan", " JUAN " y "juan" son el mismo nombre, igual que "Inés" e "Ines" (en el celular es más común olvidarse la tilde que tener dos personas que solo se diferencian por ella; para eso está el apodo o la inicial, "Ines G."). La comparación solo sirve para detectar el repetido: el nombre se muestra tal cual lo escribió quien lo cargó. (Decidido por Santi el 2026-12-11, en la HU-08.)
 
 ### Invitación
 - **Atributos:** grupo, código del link, creada por, fecha de vencimiento.
