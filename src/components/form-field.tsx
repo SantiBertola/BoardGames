@@ -1,3 +1,4 @@
+import { useId } from "react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
@@ -9,12 +10,19 @@ type Props = React.ComponentProps<"input"> & {
   addon?: React.ReactNode;
 };
 
-/** Un campo del formulario: etiqueta, input y el error debajo (si hay). */
+/**
+ * Un campo del formulario: etiqueta, input y el error debajo (si hay).
+ *
+ * El id sale de `useId` y no del `name`: Next deja en el DOM, ocultas, las
+ * páginas que visitaste antes (Activity). Con un id fijo como "name", la
+ * etiqueta de una página oculta terminaba apuntando al campo de la visible.
+ */
 export function FormField({ name, label, error, addon, ...inputProps }: Props) {
-  const errorId = `${name}-error`;
+  const id = useId();
+  const errorId = `${id}-error`;
   const input = (
     <Input
-      id={name}
+      id={id}
       name={name}
       className="h-11 text-base"
       aria-invalid={error ? true : undefined}
@@ -24,7 +32,7 @@ export function FormField({ name, label, error, addon, ...inputProps }: Props) {
   );
   return (
     <div className="flex flex-col gap-1.5">
-      <Label htmlFor={name}>{label}</Label>
+      <Label htmlFor={id}>{label}</Label>
       {addon ? (
         <div className="flex items-center gap-2">
           {input}

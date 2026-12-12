@@ -2,7 +2,7 @@
 
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
-import { addGuestPlayer, createGroup, renameGroup } from "@/modules/grupos";
+import { addGuestPlayer, createGroup, renameGroup, renameGuestPlayer } from "@/modules/grupos";
 
 /**
  * Estado del formulario del nombre del grupo: el error y lo que escribió la persona.
@@ -64,5 +64,21 @@ export async function addGuestPlayerAction(
     refresh();
     return { values: { name: "" } };
   }
+  return { fieldErrors: result.fieldErrors, formError: result.formError, values: input };
+}
+
+/**
+ * "Guardar" el nombre nuevo de un invitado (HU-33) y volver al grupo. El grupo y
+ * el jugador llegan atados con `bind` desde la página.
+ */
+export async function renameGuestPlayerAction(
+  groupId: string,
+  playerId: string,
+  _previous: GroupNameState,
+  formData: FormData,
+): Promise<GroupNameState> {
+  const input = nameFrom(formData);
+  const result = await renameGuestPlayer(groupId, playerId, input);
+  if (result.ok) redirect(`/grupos/${groupId}`);
   return { fieldErrors: result.fieldErrors, formError: result.formError, values: input };
 }

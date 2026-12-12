@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isPlayerNameTaken, nameKey, validatePlayerName } from "./player";
+import { canRenamePlayer, isPlayerNameTaken, nameKey, validatePlayerName } from "./player";
 
 describe("validatePlayerName", () => {
   it("acepta un nombre y lo ordena", () => {
@@ -57,5 +57,15 @@ describe("isPlayerNameTaken (criterio de aceptación: nombre repetido)", () => {
 
   it("en un grupo sin jugadores, ningún nombre está tomado", () => {
     expect(isPlayerNameTaken("Santi", [])).toBe(false);
+  });
+});
+
+describe("canRenamePlayer (HU-33)", () => {
+  it("a un invitado se le puede cambiar el nombre", () => {
+    expect(canRenamePlayer({ isGuest: true })).toBe(true);
+  });
+
+  it("a un jugador con cuenta, no", () => {
+    expect(canRenamePlayer({ isGuest: false })).toBe(false);
   });
 });

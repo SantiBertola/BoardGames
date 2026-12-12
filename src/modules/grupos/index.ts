@@ -10,11 +10,14 @@ export {
   type GroupDetail,
   type GroupFormResult,
   type GroupSummary,
+  type GuestPlayerForEdit,
   addGuestPlayer,
   createGroup,
+  getGuestPlayerForEdit,
   getMyGroup,
   listMyGroups,
   renameGroup,
+  renameGuestPlayer,
 } from "./application/groups";
 export {
   type CreateGroupInput,
@@ -24,4 +27,4 @@ export {
   type Role,
   canEditGroup,
 } from "./domain/group";
-export { type AddGuestPlayerInput } from "./domain/player";
+export { type AddGuestPlayerInput, type RenamePlayerInput } from "./domain/player";

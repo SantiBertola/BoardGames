@@ -70,6 +70,15 @@
 - [ ] **Dado** que dejo el nombre vacío, **cuando** intento guardarlo, **entonces** veo un error.
 - [ ] **Dado** que soy miembro pero no administrador, **cuando** entro al grupo, **entonces** no veo la opción de cambiar el nombre.
 
+### HU-33 · Cambiarle el nombre a un jugador invitado · 1 pt
+> Agregada el 2026-12-11, al probar la HU-08. Santi decidió hacerla junto con la HU-08 (mismo PR), porque es chica. Sacar a un invitado del grupo no va acá: es "desactivar", en la HU-09.
+
+**Como** administrador de un grupo, **quiero** cambiarle el nombre a un jugador invitado **para** corregirlo si lo escribí mal.
+- [ ] **Dado** que soy administrador, **cuando** le cambio el nombre a un invitado, **entonces** se guarda y aparece así en la lista de jugadores.
+- [ ] **Dado** que el nombre nuevo ya lo tiene otro jugador del grupo (sin importar mayúsculas, espacios ni acentos), **cuando** intento guardarlo, **entonces** veo un error.
+- [ ] **Dado** que el jugador tiene cuenta, **cuando** veo la lista, **entonces** no aparece la opción de cambiarle el nombre (su nombre sale de su usuario).
+- [ ] **Dado** que soy miembro pero no administrador, **cuando** entro al grupo, **entonces** no veo la opción.
+
 ### HU-05 · Invitar amigos con un link · 3 pts
 **Como** administrador de un grupo, **quiero** generar un link de invitación **para** pasárselo a mis amigos por WhatsApp.
 - [ ] **Dado** que soy administrador, **cuando** genero una invitación, **entonces** obtengo un link que puedo copiar o compartir.

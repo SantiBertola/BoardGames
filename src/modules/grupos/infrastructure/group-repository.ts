@@ -93,10 +93,43 @@ export async function updateGroupName(groupId: string, name: string): Promise<vo
   await getDb().group.update({ where: { id: groupId }, data: { name } });
 }
 
-/** Los nombres de todos los jugadores del grupo, también los desactivados. */
-export async function findPlayerNames(groupId: string): Promise<string[]> {
-  const players = await getDb().player.findMany({ where: { groupId }, select: { name: true } });
+/**
+ * Los nombres de todos los jugadores del grupo, también los desactivados.
+ * `exceptPlayerId` deja afuera a uno: al renombrarlo, su propio nombre no cuenta.
+ */
+export async function findPlayerNames(groupId: string, exceptPlayerId?: string): Promise<string[]> {
+  const players = await getDb().player.findMany({
+    where: { groupId, ...(exceptPlayerId && { id: { not: exceptPlayerId } }) },
+    select: { name: true },
+  });
   return players.map((player) => player.name);
+}
+
+export type PlayerRecord = { id: string; name: string; isGuest: boolean };
+
+/** Un jugador de un grupo, o null si no existe o es de otro grupo. */
+export async function findPlayer(groupId: string, playerId: string): Promise<PlayerRecord | null> {
+  const player = await getDb().player.findFirst({
+    where: { id: playerId, groupId },
+    select: { id: true, name: true, userId: true },
+  });
+  return player && { id: player.id, name: player.name, isGuest: player.userId === null };
+}
+
+/** Si la base rechazó un dato por repetido (índice único). */
+function isUniqueViolation(error: unknown): boolean {
+  return error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002";
+}
+
+/** Cambia el nombre de un jugador. Devuelve "taken" si la base lo rechaza por repetido. */
+export async function updatePlayerName(playerId: string, name: string): Promise<"ok" | "taken"> {
+  try {
+    await getDb().player.update({ where: { id: playerId }, data: { name } });
+    return "ok";
+  } catch (error) {
+    if (isUniqueViolation(error)) return "taken";
+    throw error;
+  }
 }
 
 /**
@@ -109,9 +142,7 @@ export async function insertGuestPlayer(groupId: string, name: string): Promise<
     await getDb().player.create({ data: { groupId, name } });
     return "ok";
   } catch (error) {
-    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
-      return "taken";
-    }
+    if (isUniqueViolation(error)) return "taken";
     throw error;
   }
 }

@@ -6,6 +6,15 @@
 import { MAX_PLAYER_NAME_LENGTH, tidy } from "./group";
 
 export type AddGuestPlayerInput = { name: string };
+export type RenamePlayerInput = { name: string };
+
+/**
+ * Si se le puede cambiar el nombre a un jugador desde el grupo (HU-33): solo a
+ * los invitados. El de un jugador con cuenta sale de su usuario.
+ */
+export function canRenamePlayer(player: { isGuest: boolean }): boolean {
+  return player.isGuest;
+}
 
 export type PlayerNameValidation = { ok: true; value: string } | { ok: false; error: string };
 

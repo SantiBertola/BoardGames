@@ -8,16 +8,23 @@ import type { GroupNameState } from "./actions";
 type Props = {
   action: (previous: GroupNameState, formData: FormData) => Promise<GroupNameState>;
   maxLength: number;
+  label?: string;
+  placeholder?: string;
   defaultName?: string;
   hint?: string;
   submitLabel: string;
   pendingLabel: string;
 };
 
-/** El formulario del nombre del grupo: sirve para crearlo (HU-04) y para renombrarlo (HU-32). */
+/**
+ * Un formulario con un solo campo de nombre: sirve para crear el grupo (HU-04),
+ * renombrarlo (HU-32) y renombrar a un jugador invitado (HU-33).
+ */
 export function GroupNameForm({
   action,
   maxLength,
+  label = "Nombre del grupo",
+  placeholder = "Los de los jueves",
   defaultName,
   hint,
   submitLabel,
@@ -30,8 +37,8 @@ export function GroupNameForm({
     <form action={formAction} noValidate className="flex flex-1 flex-col gap-4">
       <FormField
         name="name"
-        label="Nombre del grupo"
-        placeholder="Los de los jueves"
+        label={label}
+        placeholder={placeholder}
         autoComplete="off"
         maxLength={maxLength}
         defaultValue={state?.values.name ?? defaultName}
