@@ -86,9 +86,9 @@ Orden sugerido, de a una historia por vez (máximo 1 o 2 en progreso):
 ### ¿Qué se puede mejorar?
 - (❓ Santi) …
 - Varias sesiones de Claude trabajaron en la misma carpeta a la vez y se pisaron los servidores (puertos 3000/3100). Conviene que cada sesión use su propio puerto y no dependa del servidor de otra.
-- Un test E2E de Google falla de vez en cuando (`getByText('o con tu email')` encuentra 2 elementos). El CI lo salva con el reintento, pero hay que arreglarlo.
+- Un test E2E de Google falla de vez en cuando (`getByText('o con tu email')` encuentra 2 elementos): el bloque de Google está dentro de un `<Suspense>` y, en el instante en que llega la versión final, están las dos en la página (la nueva todavía oculta). El CI lo salva con el reintento, pero hay que arreglarlo.
 
 ### Acciones para el próximo sprint
 - [ ] (❓ Santi) …
-- [ ] Arreglar el test intermitente de `e2e/google.spec.ts` (buscar con `getByRole`, que ignora las páginas ocultas).
+- [ ] Arreglar el test intermitente de `e2e/google.spec.ts`: esperar el botón con `getByRole`, que ignora lo oculto, en vez de `getByText`.
 - [ ] Seguir con "Qué aprendemos acá" en cada PR.
