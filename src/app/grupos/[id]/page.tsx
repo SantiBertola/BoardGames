@@ -2,16 +2,19 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
-import { canEditGroup, getMyGroup } from "@/modules/grupos";
+import { MAX_PLAYER_NAME_LENGTH, canEditGroup, getMyGroup } from "@/modules/grupos";
 import { getCurrentUser } from "@/modules/identidad";
 import { buttonVariants } from "@/components/ui/button";
+import { addGuestPlayerAction } from "../actions";
 import { TopBar } from "../top-bar";
+import { AddPlayerForm } from "./add-player-form";
 
 export const metadata: Metadata = { title: "Grupo" };
 
 /**
  * Página del grupo, mínima por ahora (HU-04): el nombre, tu rol y los jugadores.
- * La HU-08 le suma "agregar jugador invitado".
+ * Los administradores pueden agregar jugadores invitados (HU-08) y cambiarles
+ * el nombre (HU-33).
  *
  * La página no es async: el `id` de la dirección y la sesión se leen adentro del
  * Suspense, así la parte fija se muestra al instante (Cache Components).
@@ -61,9 +64,27 @@ async function Group({ params }: Pick<PageProps<"/grupos/[id]">, "params">) {
                 <span className="flex-1">{player.name}</span>
                 {player.isMe && <span className="text-sm text-muted-foreground">Vos</span>}
                 {player.isGuest && <span className="text-sm text-muted-foreground">Invitado</span>}
+                {player.isGuest && canEditGroup(group.role) && (
+                  <Link
+                    href={`/grupos/${group.id}/jugadores/${player.id}/editar`}
+                    aria-label={`Editar a ${player.name}`}
+                    className={buttonVariants({
+                      variant: "ghost",
+                      className: "-mr-2 h-12 px-3 text-base",
+                    })}
+                  >
+                    Editar
+                  </Link>
+                )}
               </li>
             ))}
           </ul>
+          {canEditGroup(group.role) && (
+            <AddPlayerForm
+              action={addGuestPlayerAction.bind(null, group.id)}
+              maxLength={MAX_PLAYER_NAME_LENGTH}
+            />
+          )}
         </section>
       </main>
     </div>

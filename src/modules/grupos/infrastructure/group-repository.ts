@@ -1,4 +1,5 @@
 import "server-only";
+import { Prisma } from "@/generated/prisma/client";
 import { getDb } from "@/shared/db";
 import type { NewGroup, Role } from "../domain/group";
 
@@ -90,4 +91,58 @@ export async function findRole(groupId: string, userId: string): Promise<Role | 
 
 export async function updateGroupName(groupId: string, name: string): Promise<void> {
   await getDb().group.update({ where: { id: groupId }, data: { name } });
+}
+
+/**
+ * Los nombres de todos los jugadores del grupo, también los desactivados.
+ * `exceptPlayerId` deja afuera a uno: al renombrarlo, su propio nombre no cuenta.
+ */
+export async function findPlayerNames(groupId: string, exceptPlayerId?: string): Promise<string[]> {
+  const players = await getDb().player.findMany({
+    where: { groupId, ...(exceptPlayerId && { id: { not: exceptPlayerId } }) },
+    select: { name: true },
+  });
+  return players.map((player) => player.name);
+}
+
+export type PlayerRecord = { id: string; name: string; isGuest: boolean };
+
+/** Un jugador de un grupo, o null si no existe o es de otro grupo. */
+export async function findPlayer(groupId: string, playerId: string): Promise<PlayerRecord | null> {
+  const player = await getDb().player.findFirst({
+    where: { id: playerId, groupId },
+    select: { id: true, name: true, userId: true },
+  });
+  return player && { id: player.id, name: player.name, isGuest: player.userId === null };
+}
+
+/** Si la base rechazó un dato por repetido (índice único). */
+function isUniqueViolation(error: unknown): boolean {
+  return error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002";
+}
+
+/** Cambia el nombre de un jugador. Devuelve "taken" si la base lo rechaza por repetido. */
+export async function updatePlayerName(playerId: string, name: string): Promise<"ok" | "taken"> {
+  try {
+    await getDb().player.update({ where: { id: playerId }, data: { name } });
+    return "ok";
+  } catch (error) {
+    if (isUniqueViolation(error)) return "taken";
+    throw error;
+  }
+}
+
+/**
+ * Guarda un jugador invitado (sin usuario vinculado). Devuelve "taken" si la base
+ * rechaza el nombre por repetido: pasa si dos personas lo agregan a la vez, entre
+ * nuestro chequeo y el insert (error P2002 de Prisma, por `@@unique([groupId, name])`).
+ */
+export async function insertGuestPlayer(groupId: string, name: string): Promise<"ok" | "taken"> {
+  try {
+    await getDb().player.create({ data: { groupId, name } });
+    return "ok";
+  } catch (error) {
+    if (isUniqueViolation(error)) return "taken";
+    throw error;
+  }
 }

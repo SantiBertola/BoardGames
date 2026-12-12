@@ -2,7 +2,10 @@ import { expect, test } from "@playwright/test";
 import { registerTestUser } from "./test-users";
 
 /**
- * HU-04 · Crear un grupo.
+ * Los campos se buscan con getByRole y no con getByLabel: Next deja en el DOM,
+ * ocultas, las pantallas que visitaste antes (Activity), y getByRole las ignora.
+ *
+ * HU-04 · Crear un grupo (y HU-32, cambiarle el nombre; HU-08, agregar invitados; HU-33, renombrarlos).
  * Los usuarios de prueba (y sus grupos) se borran al terminar en global-teardown.ts.
  */
 
@@ -18,12 +21,12 @@ test("sin grupos, la app me invita a crear uno; lo creo y quedo como administrad
   await expect(page).toHaveURL("/grupos/nuevo");
 
   // Con el nombre vacío (o solo espacios), veo un error y no se crea nada.
-  await page.getByLabel("Nombre del grupo").fill("   ");
+  await page.getByRole("textbox", { name: "Nombre del grupo" }).fill("   ");
   await page.getByRole("button", { name: "Crear grupo" }).click();
   await expect(page.getByText("Poné un nombre para el grupo.")).toBeVisible();
   await expect(page).toHaveURL("/grupos/nuevo");
 
-  await page.getByLabel("Nombre del grupo").fill("Los de los jueves");
+  await page.getByRole("textbox", { name: "Nombre del grupo" }).fill("Los de los jueves");
   await page.getByRole("button", { name: "Crear grupo" }).click();
 
   // Llego a la página del grupo: soy administrador y tengo mi jugador.
@@ -44,28 +47,105 @@ test("sin grupos, la app me invita a crear uno; lo creo y quedo como administrad
 test("como administrador, le cambio el nombre al grupo (HU-32)", async ({ page }, testInfo) => {
   await registerTestUser(page, testInfo, "Hugo Prueba");
   await page.goto("/grupos/nuevo");
-  await page.getByLabel("Nombre del grupo").fill("Los de los juevs");
+  await page.getByRole("textbox", { name: "Nombre del grupo" }).fill("Los de los juevs");
   await page.getByRole("button", { name: "Crear grupo" }).click();
   await expect(page.getByRole("heading", { name: "Los de los juevs" })).toBeVisible();
 
   await page.getByRole("link", { name: "Cambiar nombre" }).click();
-  await expect(page.getByLabel("Nombre del grupo")).toHaveValue("Los de los juevs");
+  await expect(page.getByRole("textbox", { name: "Nombre del grupo" })).toHaveValue(
+    "Los de los juevs",
+  );
 
   // Vacío no se puede.
-  await page.getByLabel("Nombre del grupo").fill("");
+  await page.getByRole("textbox", { name: "Nombre del grupo" }).fill("");
   await page.getByRole("button", { name: "Guardar" }).click();
   await expect(page.getByText("Poné un nombre para el grupo.")).toBeVisible();
 
-  await page.getByLabel("Nombre del grupo").fill("Los de los jueves");
+  await page.getByRole("textbox", { name: "Nombre del grupo" }).fill("Los de los jueves");
   await page.getByRole("button", { name: "Guardar" }).click();
   await expect(page.getByRole("heading", { name: "Los de los jueves" })).toBeVisible();
   await expect(page).toHaveURL(/\/grupos\/[^/]+$/);
 });
 
+test("como administrador, agrego jugadores invitados y no puedo repetir un nombre (HU-08)", async ({
+  page,
+}, testInfo) => {
+  await registerTestUser(page, testInfo, "Iara Prueba");
+  await page.goto("/grupos/nuevo");
+  await page.getByRole("textbox", { name: "Nombre del grupo" }).fill("Los de los jueves");
+  await page.getByRole("button", { name: "Crear grupo" }).click();
+  await expect(page.getByRole("heading", { name: "Los de los jueves" })).toBeVisible();
+
+  const field = page.getByRole("textbox", { name: "Agregar jugador sin cuenta" });
+  const add = page.getByRole("button", { name: "Agregar" });
+
+  // Vacío no se puede.
+  await add.click();
+  await expect(page.getByText("Poné un nombre para el jugador.")).toBeVisible();
+
+  // Lo agrego: aparece en la lista como invitado y el campo queda vacío.
+  await field.fill("  Tomi ");
+  await add.click();
+  const tomi = page.getByRole("listitem").filter({ hasText: "Tomi" });
+  await expect(tomi.getByText("Invitado")).toBeVisible();
+  await expect(field).toHaveValue("");
+  await expect(page.getByText("Poné un nombre para el jugador.")).toHaveCount(0);
+
+  // El mismo nombre, aunque cambien las mayúsculas, no se puede repetir.
+  await field.fill("tomi");
+  await add.click();
+  await expect(page.getByText("Ya hay un jugador que se llama así.")).toBeVisible();
+  await expect(field).toHaveValue("tomi");
+  await expect(page.getByRole("listitem").filter({ hasText: /tomi/i })).toHaveCount(1);
+
+  // Tampoco el de un jugador con cuenta (el mío).
+  await field.fill("Iara Prueba");
+  await add.click();
+  await expect(page.getByText("Ya hay un jugador que se llama así.")).toBeVisible();
+
+  // Después de recargar, el invitado sigue ahí.
+  await page.reload();
+  await expect(page.getByRole("listitem").filter({ hasText: "Tomi" })).toBeVisible();
+});
+
+test("como administrador, le cambio el nombre a un invitado (HU-33)", async ({
+  page,
+}, testInfo) => {
+  await registerTestUser(page, testInfo, "Joaco Prueba");
+  await page.goto("/grupos/nuevo");
+  await page.getByRole("textbox", { name: "Nombre del grupo" }).fill("Los de los jueves");
+  await page.getByRole("button", { name: "Crear grupo" }).click();
+  await expect(page.getByRole("heading", { name: "Los de los jueves" })).toBeVisible();
+
+  for (const name of ["Tomii", "Juli"]) {
+    await page.getByRole("textbox", { name: "Agregar jugador sin cuenta" }).fill(name);
+    await page.getByRole("button", { name: "Agregar" }).click();
+    await expect(page.getByRole("listitem").filter({ hasText: name })).toBeVisible();
+  }
+
+  // A mi jugador (que tiene cuenta) no se le puede cambiar el nombre desde acá.
+  await expect(page.getByRole("link", { name: "Editar a Joaco Prueba" })).toHaveCount(0);
+
+  await page.getByRole("link", { name: "Editar a Tomii" }).click();
+  const field = page.getByRole("textbox", { name: "Nombre del jugador" });
+  await expect(field).toHaveValue("Tomii");
+
+  // No puede quedar con el nombre de otro jugador.
+  await field.fill("JULI");
+  await page.getByRole("button", { name: "Guardar" }).click();
+  await expect(page.getByText("Ya hay un jugador que se llama así.")).toBeVisible();
+
+  await field.fill("Tomi");
+  await page.getByRole("button", { name: "Guardar" }).click();
+  await expect(page).toHaveURL(/\/grupos\/[^/]+$/);
+  await expect(page.getByRole("link", { name: "Editar a Tomi" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Editar a Tomii" })).toHaveCount(0);
+});
+
 test("no puedo ver un grupo del que no soy miembro", async ({ page, browser }, testInfo) => {
   await registerTestUser(page, testInfo, "Fede Prueba");
   await page.goto("/grupos/nuevo");
-  await page.getByLabel("Nombre del grupo").fill("Grupo privado");
+  await page.getByRole("textbox", { name: "Nombre del grupo" }).fill("Grupo privado");
   await page.getByRole("button", { name: "Crear grupo" }).click();
   await expect(page.getByRole("heading", { name: "Grupo privado" })).toBeVisible();
   const groupUrl = page.url();
