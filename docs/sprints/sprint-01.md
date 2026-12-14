@@ -91,6 +91,6 @@ Orden sugerido, de a una historia por vez (máximo 1 o 2 en progreso):
 ### Acciones para el próximo sprint
 - [ ] Santi ve más código desde las historias de partidas: escribe una parte chica (por ejemplo, el cálculo de puntos con empates y sus tests) y Claude la revisa. Hasta entonces, Claude sigue programando y explicando ("Qué aprendemos acá").
 - [ ] En cada planning, Claude dice cuántos puntos le da a cada historia, con una justificación breve, y Santi decide.
-- [ ] Arreglar el test intermitente de `e2e/google.spec.ts`: esperar el botón con `getByRole`, que ignora lo oculto, en vez de `getByText`.
+- [x] Arreglar el test intermitente de `e2e/google.spec.ts`: esperar el botón con `getByRole`, que ignora lo oculto, en vez de `getByText`. Hecho en el PR #59 (2026-12-13).
 - [ ] Seguir con "Qué aprendemos acá" en cada PR.
 - [ ] Cada sesión de Claude trabaja en su propia carpeta (worktree) y con su propio puerto.
