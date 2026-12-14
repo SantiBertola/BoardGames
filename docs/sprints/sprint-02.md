@@ -50,12 +50,66 @@ Orden sugerido, de a una cosa por vez:
 
 ## Acciones de la retro del Sprint 1
 - [x] Arreglar el test intermitente de `e2e/google.spec.ts` (PR #59).
-- [ ] Seguir con "Qué aprendemos acá" en cada PR.
-- [ ] En cada planning, Claude dice cuántos puntos le da a cada historia, con una justificación breve, y Santi decide. (Hecho en esta planning: ver "Por qué estos puntajes".)
-- [ ] Cada sesión de Claude trabaja en su propia carpeta (worktree) y con su propio puerto.
+- [x] Seguir con "Qué aprendemos acá" en cada PR (hecho en todos los PRs del sprint).
+- [x] En cada planning, Claude dice cuántos puntos le da a cada historia, con una justificación breve, y Santi decide. (Hecho en esta planning: ver "Por qué estos puntajes".)
+- [x] Cada sesión de Claude trabaja en su propia carpeta (worktree) y con su propio puerto.
 - [ ] Santi ve más código desde las historias de partidas (Sprint 3): escribe una parte chica y Claude la revisa.
 
 ## Riesgos
 - **El diseño lleva más de lo pensado:** si se estira, la HU-10 pasa al Sprint 3 y el sprint cierra con el diseño y la HU-30.
 - **La API de BGG:** es la primera vez que la usamos. Puede tardar, responder "intentá más tarde" o limitar los pedidos. Hay que leer su documentación antes de programar y probar con respuestas guardadas.
 - **Poco tiempo a fin de semana:** el final del viernes 18.
+
+## Review
+> Cerrado el 2026-12-14, a pedido de Santi. Lo que se hizo en el sprint quedó en producción (https://casi-gano.vercel.app) y Santi lo probó en el iPhone.
+
+**Objetivo cumplido:** la navegación está definida y ya se pueden cargar los juegos. Además, se hizo todo lo de "si sobra tiempo".
+
+| Historia | Puntos | PR |
+|---|---|---|
+| HU-30 · Cambiar entre mis grupos | 2 | #63 y #64 |
+| HU-10 · Buscar un juego y agregarlo desde BGG | 5 | #67 |
+| HU-11 · Ver la ficha de un juego (si sobraba tiempo, sumada el 2026-12-14) | 2 | #68 |
+| HU-12 · Asignar la categoría de un juego (si sobraba tiempo) | 3 | #68 |
+| **Total** | **12** (7 comprometidos) | |
+
+- **Tarea de diseño:** bocetos aprobados el 2026-12-14 (PR #62). Para las fotos y el filtro de Juegos hubo una segunda tanda de bocetos (`docs/bocetos/sprint-02-juegos.html`).
+- **Extras que no eran historias, pedidos por Santi al probar:**
+  - Editar los nombres en una ventanita, no en la fila (PR #66).
+  - La foto de la ficha sin fondo gris (PR #70) y el link "Juegos" a la vista (PR #71).
+  - La descripción de BGG en la ficha, con "Leer más" (PR #72). BGG la da solo en inglés: las de los 6 juegos que había las tradujo Claude a mano, y las nuevas llegan en inglés.
+  - En el iPhone la página se corría (sin la barra de arriba, con la de abajo flotando). Se arregló con `min-h-dvh` (PR #72) y Santi lo confirmó en su iPhone. En Android no se probó con un teléfono real.
+- **Decisiones de producto que salieron en el camino:**
+  - `/` con la sesión iniciada lleva directo al último grupo usado. Dentro del grupo hay una barra arriba y otra abajo.
+  - Puede haber varias partidas en curso, pero un jugador no puede estar en dos a la vez (HU-13).
+  - El catálogo es compartido, arranca vacío y cualquier miembro agrega juegos.
+  - La categoría sale de BGG y no se cambia: cada partida elige su modo al armarla, con la categoría del juego marcada (HU-13).
+  - La grilla de Juegos en mosaico queda **a prueba hasta que opine el grupo**.
+  - Nueva **HU-34 · Los juegos de mi grupo** (3 pts, #73): cada grupo ve su lista y cualquier miembro puede sacar juegos. Va primera en el Sprint 3.
+- **Sobre la velocidad:** otra vez se hizo todo en los primeros dos días (12 puntos, contra 11 del Sprint 1), con Claude programando y Santi probando. Los extras que salieron al probar en el celular llevaron casi tanto tiempo como las historias, y no suman puntos.
+  - Propuesta de Claude para el Sprint 3: **8 puntos otra vez**. Las historias de partidas son las más grandes del backlog, Santi va a escribir una parte del código, y la semana del 21 tiene fiestas. (❓ Santi: ¿8 puntos como referencia, o preferís otro número?)
+
+## Retro
+> Borrador de Claude. Lo de Santi va primero y está marcado con (❓ …) hasta que lo complete.
+
+### ¿Qué salió bien?
+- Santi: (❓ ¿qué te gustó de este sprint?)
+- Hacer bocetos antes del código evitó rehacer pantallas. Cuando las fotos y el filtro de Juegos no convencían, Santi pidió ver un boceto antes de cambiar el código, y salió en una sola vuelta.
+- Probar en el celular encontró problemas que los tests no veían: la página corrida en el iPhone, el link "Juegos" tapado por la barra y las fotos recortadas en la ficha.
+- La API de BGG anduvo bien desde el principio: el BGG de mentira de los E2E permitió probar las búsquedas, los juegos cooperativos y el caso en que BGG no responde, sin depender de BGG.
+
+### ¿Qué se puede mejorar?
+- Santi: (❓ ¿qué cambiarías?)
+- **Claude cambió algo que no se había pedido:** puso un fondo gris detrás de la foto de la ficha cuando el pedido era el mosaico del catálogo. Hubo que deshacerlo (PR #70).
+- **La pantalla de Juegos llevó muchas vueltas** (tapas con fondo difuminado, filtro en mosaicos, después en píldora), y todavía queda a prueba.
+- **La base de datos de desarrollo es la de producción:** la migración, la carga de descripciones y las traducciones se hicieron directo sobre los datos reales. Esta vez salió bien, pero un error ahí afecta a la app publicada.
+- **Hubo cortes de red** (Neon y GitHub): uno se vio como un error de la página y confundió.
+- **No hay forma de probar en un iPhone desde la compu:** el problema de la página corrida solo se vio en el teléfono de Santi.
+
+### Acciones para el próximo sprint
+- [ ] Cada PR dice qué cambia a la vista, y Claude no toca lo que no se pidió. Si cree que algo más quedaría mejor, lo propone antes.
+- [ ] Antes de un cambio visual que no sea chico, Claude muestra un boceto (lo que ya se hizo con las fotos y el filtro).
+- [ ] (❓ Santi: ¿armamos una base de datos aparte para desarrollo, con una rama de Neon, así las migraciones y las pruebas no tocan producción? Claude lo recomienda antes de las partidas, porque esos datos van a importar.)
+- [ ] Santi ve más código en el Sprint 3: escribe una parte chica de las partidas (por ejemplo, el cálculo de puntos con empates) y Claude la revisa.
+- [ ] Pedirle a alguien del grupo que pruebe en Android.
+- [ ] Preguntarle al grupo qué opina del mosaico de Juegos.
