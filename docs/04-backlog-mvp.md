@@ -146,7 +146,7 @@
 - [ ] **Dado** que saqué un juego por error, **cuando** lo vuelvo a buscar, **entonces** lo sumo de nuevo.
 - [ ] **Dado** que hoy el catálogo no guarda qué grupo agregó cada juego, **cuando** se pasa a listas por grupo, **entonces** los juegos que ya están quedan en el grupo de Santi.
   - Decisión (2026-12-14): el catálogo sigue siendo compartido por debajo (cada juego se baja de BGG una sola vez), pero cada grupo ve su lista. No hay una pantalla con todos los juegos de la app: el catálogo compartido aparece solo al buscar. Nunca se borra un juego del catálogo, porque lo usan otros grupos y las partidas. Va primera en el Sprint 3, antes de la HU-13: "Nueva partida" elige el juego de esta lista.
-  - (❓ ¿Quién puede sacar un juego del grupo: cualquier miembro, como al agregar, o solo los administradores?)
+  - Decisión (2026-12-14): cualquier miembro puede sacar un juego del grupo, como pasa al agregar. Sacarlo no rompe nada y se vuelve a sumar en un toque.
 
 ---
 
