@@ -5,18 +5,25 @@ import { redirect } from "next/navigation";
 import { addGuestPlayer, createGroup, renameGroup, renameGuestPlayer } from "@/modules/grupos";
 
 /**
- * Estado del formulario del nombre del grupo: el error y lo que escribió la persona.
- * Si sale bien no hay estado, porque la acción redirige.
+ * Estado de un formulario con un solo campo de nombre: el error (si hubo) y lo
+ * que escribió la persona. `saved` avisa que se guardó, para que la edición en
+ * el lugar (2d) vuelva a mostrar la fila.
  */
-export type GroupNameState = {
+export type NameFormState = {
   fieldErrors?: { name?: string };
   formError?: string;
   values: { name: string };
+  saved?: true;
 } | null;
+
+/** Los formularios de crear y renombrar el grupo usan el mismo estado. */
+export type GroupNameState = NameFormState;
+/** "Agregar jugador" también. */
+export type AddPlayerState = NameFormState;
 
 const nameFrom = (formData: FormData) => ({ name: String(formData.get("name") ?? "") });
 
-/** "Crear grupo" (HU-04): crea el grupo y lleva a su página. */
+/** "Crear grupo" (HU-04): crea el grupo y lleva a su inicio. */
 export async function createGroupAction(
   _previous: GroupNameState,
   formData: FormData,
@@ -28,26 +35,24 @@ export async function createGroupAction(
 }
 
 /**
- * "Guardar" el nombre nuevo (HU-32) y volver al grupo. El id del grupo llega
- * atado con `bind` desde la página, no desde un campo del formulario.
+ * "Guardar" el nombre nuevo del grupo (HU-32), editándolo ahí mismo en la lista
+ * (2d). Se queda en la misma página: `refresh()` vuelve a pedirle al servidor la
+ * página y la barra de arriba, así el nombre nuevo aparece en los dos lados.
+ * El id del grupo llega atado con `bind` desde la página, no desde un campo.
  */
 export async function renameGroupAction(
   groupId: string,
-  _previous: GroupNameState,
+  _previous: NameFormState,
   formData: FormData,
-): Promise<GroupNameState> {
+): Promise<NameFormState> {
   const input = nameFrom(formData);
   const result = await renameGroup(groupId, input);
-  if (result.ok) redirect(`/grupos/${groupId}`);
+  if (result.ok) {
+    refresh();
+    return { values: input, saved: true };
+  }
   return { fieldErrors: result.fieldErrors, formError: result.formError, values: input };
 }
-
-/** Estado del formulario "Agregar jugador": el error y lo que quedó escrito en el campo. */
-export type AddPlayerState = {
-  fieldErrors?: { name?: string };
-  formError?: string;
-  values: { name: string };
-} | null;
 
 /**
  * "+" Agregar jugador invitado (HU-08). Se queda en la misma página: `refresh()`
@@ -62,23 +67,26 @@ export async function addGuestPlayerAction(
   const result = await addGuestPlayer(groupId, input);
   if (result.ok) {
     refresh();
-    return { values: { name: "" } };
+    return { values: { name: "" }, saved: true };
   }
   return { fieldErrors: result.fieldErrors, formError: result.formError, values: input };
 }
 
 /**
- * "Guardar" el nombre nuevo de un invitado (HU-33) y volver al grupo. El grupo y
- * el jugador llegan atados con `bind` desde la página.
+ * "Guardar" el nombre nuevo de un invitado (HU-33), ahí mismo en la lista (2d).
+ * El grupo y el jugador llegan atados con `bind` desde la página.
  */
 export async function renameGuestPlayerAction(
   groupId: string,
   playerId: string,
-  _previous: GroupNameState,
+  _previous: NameFormState,
   formData: FormData,
-): Promise<GroupNameState> {
+): Promise<NameFormState> {
   const input = nameFrom(formData);
   const result = await renameGuestPlayer(groupId, playerId, input);
-  if (result.ok) redirect(`/grupos/${groupId}`);
+  if (result.ok) {
+    refresh();
+    return { values: input, saved: true };
+  }
   return { fieldErrors: result.fieldErrors, formError: result.formError, values: input };
 }

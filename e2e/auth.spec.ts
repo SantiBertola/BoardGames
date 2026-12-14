@@ -35,12 +35,15 @@ test("me registro, quedo con la sesión iniciada, salgo y vuelvo a entrar", asyn
 
   await register(page, user);
   await expect(page).toHaveURL("/");
-  await expect(page.getByText("Hola, Ana Prueba")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Armá tu grupo de juego" })).toBeVisible();
 
   // La sesión sobrevive a recargar la página.
   await page.reload();
-  await expect(page.getByText("Hola, Ana Prueba")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Armá tu grupo de juego" })).toBeVisible();
 
+  // "Cerrar sesión" está en mi cuenta, que se abre tocando mi inicial.
+  await page.getByRole("link", { name: "Tu cuenta" }).click();
+  await expect(page.getByText("Ana Prueba")).toBeVisible();
   await page.getByRole("button", { name: "Cerrar sesión" }).click();
   await expect(page).toHaveURL("/ingresar");
   await page.goto("/");
@@ -48,7 +51,7 @@ test("me registro, quedo con la sesión iniciada, salgo y vuelvo a entrar", asyn
 
   await signIn(page, user);
   await expect(page).toHaveURL("/");
-  await expect(page.getByText("Hola, Ana Prueba")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Armá tu grupo de juego" })).toBeVisible();
 });
 
 test("no puedo registrarme con un email que ya tiene cuenta", async ({

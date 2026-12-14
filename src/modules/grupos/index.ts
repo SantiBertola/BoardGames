@@ -10,10 +10,8 @@ export {
   type GroupDetail,
   type GroupFormResult,
   type GroupSummary,
-  type GuestPlayerForEdit,
   addGuestPlayer,
   createGroup,
-  getGuestPlayerForEdit,
   getMyGroup,
   listMyGroups,
   renameGroup,
@@ -28,3 +26,4 @@ export {
   canEditGroup,
 } from "./domain/group";
 export { type AddGuestPlayerInput, type RenamePlayerInput } from "./domain/player";
+export { LAST_GROUP_COOKIE, lastGroupCookie, pickGroupToOpen } from "./domain/last-group";

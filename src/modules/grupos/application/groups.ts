@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { getCurrentUser } from "@/modules/identidad";
 import {
   type CreateGroupInput,
@@ -120,26 +121,6 @@ export async function addGuestPlayer(
   }
 }
 
-/** Un jugador invitado, para la pantalla de cambiarle el nombre (HU-33). */
-export type GuestPlayerForEdit = { id: string; name: string; groupId: string };
-
-/**
- * El invitado que un administrador quiere renombrar. Devuelve null si no hay
- * sesión, si no es administrador, si el jugador no es de ese grupo o si tiene cuenta.
- */
-export async function getGuestPlayerForEdit(
-  groupId: string,
-  playerId: string,
-): Promise<GuestPlayerForEdit | null> {
-  const user = await getCurrentUser();
-  if (!user) return null;
-  const role = await findRole(groupId, user.id);
-  if (!role || !canEditGroup(role)) return null;
-  const player = await findPlayer(groupId, playerId);
-  if (!player || !canRenamePlayer(player)) return null;
-  return { id: player.id, name: player.name, groupId };
-}
-
 /** Cambia el nombre de un jugador invitado (HU-33). Solo los administradores. */
 export async function renameGuestPlayer(
   groupId: string,
@@ -176,19 +157,25 @@ export async function renameGuestPlayer(
   }
 }
 
-/** Los grupos del usuario con la sesión iniciada (vacío si no hay sesión). */
-export async function listMyGroups(): Promise<GroupSummary[]> {
+/**
+ * Los grupos del usuario con la sesión iniciada (vacío si no hay sesión).
+ *
+ * `cache` (de React) hace que, dentro de un mismo pedido, la consulta se haga una
+ * sola vez aunque la pidan la barra de arriba y la página a la vez.
+ */
+export const listMyGroups = cache(async (): Promise<GroupSummary[]> => {
   const user = await getCurrentUser();
   if (!user) return [];
   return findGroupsOfUser(user.id);
-}
+});
 
 /**
  * Un grupo del usuario con la sesión iniciada. Devuelve null si no existe o si
- * no es miembro: desde afuera no se puede saber si un grupo existe.
+ * no es miembro: desde afuera no se puede saber si un grupo existe. Con `cache`,
+ * igual que `listMyGroups`: la piden el marco del grupo y cada página.
  */
-export async function getMyGroup(groupId: string): Promise<GroupDetail | null> {
+export const getMyGroup = cache(async (groupId: string): Promise<GroupDetail | null> => {
   const user = await getCurrentUser();
   if (!user) return null;
   return findGroupForMember(groupId, user.id);
-}
+});

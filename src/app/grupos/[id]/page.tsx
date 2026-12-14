@@ -1,99 +1,79 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
-import { MAX_PLAYER_NAME_LENGTH, canEditGroup, getMyGroup } from "@/modules/grupos";
-import { getCurrentUser } from "@/modules/identidad";
-import { buttonVariants } from "@/components/ui/button";
-import { addGuestPlayerAction } from "../actions";
-import { TopBar } from "../top-bar";
-import { AddPlayerForm } from "./add-player-form";
+import { notFound } from "next/navigation";
+import { ChevronRight, Package, Users } from "lucide-react";
+import { getMyGroup } from "@/modules/grupos";
 
-export const metadata: Metadata = { title: "Grupo" };
+export const metadata: Metadata = { title: "Inicio del grupo" };
 
 /**
- * Página del grupo, mínima por ahora (HU-04): el nombre, tu rol y los jugadores.
- * Los administradores pueden agregar jugadores invitados (HU-08) y cambiarles
- * el nombre (HU-33).
- *
- * La página no es async: el `id` de la dirección y la sesión se leen adentro del
- * Suspense, así la parte fija se muestra al instante (Cache Components).
+ * Inicio del grupo, hoy sin partidas (boceto 2b): qué hacer primero mientras
+ * tanto. Cuando existan las partidas (Sprint 3), acá van la partida en curso,
+ * "Nueva partida", la tabla corta y las últimas partidas (boceto 2a).
  */
-export default function GroupPage({ params }: PageProps<"/grupos/[id]">) {
+export default function GroupHomePage({ params }: PageProps<"/grupos/[id]">) {
   return (
-    <Suspense fallback={<TopBar title="" />}>
-      <Group params={params} />
+    <Suspense fallback={null}>
+      <GroupHome params={params} />
     </Suspense>
   );
 }
 
-async function Group({ params }: Pick<PageProps<"/grupos/[id]">, "params">) {
+async function GroupHome({ params }: Pick<PageProps<"/grupos/[id]">, "params">) {
   const { id } = await params;
-  if (!(await getCurrentUser())) redirect("/ingresar");
+  // El layout ya chequeó que seas miembro; esta consulta se reusa (`cache`).
   const group = await getMyGroup(id);
-  // Si no existe o no sos miembro, se ve igual: "no encontrado".
   if (!group) notFound();
+  const players = group.players.length;
 
   return (
-    <div className="flex flex-1 flex-col">
-      <TopBar title={group.name} />
-      <main className="mx-auto flex w-full max-w-md flex-col gap-6 px-6 py-6">
-        <div className="flex items-center justify-between gap-3">
-          <p className="text-sm text-muted-foreground">
-            {group.role === "ADMIN"
-              ? "Sos administrador de este grupo."
-              : "Sos miembro de este grupo."}
-          </p>
-          {canEditGroup(group.role) && (
-            <Link
-              href={`/grupos/${group.id}/editar`}
-              className={buttonVariants({ variant: "outline", className: "h-12 px-4 text-base" })}
-            >
-              Cambiar nombre
-            </Link>
-          )}
-        </div>
-        <section className="flex flex-col gap-3">
-          <h2 className="text-lg font-semibold">Jugadores</h2>
-          <ul className="flex flex-col divide-y divide-border rounded-xl border border-border bg-card">
-            {group.players.map((player) => (
-              <li key={player.id} className="flex min-h-12 items-center gap-3 px-4 py-2">
-                <span className="flex size-9 items-center justify-center rounded-full bg-primary text-sm font-semibold text-primary-foreground">
-                  {initials(player.name)}
-                </span>
-                <span className="flex-1">{player.name}</span>
-                {player.isMe && <span className="text-sm text-muted-foreground">Vos</span>}
-                {player.isGuest && <span className="text-sm text-muted-foreground">Invitado</span>}
-                {player.isGuest && canEditGroup(group.role) && (
-                  <Link
-                    href={`/grupos/${group.id}/jugadores/${player.id}/editar`}
-                    aria-label={`Editar a ${player.name}`}
-                    className={buttonVariants({
-                      variant: "ghost",
-                      className: "-mr-2 h-12 px-3 text-base",
-                    })}
-                  >
-                    Editar
-                  </Link>
-                )}
-              </li>
-            ))}
-          </ul>
-          {canEditGroup(group.role) && (
-            <AddPlayerForm
-              action={addGuestPlayerAction.bind(null, group.id)}
-              maxLength={MAX_PLAYER_NAME_LENGTH}
-            />
-          )}
-        </section>
-      </main>
-    </div>
+    <>
+      <section className="flex flex-col gap-2.5 rounded-2xl border border-border bg-card px-4 py-5 text-center">
+        <h2 className="text-2xl font-bold">Todavía no hay partidas</h2>
+        <p className="text-muted-foreground">
+          Muy pronto vas a poder cargarlas. Mientras tanto, armá el grupo.
+        </p>
+      </section>
+      <ul className="flex flex-col divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card">
+        <NextStep
+          href={`/grupos/${group.id}/juegos`}
+          icon={<Package aria-hidden className="size-5.5 text-primary" />}
+          title="Agregá los juegos que juegan"
+          detail="Los buscamos en BGG"
+        />
+        <NextStep
+          href={`/grupos/${group.id}/integrantes`}
+          icon={<Users aria-hidden className="size-5.5 text-primary" />}
+          title="Sumá a los jugadores"
+          detail={players === 1 ? "1 jugador por ahora" : `${players} jugadores por ahora`}
+        />
+      </ul>
+    </>
   );
 }
 
-/** "Santi Bertola" → "SB"; "Santi" → "SA". */
-function initials(name: string): string {
-  const words = name.split(" ").filter(Boolean);
-  const letters = words.length > 1 ? words[0][0] + words[1][0] : name.slice(0, 2);
-  return letters.toUpperCase();
+function NextStep({
+  href,
+  icon,
+  title,
+  detail,
+}: {
+  href: string;
+  icon: React.ReactNode;
+  title: string;
+  detail: string;
+}) {
+  return (
+    <li>
+      <Link href={href} className="flex min-h-16 items-center gap-3 px-4 py-2 hover:bg-muted">
+        {icon}
+        <span className="flex flex-1 flex-col">
+          <span className="font-semibold">{title}</span>
+          <span className="text-sm text-muted-foreground">{detail}</span>
+        </span>
+        <ChevronRight aria-hidden className="size-5 text-muted-foreground" />
+      </Link>
+    </li>
+  );
 }

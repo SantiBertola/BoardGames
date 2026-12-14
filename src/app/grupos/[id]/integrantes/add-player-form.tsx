@@ -4,7 +4,7 @@ import { useActionState } from "react";
 import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { FormError, FormField } from "@/components/form-field";
-import type { AddPlayerState } from "../actions";
+import type { AddPlayerState } from "../../actions";
 
 type Props = {
   action: (previous: AddPlayerState, formData: FormData) => Promise<AddPlayerState>;
@@ -12,7 +12,7 @@ type Props = {
 };
 
 /**
- * Agregar un jugador invitado (HU-08), debajo de la lista de jugadores (boceto 5).
+ * Agregar un jugador invitado (HU-08), debajo de la lista de jugadores (boceto 2c).
  * Solo se muestra a los administradores.
  */
 export function AddPlayerForm({ action, maxLength }: Props) {
