@@ -7,7 +7,7 @@ import { ChevronDown, Plus } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import type { NameFormState } from "../actions";
-import { InlineNameEditor } from "../inline-name-editor";
+import { NameEditor } from "../name-editor";
 
 type Group = { id: string; name: string; role: "ADMIN" | "MEMBER" };
 
@@ -18,7 +18,7 @@ const ROLE_LABEL = { ADMIN: "Administrador", MEMBER: "Miembro" } as const;
  * boceto 3a). Está siempre, aunque tengas un solo grupo: desde la hoja se crea otro.
  *
  * Si sos administrador, en la hoja también le cambiás el nombre al grupo en el
- * que estás (HU-32): su fila tiene "Editar" y se edita ahí mismo.
+ * que estás (HU-32): su fila tiene "Editar", que abre una ventanita.
  */
 export function GroupSwitcher({
   current,
@@ -71,15 +71,16 @@ export function GroupSwitcher({
                   className="border-l-4 border-l-primary bg-secondary"
                 >
                   {rename ? (
-                    <InlineNameEditor
+                    <NameEditor
                       name={current.name}
                       action={rename}
                       maxLength={maxNameLength}
+                      title="Cambiarle el nombre al grupo"
                       fieldLabel="Nombre del grupo"
                       editLabel="Editar el nombre del grupo"
                     >
                       {summary}
-                    </InlineNameEditor>
+                    </NameEditor>
                   ) : (
                     <div className="flex min-h-14 items-center gap-3 px-4 py-2">{summary}</div>
                   )}
