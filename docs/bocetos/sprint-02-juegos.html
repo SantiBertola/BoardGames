@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bocetos · Juegos: fotos y filtro (Sprint 2)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,700&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+<style>
+  :root { --azul: #25375E; --dorado: #FFD60A; --texto: #141C2E; --fondo: #F8F9FC; --suave: #E8ECF5; --gris: #5B6478; --borde: #D9DEEA; }
+  * { box-sizing: border-box; }
+  body { font-family: Figtree, system-ui, sans-serif; margin: 24px; color: var(--texto); background: #ECEEF3; }
+  h1 { font-family: Fraunces, serif; font-size: 26px; margin: 0 0 6px; }
+  h2.tit { font-family: Fraunces, serif; font-size: 20px; margin: 34px 0 4px; }
+  p.nota { color: var(--gris); font-size: 14px; max-width: 760px; margin: 4px 0 14px; line-height: 1.45; }
+  .fila { display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start; }
+  .op { display: flex; flex-direction: column; gap: 8px; width: 320px; }
+  .op h3 { margin: 0; font-size: 15px; }
+  .op p { margin: 0; font-size: 13px; color: var(--gris); line-height: 1.4; }
+  .ph { width: 320px; background: var(--fondo); border: 8px solid #1B2238; border-radius: 34px; overflow: hidden; box-shadow: 0 10px 24px rgba(20,28,46,.18); }
+  .ph.alto { height: 640px; overflow-y: auto; }
+  .top { display: flex; align-items: center; padding: 10px 12px; border-bottom: 1px solid var(--borde); font-family: Fraunces, serif; font-size: 18px; }
+  .top .av { margin-left: auto; width: 34px; height: 34px; border-radius: 50%; background: var(--azul); color: #fff; display: flex; align-items: center; justify-content: center; font: 700 12px Figtree, sans-serif; }
+  .main { padding: 12px; display: flex; flex-direction: column; gap: 12px; }
+  .busca { height: 42px; border: 1px solid var(--borde); border-radius: 12px; background: #fff; display: flex; align-items: center; gap: 8px; padding: 0 12px; color: var(--gris); font-size: 14px; }
+  .sec { display: flex; align-items: center; gap: 6px; font-family: Fraunces, serif; font-size: 17px; }
+  .sec .n { font: 600 12px Figtree, sans-serif; background: var(--suave); color: var(--azul); border-radius: 99px; padding: 1px 7px; }
+  .nombre { font-weight: 600; font-size: 14px; line-height: 1.2; margin-top: 6px; }
+  .det { font-size: 12px; color: var(--gris); }
+  svg.lucide { width: 18px; height: 18px; }
+
+  /* Fotos A: mosaico, cada caja con su forma */
+  .mosaico { columns: 2; column-gap: 10px; }
+  .mosaico .it { break-inside: avoid; margin-bottom: 12px; }
+  .mosaico img { width: 100%; display: block; border-radius: 10px; box-shadow: 0 2px 6px rgba(20,28,46,.15); }
+
+  /* Fotos B: la caja sobre un fondo claro, centrada */
+  .grilla { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 10px; }
+  .b .marco { aspect-ratio: 1; background: var(--suave); border-radius: 14px; display: flex; align-items: center; justify-content: center; padding: 12px; }
+  .b .marco img { max-width: 100%; max-height: 100%; border-radius: 4px; box-shadow: 0 4px 10px rgba(20,28,46,.22); }
+
+  /* Fotos C: la caja apoyada en un estante */
+  .c .marco { aspect-ratio: 1; background: #fff; border: 1px solid var(--borde); border-radius: 14px; display: flex; align-items: flex-end; justify-content: center; padding: 12px 12px 0; position: relative; overflow: hidden; }
+  .c .marco::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 12px; background: linear-gradient(#E3D2B4, #C9B28A); }
+  .c .marco img { max-width: 92%; max-height: calc(100% - 12px); margin-bottom: 12px; border-radius: 3px 3px 0 0; box-shadow: 0 -1px 8px rgba(20,28,46,.18); position: relative; z-index: 1; }
+
+  /* Filtro 1: pestañas con subrayado dorado */
+  .f1 { display: grid; grid-template-columns: repeat(4, 1fr); border-bottom: 1px solid var(--borde); }
+  .f1 a { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 0 8px; font-size: 12px; font-weight: 600; color: var(--gris); border-bottom: 3px solid transparent; margin-bottom: -1px; }
+  .f1 a.on { color: var(--azul); border-bottom-color: var(--dorado); }
+  .f1 a.on svg { color: var(--azul); }
+
+  /* Filtro 2: píldora que se agranda con la elegida */
+  .f2 { display: flex; gap: 4px; background: var(--suave); border-radius: 99px; padding: 4px; }
+  .f2 a { flex: 0 0 44px; height: 38px; border-radius: 99px; display: flex; align-items: center; justify-content: center; gap: 6px; color: var(--azul); font-size: 13px; font-weight: 700; }
+  .f2 a.on { flex: 1; background: var(--azul); color: #fff; box-shadow: 0 2px 6px rgba(37,55,94,.35); }
+  .f2 a.on svg { color: var(--dorado); }
+  .f2 a:not(.on) span { display: none; }
+
+  /* Filtro 3: círculos con ícono, como "historias" */
+  .f3 { display: grid; grid-template-columns: repeat(4, 1fr); }
+  .f3 a { display: flex; flex-direction: column; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; color: var(--gris); }
+  .f3 .c { width: 54px; height: 54px; border-radius: 50%; background: #fff; border: 1px solid var(--borde); display: flex; align-items: center; justify-content: center; color: var(--azul); }
+  .f3 .c svg { width: 24px; height: 24px; }
+  .f3 a.on { color: var(--azul); }
+  .f3 a.on .c { background: var(--azul); color: var(--dorado); border: none; box-shadow: 0 0 0 3px var(--fondo), 0 0 0 5px var(--dorado); }
+
+  .bgg { text-align: center; font-size: 11px; color: var(--gris); padding: 4px 0 2px; }
+  .barra { display: flex; justify-content: space-around; border-top: 1px solid var(--borde); background: #fff; padding: 8px 0 10px; font-size: 10px; color: var(--gris); }
+  .barra span.on { color: var(--azul); font-weight: 700; }
+</style>
+</head>
+<body>
+<h1>Juegos: fotos y filtro</h1>
+<p class="nota">Bocetos para elegir antes de tocar el código (pedido por Santi el 2026-12-14). Son tus juegos reales, con sus fotos de BGG. Elegí una opción de fotos y una de filtro; se pueden combinar.</p>
+
+<h2 class="tit">Fotos de la grilla</h2>
+<p class="nota">El problema: las cajas no tienen todas la misma forma (Carcassonne y Pandemic son altas, Monopoly es apaisada). Hoy se ve la foto entera con la misma foto desenfocada de fondo.</p>
+<div class="fila" id="fotos"></div>
+
+<h2 class="tit">Filtro por categoría</h2>
+<p class="nota">Con ícono, como pediste. En los tres, "Cooperativo" está elegido para que se vea cómo queda la opción marcada.</p>
+<div class="fila" id="filtros"></div>
+
+<script>
+  const juegos = [
+    ["Carcassonne", "2 a 5 jugadores · 45 min", "https://cf.geekdo-images.com/peUgu3A20LRmAXAMyDQfpQ__original/img/bP18m_PYjyFOv1IBGgMOteQUneA=/0x0/filters:format(jpeg)/pic8621446.jpg"],
+    ["Catan", "3 a 4 jugadores · 2 h", "https://cf.geekdo-images.com/0XODRpReiZBFUffEcqT5-Q__original/img/oRc0AomWA9ZtFqQDZiZbIyKE1j0=/0x0/filters:format(png)/pic9156909.png"],
+    ["Harmonies", "1 a 4 jugadores · 45 min", "https://cf.geekdo-images.com/A_XP2_VN3ugyqPhezowB_w__original/img/_Rv8lSr3fC1oDRkrQleQW2H2yCs=/0x0/filters:format(png)/pic8026369.png"],
+    ["Monopoly", "2 a 8 jugadores · 3 h", "https://cf.geekdo-images.com/9nGoBZ0MRbi6rdH47sj2Qg__original/img/bA8irydTCNlE38QSzM9EhcUIuNU=/0x0/filters:format(jpeg)/pic5786795.jpg"],
+    ["Monopoly: London", "2 a 8 jugadores · 3 h", "https://cf.geekdo-images.com/TFOdvsAdpyUYRg4hoh7yqw__original/img/ooCVwDV3E7OQIE0R7YJBN6hLEAc=/0x0/filters:format(jpeg)/pic773046.jpg"],
+    ["Pandemic", "2 a 4 jugadores · 45 min", "https://cf.geekdo-images.com/S3ybV1LAp-8SnHIXLLjVqA__original/img/IsrvRLpUV1TEyZsO5rC-btXaPz0=/0x0/filters:format(jpeg)/pic1534148.jpg"],
+  ];
+  const arriba = `<div class="top">Testeando Cambioo <i data-lucide="chevron-down"></i><span class="av">SB</span></div>`;
+  const busca = `<div class="busca"><i data-lucide="search"></i>Buscar un juego</div>`;
+  const sec = `<div class="sec">En CasiGano <span class="n">6</span></div>`;
+  const barra = `<div class="barra"><span>Inicio</span><span>Partidas</span><span>Tabla</span><span class="on">Juegos</span><span>Grupo</span></div>`;
+  const bgg = `<div class="bgg">Datos de juegos: Powered by BGG</div>`;
+  const texto = ([n, d]) => `<div class="nombre">${n}</div><div class="det">${d}</div>`;
+
+  const fotos = [
+    ["A · Mosaico: cada caja con su forma", "Nada se corta ni se rellena: cada tapa se ve como es, y las columnas quedan desparejas, tipo Pinterest. Es la más fiel a la caja.", `<div class="mosaico">${juegos.map(j => `<div class="it"><img src="${j[2]}" alt="">${texto(j)}</div>`).join("")}</div>`],
+    ["B · La caja sobre un fondo claro", "Todas las tarjetas miden lo mismo y la caja entera va centrada sobre el azul clarito de CasiGano, con sombra, como una foto de producto.", `<div class="grilla b">${juegos.map(j => `<div><div class="marco"><img src="${j[2]}" alt=""></div>${texto(j)}</div>`).join("")}</div>`],
+    ["C · La caja apoyada en un estante", "Como la B, pero cada caja está parada sobre una repisa de madera, como en tu estantería de juegos.", `<div class="grilla c">${juegos.map(j => `<div><div class="marco"><img src="${j[2]}" alt=""></div>${texto(j)}</div>`).join("")}</div>`],
+  ];
+  document.getElementById("fotos").innerHTML = fotos.map(([t, p, html]) =>
+    `<div class="op"><h3>${t}</h3><p>${p}</p><div class="ph alto">${arriba}<div class="main">${busca}${sec}${html}${bgg}</div>${barra}</div></div>`).join("");
+
+  const ops = [["Todos", "layout-grid"], ["Competitivo", "swords"], ["Equipos", "users-round"], ["Cooperativo", "handshake"]];
+  const filtros = [
+    ["1 · Pestañas con subrayado dorado", "Ícono arriba y nombre abajo. La elegida, en azul con una rayita dorada abajo. Simple y prolija, como las pestañas de una app.", `<nav class="f1">${ops.map(([n, i], k) => `<a class="${k === 3 ? "on" : ""}"><i data-lucide="${i}"></i>${n}</a>`).join("")}</nav>`],
+    ["2 · Píldora que se agranda", "Las cuatro en una barra redonda. La elegida se agranda en azul, con su ícono dorado y su nombre; las otras quedan solo con el ícono.", `<nav class="f2">${ops.map(([n, i], k) => `<a class="${k === 3 ? "on" : ""}"><i data-lucide="${i}"></i><span>${n}</span></a>`).join("")}</nav>`],
+    ["3 · Círculos, como historias", "Cuatro círculos con el ícono grande y el nombre abajo. La elegida, en azul con el ícono dorado y un anillo dorado alrededor.", `<nav class="f3">${ops.map(([n, i], k) => `<a class="${k === 3 ? "on" : ""}"><span class="c"><i data-lucide="${i}"></i></span>${n}</a>`).join("")}</nav>`],
+  ];
+  const pandemic = juegos[5];
+  document.getElementById("filtros").innerHTML = filtros.map(([t, p, html]) =>
+    `<div class="op"><h3>${t}</h3><p>${p}</p><div class="ph">${arriba}<div class="main">${busca}<div class="sec">En CasiGano <span class="n">1</span></div>${html}<div class="grilla b"><div><div class="marco"><img src="${pandemic[2]}" alt=""></div>${texto(pandemic)}</div></div></div></div></div>`).join("");
+
+  lucide.createIcons();
+</script>
+</body>
+</html>

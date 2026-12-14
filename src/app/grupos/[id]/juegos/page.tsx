@@ -77,17 +77,24 @@ async function Results({
           title="En CasiGano"
           count={catalog.length}
         />
-        {!search.catalogIsEmpty && (
-          <CategoryFilter groupId={id} query={query} current={category} catalog={search.catalog} />
-        )}
+        {!search.catalogIsEmpty && <CategoryFilter groupId={id} query={query} current={category} />}
         {catalog.length > 0 ? (
-          <ul className="grid grid-cols-2 gap-x-3 gap-y-4">
-            {catalog.map((game, index) => (
-              <li key={game.id}>
-                <CatalogCard groupId={id} game={game} priority={index < 4} />
-              </li>
+          // Mosaico: dos columnas, cada tapa con su forma. Los juegos se reparten de a
+          // uno por columna (izquierda, derecha…), así el orden alfabético se lee de
+          // izquierda a derecha y de arriba abajo.
+          <div className="grid grid-cols-2 items-start gap-3">
+            {[0, 1].map((column) => (
+              <ul key={column} className="flex flex-col gap-4">
+                {catalog
+                  .filter((_, index) => index % 2 === column)
+                  .map((game, index) => (
+                    <li key={game.id}>
+                      <CatalogCard groupId={id} game={game} priority={index < 2} />
+                    </li>
+                  ))}
+              </ul>
             ))}
-          </ul>
+          </div>
         ) : (
           <p className="text-sm text-muted-foreground">
             {search.catalogIsEmpty
@@ -129,13 +136,10 @@ function CategoryFilter({
   groupId,
   query,
   current,
-  catalog,
 }: {
   groupId: string;
   query: string;
   current: GameCategory | null;
-  /** Lo que coincide con la búsqueda, sin filtrar: para contar cuántos hay de cada una. */
-  catalog: CatalogGame[];
 }) {
   const href = (category: GameCategory | null) => {
     const params = new URLSearchParams();
@@ -148,48 +152,32 @@ function CategoryFilter({
 
   return (
     <nav aria-label="Filtrar por categoría">
-      <ul className="grid grid-cols-4 gap-2">
+      <ul className="flex gap-1 rounded-full bg-secondary p-1">
         {options.map((category) => {
           const active = category === current;
-          const count = category
-            ? catalog.filter((game) => game.category === category).length
-            : catalog.length;
+          const label = category ? FILTER_LABELS[category] : "Todos";
+          const iconClass = cn("size-5 flex-none", active ? "text-gold" : "text-primary");
           return (
-            <li key={category ?? "todos"}>
+            // La elegida se agranda y muestra su nombre; las otras, solo el ícono.
+            <li key={category ?? "todos"} className={active ? "flex-1" : "flex-none"}>
               <Link
                 href={href(category)}
                 replace
                 scroll={false}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "relative flex min-h-16 flex-col items-center justify-center gap-1 rounded-2xl border px-1 py-2 text-xs font-semibold transition-all active:scale-95",
+                  "flex h-10 items-center justify-center gap-1.5 rounded-full text-sm font-bold transition-colors",
                   active
-                    ? "border-primary bg-primary text-primary-foreground shadow-md"
-                    : "border-border bg-card text-muted-foreground shadow-xs",
+                    ? "bg-primary px-4 text-primary-foreground shadow-md"
+                    : "w-12 text-primary active:bg-card",
                 )}
               >
                 {category ? (
-                  <CategoryIcon
-                    category={category}
-                    className={cn("size-5", active ? "text-gold" : "text-primary")}
-                  />
+                  <CategoryIcon category={category} className={iconClass} />
                 ) : (
-                  <LayoutGrid
-                    aria-hidden
-                    className={cn("size-5", active ? "text-gold" : "text-primary")}
-                  />
+                  <LayoutGrid aria-hidden className={iconClass} />
                 )}
-                {category ? FILTER_LABELS[category] : "Todos"}
-                {/* Cuántos hay: el número es parte del nombre del link para los lectores de pantalla. */}
-                <span
-                  className={cn(
-                    "absolute top-1 right-1.5 text-[10px] font-bold tabular-nums",
-                    active ? "text-primary-foreground/70" : "text-muted-foreground/70",
-                  )}
-                >
-                  <span className="sr-only">: </span>
-                  {count}
-                </span>
+                <span className={active ? undefined : "sr-only"}>{label}</span>
               </Link>
             </li>
           );
@@ -265,7 +253,7 @@ function EmptyCatalog({ groupId }: { groupId: string }) {
 }
 
 /**
- * Una tapa de la grilla: la foto, el nombre y "3 a 4 · 1 h". Toda la tarjeta es
+ * Una tapa del mosaico: la foto, el nombre y "3 a 4 · 1 h". Toda la tarjeta es
  * el link a la ficha del juego (HU-11).
  */
 function CatalogCard({
@@ -295,7 +283,7 @@ function CatalogCard({
         // Dos columnas en el celular: cada tapa ocupa media pantalla (hasta 220 px).
         sizes="(max-width: 480px) 50vw, 220px"
         priority={priority}
-        className="aspect-square border border-border shadow-xs transition-transform group-active:scale-[0.98]"
+        className="shadow-sm transition-transform group-active:scale-[0.98]"
       />
       <span className="line-clamp-2 leading-tight font-semibold">{game.name}</span>
       {detail && <span className="-mt-1 text-sm text-muted-foreground">{detail}</span>}
