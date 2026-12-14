@@ -17,7 +17,7 @@ App para registrar partidas de juegos de mesa entre grupos de amigos (victorias,
   - **Comprometidas:** HU-30 · Cambiar entre mis grupos (2 pts, #32), que implementa la navegación de los bocetos, y HU-10 · Buscar un juego y agregarlo desde BGG (5 pts, #12). Si sobra tiempo: HU-12 (3 pts, #14). **Próximo paso: programar la HU-30.**
   - **Partidas simultáneas (decidido el 2026-12-14):** puede haber varias partidas en curso, pero un jugador no puede estar en dos a la vez. Está en el modelo de dominio y en la HU-13 (falta actualizar el issue).
   - **Catálogo:** arranca vacío, es compartido entre grupos y se llena desde BGG. Si BGG no responde, aviso discreto de una línea.
-  - **Pendientes de Santi:** si sigue en pie el final del 18 y si precargamos juegos (Claude recomienda que no).
+  - Santi rinde el viernes 18: el jueves 17 y el viernes 18 hay poco tiempo. No se precargan juegos.
 - **Sprint 1 cerrado** el 2026-12-11, con retro hecha el 2026-12-13 (ver `docs/sprints/sprint-01.md`). Se hizo todo: HU-01, HU-02, HU-04, HU-32, HU-08 y HU-33 (11 puntos, 7 comprometidos). Sprint 0 cerrado: visión, alcance, modelo de dominio, ADRs 0001-0004, backlog y setup técnico.
   - **HU-01 lista** (PR #43): registro e ingreso con email y contraseña con Better Auth, módulo `src/modules/identidad`, pantallas en `src/app/(cuenta)`.
   - **Identidad visual lista** (PRs #44 a #46): ícono del dado con corona, azul pizarra + dorado, Fraunces (títulos) + Figtree (texto), wordmark en `src/components/wordmark.tsx`. Ver `docs/identidad-visual.md`. Sin emojis en la interfaz.

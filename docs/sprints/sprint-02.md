@@ -2,7 +2,7 @@
 
 - **Fechas:** 2026-12-13 – 2026-12-20. Arranca el domingo 13 porque la planning se hizo ese día y hay tiempo para empezar con el diseño. Desde el lunes 21 se vuelve a lunes–domingo (ver acuerdos de trabajo).
 - **Objetivo:** **tener la navegación de CasiGano definida y poder cargar los juegos que jugamos, para arrancar con las partidas en el Sprint 3.**
-- **Disponibilidad:** media. Santi no rinde el final del lunes 14, así que hoy (13) y mañana (14) hay más tiempo. El resto de la semana no está claro. (❓ ¿Sigue en pie el final del viernes 18?)
+- **Disponibilidad:** media. Santi no rinde el final del lunes 14, así que hoy (13) y mañana (14) hay más tiempo. El final del viernes 18 sigue en pie (confirmado el 2026-12-14), así que el jueves 17 y el viernes 18 hay poco tiempo.
 - **Referencia de puntos:** 8 puntos de historias más la tarea de diseño, que no suma puntos (decidido en la retro del Sprint 1).
 
 ## Primero: la tarea de diseño
@@ -35,7 +35,7 @@ Va antes que cualquier historia (decidido por Santi el 2026-12-11). No suma punt
 ### Por qué este camino
 Santi eligió ir hacia las partidas (camino A) en vez de sumar a los amigos (HU-05, HU-06 y HU-09). Para armar una partida (HU-13) hace falta tener juegos, así que el catálogo va antes. Mientras tanto, el administrador ya puede cargar partidas con jugadores invitados, y las invitaciones pueden esperar un sprint.
 
-**El catálogo arranca vacío** y se llena a medida que los grupos agregan juegos desde BGG. Es compartido entre todos los grupos. No se copia la base de BGG: son cientos de miles de juegos y la licencia de la API es para consultar, no para clonar. (❓ ¿Precargamos los juegos que el grupo juega seguido? Claude recomienda que no: cuando la HU-10 esté en producción, Santi agrega sus 10 o 15 juegos desde la app en pocos minutos, sin código extra. Decide Santi.)
+**El catálogo arranca vacío** y se llena a medida que los grupos agregan juegos desde BGG. Es compartido entre todos los grupos. No se copia la base de BGG: son cientos de miles de juegos y la licencia de la API es para consultar, no para clonar. **No se precargan juegos** (decidido por Santi el 2026-12-14): cuando la HU-10 esté en producción, Santi agrega sus 10 o 15 juegos desde la app en pocos minutos, sin código extra.
 
 ## Plan técnico
 Orden sugerido, de a una cosa por vez:
@@ -54,4 +54,4 @@ Orden sugerido, de a una cosa por vez:
 ## Riesgos
 - **El diseño lleva más de lo pensado:** si se estira, la HU-10 pasa al Sprint 3 y el sprint cierra con el diseño y la HU-30.
 - **La API de BGG:** es la primera vez que la usamos. Puede tardar, responder "intentá más tarde" o limitar los pedidos. Hay que leer su documentación antes de programar y probar con respuestas guardadas.
-- **Poco tiempo a fin de semana:** el final del 18 (❓ si sigue en pie).
+- **Poco tiempo a fin de semana:** el final del viernes 18.
