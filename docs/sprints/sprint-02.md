@@ -87,19 +87,19 @@ Orden sugerido, de a una cosa por vez:
   - La grilla de Juegos en mosaico queda **a prueba hasta que opine el grupo**.
   - Nueva **HU-34 · Los juegos de mi grupo** (3 pts, #73): cada grupo ve su lista y cualquier miembro puede sacar juegos. Va primera en el Sprint 3.
 - **Sobre la velocidad:** otra vez se hizo todo en los primeros dos días (12 puntos, contra 11 del Sprint 1), con Claude programando y Santi probando. Los extras que salieron al probar en el celular llevaron casi tanto tiempo como las historias, y no suman puntos.
-  - Propuesta de Claude para el Sprint 3: **8 puntos otra vez**. Las historias de partidas son las más grandes del backlog, Santi va a escribir una parte del código, y la semana del 21 tiene fiestas. (❓ Santi: ¿8 puntos como referencia, o preferís otro número?)
+  - **Decidido en la retro (2026-12-14): 8 puntos de referencia para el Sprint 3.** Las historias de partidas son las más grandes del backlog, Santi empieza a escribir código y la semana del 21 tiene fiestas.
 
 ## Retro
-> Borrador de Claude. Lo de Santi va primero y está marcado con (❓ …) hasta que lo complete.
+> Hecha el 2026-12-14. Lo de Santi va primero; el resto es de Claude y Santi lo validó.
 
 ### ¿Qué salió bien?
-- Santi: (❓ ¿qué te gustó de este sprint?)
+- Santi: "Me gustó la parte de los bocetos y que siempre me des dos o tres opciones". Quiere que se haga lo mismo cada vez que se construya una parte de la página.
 - Hacer bocetos antes del código evitó rehacer pantallas. Cuando las fotos y el filtro de Juegos no convencían, Santi pidió ver un boceto antes de cambiar el código, y salió en una sola vuelta.
 - Probar en el celular encontró problemas que los tests no veían: la página corrida en el iPhone, el link "Juegos" tapado por la barra y las fotos recortadas en la ficha.
 - La API de BGG anduvo bien desde el principio: el BGG de mentira de los E2E permitió probar las búsquedas, los juegos cooperativos y el caso en que BGG no responde, sin depender de BGG.
 
 ### ¿Qué se puede mejorar?
-- Santi: (❓ ¿qué cambiarías?)
+- Santi: quiere empezar a escribir código desde ahora.
 - **Claude cambió algo que no se había pedido:** puso un fondo gris detrás de la foto de la ficha cuando el pedido era el mosaico del catálogo. Hubo que deshacerlo (PR #70).
 - **La pantalla de Juegos llevó muchas vueltas** (tapas con fondo difuminado, filtro en mosaicos, después en píldora), y todavía queda a prueba.
 - **La base de datos de desarrollo es la de producción:** la migración, la carga de descripciones y las traducciones se hicieron directo sobre los datos reales. Esta vez salió bien, pero un error ahí afecta a la app publicada.
@@ -107,9 +107,13 @@ Orden sugerido, de a una cosa por vez:
 - **No hay forma de probar en un iPhone desde la compu:** el problema de la página corrida solo se vio en el teléfono de Santi.
 
 ### Acciones para el próximo sprint
+- [ ] **Bocetos con dos o tres opciones** antes de construir cualquier parte de la página (pedido de Santi). Santi elige y recién ahí se programa. Queda en los acuerdos de trabajo.
 - [ ] Cada PR dice qué cambia a la vista, y Claude no toca lo que no se pidió. Si cree que algo más quedaría mejor, lo propone antes.
-- [ ] Antes de un cambio visual que no sea chico, Claude muestra un boceto (lo que ya se hizo con las fotos y el filtro).
-- [ ] (❓ Santi: ¿armamos una base de datos aparte para desarrollo, con una rama de Neon, así las migraciones y las pruebas no tocan producción? Claude lo recomienda antes de las partidas, porque esos datos van a importar.)
-- [ ] Santi ve más código en el Sprint 3: escribe una parte chica de las partidas (por ejemplo, el cálculo de puntos con empates) y Claude la revisa.
+- [ ] **Santi escribe código desde el Sprint 3.** En cada historia, Claude separa una parte chica para Santi (por ejemplo, el cálculo de puntos con empates y sus tests), le explica qué hacer y después la revisa en el PR.
+- [ ] **Base de datos aparte para desarrollo** (decidido por Santi el 2026-12-14), al empezar el Sprint 3 y antes de la primera migración:
+  - Neon permite crear una "rama" de la base: una copia de producción que se hace en segundos y que después cambia por su cuenta. `.env.local` apunta a esa rama, así las pruebas, las migraciones y los datos de prueba no tocan producción.
+  - Santi crea la rama en la consola de Neon y pega sus direcciones en `.env.local` (Claude no maneja claves).
+  - Como Vercel no corre las migraciones, hay que decidir cómo se migra producción: a mano con `prisma migrate deploy` al mergear, o en el build de Vercel. Claude lo propone en la planning.
+- [ ] Crear los tags y releases que faltan: `v0.1.0` (Sprint 1) y `v0.2.0` (Sprint 2). Está en los acuerdos de trabajo y no se hizo en ninguno de los dos.
 - [ ] Pedirle a alguien del grupo que pruebe en Android.
 - [ ] Preguntarle al grupo qué opina del mosaico de Juegos.
