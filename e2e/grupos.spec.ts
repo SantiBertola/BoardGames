@@ -34,9 +34,9 @@ test("sin grupos, la app me invita a crear uno; lo creo y quedo como administrad
 }, testInfo) => {
   await registerTestUser(page, testInfo, "Eli Prueba");
 
-  // Todavía no estoy en ningún grupo: me invita a crear uno o a unirme con un link.
+  // Todavía no estoy en ningún grupo: me invita a crear uno.
   await expect(page.getByRole("heading", { name: "Armá tu grupo de juego" })).toBeVisible();
-  await expect(page.getByText("¿Te pasaron un link?")).toBeVisible();
+  await expect(page.getByText("¿Tus amigos ya tienen un grupo?")).toBeVisible();
   await page.getByRole("link", { name: "Crear un grupo" }).click();
   await expect(page).toHaveURL("/grupos/nuevo");
 
