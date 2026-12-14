@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?><items total="6" termsofuse="https://boardgamegeek.com/xmlapi/termsofuse">
+			<item type="boardgame" id="134277">
+			<name type="alternate" value="The 7 Wonders of Catan (fan expansion for Catan)"/>			
+							<yearpublished value="2012" />
+					</item>
+			<item type="boardgame" id="5824">
+			<name type="alternate" value="Barna fra Catan"/>			
+							<yearpublished value="2003" />
+					</item>
+			<item type="boardgame" id="13">
+			<name type="primary" value="Catan"/>			
+							<yearpublished value="1995" />
+					</item>
+			<item type="boardgame" id="17419">
+			<name type="primary" value="Catan 3D Collector&#039;s Edition"/>			
+							<yearpublished value="2005" />
+					</item>
+			<item type="boardgame" id="278">
+			<name type="primary" value="Catan Card Game"/>			
+							<yearpublished value="1996" />
+					</item>
+			<item type="boardgame" id="21817">
+			<name type="primary" value="Catan Card Game: Artisans &amp; Benefactors"/>			
+							<yearpublished value="2006" />
+					</item>
+</items>

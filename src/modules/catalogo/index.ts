@@ -5,4 +5,12 @@
  * solo pueden importar desde `@/modules/catalogo`, nunca desde sus carpetas internas.
  * Ver docs/adr/0002-arquitectura-general.md.
  */
-export {};
+export {
+  type AddGameResult,
+  type BggSearch,
+  type CatalogGame,
+  type GameSearch,
+  addGameToCatalog,
+  searchGames,
+} from "./application/catalog";
+export { type BggSearchResult, describeGame } from "./domain/game";

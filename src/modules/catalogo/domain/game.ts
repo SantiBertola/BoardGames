@@ -1,0 +1,158 @@
+/**
+ * Reglas del catálogo de juegos (HU-10). TypeScript puro: sin base, sin BGG, sin React.
+ * Ver docs/02-modelo-de-dominio.md, "Juego".
+ */
+
+/** Un juego del catálogo de CasiGano (el que ya está guardado en nuestra base). */
+export type CatalogGame = {
+  id: string;
+  bggId: number;
+  name: string;
+  thumbnailUrl: string | null;
+  yearPublished: number | null;
+  minPlayers: number | null;
+  maxPlayers: number | null;
+};
+
+/** Un resultado de la búsqueda de BGG: solo trae el ID, el nombre y el año. */
+export type BggSearchResult = {
+  bggId: number;
+  name: string;
+  yearPublished: number | null;
+};
+
+/** El detalle de un juego en BGG: lo que se guarda al agregarlo al catálogo. */
+export type BggGameDetails = {
+  bggId: number;
+  name: string;
+  imageUrl: string | null;
+  thumbnailUrl: string | null;
+  yearPublished: number | null;
+  minPlayers: number | null;
+  maxPlayers: number | null;
+  playingTime: number | null;
+};
+
+/** Con menos letras que esto no se busca en BGG (traería cientos de resultados). */
+export const MIN_BGG_QUERY_LENGTH = 2;
+
+/** Cuántos resultados de BGG se muestran como máximo. */
+export const MAX_BGG_RESULTS = 10;
+
+/**
+ * Pasa un texto a una forma comparable: sin mayúsculas, sin acentos y sin espacios
+ * de más. Así "catán" encuentra "Catan" (la misma idea que con los nombres de los jugadores).
+ */
+export function normalizeForSearch(text: string): string {
+  return text
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "")
+    .toLocaleLowerCase("es")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/** Si el nombre de un juego contiene lo que se buscó. */
+export function matchesSearch(name: string, query: string): boolean {
+  return normalizeForSearch(name).includes(normalizeForSearch(query));
+}
+
+/** Los juegos del catálogo que coinciden con la búsqueda (todos, si no se buscó nada). */
+export function filterCatalog<T extends { name: string }>(games: T[], query: string): T[] {
+  if (normalizeForSearch(query) === "") return games;
+  return games.filter((game) => matchesSearch(game.name, query));
+}
+
+/** Si vale la pena preguntarle a BGG por esta búsqueda. */
+export function shouldSearchBgg(query: string): boolean {
+  return normalizeForSearch(query).length >= MIN_BGG_QUERY_LENGTH;
+}
+
+/**
+ * Ordena los resultados de BGG para mostrar primero lo más parecido a lo que se
+ * buscó. BGG los devuelve sin orden: para "catan" trae 138, empezando por
+ * "7 Wonders: Catan". Además:
+ * - saca los que ya están en el catálogo (aparecen arriba, en "En CasiGano");
+ * - saca los repetidos (un juego puede aparecer una vez por cada nombre que coincide);
+ * - se queda con los primeros `MAX_BGG_RESULTS`.
+ */
+export function rankBggResults(
+  results: BggSearchResult[],
+  query: string,
+  bggIdsInCatalog: Iterable<number>,
+): BggSearchResult[] {
+  const inCatalog = new Set(bggIdsInCatalog);
+  const seen = new Set<number>();
+  const wanted = normalizeForSearch(query);
+
+  const score = (name: string) => {
+    const normalized = normalizeForSearch(name);
+    if (normalized === wanted) return 0; // "Catan"
+    if (normalized.startsWith(wanted)) return 1; // "Catan Junior"
+    if (normalized.split(/[\s:(-]+/).some((word) => word.startsWith(wanted))) return 2; // "7 Wonders: Catan"
+    return 3; // lo demás que BGG encontró
+  };
+
+  return (
+    results
+      .filter((result) => {
+        if (inCatalog.has(result.bggId) || seen.has(result.bggId)) return false;
+        seen.add(result.bggId);
+        return true;
+      })
+      .map((result) => ({ result, score: score(result.name) }))
+      // Empate: primero el nombre más corto. BGG no dice cuáles son los más
+      // conocidos, pero el juego base suele tener el nombre más corto que sus
+      // expansiones y variantes ("Catan" antes que "Cataclysm: A Second World War").
+      .sort(
+        (a, b) =>
+          a.score - b.score ||
+          a.result.name.length - b.result.name.length ||
+          a.result.name.localeCompare(b.result.name, "es", { sensitivity: "base" }),
+      )
+      .slice(0, MAX_BGG_RESULTS)
+      .map(({ result }) => result)
+  );
+}
+
+/** "3 a 4 jugadores", "2 jugadores", "1 jugador", o null si BGG no lo informa. */
+export function describePlayers(min: number | null, max: number | null): string | null {
+  if (min === null && max === null) return null;
+  if (min === null || max === null || min === max) {
+    const count = (min ?? max)!;
+    return `${count} ${count === 1 ? "jugador" : "jugadores"}`;
+  }
+  return `${min} a ${max} jugadores`;
+}
+
+/** La línea de abajo del nombre: "1995 · 3 a 4 jugadores" (lo que haya). */
+export function describeGame(game: {
+  yearPublished: number | null;
+  minPlayers?: number | null;
+  maxPlayers?: number | null;
+}): string {
+  return [game.yearPublished, describePlayers(game.minPlayers ?? null, game.maxPlayers ?? null)]
+    .filter((part) => part !== null)
+    .join(" · ");
+}
+
+/**
+ * La regla de no duplicar (HU-10): si el juego ya está en el catálogo con ese ID
+ * de BGG, se usa el existente y no hace falta ni preguntarle a BGG.
+ */
+export async function addGameFromBgg<T>(
+  bggId: number,
+  deps: {
+    findByBggId: (bggId: number) => Promise<T | null>;
+    fetchDetails: (bggId: number) => Promise<BggGameDetails | null>;
+    /** Guarda el juego; si otro lo guardó en el mismo instante, devuelve ese. */
+    save: (details: BggGameDetails) => Promise<T>;
+  },
+): Promise<{ status: "existing" | "added"; game: T } | { status: "not-found" }> {
+  const existing = await deps.findByBggId(bggId);
+  if (existing) return { status: "existing", game: existing };
+
+  const details = await deps.fetchDetails(bggId);
+  if (!details) return { status: "not-found" };
+  return { status: "added", game: await deps.save(details) };
+}

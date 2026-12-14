@@ -115,12 +115,13 @@
 ## E2 — Catálogo de juegos
 
 ### HU-10 · Buscar un juego y agregarlo desde BGG · 5 pts
-**Como** administrador, **quiero** buscar un juego por nombre y, si no está en la app, traerlo de BoardGameGeek **para** no cargar los juegos a mano.
+**Como** miembro de un grupo, **quiero** buscar un juego por nombre y, si no está en la app, traerlo de BoardGameGeek **para** no cargar los juegos a mano.
 - [ ] **Dado** que busco un nombre, **cuando** el juego ya está en el catálogo, **entonces** lo veo en los resultados.
 - [ ] **Dado** que no está en el catálogo, **cuando** busco en BGG, **entonces** veo los resultados de BGG con nombre y año.
 - [ ] **Dado** que elijo un resultado de BGG, **cuando** lo agrego, **entonces** se guardan en nuestra base el nombre, imagen, año, mínimo y máximo de jugadores y duración, y queda disponible para todos.
 - [ ] **Dado** que el juego ya existe con ese ID de BGG, **cuando** intento agregarlo, **entonces** no se duplica: se usa el existente.
 - [ ] **Dado** que BGG no responde, **cuando** busco, **entonces** veo un mensaje claro y los juegos que ya están en el catálogo siguen disponibles.
+  - Decisión (2026-12-14): cualquier miembro de un grupo puede agregar juegos al catálogo, no solo los administradores. Agregar no rompe nada: el juego no se duplica y los datos vienen de BGG.
 
 ### HU-11 · Ver la ficha de un juego · 2 pts
 **Como** usuario, **quiero** ver la ficha de un juego **para** conocer sus datos.

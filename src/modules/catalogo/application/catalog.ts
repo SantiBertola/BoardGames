@@ -1,0 +1,91 @@
+import "server-only";
+import { getMyGroup } from "@/modules/grupos";
+import { getCurrentUser } from "@/modules/identidad";
+import {
+  type BggSearchResult,
+  type CatalogGame,
+  addGameFromBgg,
+  filterCatalog,
+  rankBggResults,
+  shouldSearchBgg,
+} from "../domain/game";
+import { BggUnavailableError, fetchBggGame, searchBggGames } from "../infrastructure/bgg-client";
+import { findAllGames, findGameByBggId, saveGame } from "../infrastructure/game-repository";
+
+export type { CatalogGame };
+
+/** Lo que encontró BGG: nada que buscar, resultados, o que no respondió (boceto 4c). */
+export type BggSearch =
+  { status: "skipped" } | { status: "ok"; results: BggSearchResult[] } | { status: "unavailable" };
+
+export type GameSearch = {
+  /** Si el catálogo no tiene ningún juego todavía (boceto 4a). */
+  catalogIsEmpty: boolean;
+  /** "En CasiGano": los del catálogo que coinciden (todos, si no se buscó nada). */
+  catalog: CatalogGame[];
+  /** "En BoardGameGeek": los que no están en el catálogo. */
+  bgg: BggSearch;
+};
+
+/**
+ * Un solo buscador (HU-10, boceto 4b): busca en el catálogo y en BGG a la vez.
+ * Si BGG falla, los juegos del catálogo se muestran igual.
+ */
+export async function searchGames(query: string): Promise<GameSearch> {
+  const user = await getCurrentUser();
+  const games = user ? await findAllGames() : [];
+  const search: GameSearch = {
+    catalogIsEmpty: games.length === 0,
+    catalog: filterCatalog(games, query),
+    bgg: { status: "skipped" },
+  };
+  // Sin sesión no se le pregunta a BGG: el token es de la app y tiene límites.
+  if (!user || !shouldSearchBgg(query)) return search;
+
+  try {
+    const results = await searchBggGames(query.trim());
+    const inCatalog = games.map((game) => game.bggId);
+    return { ...search, bgg: { status: "ok", results: rankBggResults(results, query, inCatalog) } };
+  } catch (error) {
+    if (error instanceof BggUnavailableError) {
+      console.warn("[catalogo]", error.message);
+    } else {
+      console.error("[catalogo] Error al buscar en BGG", error);
+    }
+    return { ...search, bgg: { status: "unavailable" } };
+  }
+}
+
+export type AddGameResult = { ok: true; game: CatalogGame } | { ok: false; error: string };
+
+/**
+ * "Agregar" un juego de BGG al catálogo (HU-10). Lo puede hacer cualquier miembro
+ * de un grupo (decidido por Santi el 2026-12-14). Si ya estaba, no se duplica.
+ */
+export async function addGameToCatalog(groupId: string, bggId: number): Promise<AddGameResult> {
+  // Se chequea acá aunque la pantalla ya esté dentro del grupo: cualquiera puede
+  // llamar a una Server Action a mano.
+  if (!(await getMyGroup(groupId))) {
+    return { ok: false, error: "Tu sesión se cerró. Volvé a ingresar." };
+  }
+  if (!Number.isInteger(bggId) || bggId <= 0) {
+    return { ok: false, error: "Ese juego no existe en BGG." };
+  }
+
+  try {
+    const result = await addGameFromBgg(bggId, {
+      findByBggId: findGameByBggId,
+      fetchDetails: fetchBggGame,
+      save: saveGame,
+    });
+    if (result.status === "not-found") return { ok: false, error: "Ese juego no existe en BGG." };
+    return { ok: true, game: result.game };
+  } catch (error) {
+    if (error instanceof BggUnavailableError) {
+      console.warn("[catalogo]", error.message);
+      return { ok: false, error: "BGG no está respondiendo. Probá de nuevo en un rato." };
+    }
+    console.error("[catalogo] Error al agregar un juego", error);
+    return { ok: false, error: "Algo salió mal. Probá de nuevo en un rato." };
+  }
+}
