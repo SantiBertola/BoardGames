@@ -51,3 +51,11 @@ export function isPlayerNameTaken(name: string, existingNames: readonly string[]
   const key = nameKey(name);
   return existingNames.some((existing) => nameKey(existing) === key);
 }
+
+/**
+ * La lista de jugadores con el tuyo primero y los demás en el orden en que
+ * venían (por nombre). Así, en la lista del grupo te encontrás enseguida.
+ */
+export function mePlayerFirst<T extends { isMe: boolean }>(players: readonly T[]): T[] {
+  return [...players.filter((player) => player.isMe), ...players.filter((player) => !player.isMe)];
+}

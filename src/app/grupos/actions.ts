@@ -35,8 +35,8 @@ export async function createGroupAction(
 }
 
 /**
- * "Guardar" el nombre nuevo del grupo (HU-32), editándolo ahí mismo en la lista
- * (2d). Se queda en la misma página: `refresh()` vuelve a pedirle al servidor la
+ * "Guardar" el nombre nuevo del grupo (HU-32), editándolo ahí mismo en la hoja
+ * "Tus grupos". Se queda en la misma página: `refresh()` vuelve a pedirle al servidor la
  * página y la barra de arriba, así el nombre nuevo aparece en los dos lados.
  * El id del grupo llega atado con `bind` desde la página, no desde un campo.
  */

@@ -44,6 +44,7 @@ Las rutas son orientativas: se confirman al programar cada historia.
 4. **"Grupo" junta lo que hoy está en la página del grupo:** jugadores, agregar invitados, editar invitados y cambiar el nombre del grupo. Ahí van a ir después invitar con un link (HU-05), administradores (HU-07) y sacar integrantes (HU-09).
    - **Los nombres se editan ahí mismo, sin ir a otra página** (2d, idea de Santi del 2026-12-14). Tocás "Editar" y la fila se convierte en el campo, con el nombre ya escrito y el teclado abierto. Enter guarda; "Cancelar" (o Escape) vuelve atrás sin cambios. Los errores, como un nombre repetido, aparecen debajo del campo. Sirve para el nombre del grupo (HU-32) y de los invitados (HU-33): las páginas `/grupos/[id]/editar` y `/grupos/[id]/jugadores/[playerId]/editar` desaparecen.
 5. **Cambiar de grupo es una hoja que sube desde abajo (HU-30).** Muestra tus grupos con tu rol, marca en el que estás (fondo celeste y tilde) y tiene "Crear otro grupo".
+   - **Cambios al probarla (Santi, 2026-12-14):** el nombre del grupo se edita desde esta hoja (la fila del grupo actual tiene "Editar" si sos administrador) y no en la pestaña Grupo; el grupo actual queda marcado solo con el fondo celeste, sin el tilde, para que no compita con "Editar".
    - Al elegir otro grupo vas a la **misma sección** del otro grupo: si estabas mirando la Tabla, ves la Tabla del otro.
    - Con un solo grupo, la flecha también aparece: desde la hoja se crea otro.
    - Más adelante, "Unirme con un link" (HU-05/06) va debajo de "Crear otro grupo".

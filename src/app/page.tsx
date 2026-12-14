@@ -1,4 +1,3 @@
-import { Suspense } from "react";
 import { cookies } from "next/headers";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -8,7 +7,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { Wordmark } from "@/components/wordmark";
 import { LAST_GROUP_COOKIE, listMyGroups, pickGroupToOpen } from "@/modules/grupos";
 import { type CurrentUser, getCurrentUser } from "@/modules/identidad";
-import { APP_NAME, APP_TAGLINE } from "@/shared/app-info";
+import { APP_NAME, APP_PITCH, APP_TAGLINE } from "@/shared/app-info";
 
 /**
  * Qué pasa al abrir la app (HU-30, boceto 1a). No hay un "inicio" general con la
@@ -18,18 +17,17 @@ import { APP_NAME, APP_TAGLINE } from "@/shared/app-info";
  * - Con sesión y con grupos: al último grupo que usaste (guardado en una cookie);
  *   si ya no sos miembro, al primero de tu lista.
  *
- * Todo depende de la sesión, así que va entero adentro del Suspense: mientras se
- * decide, se ve el logo (y no la bienvenida, que con sesión sería un parpadeo).
+ * Todo depende de la sesión y no hay nada fijo que mostrar mientras tanto, así
+ * que la página no usa Suspense: el servidor decide antes de mandar nada y, si
+ * tenés grupos, responde con una redirección de verdad (HTTP 307). Así no se ve
+ * ningún paso intermedio, y anda aunque el JavaScript todavía no haya cargado.
  */
-export default function Home() {
-  return (
-    <Suspense fallback={<Splash />}>
-      <HomeForSession />
-    </Suspense>
-  );
-}
+// Con Cache Components, Next espera que cada página tenga una parte fija que
+// se muestra al instante. Esta no la tiene: `instant = false` le avisa que la
+// página se arma entera en cada visita (docs de Next: "Allow blocking route").
+export const instant = false;
 
-async function HomeForSession() {
+export default async function Home() {
   const user = await getCurrentUser();
   if (!user) return <Welcome />;
 
@@ -39,15 +37,6 @@ async function HomeForSession() {
   if (groupId) redirect(`/grupos/${groupId}`);
 
   return <NoGroupYet user={user} />;
-}
-
-/** El logo solo, mientras se lee la sesión. */
-function Splash() {
-  return (
-    <div className="flex flex-1 items-center justify-center">
-      <AppLogo size={88} className="rounded-[22%] opacity-90" />
-    </div>
-  );
 }
 
 /** Sin sesión: la bienvenida de siempre. */
@@ -63,6 +52,7 @@ function Welcome() {
         <p className="font-heading text-lg font-medium text-muted-foreground italic">
           {APP_TAGLINE}
         </p>
+        <p className="max-w-xs text-balance">{APP_PITCH}</p>
         <div className="flex w-full flex-col gap-3">
           <Link
             href="/ingresar"
@@ -101,7 +91,7 @@ function NoGroupYet({ user }: { user: CurrentUser }) {
       <main className="mx-auto flex w-full max-w-sm flex-1 flex-col items-center justify-center gap-4 px-6 py-10 text-center">
         <h1 className="text-3xl font-bold">Armá tu grupo de juego</h1>
         <p className="text-muted-foreground">
-          Creá un grupo e invitá a tus amigos, o entrá con el link que te pasaron.
+          Creá un grupo y empezá a anotar las partidas con tus amigos.
         </p>
         <Link
           href="/grupos/nuevo"
@@ -109,8 +99,9 @@ function NoGroupYet({ user }: { user: CurrentUser }) {
         >
           Crear un grupo
         </Link>
+        {/* Hasta que existan las invitaciones (HU-05 y HU-06), no prometemos el link. */}
         <p className="text-sm text-muted-foreground">
-          ¿Te pasaron un link? Abrilo y te sumás solo.
+          ¿Tus amigos ya tienen un grupo? Muy pronto vas a poder sumarte con un link que te pasen.
         </p>
       </main>
       <BggCredit />
