@@ -14,11 +14,11 @@
 | Épica | Historias | Puntos |
 |---|---|---|
 | E1 — Usuarios y grupos | HU-01 a HU-09, HU-31 y HU-32 | 29 |
-| E2 — Catálogo de juegos | HU-10 a HU-12 | 10 |
+| E2 — Catálogo de juegos | HU-10 a HU-12 y HU-34 | 13 |
 | E3 — Partidas | HU-13 a HU-23 | 32 |
 | E4 — Tabla de posiciones y estadísticas | HU-24 a HU-28 | 12 |
 | Transversales | HU-29 y HU-30 | 4 |
-| **Total** | **32 historias** | **87** |
+| **Total** | **33 historias** | **90** |
 
 ---
 
@@ -137,13 +137,24 @@
 - [ ] **Dado** que estoy en Juegos, **cuando** elijo una categoría en el filtro, **entonces** veo solo los juegos de esa categoría (también mientras busco).
   - Decisión (2026-12-14): la categoría queda fija en el juego (el catálogo es compartido: cambiarla afectaría a todos los grupos). Cada partida elige su modo, y viene marcada la categoría del juego. El filtro por categoría entra ya, porque el catálogo va a ir creciendo.
 
+### HU-34 · Los juegos de mi grupo · 3 pts
+**Como** miembro de un grupo, **quiero** ver solo los juegos de mi grupo y poder sacar los que no jugamos **para** que la lista no se llene con los juegos que cargan otros grupos.
+- [ ] **Dado** que entro a Juegos, **cuando** se carga la lista, **entonces** veo solo los juegos de mi grupo.
+- [ ] **Dado** que busco un juego que otro grupo ya cargó, **cuando** aparece como "Ya está en CasiGano", **entonces** lo sumo a mi grupo con un toque, sin pedírselo a BGG.
+- [ ] **Dado** que busco un juego que nadie cargó, **cuando** lo agrego desde BGG, **entonces** queda en el catálogo compartido y en la lista de mi grupo.
+- [ ] **Dado** que estoy en la ficha de un juego de mi grupo, **cuando** toco "Sacar del grupo" y confirmo, **entonces** deja de aparecer en mi lista, pero sigue en el catálogo y en las partidas que ya jugamos.
+- [ ] **Dado** que saqué un juego por error, **cuando** lo vuelvo a buscar, **entonces** lo sumo de nuevo.
+- [ ] **Dado** que hoy el catálogo no guarda qué grupo agregó cada juego, **cuando** se pasa a listas por grupo, **entonces** los juegos que ya están quedan en el grupo de Santi.
+  - Decisión (2026-12-14): el catálogo sigue siendo compartido por debajo (cada juego se baja de BGG una sola vez), pero cada grupo ve su lista. No hay una pantalla con todos los juegos de la app: el catálogo compartido aparece solo al buscar. Nunca se borra un juego del catálogo, porque lo usan otros grupos y las partidas. Va primera en el Sprint 3, antes de la HU-13: "Nueva partida" elige el juego de esta lista.
+  - Decisión (2026-12-14): cualquier miembro puede sacar un juego del grupo, como pasa al agregar. Sacarlo no rompe nada y se vuelve a sumar en un toque.
+
 ---
 
 ## E3 — Partidas
 
 ### HU-13 · Armar una partida · 5 pts
 **Como** administrador, **quiero** elegir el juego y los jugadores **para** preparar la partida antes de empezar a jugar.
-- [ ] **Dado** que armo una partida, **cuando** elijo el juego, **entonces** veo primero los juegos que el grupo **más juega** y abajo un buscador del catálogo.
+- [ ] **Dado** que armo una partida, **cuando** elijo el juego, **entonces** veo los juegos del grupo (HU-34), primero los que **más juega**, y abajo un buscador.
 - [ ] **Dado** que elegí un juego, **cuando** elijo a los jugadores activos del grupo, **entonces** la app valida que la cantidad esté entre el mínimo y el máximo del juego.
 - [ ] **Dado** que la cantidad no es válida, **cuando** intento continuar, **entonces** veo un error que dice cuántos jugadores permite el juego.
 - [ ] **Dado** que elegí un juego, **cuando** armo la partida, **entonces** elijo cómo la jugamos esa vez: competitivo, por equipos o cooperativo. Viene marcada la categoría del juego. (Decidido por Santi el 2026-12-14.)
