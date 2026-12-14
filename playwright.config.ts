@@ -1,6 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 
-const PORT = 3000;
+// En local, cada sesión puede usar su propio puerto: E2E_PORT=3217 npm run test:e2e.
+const PORT = Number(process.env.E2E_PORT ?? 3000);
 const isCI = !!process.env.CI;
 
 export default defineConfig({

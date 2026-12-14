@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { headers } from "next/headers";
 import { isAPIError } from "better-auth/api";
 import {
@@ -90,10 +91,13 @@ export async function signOut(): Promise<void> {
  * El usuario con la sesión iniciada, o null si no hay sesión.
  * Es la única puerta a la sesión para el resto de la app (ADR-0004): si algún
  * día cambiamos Better Auth, se cambia acá adentro y nada más.
+ *
+ * Con `cache` (de React), la sesión se lee una sola vez por pedido aunque la
+ * pidan el marco del grupo, la página y los casos de uso.
  */
-export async function getCurrentUser(): Promise<CurrentUser | null> {
+export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
   const session = await getAuth().api.getSession({ headers: await headers() });
   if (!session) return null;
   const { id, name, email } = session.user;
   return { id, name, email };
-}
+});

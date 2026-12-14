@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
+import { BackTopBar } from "@/components/top-bar";
 import { getCurrentUser } from "@/modules/identidad";
 import { MAX_GROUP_NAME_LENGTH } from "@/modules/grupos";
-import { TopBar } from "../top-bar";
 import { createGroupAction } from "../actions";
 import { GroupNameForm } from "../group-name-form";
 
@@ -13,7 +13,7 @@ export const metadata: Metadata = { title: "Nuevo grupo" };
 export default function NewGroupPage() {
   return (
     <div className="flex flex-1 flex-col">
-      <TopBar title="Nuevo grupo" />
+      <BackTopBar title="Nuevo grupo" />
       <main className="mx-auto flex w-full max-w-sm flex-1 flex-col px-6 py-6">
         <Suspense fallback={null}>
           <SignedInOnly>
