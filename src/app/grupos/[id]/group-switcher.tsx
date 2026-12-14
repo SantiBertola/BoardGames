@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useSelectedLayoutSegment } from "next/navigation";
-import { Check, ChevronDown, Plus } from "lucide-react";
+import { ChevronDown, Plus } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import type { NameFormState } from "../actions";
@@ -58,8 +58,9 @@ export function GroupSwitcher({
         <ul className="flex flex-col divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
           {groups.map((group) => {
             if (group.id === current.id) {
-              // El grupo en el que estás: fondo celeste y tilde. No es un link (ya
-              // estás ahí); si sos administrador, tiene "Editar".
+              // El grupo en el que estás: fondo celeste (sin tilde, para que no
+              // compita con "Editar"). No es un link (ya estás ahí); si sos
+              // administrador, tiene "Editar".
               const summary = <GroupSummary group={group} isCurrent />;
               return (
                 <li key={group.id} aria-current="true" className="bg-secondary">
@@ -109,21 +110,17 @@ export function GroupSwitcher({
   );
 }
 
-/** El nombre del grupo y tu rol; el actual, con el tilde. */
+/** El nombre del grupo y tu rol. Al actual, los lectores de pantalla le suman "estás acá". */
 function GroupSummary({ group, isCurrent = false }: { group: Group; isCurrent?: boolean }) {
   return (
     <>
       <span className="flex min-w-0 flex-1 flex-col">
-        <span className="truncate font-semibold">{group.name}</span>
+        <span className="truncate font-semibold">
+          {group.name}
+          {isCurrent && <span className="sr-only"> (estás acá)</span>}
+        </span>
         <span className="text-sm text-muted-foreground">{ROLE_LABEL[group.role]}</span>
       </span>
-      {isCurrent && (
-        <Check
-          aria-label="Estás en este grupo"
-          className="size-5 flex-none text-primary"
-          strokeWidth={2.6}
-        />
-      )}
     </>
   );
 }

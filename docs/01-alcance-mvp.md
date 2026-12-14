@@ -101,6 +101,12 @@ Los tres tipos quedan modelados desde el MVP, aunque hoy casi no jueguen a nada 
 | Fotos de cada partida | Recuerdo de la juntada | Baja |
 | Notificaciones | Enterarse cuando alguien carga una partida | Baja |
 | App nativa (Play Store / App Store) | Solo si la PWA se queda corta | Baja |
+| "¿Quién empieza?": sorteo del primer jugador al armar la partida | Hace que abras la app al empezar a jugar, no al final cuando nadie se acuerda de anotar. Encaja con "Comenzar una partida" (HU-14). Idea aprobada por Santi (2026-12-14) | Alta |
+| La noche de juegos: agrupar las partidas de una misma juntada y mostrar el campeón de la noche | Es como lo vive el grupo: "el jueves en lo de Tomi", no "la partida 47". Idea aprobada por Santi (2026-12-14) | Alta |
+| "¿A qué jugamos?": sugerir juegos de los ya cargados según cuántos son y cuánto tiempo tienen (y los que hace mucho no juegan) | BGG trae la cantidad de jugadores y la duración; resuelve la discusión de cada juntada. Idea aprobada por Santi (2026-12-14) | Alta |
+| El pique, con datos: frases en el inicio como "Tomi lleva 6 partidas sin ganar" o "Juli ganó las últimas 3 de Azul" | Va con "Acá no hay amigos" y sale de datos que ya vamos a tener, sin pantallas nuevas. Idea aprobada por Santi (2026-12-14) | Media |
+| Anotador de puntos en vivo: ir anotando los puntos de cada uno durante la partida (Carcassonne, 7 Wonders) y que las posiciones salgan solas al terminar | Reemplaza el papelito; sirve para casi cualquier juego de puntos, no solo Catan | Media |
+| Temporadas: la tabla arranca de cero cada año (o cuando el grupo quiera) y queda la histórica aparte | Que el que entra tarde o arrancó perdiendo tenga chances. Santi lo ve lejano (2026-12-14) | Baja |
 
 ## Riesgos propios del MVP
 
