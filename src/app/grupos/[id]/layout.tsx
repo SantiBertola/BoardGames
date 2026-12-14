@@ -1,8 +1,15 @@
 import { Suspense } from "react";
 import { notFound, redirect } from "next/navigation";
 import { AccountLink, TopBarFrame } from "@/components/top-bar";
-import { getMyGroup, lastGroupCookie, listMyGroups } from "@/modules/grupos";
+import {
+  MAX_GROUP_NAME_LENGTH,
+  canEditGroup,
+  getMyGroup,
+  lastGroupCookie,
+  listMyGroups,
+} from "@/modules/grupos";
 import { getCurrentUser } from "@/modules/identidad";
+import { renameGroupAction } from "../actions";
 import { BottomNav } from "./bottom-nav";
 import { GroupSwitcher } from "./group-switcher";
 import { RememberLastGroup } from "./remember-last-group";
@@ -43,6 +50,8 @@ async function GroupShell({
         <GroupSwitcher
           current={{ id: group.id, name: group.name, role: group.role }}
           groups={myGroups}
+          rename={canEditGroup(group.role) ? renameGroupAction.bind(null, group.id) : undefined}
+          maxNameLength={MAX_GROUP_NAME_LENGTH}
         />
         <AccountLink userName={user.name} />
       </TopBarFrame>

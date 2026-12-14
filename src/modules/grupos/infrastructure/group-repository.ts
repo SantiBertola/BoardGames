@@ -2,6 +2,7 @@ import "server-only";
 import { Prisma } from "@/generated/prisma/client";
 import { getDb } from "@/shared/db";
 import type { NewGroup, Role } from "../domain/group";
+import { mePlayerFirst } from "../domain/player";
 
 /**
  * Acceso a las tablas del módulo grupos (groups, memberships, players).
@@ -71,12 +72,14 @@ export async function findGroupForMember(
     id: group.id,
     name: group.name,
     role,
-    players: group.players.map((player) => ({
-      id: player.id,
-      name: player.name,
-      isGuest: player.userId === null,
-      isMe: player.userId === userId,
-    })),
+    players: mePlayerFirst(
+      group.players.map((player) => ({
+        id: player.id,
+        name: player.name,
+        isGuest: player.userId === null,
+        isMe: player.userId === userId,
+      })),
+    ),
   };
 }
 

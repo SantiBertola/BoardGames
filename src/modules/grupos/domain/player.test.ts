@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { canRenamePlayer, isPlayerNameTaken, nameKey, validatePlayerName } from "./player";
+import {
+  canRenamePlayer,
+  isPlayerNameTaken,
+  mePlayerFirst,
+  nameKey,
+  validatePlayerName,
+} from "./player";
 
 describe("validatePlayerName", () => {
   it("acepta un nombre y lo ordena", () => {
@@ -67,5 +73,24 @@ describe("canRenamePlayer (HU-33)", () => {
 
   it("a un jugador con cuenta, no", () => {
     expect(canRenamePlayer({ isGuest: false })).toBe(false);
+  });
+});
+
+describe("mePlayerFirst", () => {
+  it("pone tu jugador primero y deja a los demás en el mismo orden", () => {
+    const players = [
+      { name: "Juli", isMe: false },
+      { name: "Santi", isMe: true },
+      { name: "Tomi", isMe: false },
+    ];
+    expect(mePlayerFirst(players).map((player) => player.name)).toEqual(["Santi", "Juli", "Tomi"]);
+  });
+
+  it("si no tenés jugador en la lista, la deja igual", () => {
+    const players = [
+      { name: "Juli", isMe: false },
+      { name: "Tomi", isMe: false },
+    ];
+    expect(mePlayerFirst(players)).toEqual(players);
   });
 });

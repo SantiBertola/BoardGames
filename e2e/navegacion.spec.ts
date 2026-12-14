@@ -55,10 +55,7 @@ test("cambio de grupo desde la hoja y quedo en la misma sección; al abrir la ap
   await page.getByRole("button", { name: /Familia/ }).click();
   const sheet = page.getByRole("dialog", { name: "Tus grupos" });
   await expect(sheet).toBeVisible();
-  await expect(sheet.getByRole("link", { name: /Familia/ })).toHaveAttribute(
-    "aria-current",
-    "page",
-  );
+  await expect(sheet.locator('li[aria-current="true"]')).toContainText("Familia");
   await expect(sheet.getByRole("link", { name: /Los de los jueves/ })).toContainText(
     "Administrador",
   );
@@ -108,7 +105,7 @@ test("con un solo grupo, la hoja igual aparece y desde ahí creo otro", async ({
 
   await page.getByRole("button", { name: /Único/ }).click();
   const sheet = page.getByRole("dialog", { name: "Tus grupos" });
-  await expect(sheet.getByRole("link", { name: /Único/ })).toHaveAttribute("aria-current", "page");
+  await expect(sheet.locator('li[aria-current="true"]')).toContainText("Único");
   await sheet.getByRole("link", { name: "Crear otro grupo" }).click();
   await expect(page).toHaveURL("/grupos/nuevo");
 });

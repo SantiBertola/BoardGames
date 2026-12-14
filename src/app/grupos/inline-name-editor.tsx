@@ -3,7 +3,7 @@
 import { useActionState, useEffect, useId, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import type { NameFormState } from "../../actions";
+import type { NameFormState } from "./actions";
 
 type Props = {
   /** El nombre de hoy: es lo que aparece escrito al tocar "Editar". */
@@ -20,7 +20,8 @@ type Props = {
 
 /**
  * Editar un nombre ahí mismo, sin ir a otra página (boceto 2d): sirve para el
- * nombre del grupo (HU-32) y el de los invitados (HU-33).
+ * nombre del grupo (HU-32, en la hoja "Tus grupos") y el de los invitados
+ * (HU-33, en la lista de jugadores).
  *
  * Tocás "Editar" y la fila se convierte en el campo, con el nombre ya escrito y el
  * teclado abierto. Enter o "Guardar" guardan; Escape o "Cancelar" vuelven atrás
@@ -96,6 +97,9 @@ function EditForm({
       onKeyDown={(event) => {
         if (event.key === "Escape") {
           event.preventDefault();
+          // Que el Escape cancele solo la edición: si el campo está adentro de la
+          // hoja "Tus grupos", la hoja queda abierta.
+          event.stopPropagation();
           onDone();
         }
       }}

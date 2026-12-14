@@ -46,7 +46,7 @@ async function GroupHome({ params }: Pick<PageProps<"/grupos/[id]">, "params">) 
           href={`/grupos/${group.id}/integrantes`}
           icon={<Users aria-hidden className="size-5.5 text-primary" />}
           title="Sumá a los jugadores"
-          detail={players === 1 ? "1 jugador por ahora" : `${players} jugadores por ahora`}
+          detail={players === 1 ? "1 jugador" : `${players} jugadores`}
         />
       </ul>
     </>

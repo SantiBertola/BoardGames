@@ -53,11 +53,10 @@ test("sin grupos, la app me invita a crear uno; lo creo y quedo como administrad
   await expect(page).toHaveURL(/\/grupos\/[^/]+$/);
   await expect(page.getByRole("heading", { name: "Los de los jueves", level: 1 })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Todavía no hay partidas" })).toBeVisible();
-  await expect(page.getByText("1 jugador por ahora")).toBeVisible();
+  await expect(page.getByText("1 jugador", { exact: true })).toBeVisible();
 
-  // En "Grupo" veo que soy administrador y que tengo mi jugador.
+  // En "Grupo" veo mi jugador.
   await openGroupSection(page);
-  await expect(page.getByText("Sos administrador")).toBeVisible();
   const me = page.getByRole("listitem").filter({ hasText: "Eli Prueba" });
   await expect(me).toBeVisible();
   await expect(me.getByText("Vos")).toBeVisible();
@@ -68,40 +67,47 @@ test("sin grupos, la app me invita a crear uno; lo creo y quedo como administrad
   await expect(page.getByRole("heading", { name: "Los de los jueves", level: 1 })).toBeVisible();
 });
 
-test("como administrador, le cambio el nombre al grupo ahí mismo (HU-32)", async ({
+test('como administrador, le cambio el nombre al grupo desde la hoja "Tus grupos" (HU-32)', async ({
   page,
 }, testInfo) => {
   await registerTestUser(page, testInfo, "Hugo Prueba");
   await createGroup(page, "Los de los juevs");
-  await openGroupSection(page);
+  const groupUrl = page.url();
 
-  // Tocando "Editar", la fila se convierte en el campo, con el nombre ya escrito.
-  await page.getByRole("button", { name: "Editar el nombre del grupo" }).click();
-  const field = page.getByRole("textbox", { name: "Nombre del grupo" });
+  // Tocando el nombre del grupo se abre la hoja; la fila del grupo actual tiene "Editar".
+  await page.getByRole("button", { name: /Los de los juevs/ }).click();
+  const sheet = page.getByRole("dialog", { name: "Tus grupos" });
+  await sheet.getByRole("button", { name: "Editar el nombre del grupo" }).click();
+  const field = sheet.getByRole("textbox", { name: "Nombre del grupo" });
   await expect(field).toHaveValue("Los de los juevs");
   await expect(field).toBeFocused();
 
-  // Escape vuelve atrás sin cambios.
+  // Escape cancela la edición, sin cambios, y la hoja sigue abierta.
   await field.fill("Otro nombre");
   await field.press("Escape");
   await expect(field).toHaveCount(0);
-  await expect(page.getByRole("heading", { name: "Los de los juevs", level: 1 })).toBeVisible();
+  await expect(sheet).toBeVisible();
+  await expect(sheet.getByText("Los de los juevs")).toBeVisible();
 
   // Vacío no se puede: el error aparece debajo del campo.
-  await page.getByRole("button", { name: "Editar el nombre del grupo" }).click();
+  await sheet.getByRole("button", { name: "Editar el nombre del grupo" }).click();
   await field.fill("");
-  await page.getByRole("button", { name: "Guardar" }).click();
-  await expect(page.getByText("Poné un nombre para el grupo.")).toBeVisible();
+  await sheet.getByRole("button", { name: "Guardar" }).click();
+  await expect(sheet.getByText("Poné un nombre para el grupo.")).toBeVisible();
 
-  // Enter guarda: el nombre nuevo aparece en la lista y en la barra de arriba.
+  // Enter guarda: el nombre nuevo aparece en la hoja y en la barra de arriba.
   await field.fill("Los de los jueves");
   await field.press("Enter");
   await expect(field).toHaveCount(0);
+  await expect(sheet.getByText("Los de los jueves")).toBeVisible();
+  await page.keyboard.press("Escape");
   await expect(page.getByRole("heading", { name: "Los de los jueves", level: 1 })).toBeVisible();
-  await expect(page).toHaveURL(/\/integrantes$/);
+  await expect(page).toHaveURL(groupUrl);
 
-  // Las páginas viejas para editar ya no existen.
-  await page.goto(page.url().replace(/\/integrantes$/, "/editar"));
+  // La página vieja para editar ya no existe, y en "Grupo" ya no está el nombre.
+  await openGroupSection(page);
+  await expect(page.getByRole("button", { name: "Editar el nombre del grupo" })).toHaveCount(0);
+  await page.goto(`${groupUrl}/editar`);
   await expect(page.getByRole("heading", { name: "No encontramos esta página" })).toBeVisible();
 });
 
@@ -156,6 +162,13 @@ test("como administrador, le cambio el nombre a un invitado ahí mismo (HU-33)",
     await page.getByRole("button", { name: "Agregar" }).click();
     await expect(page.getByRole("listitem").filter({ hasText: name })).toBeVisible();
   }
+
+  // Yo voy primero; después, los demás por nombre.
+  await expect(page.getByRole("main").getByRole("listitem")).toHaveText([
+    /Joaco Prueba/,
+    /Juli/,
+    /Tomii/,
+  ]);
 
   // A mi jugador (que tiene cuenta) no se le puede cambiar el nombre desde acá.
   await expect(page.getByRole("button", { name: "Editar a Joaco Prueba" })).toHaveCount(0);

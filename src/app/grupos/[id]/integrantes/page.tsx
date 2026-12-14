@@ -2,23 +2,18 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { Avatar } from "@/components/top-bar";
-import {
-  MAX_GROUP_NAME_LENGTH,
-  MAX_PLAYER_NAME_LENGTH,
-  canEditGroup,
-  getMyGroup,
-} from "@/modules/grupos";
-import { addGuestPlayerAction, renameGroupAction, renameGuestPlayerAction } from "../../actions";
+import { MAX_PLAYER_NAME_LENGTH, canEditGroup, getMyGroup } from "@/modules/grupos";
+import { addGuestPlayerAction, renameGuestPlayerAction } from "../../actions";
+import { InlineNameEditor } from "../../inline-name-editor";
 import { AddPlayerForm } from "./add-player-form";
-import { InlineNameEditor } from "./inline-name-editor";
 
 export const metadata: Metadata = { title: "Grupo" };
 
 /**
- * Grupo: jugadores y ajustes (boceto 2c). Lo que antes estaba en la página del
- * grupo: la lista de jugadores, agregar invitados (HU-08), y cambiar el nombre de
- * los invitados (HU-33) y del grupo (HU-32), editándolos ahí mismo (2d).
- * Solo los administradores ven "Editar" y "Agregar".
+ * Grupo: los jugadores (boceto 2c). Lo que antes estaba en la página del grupo:
+ * la lista de jugadores (vos primero), agregar invitados (HU-08) y cambiarles el
+ * nombre ahí mismo (HU-33, boceto 2d). Solo los administradores ven "Editar" y
+ * "Agregar". El nombre del grupo se cambia desde la hoja "Tus grupos".
  */
 export default function MembersPage({ params }: PageProps<"/grupos/[id]/integrantes">) {
   return (
@@ -41,12 +36,7 @@ async function Members({ params }: Pick<PageProps<"/grupos/[id]/integrantes">, "
   return (
     <>
       <section className="flex flex-col gap-3">
-        <div className="flex items-center justify-between gap-3">
-          <h2 className="text-xl font-bold">Jugadores</h2>
-          <span className="rounded-full bg-secondary px-2.5 py-1 text-xs font-semibold text-primary">
-            {isAdmin ? "Sos administrador" : "Sos miembro"}
-          </span>
-        </div>
+        <h2 className="text-xl font-bold">Jugadores</h2>
         <ul className="flex flex-col divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card">
           {group.players.map((player) => {
             const row = (
@@ -86,26 +76,6 @@ async function Members({ params }: Pick<PageProps<"/grupos/[id]/integrantes">, "
             maxLength={MAX_PLAYER_NAME_LENGTH}
           />
         )}
-      </section>
-      <section className="flex flex-col gap-3">
-        <h2 className="text-lg font-bold">Nombre del grupo</h2>
-        <div className="overflow-hidden rounded-2xl border border-border bg-card">
-          {isAdmin ? (
-            <InlineNameEditor
-              name={group.name}
-              action={renameGroupAction.bind(null, group.id)}
-              maxLength={MAX_GROUP_NAME_LENGTH}
-              fieldLabel="Nombre del grupo"
-              editLabel="Editar el nombre del grupo"
-            >
-              <span className={rowText}>{group.name}</span>
-            </InlineNameEditor>
-          ) : (
-            <div className="flex min-h-14 items-center px-4 py-1">
-              <span className={rowText}>{group.name}</span>
-            </div>
-          )}
-        </div>
       </section>
     </>
   );
