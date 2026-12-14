@@ -133,6 +133,10 @@
   }
   html {
     @apply font-sans;
+    /* La barra de arriba es fija (61 px): cuando Next lleva la página hasta lo
+       nuevo (por ejemplo, al abrir la ficha de un juego desde el catálogo
+       bajado), que no lo deje escondido debajo de la barra. */
+    scroll-padding-top: 4.5rem;
   }
   h1,
   h2,
