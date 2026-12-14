@@ -14,11 +14,25 @@ export type CatalogGame = {
   maxPlayers: number | null;
 };
 
-/** Un resultado de la búsqueda de BGG: solo trae el ID, el nombre y el año. */
+/**
+ * Un resultado de la búsqueda de BGG. La búsqueda solo trae el ID, el nombre y el
+ * año; la foto llega después, con los votos (ver `orderByPopularity`).
+ */
 export type BggSearchResult = {
   bggId: number;
   name: string;
   yearPublished: number | null;
+  thumbnailUrl?: string | null;
+};
+
+/**
+ * Qué tan conocido es un juego en BGG (cuánta gente lo calificó), su foto chica y
+ * su nombre principal (la búsqueda a veces trae otro, como "Catan Двубоят").
+ */
+export type BggPopularity = {
+  name: string | null;
+  usersRated: number;
+  thumbnailUrl: string | null;
 };
 
 /** El detalle de un juego en BGG: lo que se guarda al agregarlo al catálogo. */
@@ -38,6 +52,12 @@ export const MIN_BGG_QUERY_LENGTH = 2;
 
 /** Cuántos resultados de BGG se muestran como máximo. */
 export const MAX_BGG_RESULTS = 10;
+
+/**
+ * A cuántos candidatos se les piden los votos para ordenarlos por popularidad.
+ * Es el máximo que BGG acepta en un solo pedido de detalle (`thing`).
+ */
+export const MAX_BGG_CANDIDATES = 20;
 
 /**
  * Pasa un texto a una forma comparable: sin mayúsculas, sin acentos y sin espacios
@@ -74,24 +94,20 @@ export function shouldSearchBgg(query: string): boolean {
  * "7 Wonders: Catan". Además:
  * - saca los que ya están en el catálogo (aparecen arriba, en "En CasiGano");
  * - saca los repetidos (un juego puede aparecer una vez por cada nombre que coincide);
- * - se queda con los primeros `MAX_BGG_RESULTS`.
+ * - se queda con los primeros `limit`.
+ *
+ * Es el primer filtro: después, `orderByPopularity` ordena estos candidatos por
+ * cuánta gente los calificó en BGG.
  */
 export function rankBggResults(
   results: BggSearchResult[],
   query: string,
   bggIdsInCatalog: Iterable<number>,
+  limit = MAX_BGG_RESULTS,
 ): BggSearchResult[] {
   const inCatalog = new Set(bggIdsInCatalog);
   const seen = new Set<number>();
-  const wanted = normalizeForSearch(query);
-
-  const score = (name: string) => {
-    const normalized = normalizeForSearch(name);
-    if (normalized === wanted) return 0; // "Catan"
-    if (normalized.startsWith(wanted)) return 1; // "Catan Junior"
-    if (normalized.split(/[\s:(-]+/).some((word) => word.startsWith(wanted))) return 2; // "7 Wonders: Catan"
-    return 3; // lo demás que BGG encontró
-  };
+  const score = (name: string) => matchScore(name, query);
 
   return (
     results
@@ -110,9 +126,52 @@ export function rankBggResults(
           a.result.name.length - b.result.name.length ||
           a.result.name.localeCompare(b.result.name, "es", { sensitivity: "base" }),
       )
-      .slice(0, MAX_BGG_RESULTS)
+      .slice(0, limit)
       .map(({ result }) => result)
   );
+}
+
+/** 0: nombre exacto; 1: empieza igual; 2: alguna palabra empieza igual; 3: lo demás. */
+function matchScore(name: string, query: string): number {
+  const normalized = normalizeForSearch(name);
+  const wanted = normalizeForSearch(query);
+  if (normalized === wanted) return 0; // "Catan"
+  if (normalized.startsWith(wanted)) return 1; // "Catan Junior"
+  if (normalized.split(/[\s:(-]+/).some((word) => word.startsWith(wanted))) return 2; // "7 Wonders: Catan"
+  return 3; // lo demás que BGG encontró
+}
+
+/**
+ * Ordena los candidatos por popularidad: primero los que más gente calificó en
+ * BGG. Así, buscando "cata", Catan (146.000 votos) aparece antes que "Cata
+ * Castors!" (50). El nombre exacto va siempre primero: si buscás "Azul", es
+ * ese el que querés. Les agrega la foto, que la búsqueda de BGG no trae, y les
+ * pone el nombre principal del juego.
+ */
+export function orderByPopularity(
+  candidates: BggSearchResult[],
+  popularity: Map<number, BggPopularity>,
+  query: string,
+): BggSearchResult[] {
+  const votes = (result: BggSearchResult) => popularity.get(result.bggId)?.usersRated ?? 0;
+  const isExact = (result: BggSearchResult) => matchScore(result.name, query) === 0;
+  return candidates
+    .map((result, index) => ({ result, index }))
+    .sort(
+      (a, b) =>
+        Number(isExact(b.result)) - Number(isExact(a.result)) ||
+        votes(b.result) - votes(a.result) ||
+        a.index - b.index,
+    )
+    .slice(0, MAX_BGG_RESULTS)
+    .map(({ result }) => {
+      const details = popularity.get(result.bggId);
+      return {
+        ...result,
+        name: details?.name ?? result.name,
+        thumbnailUrl: details?.thumbnailUrl ?? null,
+      };
+    });
 }
 
 /** "3 a 4 jugadores", "2 jugadores", "1 jugador", o null si BGG no lo informa. */

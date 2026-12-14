@@ -1,5 +1,5 @@
 import { XMLParser } from "fast-xml-parser";
-import type { BggGameDetails, BggSearchResult } from "../domain/game";
+import type { BggGameDetails, BggPopularity, BggSearchResult } from "../domain/game";
 
 /**
  * Lectura del XML que devuelve la XML API2 de BGG. Son funciones puras (texto
@@ -30,6 +30,7 @@ type XmlItem = {
   playingtime?: XmlValue;
   image?: string;
   thumbnail?: string;
+  statistics?: { ratings?: { usersrated?: XmlValue } };
 };
 
 function itemsOf(xml: string): XmlItem[] {
@@ -86,4 +87,22 @@ export function parseThingXml(xml: string): BggGameDetails | null {
     maxPlayers: toNumber(item.maxplayers),
     playingTime: toNumber(item.playingtime),
   };
+}
+
+/**
+ * Lee `/xmlapi2/thing?stats=1` de varios juegos: cuánta gente calificó cada uno
+ * (`usersrated`), su foto chica y su nombre principal. Sirve para ordenar la búsqueda por popularidad.
+ */
+export function parsePopularityXml(xml: string): Map<number, BggPopularity> {
+  const popularity = new Map<number, BggPopularity>();
+  for (const item of itemsOf(xml)) {
+    const bggId = toNumber({ value: item.id });
+    if (bggId === null) continue;
+    popularity.set(bggId, {
+      name: nameOf(item),
+      usersRated: toNumber(item.statistics?.ratings?.usersrated) ?? 0,
+      thumbnailUrl: toUrl(item.thumbnail),
+    });
+  }
+  return popularity;
 }

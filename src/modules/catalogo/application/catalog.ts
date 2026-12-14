@@ -4,12 +4,19 @@ import { getCurrentUser } from "@/modules/identidad";
 import {
   type BggSearchResult,
   type CatalogGame,
+  MAX_BGG_CANDIDATES,
   addGameFromBgg,
   filterCatalog,
+  orderByPopularity,
   rankBggResults,
   shouldSearchBgg,
 } from "../domain/game";
-import { BggUnavailableError, fetchBggGame, searchBggGames } from "../infrastructure/bgg-client";
+import {
+  BggUnavailableError,
+  fetchBggGame,
+  fetchBggPopularity,
+  searchBggGames,
+} from "../infrastructure/bgg-client";
 import { findAllGames, findGameByBggId, saveGame } from "../infrastructure/game-repository";
 
 export type { CatalogGame };
@@ -45,7 +52,8 @@ export async function searchGames(query: string): Promise<GameSearch> {
   try {
     const results = await searchBggGames(query.trim());
     const inCatalog = games.map((game) => game.bggId);
-    return { ...search, bgg: { status: "ok", results: rankBggResults(results, query, inCatalog) } };
+    const candidates = rankBggResults(results, query, inCatalog, MAX_BGG_CANDIDATES);
+    return { ...search, bgg: { status: "ok", results: await byPopularity(candidates, query) } };
   } catch (error) {
     if (error instanceof BggUnavailableError) {
       console.warn("[catalogo]", error.message);
@@ -53,6 +61,21 @@ export async function searchGames(query: string): Promise<GameSearch> {
       console.error("[catalogo] Error al buscar en BGG", error);
     }
     return { ...search, bgg: { status: "unavailable" } };
+  }
+}
+
+/**
+ * Ordena por popularidad con un segundo pedido a BGG (los votos y la foto de los
+ * candidatos). Si ese pedido falla, no hace falta avisar: se muestran igual,
+ * en el orden por nombre y sin foto.
+ */
+async function byPopularity(candidates: BggSearchResult[], query: string) {
+  try {
+    const popularity = await fetchBggPopularity(candidates.map((result) => result.bggId));
+    return orderByPopularity(candidates, popularity, query);
+  } catch (error) {
+    console.warn("[catalogo] Sin popularidad de BGG:", (error as Error).message);
+    return orderByPopularity(candidates, new Map(), query);
   }
 }
 

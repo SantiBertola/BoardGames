@@ -1,6 +1,6 @@
 import "server-only";
-import type { BggGameDetails, BggSearchResult } from "../domain/game";
-import { parseSearchXml, parseThingXml } from "./bgg-xml";
+import type { BggGameDetails, BggPopularity, BggSearchResult } from "../domain/game";
+import { parsePopularityXml, parseSearchXml, parseThingXml } from "./bgg-xml";
 
 /**
  * Cliente de la XML API2 de BoardGameGeek. Corre solo en el servidor (`server-only`):
@@ -70,8 +70,21 @@ export async function searchBggGames(query: string): Promise<BggSearchResult[]> 
   return parse(parseSearchXml, xml, "search");
 }
 
-/** El detalle de un juego, o null si BGG no lo encontró. */
+/**
+ * El detalle de un juego, o null si BGG no lo encontró. Sin `type`: la búsqueda
+ * también trae expansiones ("Catan: Navegantes"), y esas se pueden agregar.
+ */
 export async function fetchBggGame(bggId: number): Promise<BggGameDetails | null> {
-  const xml = await get("thing", { id: String(bggId), type: "boardgame" });
+  const xml = await get("thing", { id: String(bggId) });
   return parse(parseThingXml, xml, "thing");
+}
+
+/**
+ * Los votos y la foto de hasta 20 juegos, en un solo pedido (el máximo de BGG).
+ * Sin `type`: así también vienen las expansiones, que la búsqueda trae.
+ */
+export async function fetchBggPopularity(bggIds: number[]): Promise<Map<number, BggPopularity>> {
+  if (bggIds.length === 0) return new Map();
+  const xml = await get("thing", { id: bggIds.join(","), stats: "1" });
+  return parse(parsePopularityXml, xml, "thing");
 }

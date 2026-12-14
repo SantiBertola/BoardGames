@@ -2,11 +2,13 @@ import { describe, expect, it, vi } from "vitest";
 import {
   type BggGameDetails,
   type BggSearchResult,
+  type BggPopularity,
   MAX_BGG_RESULTS,
   addGameFromBgg,
   describeGame,
   describePlayers,
   filterCatalog,
+  orderByPopularity,
   rankBggResults,
   shouldSearchBgg,
 } from "./game";
@@ -80,6 +82,69 @@ describe("rankBggResults", () => {
   it(`muestra como máximo ${MAX_BGG_RESULTS}`, () => {
     const many = Array.from({ length: 30 }, (_, i) => result(i + 1, `Catan ${i}`));
     expect(rankBggResults(many, "catan", [])).toHaveLength(MAX_BGG_RESULTS);
+  });
+});
+
+describe("orderByPopularity", () => {
+  const result = (bggId: number, name: string): BggSearchResult => ({
+    bggId,
+    name,
+    yearPublished: null,
+  });
+  const votes = (entries: [number, number][]) =>
+    new Map<number, BggPopularity>(
+      entries.map(([id, usersRated]) => [
+        id,
+        { name: null, usersRated, thumbnailUrl: `foto-${id}` },
+      ]),
+    );
+
+  it("primero los que más gente calificó en BGG", () => {
+    const ordered = orderByPopularity(
+      [result(1, "Cata Castors!"), result(13, "Catan"), result(2, "Cataclysm")],
+      votes([
+        [1, 51],
+        [13, 145966],
+        [2, 1091],
+      ]),
+      "cata",
+    );
+    expect(ordered.map((r) => r.name)).toEqual(["Catan", "Cataclysm", "Cata Castors!"]);
+  });
+
+  it("el nombre exacto va primero aunque tenga menos votos", () => {
+    const ordered = orderByPopularity(
+      [result(1, "Azul: Summer Pavilion"), result(2, "Azul")],
+      votes([
+        [1, 30000],
+        [2, 100],
+      ]),
+      "azul",
+    );
+    expect(ordered.map((r) => r.name)).toEqual(["Azul", "Azul: Summer Pavilion"]);
+  });
+
+  it("les agrega la foto; sin datos de popularidad, respeta el orden que traían", () => {
+    const candidates = [result(1, "Uno"), result(2, "Dos")];
+    expect(orderByPopularity(candidates, votes([[2, 5]]), "x")).toEqual([
+      { ...candidates[1], thumbnailUrl: "foto-2" },
+      { ...candidates[0], thumbnailUrl: null },
+    ]);
+    expect(orderByPopularity(candidates, new Map(), "x").map((r) => r.bggId)).toEqual([1, 2]);
+  });
+
+  it("usa el nombre principal del juego, no el que coincidió con la búsqueda", () => {
+    const popularity = new Map<number, BggPopularity>([
+      [1, { name: "Catan: Card Game", usersRated: 1, thumbnailUrl: null }],
+    ]);
+    expect(orderByPopularity([result(1, "Catan Двубоят")], popularity, "catan")[0].name).toBe(
+      "Catan: Card Game",
+    );
+  });
+
+  it(`muestra como máximo ${MAX_BGG_RESULTS}`, () => {
+    const many = Array.from({ length: 20 }, (_, i) => result(i + 1, `Juego ${i}`));
+    expect(orderByPopularity(many, new Map(), "juego")).toHaveLength(MAX_BGG_RESULTS);
   });
 });
 

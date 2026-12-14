@@ -11,7 +11,7 @@ import { createServer } from "node:http";
  * - `search?query=Q` devuelve un solo juego, "Juego Q", con un ID de BGG que sale de Q.
  * - Si Q empieza con "juego" (o sea, se busca el nombre completo de un juego de
  *   mentira), responde 503: así se prueba el aviso de "BGG no responde" (boceto 4c).
- * - `thing?id=N` devuelve el detalle del juego N (de 2 a 5 jugadores, 45 minutos).
+ * - `thing?id=N,M` devuelve el detalle de esos juegos (de 2 a 5 jugadores, 45 minutos, 10 votos).
  *
  * Los IDs son altos (desde 990.000.000), para no chocar con juegos reales:
  * e2e/global-teardown.ts borra esos juegos al terminar.
@@ -53,13 +53,16 @@ const server = createServer((request, response) => {
   }
 
   if (url.pathname === "/xmlapi2/thing") {
-    const id = Number(url.searchParams.get("id"));
-    const name = names.get(id);
-    if (!name) return send(200, `<?xml version="1.0" encoding="utf-8"?><items></items>`);
-    return send(
-      200,
-      `<?xml version="1.0" encoding="utf-8"?><items><item type="boardgame" id="${id}"><name type="primary" sortindex="1" value="${escape(name)}"/><yearpublished value="2024"/><minplayers value="2"/><maxplayers value="5"/><playingtime value="45"/></item></items>`,
-    );
+    // Uno o varios IDs separados por coma (con `stats=1`, para ordenar por popularidad).
+    const items = (url.searchParams.get("id") ?? "")
+      .split(",")
+      .map(Number)
+      .filter((id) => names.has(id))
+      .map(
+        (id) =>
+          `<item type="boardgame" id="${id}"><name type="primary" sortindex="1" value="${escape(names.get(id)!)}"/><yearpublished value="2024"/><minplayers value="2"/><maxplayers value="5"/><playingtime value="45"/><statistics page="1"><ratings><usersrated value="10"/></ratings></statistics></item>`,
+      );
+    return send(200, `<?xml version="1.0" encoding="utf-8"?><items>${items.join("")}</items>`);
   }
 
   send(404, "Not found");

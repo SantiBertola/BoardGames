@@ -20,7 +20,15 @@ export function GameSearchInput() {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const [value, setValue] = useState(searchParams.get("q") ?? "");
+  const query = searchParams.get("q") ?? "";
+  const [value, setValue] = useState(query);
+  // Si la búsqueda cambia desde afuera (por ejemplo, tocando "Probá con Catan"),
+  // la caja muestra lo nuevo. Si es lo mismo que ya está escrito, no la toca.
+  const [previousQuery, setPreviousQuery] = useState(query);
+  if (query !== previousQuery) {
+    setPreviousQuery(query);
+    if (value.trim() !== query) setValue(query);
+  }
   const [pending, startTransition] = useTransition();
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
 

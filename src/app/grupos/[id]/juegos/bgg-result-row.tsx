@@ -11,17 +11,21 @@ import type { AddGameState } from "./actions";
 export function BggResultRow({
   name,
   detail,
+  thumbnail,
   action,
 }: {
   name: string;
   detail: string;
+  /** La foto, ya dibujada (a un componente de cliente no se le pasa una función). */
+  thumbnail: React.ReactNode;
   action: () => Promise<AddGameState>;
 }) {
   const [state, formAction, pending] = useActionState(action, null);
 
   return (
-    <form action={formAction} className="flex min-h-16 flex-col justify-center gap-1 px-4 py-2">
+    <form action={formAction} className="flex min-h-16 flex-col justify-center gap-1 px-3 py-2">
       <div className="flex items-center gap-3">
+        {thumbnail}
         <span className="flex min-w-0 flex-1 flex-col">
           <span className="truncate font-semibold">{name}</span>
           {detail && <span className="text-sm text-muted-foreground">{detail}</span>}
@@ -31,7 +35,7 @@ export function BggResultRow({
           variant="outline"
           disabled={pending}
           aria-label={`Agregar ${name}`}
-          className="h-10 border-primary/30 px-3 text-sm font-semibold text-primary"
+          className="h-10 bg-card px-3 text-sm font-semibold text-primary"
         >
           {pending ? "Agregando…" : "Agregar"}
         </Button>

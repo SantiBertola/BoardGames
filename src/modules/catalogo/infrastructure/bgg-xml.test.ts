@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { parseSearchXml, parseThingXml } from "./bgg-xml";
+import { parsePopularityXml, parseSearchXml, parseThingXml } from "./bgg-xml";
 
 // Respuestas reales de BGG, guardadas (y recortadas) el 2026-12-14. No se llama a BGG.
 const fixture = (file: string) =>
@@ -76,5 +76,27 @@ describe("parseThingXml", () => {
 
   it("si BGG no encontró el juego, devuelve null", () => {
     expect(parseThingXml(`<items termsofuse="x"></items>`)).toBeNull();
+  });
+});
+
+describe("parsePopularityXml", () => {
+  it("lee cuánta gente calificó cada juego y su foto chica", () => {
+    const popularity = parsePopularityXml(fixture("things-stats.xml"));
+    expect([...popularity.keys()]).toEqual([13, 278, 5824]);
+    expect(popularity.get(13)).toEqual({
+      name: "Catan",
+      usersRated: 145966,
+      thumbnailUrl: expect.stringMatching(/__small\/.*pic9156909\.png$/),
+    });
+    expect(popularity.get(5824)?.usersRated).toBe(739);
+  });
+
+  it("si un juego no tiene votos, cuenta 0", () => {
+    const xml = `<items><item type="boardgame" id="5"><name type="primary" value="Nuevo"/></item></items>`;
+    expect(parsePopularityXml(xml).get(5)).toEqual({
+      name: "Nuevo",
+      usersRated: 0,
+      thumbnailUrl: null,
+    });
   });
 });
