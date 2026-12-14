@@ -175,6 +175,8 @@ model Game {
   maxPlayers    Int?
   /// Duración en minutos, como la informa BGG.
   playingTime   Int?
+  /// La descripción de BGG, para la ficha. Llega en inglés; las de los primeros juegos se tradujeron a mano.
+  description   String?
   /// Se completa con lo que dice BGG al agregarlo; si no dice nada, competitivo.
   category      GameCategory @default(COMPETITIVE)
   createdAt     DateTime     @default(now())

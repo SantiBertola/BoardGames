@@ -9,6 +9,7 @@ import {
   describePlayingTime,
   describeGame,
   describePlayers,
+  splitDescription,
   filterCatalog,
   orderByPopularity,
   rankBggResults,
@@ -178,6 +179,7 @@ describe("addGameFromBgg (no duplicar)", () => {
     maxPlayers: 4,
     playingTime: 120,
     category: "COMPETITIVE",
+    description: null,
   };
 
   it("si el juego ya está con ese ID de BGG, usa el existente y no le pregunta a BGG", async () => {
@@ -234,6 +236,27 @@ describe("categoryFromBggMechanics (HU-12)", () => {
   it("si BGG no dice nada, competitivo", () => {
     expect(categoryFromBggMechanics([])).toBe("COMPETITIVE");
     expect(categoryFromBggMechanics([2956])).toBe("COMPETITIVE");
+  });
+});
+
+describe("splitDescription", () => {
+  it("el primer párrafo se ve y el resto queda para 'Leer más'", () => {
+    expect(splitDescription("Uno.\n\nDos.\n\n\nTres.")).toEqual({
+      intro: "Uno.",
+      more: ["Dos.", "Tres."],
+    });
+  });
+
+  it("los saltos simples quedan dentro del párrafo", () => {
+    expect(splitDescription("Theme\nPlayers buy land.\n\nGoal")).toEqual({
+      intro: "Theme\nPlayers buy land.",
+      more: ["Goal"],
+    });
+  });
+
+  it("si no hay descripción, no hay nada que mostrar", () => {
+    expect(splitDescription(null)).toBeNull();
+    expect(splitDescription("  \n\n ")).toBeNull();
   });
 });
 
