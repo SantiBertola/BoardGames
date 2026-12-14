@@ -144,3 +144,28 @@ model Player {
   @@index([userId])
   @@map("players")
 }
+
+// ─── Módulo catalogo (HU-10) ─────────────────────────────────────────────────
+// Ver docs/02-modelo-de-dominio.md: Juego y Catálogo.
+
+/// Un juego de mesa del catálogo. El catálogo es uno solo para todos los grupos:
+/// Catan existe una sola vez. En el MVP todos los juegos vienen de BGG.
+/// Los datos que BGG puede no tener (año, jugadores, duración, imagen) son opcionales.
+model Game {
+  id            String   @id @default(cuid())
+  /// El ID del juego en BoardGameGeek. No se repite: así un juego no se duplica.
+  bggId         Int      @unique
+  name          String
+  /// La imagen grande de BGG (para la ficha, HU-11).
+  imageUrl      String?
+  /// La imagen chica de BGG (para las listas).
+  thumbnailUrl  String?
+  yearPublished Int?
+  minPlayers    Int?
+  maxPlayers    Int?
+  /// Duración en minutos, como la informa BGG.
+  playingTime   Int?
+  createdAt     DateTime @default(now())
+
+  @@map("games")
+}
