@@ -143,6 +143,7 @@
 - [ ] **Dado** que elegí un juego, **cuando** elijo a los jugadores activos del grupo, **entonces** la app valida que la cantidad esté entre el mínimo y el máximo del juego.
 - [ ] **Dado** que la cantidad no es válida, **cuando** intento continuar, **entonces** veo un error que dice cuántos jugadores permite el juego.
 - [ ] **Dado** que el juego es por equipos, **cuando** elijo a los jugadores, **entonces** los reparto en equipos.
+- [ ] **Dado** que un jugador ya está en otra partida en curso, **cuando** lo elijo, **entonces** la app me avisa ("Tomi ya está jugando Catan. Finalizala o cancelala antes") y no me deja sumarlo. Se puede tener más de una partida en curso, pero sin jugadores repetidos. (Decidido por Santi el 2026-12-14.)
 - [ ] **Dado** que la partida está armada, **cuando** la guardo, **entonces** queda en estado "en preparación".
 
 ### HU-14 · Comenzar una partida · 1 pt

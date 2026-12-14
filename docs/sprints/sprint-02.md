@@ -11,6 +11,7 @@ Va antes que cualquier historia (decidido por Santi el 2026-12-11). No suma punt
 - **Qué cubre:** el inicio con la sesión iniciada, el inicio del grupo, cómo se navega dentro del grupo, dónde va la cuenta y cómo se cambia de grupo (HU-30).
 - **Entregable:** bocetos en `docs/bocetos/sprint-02.html` (para ver en el celular) y `docs/bocetos/sprint-02.md` (decisiones), según `docs/identidad-visual.md`.
 - **Terminada cuando:** Santi aprueba los bocetos. Recién ahí se programan pantallas nuevas.
+- **Hecha:** bocetos aprobados por Santi el 2026-12-14. Salieron dos decisiones que cambian lo ya hecho: los nombres del grupo y de los invitados se editan en la misma lista (sin página aparte), y la lista de jugadores se muda a la pestaña "Grupo". Las dos entran en la HU-30, que mueve esas pantallas. También se decidió que puede haber varias partidas en curso, sin jugadores repetidos (quedó en la HU-13).
 
 ## Historias
 
