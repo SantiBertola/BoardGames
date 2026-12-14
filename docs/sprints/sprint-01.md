@@ -72,23 +72,25 @@ Orden sugerido, de a una historia por vez (máximo 1 o 2 en progreso):
   - HU-06: si alguien elige "No, soy nuevo" y su nombre ya está en el grupo, la app le pide otro nombre para ese grupo ("Tomi G.").
   - HU-31: se puede usar la app sin verificar el email, con un aviso.
   - Borrar un grupo queda en "Futuro" con prioridad alta.
-- **Sobre la velocidad:** 11 puntos, pero todo se hizo el primer día del sprint, con Claude programando y Santi revisando. No sirve todavía como velocidad "normal": hay que ver cómo rinde un sprint con historias más grandes (partidas). (❓ ¿Usamos 8 a 10 puntos como referencia para la planning del Sprint 2?)
+- **Sobre la velocidad:** 11 puntos, pero todo se hizo el primer día del sprint, con Claude programando y Santi revisando. No sirve todavía como velocidad "normal": hay que ver cómo rinde un sprint con historias más grandes (partidas). **Decidido en la retro (2026-12-13): 8 puntos de historias como referencia para el Sprint 2, más la tarea de diseño aparte** (no suma puntos). Las historias de partidas son más grandes y tienen más incertidumbre, y todavía queda el final del 18.
 
 ## Retro
-> Borrador de Claude para que Santi lo corrija y complete: lo que piensa Santi es lo que vale.
+> Hecha el 2026-12-13. Lo de Santi va primero; el resto es de Claude y Santi lo validó.
 
 ### ¿Qué salió bien?
-- (❓ Santi) …
+- Santi: "Me gusta cómo venimos trabajando, estoy entendiendo todo".
 - Las historias chicas que salieron al probar (HU-32, HU-33) se resolvieron enseguida, sin desordenar el sprint.
 - Probar en el celular encontró cosas que los tests no: la HU-32 salió de ahí.
 - Los E2E encontraron un error real que no se veía a simple vista: Next deja las páginas anteriores ocultas en el DOM y los campos de formulario cruzaban sus etiquetas (se arregló en el PR #55).
 
 ### ¿Qué se puede mejorar?
-- (❓ Santi) …
+- Santi: "Solo me falta ver más código, pero quiero que lo hagas más adelante, así que venimos bien".
 - Varias sesiones de Claude trabajaron en la misma carpeta a la vez y se pisaron los servidores (puertos 3000/3100). Conviene que cada sesión use su propio puerto y no dependa del servidor de otra.
 - Un test E2E de Google falla de vez en cuando (`getByText('o con tu email')` encuentra 2 elementos): el bloque de Google está dentro de un `<Suspense>` y, en el instante en que llega la versión final, están las dos en la página (la nueva todavía oculta). El CI lo salva con el reintento, pero hay que arreglarlo.
 
 ### Acciones para el próximo sprint
-- [ ] (❓ Santi) …
-- [ ] Arreglar el test intermitente de `e2e/google.spec.ts`: esperar el botón con `getByRole`, que ignora lo oculto, en vez de `getByText`.
+- [ ] Santi ve más código desde las historias de partidas: escribe una parte chica (por ejemplo, el cálculo de puntos con empates y sus tests) y Claude la revisa. Hasta entonces, Claude sigue programando y explicando ("Qué aprendemos acá").
+- [ ] En cada planning, Claude dice cuántos puntos le da a cada historia, con una justificación breve, y Santi decide.
+- [x] Arreglar el test intermitente de `e2e/google.spec.ts`: esperar el botón con `getByRole`, que ignora lo oculto, en vez de `getByText`. Hecho en el PR #59 (2026-12-13).
 - [ ] Seguir con "Qué aprendemos acá" en cada PR.
+- [ ] Cada sesión de Claude trabaja en su propia carpeta (worktree) y con su propio puerto.
