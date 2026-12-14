@@ -82,6 +82,7 @@ Esto **todavía no es la base de datos**: es cómo funciona el "mundo" de la app
   - El juego se elige del catálogo. Para que sea rápido, primero se muestran los que el grupo **más juega**, calculado a partir de sus partidas, y abajo hay un buscador.
   - La **fecha** se pone sola en las partidas en vivo. En las partidas ya jugadas se elige.
   - La cantidad de participantes tiene que estar entre el **mínimo y el máximo** del juego.
+  - Un grupo puede tener **varias partidas en curso a la vez** (por ejemplo, una juntada con dos mesas), pero **un jugador no puede estar en dos partidas en curso a la vez**. Se valida al armar la partida y al comenzarla. (Decidido por Santi el 2026-12-14.)
   - Los **estados** siguen este ciclo:
     - En preparación → En curso (al tocar "Comenzar"; se guarda la hora de inicio).
     - En curso → Finalizada (al tocar "Finalizar" y cargar el resultado; se guarda la hora de fin).
@@ -174,6 +175,7 @@ erDiagram
 | Se olvidaron de comenzar la partida en la app | Se carga como "ya jugada": se crea directamente finalizada, sin horas de inicio y fin. |
 | Alguien cargó mal al ganador | Un administrador la corrige. Se recalculan los puntos de tabla y queda en el registro de cambios. |
 | Una partida quedó "en curso" y nadie la cerró | Sigue en curso hasta que un administrador la finalice o la cancele. La app le avisa. |
+| Una juntada con dos mesas jugando a la vez | Cada mesa es una partida en curso. Se puede, siempre que nadie esté en las dos: la app avisa "Tomi ya está jugando Catan. Finalizala o cancelala antes". |
 | Un invitado se crea una cuenta y entra al grupo | Al unirse con el link elige "soy este jugador": el invitado queda vinculado a su usuario y conserva todas sus partidas. |
 | Un amigo deja el grupo | Se le quita la membresía y su jugador se desactiva. Sus partidas viejas siguen contando. |
 
