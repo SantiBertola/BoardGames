@@ -17,7 +17,10 @@ async function goToGoogleFrom(page: Page, path: "/ingresar" | "/registrarme") {
   });
 
   await page.goto(path);
-  await expect(page.getByText("o con tu email")).toBeVisible();
+  // getByRole y no getByText: el bloque de Google está en un <Suspense> y, en el
+  // instante en que llega la versión final, hay dos copias en la página (una
+  // oculta). getByRole ignora lo oculto; getByText las contaba a las dos.
+  await expect(page.getByRole("button", { name: "Continuar con Google" })).toBeVisible();
   await page.getByRole("button", { name: "Continuar con Google" }).click();
   await expect(page.getByText("Google (simulado)")).toBeVisible();
   return googleUrl!;
