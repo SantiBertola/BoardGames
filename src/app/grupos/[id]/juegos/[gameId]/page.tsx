@@ -54,10 +54,10 @@ async function GameDetail({ params }: Pick<PageProps<"/grupos/[id]/juegos/[gameI
 
       <section aria-labelledby="nombre-del-juego" className="flex flex-col gap-4">
         {photo ? (
-          // La foto entera, con su forma: las cajas no son todas iguales (Catan es
-          // más alta que ancha). `width` y `height` solo reservan lugar; `h-auto`
-          // deja que mande la forma de la foto.
-          <div className="flex justify-center rounded-xl bg-secondary">
+          // La foto entera, con su forma y sin fondo detrás (pedido por Santi el
+          // 2026-12-14): las cajas no son todas iguales. `width` y `height` solo
+          // reservan lugar; `h-auto` deja que mande la forma de la foto.
+          <div className="flex justify-center">
             <Image
               src={photo}
               alt=""
@@ -65,7 +65,7 @@ async function GameDetail({ params }: Pick<PageProps<"/grupos/[id]/juegos/[gameI
               height={448}
               sizes="(max-width: 480px) 100vw, 448px"
               priority
-              className="h-auto max-h-[60vh] w-auto max-w-full rounded-xl object-contain shadow-xs"
+              className="h-auto max-h-[70vh] w-auto max-w-full rounded-xl object-contain shadow-sm"
             />
           </div>
         ) : (
