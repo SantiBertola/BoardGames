@@ -40,9 +40,12 @@ export function GameThumbnail({ name, url }: { name: string; url: string | null 
 }
 
 /**
- * La tapa del juego, grande (para la grilla y la ficha). La original de BGG pesa
- * varios MB: Next la achica al ancho que hace falta (`sizes`). Sin foto, las
- * iniciales sobre el azul claro.
+ * La tapa del juego, grande (para la grilla). Las cajas no son todas cuadradas:
+ * la foto va entera (`object-contain`) y el lugar que sobra se llena con la
+ * misma foto, desenfocada. Así todas las tarjetas miden lo mismo y ninguna caja
+ * se corta. La original de BGG pesa varios MB: Next la achica al ancho que hace
+ * falta (`sizes`), y como las dos capas piden la misma, se descarga una vez.
+ * Sin foto, las iniciales sobre el azul claro.
  */
 export function GameCover({
   name,
@@ -63,7 +66,24 @@ export function GameCover({
   return (
     <div className={cn("relative overflow-hidden rounded-xl bg-secondary", className)}>
       {src ? (
-        <Image src={src} alt="" fill sizes={sizes} priority={priority} className="object-cover" />
+        <>
+          <Image
+            src={src}
+            alt=""
+            fill
+            sizes={sizes}
+            priority={priority}
+            className="scale-125 object-cover opacity-70 blur-xl"
+          />
+          <Image
+            src={src}
+            alt=""
+            fill
+            sizes={sizes}
+            priority={priority}
+            className="object-contain p-2 drop-shadow-md"
+          />
+        </>
       ) : (
         <span className="absolute inset-0 flex items-center justify-center text-2xl font-bold text-primary">
           {name.slice(0, 2).toUpperCase()}

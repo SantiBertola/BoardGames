@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { Globe, Package } from "lucide-react";
+import { Globe, LayoutGrid, Package } from "lucide-react";
 import { AppLogo } from "@/components/app-logo";
 import { cn } from "@/lib/utils";
 import {
@@ -17,7 +17,7 @@ import {
 } from "@/modules/catalogo";
 import { addGameAction } from "./actions";
 import { BggResultRow } from "./bgg-result-row";
-import { GameCover, GameThumbnail, PoweredByBgg } from "./game-ui";
+import { CategoryIcon, GameCover, GameThumbnail } from "./game-ui";
 import { GameSearchInput, GameSearchInputFallback } from "./game-search-input";
 import { RetryButton } from "./retry-button";
 
@@ -77,7 +77,9 @@ async function Results({
           title="En CasiGano"
           count={catalog.length}
         />
-        {!search.catalogIsEmpty && <CategoryFilter groupId={id} query={query} current={category} />}
+        {!search.catalogIsEmpty && (
+          <CategoryFilter groupId={id} query={query} current={category} catalog={search.catalog} />
+        )}
         {catalog.length > 0 ? (
           <ul className="grid grid-cols-2 gap-x-3 gap-y-4">
             {catalog.map((game, index) => (
@@ -96,14 +98,7 @@ async function Results({
           </p>
         )}
       </section>
-      {search.bgg.status === "skipped" ? (
-        // Sin búsqueda en BGG, el logo va al final de la lista (condición de uso de BGG).
-        <p className="flex items-center justify-center gap-1.5 text-xs text-muted-foreground">
-          Datos de juegos: <PoweredByBgg />
-        </p>
-      ) : (
-        <BggResults groupId={id} bgg={search.bgg} />
-      )}
+      {search.bgg.status !== "skipped" && <BggResults groupId={id} bgg={search.bgg} />}
     </>
   );
 }
@@ -134,10 +129,13 @@ function CategoryFilter({
   groupId,
   query,
   current,
+  catalog,
 }: {
   groupId: string;
   query: string;
   current: GameCategory | null;
+  /** Lo que coincide con la búsqueda, sin filtrar: para contar cuántos hay de cada una. */
+  catalog: CatalogGame[];
 }) {
   const href = (category: GameCategory | null) => {
     const params = new URLSearchParams();
@@ -150,9 +148,12 @@ function CategoryFilter({
 
   return (
     <nav aria-label="Filtrar por categoría">
-      <ul className="grid grid-cols-4 gap-1 rounded-xl bg-secondary p-1">
+      <ul className="grid grid-cols-4 gap-2">
         {options.map((category) => {
           const active = category === current;
+          const count = category
+            ? catalog.filter((game) => game.category === category).length
+            : catalog.length;
           return (
             <li key={category ?? "todos"}>
               <Link
@@ -161,11 +162,34 @@ function CategoryFilter({
                 scroll={false}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "flex min-h-9 items-center justify-center rounded-lg px-1 text-xs font-semibold",
-                  active ? "bg-card text-primary shadow-xs" : "text-muted-foreground",
+                  "relative flex min-h-16 flex-col items-center justify-center gap-1 rounded-2xl border px-1 py-2 text-xs font-semibold transition-all active:scale-95",
+                  active
+                    ? "border-primary bg-primary text-primary-foreground shadow-md"
+                    : "border-border bg-card text-muted-foreground shadow-xs",
                 )}
               >
+                {category ? (
+                  <CategoryIcon
+                    category={category}
+                    className={cn("size-5", active ? "text-gold" : "text-primary")}
+                  />
+                ) : (
+                  <LayoutGrid
+                    aria-hidden
+                    className={cn("size-5", active ? "text-gold" : "text-primary")}
+                  />
+                )}
                 {category ? FILTER_LABELS[category] : "Todos"}
+                {/* Cuántos hay: el número es parte del nombre del link para los lectores de pantalla. */}
+                <span
+                  className={cn(
+                    "absolute top-1 right-1.5 text-[10px] font-bold tabular-nums",
+                    active ? "text-primary-foreground/70" : "text-muted-foreground/70",
+                  )}
+                >
+                  <span className="sr-only">: </span>
+                  {count}
+                </span>
               </Link>
             </li>
           );
@@ -236,9 +260,6 @@ function EmptyCatalog({ groupId }: { groupId: string }) {
           ))}
         </ul>
       </div>
-      <p className="mt-4 flex items-center gap-1.5 text-xs text-muted-foreground">
-        Los datos vienen de <PoweredByBgg />
-      </p>
     </section>
   );
 }
@@ -295,7 +316,6 @@ function BggResults({
         id="en-bgg"
         icon={<Globe aria-hidden className="size-5 text-muted-foreground" />}
         title="En BoardGameGeek"
-        end={<PoweredByBgg />}
       />
       {bgg.status === "unavailable" ? (
         // 4c: aviso discreto, en gris y sin caja roja. No es un error tuyo.

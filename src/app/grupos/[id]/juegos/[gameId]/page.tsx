@@ -11,14 +11,14 @@ import {
   describePlayingTime,
   getGame,
 } from "@/modules/catalogo";
-import { CategoryIcon, GameCover, PoweredByBgg } from "../game-ui";
+import { CategoryIcon, GameCover } from "../game-ui";
 
 export const metadata: Metadata = { title: "Juego" };
 
 /**
  * La ficha de un juego (HU-11): se abre al tocar una tapa en Juegos. Foto, nombre,
- * año, jugadores, duración y categoría (HU-12), con el link a su página en BGG y
- * el logo "Powered by BGG" (condición de uso de la API). Es una página propia
+ * año, jugadores, duración y categoría (HU-12), con el link a su página en BGG
+ * (el logo "Powered by BGG" lo pone el layout de Juegos, al fondo). Es una página propia
  * (decidido por Santi el 2026-12-14): el "atrás" del celular funciona y, más
  * adelante, acá van "Nueva partida" y la tabla de ese juego.
  *
@@ -111,7 +111,7 @@ async function GameDetail({ params }: Pick<PageProps<"/grupos/[id]/juegos/[gameI
         </dl>
       </section>
 
-      <footer className="flex flex-col items-center gap-2 pt-2">
+      <div className="flex justify-center">
         <a
           href={`https://boardgamegeek.com/boardgame/${game.bggId}`}
           target="_blank"
@@ -121,8 +121,7 @@ async function GameDetail({ params }: Pick<PageProps<"/grupos/[id]/juegos/[gameI
           Ver en BoardGameGeek
           <ExternalLink aria-hidden className="size-4" />
         </a>
-        <PoweredByBgg />
-      </footer>
+      </div>
     </>
   );
 }
