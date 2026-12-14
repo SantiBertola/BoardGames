@@ -1,0 +1,76 @@
+import Image from "next/image";
+import { Avatar } from "@/components/top-bar";
+import { cn } from "@/lib/utils";
+
+/**
+ * Piezas que comparten la pestaña Juegos y la ficha de un juego (HU-10 y HU-11).
+ */
+
+/** La foto chica del juego (para las listas); si no tiene, sus iniciales. */
+export function GameThumbnail({ name, url }: { name: string; url: string | null | undefined }) {
+  return url ? (
+    // `unoptimized`: la foto chica de BGG ya viene del tamaño justo.
+    <Image
+      src={url}
+      alt=""
+      width={48}
+      height={48}
+      unoptimized
+      className="size-12 flex-none rounded-lg bg-secondary object-cover"
+    />
+  ) : (
+    <Avatar name={name} tone="soft" className="size-12 rounded-lg text-sm" />
+  );
+}
+
+/**
+ * La tapa del juego, grande (para la grilla y la ficha). La original de BGG pesa
+ * varios MB: Next la achica al ancho que hace falta (`sizes`). Sin foto, las
+ * iniciales sobre el azul claro.
+ */
+export function GameCover({
+  name,
+  imageUrl,
+  thumbnailUrl,
+  sizes,
+  priority,
+  className,
+}: {
+  name: string;
+  imageUrl: string | null;
+  thumbnailUrl: string | null;
+  sizes: string;
+  priority?: boolean;
+  className?: string;
+}) {
+  const src = imageUrl ?? thumbnailUrl;
+  return (
+    <div className={cn("relative overflow-hidden rounded-xl bg-secondary", className)}>
+      {src ? (
+        <Image src={src} alt="" fill sizes={sizes} priority={priority} className="object-cover" />
+      ) : (
+        <span className="absolute inset-0 flex items-center justify-center text-2xl font-bold text-primary">
+          {name.slice(0, 2).toUpperCase()}
+        </span>
+      )}
+    </div>
+  );
+}
+
+/**
+ * "Powered by BGG": condición de uso de la API de BGG para las apps públicas.
+ * El logo oficial (de la carpeta que enlaza boardgamegeek.com/using_the_xml_api),
+ * legible y con link a BGG.
+ */
+export function PoweredByBgg() {
+  return (
+    <a
+      href="https://boardgamegeek.com"
+      target="_blank"
+      rel="noopener noreferrer"
+      className="inline-flex min-h-8 items-center"
+    >
+      <Image src="/bgg/powered-by-bgg-rgb.svg" alt="Powered by BGG" width={99} height={22} />
+    </a>
+  );
+}

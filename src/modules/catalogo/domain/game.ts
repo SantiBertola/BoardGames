@@ -3,15 +3,44 @@
  * Ver docs/02-modelo-de-dominio.md, "Juego".
  */
 
+/**
+ * Cómo se define el resultado de un juego (HU-12, ver docs/02-modelo-de-dominio.md):
+ * competitivo (cada uno tiene su puesto), por equipos (el puesto es del equipo) o
+ * cooperativo (ganan o pierden todos juntos).
+ */
+export const GAME_CATEGORIES = ["COMPETITIVE", "TEAMS", "COOPERATIVE"] as const;
+export type GameCategory = (typeof GAME_CATEGORIES)[number];
+
+export const CATEGORY_LABELS: Record<GameCategory, string> = {
+  COMPETITIVE: "Competitivo",
+  TEAMS: "Por equipos",
+  COOPERATIVE: "Cooperativo",
+};
+
+export const CATEGORY_DESCRIPTIONS: Record<GameCategory, string> = {
+  COMPETITIVE: "Cada uno juega para sí y tiene su puesto.",
+  TEAMS: "Se juega en equipos: el puesto es del equipo.",
+  COOPERATIVE: "Juegan todos juntos: ganan o pierden todos.",
+};
+
+export function isGameCategory(value: unknown): value is GameCategory {
+  return GAME_CATEGORIES.includes(value as GameCategory);
+}
+
 /** Un juego del catálogo de CasiGano (el que ya está guardado en nuestra base). */
 export type CatalogGame = {
   id: string;
   bggId: number;
   name: string;
   thumbnailUrl: string | null;
+  /** La imagen grande de BGG: para la grilla y la ficha (HU-11). */
+  imageUrl: string | null;
   yearPublished: number | null;
   minPlayers: number | null;
   maxPlayers: number | null;
+  /** Duración en minutos. */
+  playingTime: number | null;
+  category: GameCategory;
 };
 
 /**
@@ -45,7 +74,41 @@ export type BggGameDetails = {
   minPlayers: number | null;
   maxPlayers: number | null;
   playingTime: number | null;
+  category: GameCategory;
 };
+
+/** Las mecánicas de BGG que dicen la categoría: "Cooperative Game" y "Team-Based Game". */
+export const BGG_COOPERATIVE_MECHANIC = 2023;
+export const BGG_TEAM_MECHANIC = 2019;
+
+/**
+ * La categoría que se deduce de las mecánicas de BGG (HU-12). Si BGG no dice
+ * nada, "competitivo". Si dice las dos cosas (cooperativo en equipos), gana
+ * cooperativo: el resultado igual es de todos juntos.
+ */
+export function categoryFromBggMechanics(mechanicIds: number[]): GameCategory {
+  if (mechanicIds.includes(BGG_COOPERATIVE_MECHANIC)) return "COOPERATIVE";
+  if (mechanicIds.includes(BGG_TEAM_MECHANIC)) return "TEAMS";
+  return "COMPETITIVE";
+}
+
+/**
+ * Si se le puede cambiar la categoría a un juego (HU-12). Como el catálogo es
+ * compartido, si el juego ya tiene partidas en algún grupo, no: cambiaría cómo
+ * se leen las partidas ya cargadas de todos los grupos.
+ */
+export function canChangeCategory(matchesPlayed: number): boolean {
+  return matchesPlayed === 0;
+}
+
+/** "45 min", "1 h", "1 h 30 min", o null si BGG no lo informa. */
+export function describePlayingTime(minutes: number | null): string | null {
+  if (minutes === null) return null;
+  if (minutes < 60) return `${minutes} min`;
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  return rest === 0 ? `${hours} h` : `${hours} h ${rest} min`;
+}
 
 /** Con menos letras que esto no se busca en BGG (traería cientos de resultados). */
 export const MIN_BGG_QUERY_LENGTH = 2;

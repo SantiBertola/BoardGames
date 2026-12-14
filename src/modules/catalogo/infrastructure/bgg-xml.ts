@@ -1,5 +1,10 @@
 import { XMLParser } from "fast-xml-parser";
-import type { BggGameDetails, BggPopularity, BggSearchResult } from "../domain/game";
+import {
+  type BggGameDetails,
+  type BggPopularity,
+  type BggSearchResult,
+  categoryFromBggMechanics,
+} from "../domain/game";
 
 /**
  * Lectura del XML que devuelve la XML API2 de BGG. Son funciones puras (texto
@@ -14,7 +19,7 @@ const parser = new XMLParser({
   parseAttributeValue: false,
   parseTagValue: false,
   // Para que siempre sean listas, aunque haya uno solo.
-  isArray: (name) => ["item", "name"].includes(name),
+  isArray: (name) => ["item", "name", "link"].includes(name),
   // Los nombres traen entidades como "&#039;" (Catan 3D Collector's Edition).
   htmlEntities: true,
 });
@@ -31,7 +36,15 @@ type XmlItem = {
   image?: string;
   thumbnail?: string;
   statistics?: { ratings?: { usersrated?: XmlValue } };
+  link?: { type?: string; id?: string }[];
 };
+
+/** Los IDs de las mecánicas del juego ("Cooperative Game", "Team-Based Game"…). */
+function mechanicsOf(item: XmlItem): number[] {
+  return (item.link ?? [])
+    .filter((link) => link.type === "boardgamemechanic")
+    .map((link) => Number(link.id));
+}
 
 function itemsOf(xml: string): XmlItem[] {
   const parsed = parser.parse(xml) as { items?: { item?: XmlItem[] } | "" };
@@ -86,6 +99,7 @@ export function parseThingXml(xml: string): BggGameDetails | null {
     minPlayers: toNumber(item.minplayers),
     maxPlayers: toNumber(item.maxplayers),
     playingTime: toNumber(item.playingtime),
+    category: categoryFromBggMechanics(mechanicsOf(item)),
   };
 }
 

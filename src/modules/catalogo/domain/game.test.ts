@@ -5,6 +5,9 @@ import {
   type BggPopularity,
   MAX_BGG_RESULTS,
   addGameFromBgg,
+  canChangeCategory,
+  categoryFromBggMechanics,
+  describePlayingTime,
   describeGame,
   describePlayers,
   filterCatalog,
@@ -175,6 +178,7 @@ describe("addGameFromBgg (no duplicar)", () => {
     minPlayers: 3,
     maxPlayers: 4,
     playingTime: 120,
+    category: "COMPETITIVE",
   };
 
   it("si el juego ya está con ese ID de BGG, usa el existente y no le pregunta a BGG", async () => {
@@ -212,5 +216,40 @@ describe("addGameFromBgg (no duplicar)", () => {
     };
     await expect(addGameFromBgg(404, deps)).resolves.toEqual({ status: "not-found" });
     expect(deps.save).not.toHaveBeenCalled();
+  });
+});
+
+describe("categoryFromBggMechanics (HU-12)", () => {
+  it("cooperativo si BGG dice Cooperative Game (2023)", () => {
+    expect(categoryFromBggMechanics([2956, 2023])).toBe("COOPERATIVE");
+  });
+
+  it("por equipos si BGG dice Team-Based Game (2019)", () => {
+    expect(categoryFromBggMechanics([2019])).toBe("TEAMS");
+  });
+
+  it("si dice las dos cosas, cooperativo: el resultado es de todos", () => {
+    expect(categoryFromBggMechanics([2019, 2023])).toBe("COOPERATIVE");
+  });
+
+  it("si BGG no dice nada, competitivo", () => {
+    expect(categoryFromBggMechanics([])).toBe("COMPETITIVE");
+    expect(categoryFromBggMechanics([2956])).toBe("COMPETITIVE");
+  });
+});
+
+describe("canChangeCategory (HU-12)", () => {
+  it("se puede cambiar mientras el juego no tenga partidas", () => {
+    expect(canChangeCategory(0)).toBe(true);
+    expect(canChangeCategory(1)).toBe(false);
+  });
+});
+
+describe("describePlayingTime", () => {
+  it("en minutos y horas", () => {
+    expect(describePlayingTime(45)).toBe("45 min");
+    expect(describePlayingTime(60)).toBe("1 h");
+    expect(describePlayingTime(90)).toBe("1 h 30 min");
+    expect(describePlayingTime(null)).toBeNull();
   });
 });

@@ -4,8 +4,11 @@ import { getCurrentUser } from "@/modules/identidad";
 import {
   type BggSearchResult,
   type CatalogGame,
+  type GameCategory,
   MAX_BGG_CANDIDATES,
   addGameFromBgg,
+  canChangeCategory,
+  isGameCategory,
   filterCatalog,
   orderByPopularity,
   rankBggResults,
@@ -17,7 +20,13 @@ import {
   fetchBggPopularity,
   searchBggGames,
 } from "../infrastructure/bgg-client";
-import { findAllGames, findGameByBggId, saveGame } from "../infrastructure/game-repository";
+import {
+  findAllGames,
+  findGameByBggId,
+  findGameById,
+  saveGame,
+  updateGameCategory,
+} from "../infrastructure/game-repository";
 
 export type { CatalogGame };
 
@@ -109,6 +118,66 @@ export async function addGameToCatalog(groupId: string, bggId: number): Promise<
       return { ok: false, error: "BGG no está respondiendo. Probá de nuevo en un rato." };
     }
     console.error("[catalogo] Error al agregar un juego", error);
+    return { ok: false, error: "Algo salió mal. Probá de nuevo en un rato." };
+  }
+}
+
+/** Un juego para su ficha (HU-11), visto desde un grupo. */
+export type GameDetail = CatalogGame & {
+  /** Si se le puede cambiar la categoría (HU-12): no, si ya tiene partidas. */
+  canChangeCategory: boolean;
+};
+
+/**
+ * Cuántas partidas tiene un juego en todos los grupos. Las partidas llegan en el
+ * Sprint 3 (HU-13): hasta entonces ningún juego tiene, y acá se va a contar de verdad.
+ */
+async function countMatchesOfGame(gameId: string): Promise<number> {
+  void gameId;
+  return 0;
+}
+
+/**
+ * La ficha de un juego (HU-11). Null si el juego no existe o si no sos de ese
+ * grupo: desde afuera no se puede saber nada.
+ */
+export async function getGame(groupId: string, gameId: string): Promise<GameDetail | null> {
+  if (!(await getMyGroup(groupId))) return null;
+  const game = await findGameById(gameId);
+  if (!game) return null;
+  return { ...game, canChangeCategory: canChangeCategory(await countMatchesOfGame(game.id)) };
+}
+
+export type ChangeCategoryResult = { ok: true } | { ok: false; error: string };
+
+/**
+ * Cambiarle la categoría a un juego (HU-12). Cualquier miembro de un grupo
+ * (decidido por Santi el 2026-12-14), mientras el juego no tenga partidas.
+ */
+export async function changeGameCategory(
+  groupId: string,
+  gameId: string,
+  category: unknown,
+): Promise<ChangeCategoryResult> {
+  if (!(await getMyGroup(groupId))) {
+    return { ok: false, error: "Tu sesión se cerró. Volvé a ingresar." };
+  }
+  // Llega de un formulario: se chequea que sea una de las tres.
+  if (!isGameCategory(category)) return { ok: false, error: "Elegí una de las tres categorías." };
+
+  try {
+    const game = await findGameById(gameId);
+    if (!game) return { ok: false, error: "Ese juego no existe." };
+    if (!canChangeCategory(await countMatchesOfGame(game.id))) {
+      return {
+        ok: false,
+        error: "Este juego ya tiene partidas: cambiarle la categoría cambiaría sus resultados.",
+      };
+    }
+    await updateGameCategory(game.id, category satisfies GameCategory);
+    return { ok: true };
+  } catch (error) {
+    console.error("[catalogo] Error al cambiar la categoría", error);
     return { ok: false, error: "Algo salió mal. Probá de nuevo en un rato." };
   }
 }

@@ -53,6 +53,8 @@ describe("parseThingXml", () => {
       minPlayers: 3,
       maxPlayers: 4,
       playingTime: 120,
+      // Catan no tiene la mecánica de cooperativo ni la de equipos.
+      category: "COMPETITIVE",
     });
   });
 
@@ -71,7 +73,15 @@ describe("parseThingXml", () => {
       minPlayers: null,
       maxPlayers: null,
       playingTime: null,
+      category: "COMPETITIVE",
     });
+  });
+
+  it("lee la categoría de las mecánicas (HU-12)", () => {
+    const xml = (mechanic: string) =>
+      `<items><item type="boardgame" id="30549"><name type="primary" value="Pandemic"/><link type="boardgamecategory" id="2145" value="Medical" /><link type="boardgamemechanic" id="${mechanic}" value="x" /></item></items>`;
+    expect(parseThingXml(xml("2023"))?.category).toBe("COOPERATIVE");
+    expect(parseThingXml(xml("2019"))?.category).toBe("TEAMS");
   });
 
   it("si BGG no encontró el juego, devuelve null", () => {

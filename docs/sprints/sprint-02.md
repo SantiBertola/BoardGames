@@ -26,11 +26,15 @@ Va antes que cualquier historia (decidido por Santi el 2026-12-11). No suma punt
 | Historia | Puntos | Issue |
 |---|---|---|
 | HU-12 · Asignar la categoría de un juego | 3 | [#14](https://github.com/SantiBertola/BoardGames/issues/14) |
+| HU-11 · Ver la ficha de un juego (sumada el 2026-12-14) | 2 | [#13](https://github.com/SantiBertola/BoardGames/issues/13) |
+
+Con la HU-10 en producción, Santi preguntó qué pasa al tocar un juego. Se sumó la HU-11 y se hacen juntas con la HU-12 (5 puntos): la ficha es donde se ve y se cambia la categoría. Decisiones de Santi (2026-12-14): el catálogo se ve como una grilla de tapas, la ficha es una página propia y cualquier miembro cambia la categoría.
 
 ### Por qué estos puntajes
 - **HU-30 (2):** es llevar a código lo que salga del diseño: un selector de grupo y recordar el último que se usó. Las tablas ya existen y casi no hay incertidumbre.
 - **HU-10 (5):** es la primera API externa (la de BGG devuelve XML), con un módulo nuevo (`catalogo`), una tabla nueva, la regla de no duplicar juegos y qué pasa si BGG no responde. Es la que más incertidumbre tiene.
 - **HU-12 (3):** hay que sacar de BGG si un juego es cooperativo o por equipos, y una regla con varios casos (no se cambia la categoría si el juego ya tiene partidas).
+- **HU-11 (2):** es una pantalla nueva con datos que ya guardamos; lo único nuevo es la página y el link a BGG.
 
 ### Por qué este camino
 Santi eligió ir hacia las partidas (camino A) en vez de sumar a los amigos (HU-05, HU-06 y HU-09). Para armar una partida (HU-13) hace falta tener juegos, así que el catálogo va antes. Mientras tanto, el administrador ya puede cargar partidas con jugadores invitados, y las invitaciones pueden esperar un sprint.

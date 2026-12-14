@@ -127,12 +127,14 @@
 **Como** usuario, **quiero** ver la ficha de un juego **para** conocer sus datos.
 - [ ] **Dado** que abro un juego, **cuando** se carga la ficha, **entonces** veo imagen, nombre, año, jugadores, duración y categoría.
 - [ ] **Dado** que el juego viene de BGG, **cuando** veo la ficha, **entonces** hay un link a su página en BGG y el logo **"Powered by BGG"** (condición de uso de la API).
+  - Decisión (2026-12-14): la ficha es una página propia (`/grupos/[id]/juegos/[juego]`), así funciona el "atrás" del celular y después se suman "Nueva partida" y la tabla de ese juego. En la pestaña Juegos, el catálogo se ve como una grilla de tapas y cada tapa abre la ficha.
 
 ### HU-12 · Asignar la categoría de un juego · 3 pts
-**Como** administrador, **quiero** que cada juego tenga su categoría (competitivo, por equipos o cooperativo) **para** que la app sepa cómo cargar el resultado.
+**Como** miembro de un grupo, **quiero** que cada juego tenga su categoría (competitivo, por equipos o cooperativo) **para** que la app sepa cómo cargar el resultado.
 - [ ] **Dado** que agrego un juego que BGG marca como cooperativo o por equipos, **cuando** se guarda, **entonces** la categoría se completa sola.
 - [ ] **Dado** que BGG no lo informa, **cuando** agrego el juego, **entonces** la categoría por defecto es "competitivo" y la puedo cambiar.
 - [ ] **Dado** que un juego ya tiene partidas en algún grupo, **cuando** intento cambiarle la categoría, **entonces** la app no me deja: como el catálogo es compartido, el cambio afectaría las partidas ya cargadas de todos los grupos.
+  - Decisión (2026-12-14): cualquier miembro de un grupo puede cambiar la categoría, como con agregar juegos. La categoría se ve y se cambia en la ficha del juego (HU-11).
 
 ---
 

@@ -3,6 +3,7 @@ import { registerTestUser } from "./test-users";
 
 /**
  * HU-10 · Buscar un juego y agregarlo desde BGG (bocetos 4b y 4c).
+ * HU-11 · Ver la ficha de un juego y HU-12 · Asignar la categoría de un juego.
  *
  * A BGG le habla el servidor de la app, no el navegador: en los tests le habla a
  * un BGG de mentira (e2e/fake-bgg-server.mts). Cada test busca un nombre único,
@@ -58,7 +59,7 @@ test("busco un juego, lo agrego desde BGG y pasa a estar en CasiGano", async ({
   // Al agregarlo se guardan los datos del detalle de BGG, y pasa a "En CasiGano".
   await bgg.getByRole("button", { name: `Agregar Juego ${name}` }).click();
   await expect(casigano).toContainText(`Juego ${name}`);
-  await expect(casigano).toContainText("2024 · 2 a 5 jugadores");
+  await expect(casigano).toContainText("2 a 5 jugadores · 45 min");
   await expect(bgg.getByRole("button", { name: `Agregar Juego ${name}` })).toHaveCount(0);
 
   // Queda en el catálogo: sin buscar nada, también aparece.
@@ -87,4 +88,55 @@ test("si BGG no responde, aviso discreto y los juegos de CasiGano siguen apareci
   );
   await expect(page.getByRole("button", { name: "Reintentar" })).toBeVisible();
   await expect(section(page, "En CasiGano")).toContainText(`Juego ${name}`);
+});
+
+test("toco un juego, veo su ficha y le cambio la categoría", async ({ page }, testInfo) => {
+  await goToGames(page, testInfo);
+  // Con "coop" en el nombre, el BGG de mentira dice que es cooperativo.
+  const name = `coop${uniqueName(testInfo)}`;
+
+  await page.getByRole("searchbox", { name: "Buscar un juego" }).fill(name);
+  await section(page, "En BoardGameGeek")
+    .getByRole("button", { name: `Agregar Juego ${name}` })
+    .click();
+  await section(page, "En CasiGano")
+    .getByRole("link", { name: `Juego ${name}` })
+    .click();
+
+  // La ficha (HU-11): datos, link a BGG y "Powered by BGG".
+  // (Se busca dentro de la ficha: Next deja la grilla oculta en la página, con el mismo texto.)
+  const detail = page.getByRole("region", { name: `Juego ${name}` });
+  await expect(detail.getByRole("heading", { name: `Juego ${name}`, level: 2 })).toBeVisible({
+    timeout: 15_000,
+  });
+  await expect(detail.getByText("Publicado en 2024")).toBeVisible();
+  await expect(detail.getByText("2 a 5 jugadores", { exact: true })).toBeVisible();
+  await expect(detail.getByText("45 min", { exact: true })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Ver en BoardGameGeek" })).toHaveAttribute(
+    "href",
+    /^https:\/\/boardgamegeek\.com\/boardgame\/99\d+$/,
+  );
+  await expect(page.getByRole("link", { name: "Powered by BGG" })).toBeVisible();
+
+  // La categoría vino de BGG (HU-12): cooperativo.
+  const categories = page.getByRole("group", { name: "Categoría" });
+  await expect(categories.getByRole("button", { name: /^Cooperativo/ })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+
+  // Se cambia tocando otra, y queda guardada.
+  await categories.getByRole("button", { name: /^Por equipos/ }).click();
+  await expect(categories.getByRole("button", { name: /^Por equipos/ })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await page.reload();
+  await expect(
+    page.getByRole("group", { name: "Categoría" }).getByRole("button", { name: /^Por equipos/ }),
+  ).toHaveAttribute("aria-pressed", "true");
+
+  // "Juegos" vuelve a la grilla.
+  await page.getByRole("link", { name: "Juegos", exact: true }).first().click();
+  await expect(page.getByRole("searchbox", { name: "Buscar un juego" })).toBeVisible();
 });

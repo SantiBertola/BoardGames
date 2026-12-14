@@ -1,13 +1,19 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import { Globe, Package } from "lucide-react";
 import { AppLogo } from "@/components/app-logo";
-import { Avatar } from "@/components/top-bar";
-import { type CatalogGame, type GameSearch, describeGame, searchGames } from "@/modules/catalogo";
+import {
+  type CatalogGame,
+  type GameSearch,
+  describeGame,
+  describePlayers,
+  describePlayingTime,
+  searchGames,
+} from "@/modules/catalogo";
 import { addGameAction } from "./actions";
 import { BggResultRow } from "./bgg-result-row";
+import { GameCover, GameThumbnail, PoweredByBgg } from "./game-ui";
 import { GameSearchInput, GameSearchInputFallback } from "./game-search-input";
 import { RetryButton } from "./retry-button";
 
@@ -19,8 +25,10 @@ export const metadata: Metadata = { title: "Juegos" };
  * "En CasiGano" (lo que ya está en el catálogo) y debajo "En BoardGameGeek", con
  * "Agregar". Cualquier miembro puede agregar (decidido por Santi el 2026-12-14).
  *
- * Las dos partes se distinguen a simple vista: lo de CasiGano es una lista firme;
- * lo de BGG, una lista punteada (todavía no es nuestro) con el logo de BGG en el título.
+ * Las dos partes se distinguen a simple vista: lo de CasiGano es una grilla de
+ * tapas, como una estantería (decidido por Santi el 2026-12-14), y cada tapa abre
+ * la ficha del juego (HU-11); lo de BGG, una lista punteada (todavía no es
+ * nuestro) con el logo de BGG en el título.
  *
  * El buscador y los resultados están en Suspense: leen la dirección (el grupo y
  * `?q=`), que solo se conoce al pedir la página.
@@ -58,10 +66,10 @@ async function Results({
           count={search.catalog.length}
         />
         {search.catalog.length > 0 ? (
-          <ul className="flex flex-col divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card shadow-xs">
-            {search.catalog.map((game) => (
+          <ul className="grid grid-cols-2 gap-x-3 gap-y-4">
+            {search.catalog.map((game, index) => (
               <li key={game.id}>
-                <CatalogRow game={game} />
+                <CatalogCard groupId={id} game={game} priority={index < 4} />
               </li>
             ))}
           </ul>
@@ -153,33 +161,42 @@ function EmptyCatalog({ groupId }: { groupId: string }) {
   );
 }
 
-/** La foto chica del juego; si no tiene, sus iniciales. */
-function GameThumbnail({ name, url }: { name: string; url: string | null | undefined }) {
-  return url ? (
-    // `unoptimized`: la imagen viene directo de BGG (ya es chica), sin pasar por Vercel.
-    <Image
-      src={url}
-      alt=""
-      width={48}
-      height={48}
-      unoptimized
-      className="size-12 flex-none rounded-lg bg-secondary object-cover"
-    />
-  ) : (
-    <Avatar name={name} tone="soft" className="size-12 rounded-lg text-sm" />
-  );
-}
-
-function CatalogRow({ game }: { game: CatalogGame }) {
-  const detail = describeGame(game);
+/**
+ * Una tapa de la grilla: la foto, el nombre y "3 a 4 · 1 h". Toda la tarjeta es
+ * el link a la ficha del juego (HU-11).
+ */
+function CatalogCard({
+  groupId,
+  game,
+  priority,
+}: {
+  groupId: string;
+  game: CatalogGame;
+  priority: boolean;
+}) {
+  const detail = [
+    describePlayers(game.minPlayers, game.maxPlayers),
+    describePlayingTime(game.playingTime),
+  ]
+    .filter((part) => part !== null)
+    .join(" · ");
   return (
-    <div className="flex min-h-16 items-center gap-3 px-3 py-2">
-      <GameThumbnail name={game.name} url={game.thumbnailUrl} />
-      <span className="flex min-w-0 flex-1 flex-col">
-        <span className="truncate font-semibold">{game.name}</span>
-        {detail && <span className="text-sm text-muted-foreground">{detail}</span>}
-      </span>
-    </div>
+    <Link
+      href={`/grupos/${groupId}/juegos/${game.id}`}
+      className="group flex flex-col gap-1.5 rounded-xl outline-offset-4"
+    >
+      <GameCover
+        name={game.name}
+        imageUrl={game.imageUrl}
+        thumbnailUrl={game.thumbnailUrl}
+        // Dos columnas en el celular: cada tapa ocupa media pantalla (hasta 220 px).
+        sizes="(max-width: 480px) 50vw, 220px"
+        priority={priority}
+        className="aspect-square border border-border shadow-xs transition-transform group-active:scale-[0.98]"
+      />
+      <span className="line-clamp-2 leading-tight font-semibold">{game.name}</span>
+      {detail && <span className="-mt-1 text-sm text-muted-foreground">{detail}</span>}
+    </Link>
   );
 }
 
@@ -225,23 +242,5 @@ function BggResults({
         </ul>
       )}
     </section>
-  );
-}
-
-/**
- * "Powered by BGG": condición de uso de la API de BGG para las apps públicas.
- * El logo oficial (de la carpeta que enlaza boardgamegeek.com/using_the_xml_api),
- * legible y con link a BGG.
- */
-function PoweredByBgg() {
-  return (
-    <a
-      href="https://boardgamegeek.com"
-      target="_blank"
-      rel="noopener noreferrer"
-      className="inline-flex min-h-8 items-center"
-    >
-      <Image src="/bgg/powered-by-bgg-rgb.svg" alt="Powered by BGG" width={99} height={22} />
-    </a>
   );
 }
