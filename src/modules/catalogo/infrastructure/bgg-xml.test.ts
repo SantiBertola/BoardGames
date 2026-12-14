@@ -82,12 +82,12 @@ describe("parseThingXml", () => {
 
   it("lee la descripción con los saltos de línea tal cual (HU-11)", () => {
     const xml = `<items><item type="boardgame" id="1406"><name type="primary" value="Monopoly"/><description>Theme
-Players buy land &amp;mdash; and build.
+Players buy land &amp;mdash; and build for &amp;pound;200.
 
 Goal
 Be the last one with money.</description></item></items>`;
     expect(parseThingXml(xml)?.description).toBe(
-      "Theme\nPlayers buy land — and build.\n\nGoal\nBe the last one with money.",
+      "Theme\nPlayers buy land — and build for £200.\n\nGoal\nBe the last one with money.",
     );
   });
 

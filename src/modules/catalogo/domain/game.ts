@@ -43,7 +43,7 @@ export type CatalogGame = {
 
 /** Un juego con todo lo que muestra su ficha (HU-11): además, la descripción de BGG. */
 export type CatalogGameDetail = CatalogGame & {
-  /** La descripción de BGG, en inglés. Null si BGG no trae ninguna. */
+  /** La descripción de BGG (en inglés, salvo las traducidas a mano). Null si BGG no trae ninguna. */
   description: string | null;
 };
 

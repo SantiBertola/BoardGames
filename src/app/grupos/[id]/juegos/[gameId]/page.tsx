@@ -44,8 +44,10 @@ async function GameDetail({ params }: Pick<PageProps<"/grupos/[id]/juegos/[gameI
   const photo = game.imageUrl ?? game.thumbnailUrl;
   const description = splitDescription(game.description);
 
+  // Todo en un solo bloque: al abrir la ficha, Next lleva a la vista el primer
+  // elemento de la página, y así ese elemento incluye el link para volver.
   return (
-    <>
+    <div className="flex flex-col gap-4">
       <Link
         href={`/grupos/${id}/juegos`}
         className="-mt-2 -ml-2 flex min-h-10 items-center gap-0.5 self-start pr-3 text-sm font-semibold text-primary"
@@ -125,7 +127,7 @@ async function GameDetail({ params }: Pick<PageProps<"/grupos/[id]/juegos/[gameI
           <ExternalLink aria-hidden className="size-4" />
         </a>
       </div>
-    </>
+    </div>
   );
 }
 
@@ -133,20 +135,18 @@ const iconClass = "size-5 flex-none text-primary";
 
 /**
  * La descripción de BGG (pedida por Santi el 2026-12-14): el primer párrafo y el
- * resto detrás de "Leer más". Viene en inglés (`lang="en"`, para los lectores de
- * pantalla). Es un `<details>`: se abre sin JavaScript.
+ * resto detrás de "Leer más". Llega en inglés; las de los juegos que ya estaban se
+ * tradujeron a mano (decidido por Santi el 2026-12-14). Es un `<details>`: se abre
+ * sin JavaScript.
  */
 function Description({ intro, more }: { intro: string; more: string[] }) {
   const paragraph = "whitespace-pre-line";
   return (
-    <div lang="en" className="flex flex-col gap-2 text-sm leading-relaxed text-foreground/85">
+    <div className="flex flex-col gap-2 text-sm leading-relaxed text-foreground/85">
       <p className={paragraph}>{intro}</p>
       {more.length > 0 && (
         <details className="group">
-          <summary
-            lang="es"
-            className="flex min-h-10 w-fit cursor-pointer list-none items-center gap-1 font-semibold text-primary [&::-webkit-details-marker]:hidden"
-          >
+          <summary className="flex min-h-10 w-fit cursor-pointer list-none items-center gap-1 font-semibold text-primary [&::-webkit-details-marker]:hidden">
             <span className="group-open:hidden">Leer más</span>
             <span className="hidden group-open:inline">Leer menos</span>
             <ChevronDown

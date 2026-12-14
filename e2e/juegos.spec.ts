@@ -116,7 +116,7 @@ test("toco un juego y veo su ficha, con la categoría que vino de BGG", async ({
   await expect(detail.getByText("Un juego inventado para los tests.")).toBeVisible();
   const rest = detail.getByText("El segundo párrafo, detrás de Leer más.");
   await expect(rest).toBeHidden();
-  await detail.getByText("Leer más").click();
+  await detail.getByText("Leer más", { exact: true }).click();
   await expect(rest).toBeVisible();
   await expect(detail.getByText("2 a 5 jugadores", { exact: true })).toBeVisible();
   await expect(detail.getByText("45 min", { exact: true })).toBeVisible();

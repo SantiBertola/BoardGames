@@ -40,9 +40,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="es"
-      className={`${display.variable} ${sans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${display.variable} ${sans.variable} ${geistMono.variable} antialiased`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      {/* `dvh`: el alto que se ve de verdad. En el iPhone, el 100% cuenta la barra del
+          navegador escondida, la página quedaba más alta que la pantalla y se corría
+          (se iba la barra de arriba y la de abajo quedaba flotando). */}
+      <body className="flex min-h-dvh flex-col">{children}</body>
     </html>
   );
 }
