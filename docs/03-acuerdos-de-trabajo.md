@@ -19,13 +19,19 @@ Cómo trabajamos Santi (desarrollo) y Claude (PO, arquitectura y revisión de c�
 | Review | Domingo | Probamos lo hecho **en la app desplegada**, desde el celular. El feedback que dé el grupo cuando la use en las juntadas se anota acá y se convierte en historias nuevas | Sección "Review" del documento del sprint |
 | Retro | Domingo, después de la review | Qué salió bien, qué mejorar y 1 o 2 acciones concretas para el próximo sprint | Sección "Retro" del documento del sprint |
 
+## Cómo construimos cada pantalla
+Acordado en la retro del Sprint 2 (2026-12-14):
+- Antes de construir cualquier parte de la página, Claude muestra **bocetos con dos o tres opciones** (en HTML, para ver en el celular). Santi elige y recién ahí se programa.
+- Claude no cambia lo que no se pidió. Si cree que algo más quedaría mejor, lo propone antes, y cada PR dice qué cambia a la vista.
+- **Santi escribe código:** desde el Sprint 3, en cada historia hay una parte chica para Santi (Claude se la explica y después la revisa en el PR).
+
 ## Definition of Ready (DoR)
 Una historia puede entrar a un sprint cuando:
 - [ ] Está escrita como historia de usuario ("Como… quiero… para…").
 - [ ] Tiene **criterios de aceptación** en formato Dado / Cuando / Entonces, incluidos los casos de error.
 - [ ] Está **estimada** y tiene 8 puntos o menos.
 - [ ] No depende de algo que todavía no está hecho, o eso entra en el mismo sprint.
-- [ ] Si tiene pantalla, hay un boceto, aunque sea a mano.
+- [ ] Si tiene pantalla, hay un boceto con **dos o tres opciones** y Santi eligió una (acordado en la retro del Sprint 2).
 
 ## Definition of Done (DoD)
 Una historia está terminada cuando:
