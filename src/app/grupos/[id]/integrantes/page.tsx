@@ -46,7 +46,17 @@ async function Members({ params }: Pick<PageProps<"/grupos/[id]/integrantes">, "
                   tone={player.isGuest ? "soft" : "primary"}
                   className="size-9 text-xs"
                 />
-                <span className={rowText}>{player.name}</span>
+                {player.isMe ? (
+                  // Tu rol, debajo de tu nombre (como en la hoja "Tus grupos").
+                  <span className="flex min-w-0 flex-1 flex-col">
+                    <span className="truncate">{player.name}</span>
+                    <span className="text-sm text-muted-foreground">
+                      {isAdmin ? "Administrador" : "Miembro"}
+                    </span>
+                  </span>
+                ) : (
+                  <span className={rowText}>{player.name}</span>
+                )}
                 {player.isMe && <span className={tagText}>Vos</span>}
                 {player.isGuest && <span className={tagText}>Invitado</span>}
               </>

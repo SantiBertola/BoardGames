@@ -55,11 +55,12 @@ test("sin grupos, la app me invita a crear uno; lo creo y quedo como administrad
   await expect(page.getByRole("heading", { name: "Todavía no hay partidas" })).toBeVisible();
   await expect(page.getByText("1 jugador", { exact: true })).toBeVisible();
 
-  // En "Grupo" veo mi jugador.
+  // En "Grupo" veo mi jugador, con mi rol debajo del nombre.
   await openGroupSection(page);
   const me = page.getByRole("listitem").filter({ hasText: "Eli Prueba" });
   await expect(me).toBeVisible();
   await expect(me.getByText("Vos")).toBeVisible();
+  await expect(me.getByText("Administrador")).toBeVisible();
 
   // Al volver a abrir la app ya no me invita a crear uno: me lleva a mi grupo.
   await page.goto("/");

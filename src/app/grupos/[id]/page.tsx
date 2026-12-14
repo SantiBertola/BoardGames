@@ -40,7 +40,6 @@ async function GroupHome({ params }: Pick<PageProps<"/grupos/[id]">, "params">) 
           href={`/grupos/${group.id}/juegos`}
           icon={<Package aria-hidden className="size-5.5 text-primary" />}
           title="Agregá los juegos que juegan"
-          detail="Los buscamos en BGG"
         />
         <NextStep
           href={`/grupos/${group.id}/integrantes`}
@@ -62,7 +61,7 @@ function NextStep({
   href: string;
   icon: React.ReactNode;
   title: string;
-  detail: string;
+  detail?: string;
 }) {
   return (
     <li>
@@ -70,7 +69,7 @@ function NextStep({
         {icon}
         <span className="flex flex-1 flex-col">
           <span className="font-semibold">{title}</span>
-          <span className="text-sm text-muted-foreground">{detail}</span>
+          {detail && <span className="text-sm text-muted-foreground">{detail}</span>}
         </span>
         <ChevronRight aria-hidden className="size-5 text-muted-foreground" />
       </Link>
