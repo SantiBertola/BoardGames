@@ -132,9 +132,10 @@
 ### HU-12 · Asignar la categoría de un juego · 3 pts
 **Como** miembro de un grupo, **quiero** que cada juego tenga su categoría (competitivo, por equipos o cooperativo) **para** que la app sepa cómo cargar el resultado.
 - [ ] **Dado** que agrego un juego que BGG marca como cooperativo o por equipos, **cuando** se guarda, **entonces** la categoría se completa sola.
-- [ ] **Dado** que BGG no lo informa, **cuando** agrego el juego, **entonces** la categoría por defecto es "competitivo" y la puedo cambiar.
-- [ ] **Dado** que un juego ya tiene partidas en algún grupo, **cuando** intento cambiarle la categoría, **entonces** la app no me deja: como el catálogo es compartido, el cambio afectaría las partidas ya cargadas de todos los grupos.
-  - Decisión (2026-12-14): cualquier miembro de un grupo puede cambiar la categoría, como con agregar juegos. La categoría se ve y se cambia en la ficha del juego (HU-11).
+- [ ] **Dado** que BGG no lo informa, **cuando** agrego el juego, **entonces** la categoría por defecto es "competitivo".
+- [ ] **Dado** que veo la ficha de un juego, **cuando** miro su categoría, **entonces** no la puedo cambiar: cómo se juega cada vez se elige al armar la partida (HU-13).
+- [ ] **Dado** que estoy en Juegos, **cuando** elijo una categoría en el filtro, **entonces** veo solo los juegos de esa categoría (también mientras busco).
+  - Decisión (2026-12-14): la categoría queda fija en el juego (el catálogo es compartido: cambiarla afectaría a todos los grupos). Cada partida elige su modo, y viene marcada la categoría del juego. El filtro por categoría entra ya, porque el catálogo va a ir creciendo.
 
 ---
 
@@ -145,7 +146,8 @@
 - [ ] **Dado** que armo una partida, **cuando** elijo el juego, **entonces** veo primero los juegos que el grupo **más juega** y abajo un buscador del catálogo.
 - [ ] **Dado** que elegí un juego, **cuando** elijo a los jugadores activos del grupo, **entonces** la app valida que la cantidad esté entre el mínimo y el máximo del juego.
 - [ ] **Dado** que la cantidad no es válida, **cuando** intento continuar, **entonces** veo un error que dice cuántos jugadores permite el juego.
-- [ ] **Dado** que el juego es por equipos, **cuando** elijo a los jugadores, **entonces** los reparto en equipos.
+- [ ] **Dado** que elegí un juego, **cuando** armo la partida, **entonces** elijo cómo la jugamos esa vez: competitivo, por equipos o cooperativo. Viene marcada la categoría del juego. (Decidido por Santi el 2026-12-14.)
+- [ ] **Dado** que la partida es por equipos, **cuando** elijo a los jugadores, **entonces** los reparto en equipos.
 - [ ] **Dado** que un jugador ya está en otra partida en curso, **cuando** lo elijo, **entonces** la app me avisa ("Tomi ya está jugando Catan. Finalizala o cancelala antes") y no me deja sumarlo. Se puede tener más de una partida en curso, pero sin jugadores repetidos. (Decidido por Santi el 2026-12-14.)
 - [ ] **Dado** que la partida está armada, **cuando** la guardo, **entonces** queda en estado "en preparación".
 

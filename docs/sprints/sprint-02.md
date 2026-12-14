@@ -28,7 +28,7 @@ Va antes que cualquier historia (decidido por Santi el 2026-12-11). No suma punt
 | HU-12 · Asignar la categoría de un juego | 3 | [#14](https://github.com/SantiBertola/BoardGames/issues/14) |
 | HU-11 · Ver la ficha de un juego (sumada el 2026-12-14) | 2 | [#13](https://github.com/SantiBertola/BoardGames/issues/13) |
 
-Con la HU-10 en producción, Santi preguntó qué pasa al tocar un juego. Se sumó la HU-11 y se hacen juntas con la HU-12 (5 puntos): la ficha es donde se ve y se cambia la categoría. Decisiones de Santi (2026-12-14): el catálogo se ve como una grilla de tapas, la ficha es una página propia y cualquier miembro cambia la categoría.
+Con la HU-10 en producción, Santi preguntó qué pasa al tocar un juego. Se sumó la HU-11 y se hacen juntas con la HU-12 (5 puntos): la ficha es donde se ve y se cambia la categoría. Decisiones de Santi (2026-12-14): el catálogo se ve como una grilla de tapas con un filtro por categoría, y la ficha es una página propia. La categoría sale de BGG y no se cambia: cada partida elige su modo al armarla (HU-13), con la categoría del juego marcada.
 
 ### Por qué estos puntajes
 - **HU-30 (2):** es llevar a código lo que salga del diseño: un selector de grupo y recordar el último que se usó. Las tablas ya existen y casi no hay incertidumbre.

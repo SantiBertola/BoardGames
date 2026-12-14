@@ -9,11 +9,8 @@ export {
   type AddGameResult,
   type BggSearch,
   type CatalogGame,
-  type ChangeCategoryResult,
-  type GameDetail,
   type GameSearch,
   addGameToCatalog,
-  changeGameCategory,
   getGame,
   searchGames,
 } from "./application/catalog";

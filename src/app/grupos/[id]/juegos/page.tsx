@@ -3,8 +3,12 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { Globe, Package } from "lucide-react";
 import { AppLogo } from "@/components/app-logo";
+import { cn } from "@/lib/utils";
 import {
+  CATEGORY_LABELS,
   type CatalogGame,
+  GAME_CATEGORIES,
+  type GameCategory,
   type GameSearch,
   describeGame,
   describePlayers,
@@ -30,6 +34,9 @@ export const metadata: Metadata = { title: "Juegos" };
  * la ficha del juego (HU-11); lo de BGG, una lista punteada (todavía no es
  * nuestro) con el logo de BGG en el título.
  *
+ * Arriba de la grilla, un filtro por categoría (`?categoria=cooperativo`), pedido
+ * por Santi el 2026-12-14 para cuando el catálogo crezca. Se combina con la búsqueda.
+ *
  * El buscador y los resultados están en Suspense: leen la dirección (el grupo y
  * `?q=`), que solo se conoce al pedir la página.
  */
@@ -50,11 +57,16 @@ async function Results({
   params,
   searchParams,
 }: Pick<PageProps<"/grupos/[id]/juegos">, "params" | "searchParams">) {
-  const [{ id }, { q }] = await Promise.all([params, searchParams]);
+  const [{ id }, { q, categoria }] = await Promise.all([params, searchParams]);
   const query = typeof q === "string" ? q.trim() : "";
+  const category = categoryFromSlug(categoria);
   const search = await searchGames(query);
 
   if (search.catalogIsEmpty && !query) return <EmptyCatalog groupId={id} />;
+
+  const catalog = category
+    ? search.catalog.filter((game) => game.category === category)
+    : search.catalog;
 
   return (
     <>
@@ -63,11 +75,12 @@ async function Results({
           id="en-casigano"
           icon={<AppLogo size={22} className="size-5.5" />}
           title="En CasiGano"
-          count={search.catalog.length}
+          count={catalog.length}
         />
-        {search.catalog.length > 0 ? (
+        {!search.catalogIsEmpty && <CategoryFilter groupId={id} query={query} current={category} />}
+        {catalog.length > 0 ? (
           <ul className="grid grid-cols-2 gap-x-3 gap-y-4">
-            {search.catalog.map((game, index) => (
+            {catalog.map((game, index) => (
               <li key={game.id}>
                 <CatalogCard groupId={id} game={game} priority={index < 4} />
               </li>
@@ -77,7 +90,9 @@ async function Results({
           <p className="text-sm text-muted-foreground">
             {search.catalogIsEmpty
               ? "Todavía no hay juegos en CasiGano. Agregá el primero desde BGG."
-              : "Ningún juego del catálogo se llama así."}
+              : category && search.catalog.length > 0
+                ? `Ningún juego ${CATEGORY_LABELS[category].toLowerCase()}${query ? " se llama así" : " todavía"}.`
+                : "Ningún juego del catálogo se llama así."}
           </p>
         )}
       </section>
@@ -90,6 +105,73 @@ async function Results({
         <BggResults groupId={id} bgg={search.bgg} />
       )}
     </>
+  );
+}
+
+/** Las categorías en la dirección, en castellano: `?categoria=equipos`. */
+const CATEGORY_SLUGS: Record<GameCategory, string> = {
+  COMPETITIVE: "competitivo",
+  TEAMS: "equipos",
+  COOPERATIVE: "cooperativo",
+};
+
+function categoryFromSlug(slug: string | string[] | undefined): GameCategory | null {
+  return GAME_CATEGORIES.find((category) => CATEGORY_SLUGS[category] === slug) ?? null;
+}
+
+/** Cortos, para que las cuatro opciones entren en el ancho de un celular. */
+const FILTER_LABELS: Record<GameCategory, string> = {
+  COMPETITIVE: "Competitivo",
+  TEAMS: "Equipos",
+  COOPERATIVE: "Cooperativo",
+};
+
+/**
+ * El filtro por categoría: "Todos" y las tres categorías. Son links (no botones):
+ * el filtro queda en la dirección y se combina con lo que estés buscando.
+ */
+function CategoryFilter({
+  groupId,
+  query,
+  current,
+}: {
+  groupId: string;
+  query: string;
+  current: GameCategory | null;
+}) {
+  const href = (category: GameCategory | null) => {
+    const params = new URLSearchParams();
+    if (query) params.set("q", query);
+    if (category) params.set("categoria", CATEGORY_SLUGS[category]);
+    const search = params.toString();
+    return `/grupos/${groupId}/juegos${search ? `?${search}` : ""}`;
+  };
+  const options = [null, ...GAME_CATEGORIES] as const;
+
+  return (
+    <nav aria-label="Filtrar por categoría">
+      <ul className="grid grid-cols-4 gap-1 rounded-xl bg-secondary p-1">
+        {options.map((category) => {
+          const active = category === current;
+          return (
+            <li key={category ?? "todos"}>
+              <Link
+                href={href(category)}
+                replace
+                scroll={false}
+                aria-current={active ? "page" : undefined}
+                className={cn(
+                  "flex min-h-9 items-center justify-center rounded-lg px-1 text-xs font-semibold",
+                  active ? "bg-card text-primary shadow-xs" : "text-muted-foreground",
+                )}
+              >
+                {category ? FILTER_LABELS[category] : "Todos"}
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
   );
 }
 

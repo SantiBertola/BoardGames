@@ -4,9 +4,11 @@
  */
 
 /**
- * Cómo se define el resultado de un juego (HU-12, ver docs/02-modelo-de-dominio.md):
+ * Cómo se juega un juego habitualmente (HU-12, ver docs/02-modelo-de-dominio.md):
  * competitivo (cada uno tiene su puesto), por equipos (el puesto es del equipo) o
- * cooperativo (ganan o pierden todos juntos).
+ * cooperativo (ganan o pierden todos juntos). Sale de BGG y no se cambia: cada
+ * partida elige cómo se juega esa vez, y la categoría del juego es la que viene
+ * marcada (decidido por Santi el 2026-12-14).
  */
 export const GAME_CATEGORIES = ["COMPETITIVE", "TEAMS", "COOPERATIVE"] as const;
 export type GameCategory = (typeof GAME_CATEGORIES)[number];
@@ -22,10 +24,6 @@ export const CATEGORY_DESCRIPTIONS: Record<GameCategory, string> = {
   TEAMS: "Se juega en equipos: el puesto es del equipo.",
   COOPERATIVE: "Juegan todos juntos: ganan o pierden todos.",
 };
-
-export function isGameCategory(value: unknown): value is GameCategory {
-  return GAME_CATEGORIES.includes(value as GameCategory);
-}
 
 /** Un juego del catálogo de CasiGano (el que ya está guardado en nuestra base). */
 export type CatalogGame = {
@@ -90,15 +88,6 @@ export function categoryFromBggMechanics(mechanicIds: number[]): GameCategory {
   if (mechanicIds.includes(BGG_COOPERATIVE_MECHANIC)) return "COOPERATIVE";
   if (mechanicIds.includes(BGG_TEAM_MECHANIC)) return "TEAMS";
   return "COMPETITIVE";
-}
-
-/**
- * Si se le puede cambiar la categoría a un juego (HU-12). Como el catálogo es
- * compartido, si el juego ya tiene partidas en algún grupo, no: cambiaría cómo
- * se leen las partidas ya cargadas de todos los grupos.
- */
-export function canChangeCategory(matchesPlayed: number): boolean {
-  return matchesPlayed === 0;
 }
 
 /** "45 min", "1 h", "1 h 30 min", o null si BGG no lo informa. */

@@ -5,7 +5,6 @@ import {
   type BggPopularity,
   MAX_BGG_RESULTS,
   addGameFromBgg,
-  canChangeCategory,
   categoryFromBggMechanics,
   describePlayingTime,
   describeGame,
@@ -235,13 +234,6 @@ describe("categoryFromBggMechanics (HU-12)", () => {
   it("si BGG no dice nada, competitivo", () => {
     expect(categoryFromBggMechanics([])).toBe("COMPETITIVE");
     expect(categoryFromBggMechanics([2956])).toBe("COMPETITIVE");
-  });
-});
-
-describe("canChangeCategory (HU-12)", () => {
-  it("se puede cambiar mientras el juego no tenga partidas", () => {
-    expect(canChangeCategory(0)).toBe(true);
-    expect(canChangeCategory(1)).toBe(false);
   });
 });
 

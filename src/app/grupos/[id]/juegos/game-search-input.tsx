@@ -38,7 +38,11 @@ export function GameSearchInput() {
     clearTimeout(timer.current);
     const trimmed = query.trim();
     if (trimmed === (searchParams.get("q") ?? "")) return;
-    const url = trimmed ? `${pathname}?${new URLSearchParams({ q: trimmed })}` : pathname;
+    // Se conserva el resto de la dirección (por ejemplo, el filtro por categoría).
+    const params = new URLSearchParams(searchParams);
+    if (trimmed) params.set("q", trimmed);
+    else params.delete("q");
+    const url = params.size > 0 ? `${pathname}?${params}` : pathname;
     // En una transición: mientras llega lo nuevo, queda a la vista lo anterior y la ruedita.
     startTransition(() => router.replace(url, { scroll: false }));
   }

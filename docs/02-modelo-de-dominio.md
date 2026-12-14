@@ -17,7 +17,8 @@ Esto **todavía no es la base de datos**: es cómo funciona el "mundo" de la app
 | Invitación | Un link para unirse a un grupo. |
 | Juego | Un juego de mesa con sus datos (nombre, imagen, mínimo y máximo de jugadores…). Se trae de BGG. |
 | Catálogo | Todos los juegos que hay en la app. Es **uno solo para todos los usuarios**: Catan existe una sola vez. |
-| Categoría del juego | Cómo se define el resultado: **competitivo** (cada uno tiene su puesto), **por equipos** (el puesto es del equipo) o **cooperativo** (ganan o pierden todos juntos). Cada juego tiene la suya. |
+| Categoría del juego | Cómo se define el resultado: **competitivo** (cada uno tiene su puesto), **por equipos** (el puesto es del equipo) o **cooperativo** (ganan o pierden todos juntos). Cada juego tiene la suya: sale de BGG y no se cambia. |
+| Modo de la partida | Cómo se juega **esa** partida: competitivo, por equipos o cooperativo. Se elige al armarla y viene marcada la categoría del juego. (Decidido por Santi el 2026-12-14.) |
 | Partida | Una vez que el grupo jugó (o está jugando) a un juego. |
 | Estado de la partida | En preparación, en curso, finalizada o cancelada. |
 | Participación | Un jugador dentro de una partida, con su resultado. |
@@ -73,15 +74,17 @@ Esto **todavía no es la base de datos**: es cómo funciona el "mundo" de la app
   - Si un juego todavía no está en el catálogo, se busca en BGG y se agrega en ese momento. Así el catálogo crece solo, a medida que la gente juega.
   - En el MVP todos los juegos vienen de BGG: no se cargan juegos a mano.
   - El mínimo de jugadores es al menos 1 y el máximo es mayor o igual al mínimo.
+  - La **categoría** se completa con lo que dice BGG al agregar el juego (sus mecánicas "Cooperative Game" y "Team-Based Game"; si no dice nada, competitivo) y **no se cambia**: como el catálogo es compartido, cambiarla afectaría a todos los grupos. Cómo se juega cada vez lo dice el modo de la partida. (Decidido por Santi el 2026-12-14.)
 
 ### Partida
-- **Atributos:** grupo, juego, estado, forma de carga (en vivo o ya jugada), fecha, hora de inicio, hora de fin, resultado cooperativo (ganada o perdida, solo para cooperativos), creada por, eliminada (sí o no).
+- **Atributos:** grupo, juego, modo (competitivo, por equipos o cooperativo), estado, forma de carga (en vivo o ya jugada), fecha, hora de inicio, hora de fin, resultado cooperativo (ganada o perdida, solo en partidas cooperativas), creada por, eliminada (sí o no).
 - **Reglas:**
   - Solo los administradores crean, comienzan, finalizan, cancelan, corrigen o borran partidas.
   - Solo pueden participar jugadores **activos del mismo grupo**.
   - El juego se elige del catálogo. Para que sea rápido, primero se muestran los que el grupo **más juega**, calculado a partir de sus partidas, y abajo hay un buscador.
   - La **fecha** se pone sola en las partidas en vivo. En las partidas ya jugadas se elige.
   - La cantidad de participantes tiene que estar entre el **mínimo y el máximo** del juego.
+  - El **modo** se elige al armar la partida: viene marcada la categoría del juego y se puede cambiar (por ejemplo, un juego por equipos que esa vez se juega todos contra todos). El modo de una partida no cambia el del juego ni el de otras partidas.
   - Un grupo puede tener **varias partidas en curso a la vez** (por ejemplo, una juntada con dos mesas), pero **un jugador no puede estar en dos partidas en curso a la vez**. Se valida al armar la partida y al comenzarla. (Decidido por Santi el 2026-12-14.)
   - Los **estados** siguen este ciclo:
     - En preparación → En curso (al tocar "Comenzar"; se guarda la hora de inicio).
@@ -93,7 +96,7 @@ Esto **todavía no es la base de datos**: es cómo funciona el "mundo" de la app
   - Solo las partidas **finalizadas y no eliminadas** cuentan para estadísticas y tablas.
 
 ### Participación
-- **Atributos:** partida, jugador, equipo (solo en juegos por equipos), posición, puntaje del juego (opcional), puntos de tabla.
+- **Atributos:** partida, jugador, equipo (solo en partidas por equipos), posición, puntaje del juego (opcional), puntos de tabla.
 - **Reglas:**
   - Un jugador participa **una sola vez** por partida.
   - **Competitivo:** cada participación tiene su posición.
@@ -104,7 +107,7 @@ Esto **todavía no es la base de datos**: es cómo funciona el "mundo" de la app
 ### Equipo
 - **Atributos:** partida, nombre (opcional, por ejemplo "Equipo 1"), posición.
 - **Reglas:**
-  - Solo existe en partidas de juegos por equipos.
+  - Solo existe en partidas por equipos.
   - Cada equipo tiene al menos un jugador, y cada participante pertenece a un solo equipo.
 
 ### Registro de cambios

@@ -1,6 +1,22 @@
 import Image from "next/image";
+import { Handshake, Swords, UsersRound } from "lucide-react";
 import { Avatar } from "@/components/top-bar";
+import type { GameCategory } from "@/modules/catalogo";
 import { cn } from "@/lib/utils";
+
+const CATEGORY_ICONS = { COMPETITIVE: Swords, TEAMS: UsersRound, COOPERATIVE: Handshake };
+
+/** El ícono de cada categoría: espadas, equipo o apretón de manos. */
+export function CategoryIcon({
+  category,
+  className,
+}: {
+  category: GameCategory;
+  className?: string;
+}) {
+  const Icon = CATEGORY_ICONS[category];
+  return <Icon aria-hidden className={className} />;
+}
 
 /**
  * Piezas que comparten la pestaña Juegos y la ficha de un juego (HU-10 y HU-11).

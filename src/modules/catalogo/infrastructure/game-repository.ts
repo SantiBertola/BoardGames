@@ -1,7 +1,7 @@
 import "server-only";
 import { Prisma } from "@/generated/prisma/client";
 import { getDb } from "@/shared/db";
-import type { BggGameDetails, CatalogGame, GameCategory } from "../domain/game";
+import type { BggGameDetails, CatalogGame } from "../domain/game";
 
 /**
  * Acceso a la tabla `games`. Solo este módulo la toca (ADR-0002): el resto de la
@@ -28,10 +28,6 @@ export async function findAllGames(): Promise<CatalogGame[]> {
 
 export async function findGameById(id: string): Promise<CatalogGame | null> {
   return getDb().game.findUnique({ where: { id }, select: catalogFields });
-}
-
-export async function updateGameCategory(id: string, category: GameCategory): Promise<void> {
-  await getDb().game.update({ where: { id }, data: { category } });
 }
 
 export async function findGameByBggId(bggId: number): Promise<CatalogGame | null> {
