@@ -1,13 +1,23 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
-import { Globe, Package } from "lucide-react";
+import { Globe, LayoutGrid, Package } from "lucide-react";
 import { AppLogo } from "@/components/app-logo";
-import { Avatar } from "@/components/top-bar";
-import { type CatalogGame, type GameSearch, describeGame, searchGames } from "@/modules/catalogo";
+import { cn } from "@/lib/utils";
+import {
+  CATEGORY_LABELS,
+  type CatalogGame,
+  GAME_CATEGORIES,
+  type GameCategory,
+  type GameSearch,
+  describeGame,
+  describePlayers,
+  describePlayingTime,
+  searchGames,
+} from "@/modules/catalogo";
 import { addGameAction } from "./actions";
 import { BggResultRow } from "./bgg-result-row";
+import { CategoryIcon, GameCover, GameThumbnail } from "./game-ui";
 import { GameSearchInput, GameSearchInputFallback } from "./game-search-input";
 import { RetryButton } from "./retry-button";
 
@@ -19,8 +29,13 @@ export const metadata: Metadata = { title: "Juegos" };
  * "En CasiGano" (lo que ya está en el catálogo) y debajo "En BoardGameGeek", con
  * "Agregar". Cualquier miembro puede agregar (decidido por Santi el 2026-12-14).
  *
- * Las dos partes se distinguen a simple vista: lo de CasiGano es una lista firme;
- * lo de BGG, una lista punteada (todavía no es nuestro) con el logo de BGG en el título.
+ * Las dos partes se distinguen a simple vista: lo de CasiGano es una grilla de
+ * tapas, como una estantería (decidido por Santi el 2026-12-14), y cada tapa abre
+ * la ficha del juego (HU-11); lo de BGG, una lista punteada (todavía no es
+ * nuestro) con el logo de BGG en el título.
+ *
+ * Arriba de la grilla, un filtro por categoría (`?categoria=cooperativo`), pedido
+ * por Santi el 2026-12-14 para cuando el catálogo crezca. Se combina con la búsqueda.
  *
  * El buscador y los resultados están en Suspense: leen la dirección (el grupo y
  * `?q=`), que solo se conoce al pedir la página.
@@ -42,11 +57,16 @@ async function Results({
   params,
   searchParams,
 }: Pick<PageProps<"/grupos/[id]/juegos">, "params" | "searchParams">) {
-  const [{ id }, { q }] = await Promise.all([params, searchParams]);
+  const [{ id }, { q, categoria }] = await Promise.all([params, searchParams]);
   const query = typeof q === "string" ? q.trim() : "";
+  const category = categoryFromSlug(categoria);
   const search = await searchGames(query);
 
   if (search.catalogIsEmpty && !query) return <EmptyCatalog groupId={id} />;
+
+  const catalog = category
+    ? search.catalog.filter((game) => game.category === category)
+    : search.catalog;
 
   return (
     <>
@@ -55,33 +75,115 @@ async function Results({
           id="en-casigano"
           icon={<AppLogo size={22} className="size-5.5" />}
           title="En CasiGano"
-          count={search.catalog.length}
+          count={catalog.length}
         />
-        {search.catalog.length > 0 ? (
-          <ul className="flex flex-col divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card shadow-xs">
-            {search.catalog.map((game) => (
-              <li key={game.id}>
-                <CatalogRow game={game} />
-              </li>
+        {!search.catalogIsEmpty && <CategoryFilter groupId={id} query={query} current={category} />}
+        {catalog.length > 0 ? (
+          // Mosaico: dos columnas, cada tapa con su forma. Los juegos se reparten de a
+          // uno por columna (izquierda, derecha…), así el orden alfabético se lee de
+          // izquierda a derecha y de arriba abajo.
+          <div className="grid grid-cols-2 items-start gap-3">
+            {[0, 1].map((column) => (
+              <ul key={column} className="flex flex-col gap-4">
+                {catalog
+                  .filter((_, index) => index % 2 === column)
+                  .map((game, index) => (
+                    <li key={game.id}>
+                      <CatalogCard groupId={id} game={game} priority={index < 2} />
+                    </li>
+                  ))}
+              </ul>
             ))}
-          </ul>
+          </div>
         ) : (
           <p className="text-sm text-muted-foreground">
             {search.catalogIsEmpty
               ? "Todavía no hay juegos en CasiGano. Agregá el primero desde BGG."
-              : "Ningún juego del catálogo se llama así."}
+              : category && search.catalog.length > 0
+                ? `Ningún juego ${CATEGORY_LABELS[category].toLowerCase()}${query ? " se llama así" : " todavía"}.`
+                : "Ningún juego del catálogo se llama así."}
           </p>
         )}
       </section>
-      {search.bgg.status === "skipped" ? (
-        // Sin búsqueda en BGG, el logo va al final de la lista (condición de uso de BGG).
-        <p className="flex items-center justify-center gap-1.5 text-xs text-muted-foreground">
-          Datos de juegos: <PoweredByBgg />
-        </p>
-      ) : (
-        <BggResults groupId={id} bgg={search.bgg} />
-      )}
+      {search.bgg.status !== "skipped" && <BggResults groupId={id} bgg={search.bgg} />}
     </>
+  );
+}
+
+/** Las categorías en la dirección, en castellano: `?categoria=equipos`. */
+const CATEGORY_SLUGS: Record<GameCategory, string> = {
+  COMPETITIVE: "competitivo",
+  TEAMS: "equipos",
+  COOPERATIVE: "cooperativo",
+};
+
+function categoryFromSlug(slug: string | string[] | undefined): GameCategory | null {
+  return GAME_CATEGORIES.find((category) => CATEGORY_SLUGS[category] === slug) ?? null;
+}
+
+/** Cortos, para que las cuatro opciones entren en el ancho de un celular. */
+const FILTER_LABELS: Record<GameCategory, string> = {
+  COMPETITIVE: "Competitivo",
+  TEAMS: "Equipos",
+  COOPERATIVE: "Cooperativo",
+};
+
+/**
+ * El filtro por categoría: "Todos" y las tres categorías. Son links (no botones):
+ * el filtro queda en la dirección y se combina con lo que estés buscando.
+ */
+function CategoryFilter({
+  groupId,
+  query,
+  current,
+}: {
+  groupId: string;
+  query: string;
+  current: GameCategory | null;
+}) {
+  const href = (category: GameCategory | null) => {
+    const params = new URLSearchParams();
+    if (query) params.set("q", query);
+    if (category) params.set("categoria", CATEGORY_SLUGS[category]);
+    const search = params.toString();
+    return `/grupos/${groupId}/juegos${search ? `?${search}` : ""}`;
+  };
+  const options = [null, ...GAME_CATEGORIES] as const;
+
+  return (
+    <nav aria-label="Filtrar por categoría">
+      <ul className="flex gap-1 rounded-full bg-secondary p-1">
+        {options.map((category) => {
+          const active = category === current;
+          const label = category ? FILTER_LABELS[category] : "Todos";
+          const iconClass = cn("size-5 flex-none", active ? "text-gold" : "text-primary");
+          return (
+            // La elegida se agranda y muestra su nombre; las otras, solo el ícono.
+            <li key={category ?? "todos"} className={active ? "flex-1" : "flex-none"}>
+              <Link
+                href={href(category)}
+                replace
+                scroll={false}
+                aria-current={active ? "page" : undefined}
+                className={cn(
+                  "flex h-10 items-center justify-center gap-1.5 rounded-full text-sm font-bold transition-colors",
+                  active
+                    ? "bg-primary px-4 text-primary-foreground shadow-md"
+                    : "w-12 text-primary active:bg-card",
+                )}
+              >
+                {category ? (
+                  <CategoryIcon category={category} className={iconClass} />
+                ) : (
+                  <LayoutGrid aria-hidden className={iconClass} />
+                )}
+                <span className={active ? undefined : "sr-only"}>{label}</span>
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
   );
 }
 
@@ -146,40 +248,46 @@ function EmptyCatalog({ groupId }: { groupId: string }) {
           ))}
         </ul>
       </div>
-      <p className="mt-4 flex items-center gap-1.5 text-xs text-muted-foreground">
-        Los datos vienen de <PoweredByBgg />
-      </p>
     </section>
   );
 }
 
-/** La foto chica del juego; si no tiene, sus iniciales. */
-function GameThumbnail({ name, url }: { name: string; url: string | null | undefined }) {
-  return url ? (
-    // `unoptimized`: la imagen viene directo de BGG (ya es chica), sin pasar por Vercel.
-    <Image
-      src={url}
-      alt=""
-      width={48}
-      height={48}
-      unoptimized
-      className="size-12 flex-none rounded-lg bg-secondary object-cover"
-    />
-  ) : (
-    <Avatar name={name} tone="soft" className="size-12 rounded-lg text-sm" />
-  );
-}
-
-function CatalogRow({ game }: { game: CatalogGame }) {
-  const detail = describeGame(game);
+/**
+ * Una tapa del mosaico: la foto, el nombre y "3 a 4 · 1 h". Toda la tarjeta es
+ * el link a la ficha del juego (HU-11).
+ */
+function CatalogCard({
+  groupId,
+  game,
+  priority,
+}: {
+  groupId: string;
+  game: CatalogGame;
+  priority: boolean;
+}) {
+  const detail = [
+    describePlayers(game.minPlayers, game.maxPlayers),
+    describePlayingTime(game.playingTime),
+  ]
+    .filter((part) => part !== null)
+    .join(" · ");
   return (
-    <div className="flex min-h-16 items-center gap-3 px-3 py-2">
-      <GameThumbnail name={game.name} url={game.thumbnailUrl} />
-      <span className="flex min-w-0 flex-1 flex-col">
-        <span className="truncate font-semibold">{game.name}</span>
-        {detail && <span className="text-sm text-muted-foreground">{detail}</span>}
-      </span>
-    </div>
+    <Link
+      href={`/grupos/${groupId}/juegos/${game.id}`}
+      className="group flex flex-col gap-1.5 rounded-xl outline-offset-4"
+    >
+      <GameCover
+        name={game.name}
+        imageUrl={game.imageUrl}
+        thumbnailUrl={game.thumbnailUrl}
+        // Dos columnas en el celular: cada tapa ocupa media pantalla (hasta 220 px).
+        sizes="(max-width: 480px) 50vw, 220px"
+        priority={priority}
+        className="shadow-sm transition-transform group-active:scale-[0.98]"
+      />
+      <span className="line-clamp-2 leading-tight font-semibold">{game.name}</span>
+      {detail && <span className="-mt-1 text-sm text-muted-foreground">{detail}</span>}
+    </Link>
   );
 }
 
@@ -196,7 +304,6 @@ function BggResults({
         id="en-bgg"
         icon={<Globe aria-hidden className="size-5 text-muted-foreground" />}
         title="En BoardGameGeek"
-        end={<PoweredByBgg />}
       />
       {bgg.status === "unavailable" ? (
         // 4c: aviso discreto, en gris y sin caja roja. No es un error tuyo.
@@ -225,23 +332,5 @@ function BggResults({
         </ul>
       )}
     </section>
-  );
-}
-
-/**
- * "Powered by BGG": condición de uso de la API de BGG para las apps públicas.
- * El logo oficial (de la carpeta que enlaza boardgamegeek.com/using_the_xml_api),
- * legible y con link a BGG.
- */
-function PoweredByBgg() {
-  return (
-    <a
-      href="https://boardgamegeek.com"
-      target="_blank"
-      rel="noopener noreferrer"
-      className="inline-flex min-h-8 items-center"
-    >
-      <Image src="/bgg/powered-by-bgg-rgb.svg" alt="Powered by BGG" width={99} height={22} />
-    </a>
   );
 }

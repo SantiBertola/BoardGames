@@ -17,7 +17,12 @@ import {
   fetchBggPopularity,
   searchBggGames,
 } from "../infrastructure/bgg-client";
-import { findAllGames, findGameByBggId, saveGame } from "../infrastructure/game-repository";
+import {
+  findAllGames,
+  findGameByBggId,
+  findGameById,
+  saveGame,
+} from "../infrastructure/game-repository";
 
 export type { CatalogGame };
 
@@ -111,4 +116,13 @@ export async function addGameToCatalog(groupId: string, bggId: number): Promise<
     console.error("[catalogo] Error al agregar un juego", error);
     return { ok: false, error: "Algo salió mal. Probá de nuevo en un rato." };
   }
+}
+
+/**
+ * La ficha de un juego (HU-11). Null si el juego no existe o si no sos de ese
+ * grupo: desde afuera no se puede saber nada.
+ */
+export async function getGame(groupId: string, gameId: string): Promise<CatalogGame | null> {
+  if (!(await getMyGroup(groupId))) return null;
+  return findGameById(gameId);
 }

@@ -11,6 +11,16 @@ export {
   type CatalogGame,
   type GameSearch,
   addGameToCatalog,
+  getGame,
   searchGames,
 } from "./application/catalog";
-export { type BggSearchResult, describeGame } from "./domain/game";
+export {
+  type BggSearchResult,
+  CATEGORY_DESCRIPTIONS,
+  CATEGORY_LABELS,
+  GAME_CATEGORIES,
+  type GameCategory,
+  describeGame,
+  describePlayers,
+  describePlayingTime,
+} from "./domain/game";

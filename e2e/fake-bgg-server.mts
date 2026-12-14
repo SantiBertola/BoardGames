@@ -12,6 +12,7 @@ import { createServer } from "node:http";
  * - Si Q empieza con "juego" (o sea, se busca el nombre completo de un juego de
  *   mentira), responde 503: así se prueba el aviso de "BGG no responde" (boceto 4c).
  * - `thing?id=N,M` devuelve el detalle de esos juegos (de 2 a 5 jugadores, 45 minutos, 10 votos).
+ *   Si el nombre tiene "coop", el juego tiene la mecánica "Cooperative Game" (HU-12).
  *
  * Los IDs son altos (desde 990.000.000), para no chocar con juegos reales:
  * e2e/global-teardown.ts borra esos juegos al terminar.
@@ -60,7 +61,7 @@ const server = createServer((request, response) => {
       .filter((id) => names.has(id))
       .map(
         (id) =>
-          `<item type="boardgame" id="${id}"><name type="primary" sortindex="1" value="${escape(names.get(id)!)}"/><yearpublished value="2024"/><minplayers value="2"/><maxplayers value="5"/><playingtime value="45"/><statistics page="1"><ratings><usersrated value="10"/></ratings></statistics></item>`,
+          `<item type="boardgame" id="${id}"><name type="primary" sortindex="1" value="${escape(names.get(id)!)}"/><yearpublished value="2024"/><minplayers value="2"/><maxplayers value="5"/><playingtime value="45"/>${names.get(id)!.includes("coop") ? '<link type="boardgamemechanic" id="2023" value="Cooperative Game"/>' : ""}<statistics page="1"><ratings><usersrated value="10"/></ratings></statistics></item>`,
       );
     return send(200, `<?xml version="1.0" encoding="utf-8"?><items>${items.join("")}</items>`);
   }

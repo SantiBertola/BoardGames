@@ -64,5 +64,12 @@ Las rutas son orientativas: se confirman al programar cada historia.
 
 ## Fuera de estos bocetos
 - Las pantallas de Partidas y Tabla: se bocetan con sus historias (Sprint 3 en adelante).
-- La ficha de un juego (HU-11): se boceta si entra en el sprint.
+- La ficha de un juego (HU-11): se hizo directo en código, sin boceto, y Santi la aprobó al probarla.
 - Modo oscuro y la versión de computadora: por ahora, la misma columna centrada que en el celular.
+
+## Juegos: fotos y filtro (2026-12-14)
+Bocetos en `docs/bocetos/sprint-02-juegos.html`, con los juegos reales del catálogo. Salieron al probar la HU-11 y la HU-12: las fotos de la grilla se veían raras y el filtro, muy simple.
+
+- **Fotos:** se eligió el **mosaico** (A): dos columnas, cada caja con su forma real, sin cortar ni rellenar. **Es a prueba:** Santi espera la opinión del grupo antes de dejarlo como definitivo. Las otras opciones eran la caja centrada sobre un fondo claro (B) y la caja apoyada en un estante (C).
+- **Filtro por categoría:** se eligió la **píldora** (2): una barra redonda donde la opción elegida se agranda en azul, con su ícono dorado y su nombre, y las otras quedan solo con el ícono. Las otras opciones eran pestañas con subrayado dorado (1) y círculos tipo historias (3).
+- **"Powered by BGG"** va siempre al fondo de Juegos, pegado a la barra de abajo, haya juegos o no.
