@@ -58,12 +58,18 @@ export function GroupSwitcher({
         <ul className="flex flex-col divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
           {groups.map((group) => {
             if (group.id === current.id) {
-              // El grupo en el que estás: fondo celeste (sin tilde, para que no
-              // compita con "Editar"). No es un link (ya estás ahí); si sos
-              // administrador, tiene "Editar".
+              // El grupo en el que estás: fondo celeste y franja azul (sin tilde,
+              // para que no compita con "Editar"). No es un link (ya estás ahí);
+              // si sos administrador, tiene "Editar".
               const summary = <GroupSummary group={group} isCurrent />;
               return (
-                <li key={group.id} aria-current="true" className="bg-secondary">
+                <li
+                  key={group.id}
+                  aria-current="true"
+                  // Una franja azul a la izquierda y el nombre en azul: se nota cuál
+                  // es, sin un ícono que compita con "Editar".
+                  className="border-l-4 border-primary bg-secondary"
+                >
                   {rename ? (
                     <InlineNameEditor
                       name={current.name}
@@ -115,7 +121,7 @@ function GroupSummary({ group, isCurrent = false }: { group: Group; isCurrent?: 
   return (
     <>
       <span className="flex min-w-0 flex-1 flex-col">
-        <span className="truncate font-semibold">
+        <span className={isCurrent ? "truncate font-bold text-primary" : "truncate font-semibold"}>
           {group.name}
           {isCurrent && <span className="sr-only"> (estás acá)</span>}
         </span>

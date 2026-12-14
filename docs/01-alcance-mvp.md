@@ -105,8 +105,9 @@ Los tres tipos quedan modelados desde el MVP, aunque hoy casi no jueguen a nada 
 | La noche de juegos: agrupar las partidas de una misma juntada y mostrar el campeón de la noche | Es como lo vive el grupo: "el jueves en lo de Tomi", no "la partida 47". Idea aprobada por Santi (2026-12-14) | Alta |
 | "¿A qué jugamos?": sugerir juegos de los ya cargados según cuántos son y cuánto tiempo tienen (y los que hace mucho no juegan) | BGG trae la cantidad de jugadores y la duración; resuelve la discusión de cada juntada. Idea aprobada por Santi (2026-12-14) | Alta |
 | El pique, con datos: frases en el inicio como "Tomi lleva 6 partidas sin ganar" o "Juli ganó las últimas 3 de Azul" | Va con "Acá no hay amigos" y sale de datos que ya vamos a tener, sin pantallas nuevas. Idea aprobada por Santi (2026-12-14) | Media |
-| Anotador de puntos en vivo: ir anotando los puntos de cada uno durante la partida (Carcassonne, 7 Wonders) y que las posiciones salgan solas al terminar | Reemplaza el papelito; sirve para casi cualquier juego de puntos, no solo Catan | Media |
+| Anotador de puntos en vivo: ir anotando los puntos de cada uno durante la partida (Carcassonne, 7 Wonders, y también cartas como el truco o el chinchón) y que las posiciones salgan solas al terminar | Reemplaza el papelito; sirve para casi cualquier juego de puntos, no solo Catan. Tiene que contemplar juegos donde gana el que tiene menos (chinchón). Las cartas quizás no estén en BGG: va de la mano con "Cargar juegos a mano" | Media |
 | Temporadas: la tabla arranca de cero cada año (o cuando el grupo quiera) y queda la histórica aparte | Que el que entra tarde o arrancó perdiendo tenga chances. Santi lo ve lejano (2026-12-14) | Baja |
+| Compartir el resultado de una partida por WhatsApp (texto o imagen: "Juli ganó Catan") | Para el que faltó esa noche y para la cargada en el grupo al otro día. Posible, no seguro: Santi lo ve raro si están todos juntos (2026-12-14) | Baja |
 
 ## Riesgos propios del MVP
 
