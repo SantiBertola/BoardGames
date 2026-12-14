@@ -112,6 +112,12 @@ test("toco un juego y veo su ficha, con la categoría que vino de BGG", async ({
     timeout: 15_000,
   });
   await expect(detail.getByText("Publicado en 2024")).toBeVisible();
+  // La descripción de BGG: el primer párrafo a la vista y el resto con "Leer más".
+  await expect(detail.getByText("Un juego inventado para los tests.")).toBeVisible();
+  const rest = detail.getByText("El segundo párrafo, detrás de Leer más.");
+  await expect(rest).toBeHidden();
+  await detail.getByText("Leer más").click();
+  await expect(rest).toBeVisible();
   await expect(detail.getByText("2 a 5 jugadores", { exact: true })).toBeVisible();
   await expect(detail.getByText("45 min", { exact: true })).toBeVisible();
   await expect(detail.getByText("Cooperativo", { exact: true })).toBeVisible();

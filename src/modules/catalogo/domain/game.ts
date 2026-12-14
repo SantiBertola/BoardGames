@@ -41,6 +41,12 @@ export type CatalogGame = {
   category: GameCategory;
 };
 
+/** Un juego con todo lo que muestra su ficha (HU-11): además, la descripción de BGG. */
+export type CatalogGameDetail = CatalogGame & {
+  /** La descripción de BGG, en inglés. Null si BGG no trae ninguna. */
+  description: string | null;
+};
+
 /**
  * Un resultado de la búsqueda de BGG. La búsqueda solo trae el ID, el nombre y el
  * año; la foto llega después, con los votos (ver `orderByPopularity`).
@@ -73,7 +79,26 @@ export type BggGameDetails = {
   maxPlayers: number | null;
   playingTime: number | null;
   category: GameCategory;
+  description: string | null;
 };
+
+/**
+ * Parte la descripción de BGG para la ficha: el primer párrafo se ve siempre y el
+ * resto queda detrás de "Leer más" (las de BGG suelen ser largas). Los párrafos
+ * vienen separados por una línea en blanco; los saltos simples (listas) se
+ * mantienen dentro del párrafo. Null si no hay nada que mostrar.
+ */
+export function splitDescription(
+  description: string | null,
+): { intro: string; more: string[] } | null {
+  const paragraphs = (description ?? "")
+    .replace(/\r\n?/g, "\n")
+    .split(/\n\s*\n/)
+    .map((paragraph) => paragraph.trim())
+    .filter((paragraph) => paragraph.length > 0);
+  const [intro, ...more] = paragraphs;
+  return intro ? { intro, more } : null;
+}
 
 /** Las mecánicas de BGG que dicen la categoría: "Cooperative Game" y "Team-Based Game". */
 export const BGG_COOPERATIVE_MECHANIC = 2023;

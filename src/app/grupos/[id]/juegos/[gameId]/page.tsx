@@ -3,13 +3,14 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { ChevronLeft, Clock, ExternalLink, Users } from "lucide-react";
+import { ChevronDown, ChevronLeft, Clock, ExternalLink, Users } from "lucide-react";
 import {
   CATEGORY_DESCRIPTIONS,
   CATEGORY_LABELS,
   describePlayers,
   describePlayingTime,
   getGame,
+  splitDescription,
 } from "@/modules/catalogo";
 import { CategoryIcon, GameCover } from "../game-ui";
 
@@ -41,6 +42,7 @@ async function GameDetail({ params }: Pick<PageProps<"/grupos/[id]/juegos/[gameI
   const players = describePlayers(game.minPlayers, game.maxPlayers);
   const time = describePlayingTime(game.playingTime);
   const photo = game.imageUrl ?? game.thumbnailUrl;
+  const description = splitDescription(game.description);
 
   return (
     <>
@@ -85,6 +87,7 @@ async function GameDetail({ params }: Pick<PageProps<"/grupos/[id]/juegos/[gameI
             <p className="text-muted-foreground">Publicado en {game.yearPublished}</p>
           )}
         </div>
+        {description && <Description {...description} />}
 
         <dl className="grid grid-cols-2 gap-2">
           {players && (
@@ -127,6 +130,42 @@ async function GameDetail({ params }: Pick<PageProps<"/grupos/[id]/juegos/[gameI
 }
 
 const iconClass = "size-5 flex-none text-primary";
+
+/**
+ * La descripción de BGG (pedida por Santi el 2026-12-14): el primer párrafo y el
+ * resto detrás de "Leer más". Viene en inglés (`lang="en"`, para los lectores de
+ * pantalla). Es un `<details>`: se abre sin JavaScript.
+ */
+function Description({ intro, more }: { intro: string; more: string[] }) {
+  const paragraph = "whitespace-pre-line";
+  return (
+    <div lang="en" className="flex flex-col gap-2 text-sm leading-relaxed text-foreground/85">
+      <p className={paragraph}>{intro}</p>
+      {more.length > 0 && (
+        <details className="group">
+          <summary
+            lang="es"
+            className="flex min-h-10 w-fit cursor-pointer list-none items-center gap-1 font-semibold text-primary [&::-webkit-details-marker]:hidden"
+          >
+            <span className="group-open:hidden">Leer más</span>
+            <span className="hidden group-open:inline">Leer menos</span>
+            <ChevronDown
+              aria-hidden
+              className="size-4 transition-transform group-open:rotate-180"
+            />
+          </summary>
+          <div className="flex flex-col gap-2">
+            {more.map((text, index) => (
+              <p key={index} className={paragraph}>
+                {text}
+              </p>
+            ))}
+          </div>
+        </details>
+      )}
+    </div>
+  );
+}
 
 function Fact({
   icon,

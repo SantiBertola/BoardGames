@@ -55,6 +55,8 @@ describe("parseThingXml", () => {
       playingTime: 120,
       // Catan no tiene la mecánica de cooperativo ni la de equipos.
       category: "COMPETITIVE",
+      // El fixture trae "&amp;#10;", como BGG a veces: se leen como saltos de línea.
+      description: "Piece together the island of Catan\n\n(descripción recortada para el test)",
     });
   });
 
@@ -74,7 +76,19 @@ describe("parseThingXml", () => {
       maxPlayers: null,
       playingTime: null,
       category: "COMPETITIVE",
+      description: null,
     });
+  });
+
+  it("lee la descripción con los saltos de línea tal cual (HU-11)", () => {
+    const xml = `<items><item type="boardgame" id="1406"><name type="primary" value="Monopoly"/><description>Theme
+Players buy land &amp;mdash; and build.
+
+Goal
+Be the last one with money.</description></item></items>`;
+    expect(parseThingXml(xml)?.description).toBe(
+      "Theme\nPlayers buy land — and build.\n\nGoal\nBe the last one with money.",
+    );
   });
 
   it("lee la categoría de las mecánicas (HU-12)", () => {

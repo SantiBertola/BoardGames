@@ -1,7 +1,7 @@
 import "server-only";
 import { Prisma } from "@/generated/prisma/client";
 import { getDb } from "@/shared/db";
-import type { BggGameDetails, CatalogGame } from "../domain/game";
+import type { BggGameDetails, CatalogGame, CatalogGameDetail } from "../domain/game";
 
 /**
  * Acceso a la tabla `games`. Solo este módulo la toca (ADR-0002): el resto de la
@@ -26,8 +26,12 @@ export async function findAllGames(): Promise<CatalogGame[]> {
   return getDb().game.findMany({ orderBy: { name: "asc" }, select: catalogFields });
 }
 
-export async function findGameById(id: string): Promise<CatalogGame | null> {
-  return getDb().game.findUnique({ where: { id }, select: catalogFields });
+/** Un juego con su descripción, para la ficha (el catálogo no la necesita). */
+export async function findGameById(id: string): Promise<CatalogGameDetail | null> {
+  return getDb().game.findUnique({
+    where: { id },
+    select: { ...catalogFields, description: true },
+  });
 }
 
 export async function findGameByBggId(bggId: number): Promise<CatalogGame | null> {

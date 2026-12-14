@@ -4,6 +4,7 @@ import { getCurrentUser } from "@/modules/identidad";
 import {
   type BggSearchResult,
   type CatalogGame,
+  type CatalogGameDetail,
   MAX_BGG_CANDIDATES,
   addGameFromBgg,
   filterCatalog,
@@ -24,7 +25,7 @@ import {
   saveGame,
 } from "../infrastructure/game-repository";
 
-export type { CatalogGame };
+export type { CatalogGame, CatalogGameDetail };
 
 /** Lo que encontró BGG: nada que buscar, resultados, o que no respondió (boceto 4c). */
 export type BggSearch =
@@ -122,7 +123,7 @@ export async function addGameToCatalog(groupId: string, bggId: number): Promise<
  * La ficha de un juego (HU-11). Null si el juego no existe o si no sos de ese
  * grupo: desde afuera no se puede saber nada.
  */
-export async function getGame(groupId: string, gameId: string): Promise<CatalogGame | null> {
+export async function getGame(groupId: string, gameId: string): Promise<CatalogGameDetail | null> {
   if (!(await getMyGroup(groupId))) return null;
   return findGameById(gameId);
 }

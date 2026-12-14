@@ -35,6 +35,7 @@ type XmlItem = {
   playingtime?: XmlValue;
   image?: string;
   thumbnail?: string;
+  description?: string;
   statistics?: { ratings?: { usersrated?: XmlValue } };
   link?: { type?: string; id?: string }[];
 };
@@ -56,6 +57,35 @@ function itemsOf(xml: string): XmlItem[] {
 function toNumber(value: XmlValue): number | null {
   const number = Number(value?.value);
   return Number.isInteger(number) && number > 0 ? number : null;
+}
+
+const NAMED_ENTITIES: Record<string, string> = {
+  amp: "&",
+  quot: '"',
+  apos: "'",
+  lt: "<",
+  gt: ">",
+  nbsp: " ",
+  ndash: "–",
+  mdash: "—",
+  hellip: "…",
+  lsquo: "‘",
+  rsquo: "’",
+  ldquo: "“",
+  rdquo: "”",
+};
+
+/**
+ * La descripción, lista para mostrar. A veces BGG la manda con las entidades
+ * escapadas dos veces ("&amp;#10;" en vez de un salto de línea): el parser saca
+ * una capa y acá se saca la que queda.
+ */
+function toDescription(text: string | undefined): string | null {
+  const description = text
+    ?.replace(/&#(\d+);/g, (_, code: string) => String.fromCodePoint(Number(code)))
+    .replace(/&([a-z]+);/g, (entity, name: string) => NAMED_ENTITIES[name] ?? entity)
+    .trim();
+  return description ? description : null;
 }
 
 function toUrl(text: string | undefined): string | null {
@@ -100,6 +130,7 @@ export function parseThingXml(xml: string): BggGameDetails | null {
     maxPlayers: toNumber(item.maxplayers),
     playingTime: toNumber(item.playingtime),
     category: categoryFromBggMechanics(mechanicsOf(item)),
+    description: toDescription(item.description),
   };
 }
 

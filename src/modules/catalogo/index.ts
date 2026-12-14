@@ -9,6 +9,7 @@ export {
   type AddGameResult,
   type BggSearch,
   type CatalogGame,
+  type CatalogGameDetail,
   type GameSearch,
   addGameToCatalog,
   getGame,
@@ -23,4 +24,5 @@ export {
   describeGame,
   describePlayers,
   describePlayingTime,
+  splitDescription,
 } from "./domain/game";
