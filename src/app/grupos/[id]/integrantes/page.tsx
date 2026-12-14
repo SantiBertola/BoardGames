@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { Avatar } from "@/components/top-bar";
 import { MAX_PLAYER_NAME_LENGTH, canEditGroup, getMyGroup } from "@/modules/grupos";
 import { addGuestPlayerAction, renameGuestPlayerAction } from "../../actions";
-import { InlineNameEditor } from "../../inline-name-editor";
+import { NameEditor } from "../../name-editor";
 import { AddPlayerForm } from "./add-player-form";
 
 export const metadata: Metadata = { title: "Grupo" };
@@ -12,7 +12,7 @@ export const metadata: Metadata = { title: "Grupo" };
 /**
  * Grupo: los jugadores (boceto 2c). Lo que antes estaba en la página del grupo:
  * la lista de jugadores (vos primero), agregar invitados (HU-08) y cambiarles el
- * nombre ahí mismo (HU-33, boceto 2d). Solo los administradores ven "Editar" y
+ * nombre desde una ventanita (HU-33). Solo los administradores ven "Editar" y
  * "Agregar". El nombre del grupo se cambia desde la hoja "Tus grupos".
  */
 export default function MembersPage({ params }: PageProps<"/grupos/[id]/integrantes">) {
@@ -64,15 +64,16 @@ async function Members({ params }: Pick<PageProps<"/grupos/[id]/integrantes">, "
             return (
               <li key={player.id}>
                 {player.isGuest && isAdmin ? (
-                  <InlineNameEditor
+                  <NameEditor
                     name={player.name}
                     action={renameGuestPlayerAction.bind(null, group.id, player.id)}
                     maxLength={MAX_PLAYER_NAME_LENGTH}
+                    title={`Cambiarle el nombre a ${player.name}`}
                     fieldLabel={`Nombre de ${player.name}`}
                     editLabel={`Editar a ${player.name}`}
                   >
                     {row}
-                  </InlineNameEditor>
+                  </NameEditor>
                 ) : (
                   <div className="flex min-h-14 items-center gap-3 px-4 py-1">{row}</div>
                 )}

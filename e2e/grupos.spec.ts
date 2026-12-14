@@ -75,31 +75,34 @@ test('como administrador, le cambio el nombre al grupo desde la hoja "Tus grupos
   await createGroup(page, "Los de los juevs");
   const groupUrl = page.url();
 
-  // Tocando el nombre del grupo se abre la hoja; la fila del grupo actual tiene "Editar".
+  // Tocando el nombre del grupo se abre la hoja; la fila del grupo actual tiene
+  // "Editar", que abre una ventanita con el nombre ya escrito.
   await page.getByRole("button", { name: /Los de los juevs/ }).click();
   const sheet = page.getByRole("dialog", { name: "Tus grupos" });
   await sheet.getByRole("button", { name: "Editar el nombre del grupo" }).click();
-  const field = sheet.getByRole("textbox", { name: "Nombre del grupo" });
+  const editor = page.getByRole("dialog", { name: "Cambiarle el nombre al grupo" });
+  const field = editor.getByRole("textbox", { name: "Nombre del grupo" });
   await expect(field).toHaveValue("Los de los juevs");
   await expect(field).toBeFocused();
 
-  // Escape cancela la edición, sin cambios, y la hoja sigue abierta.
+  // Escape cierra la ventanita sin cambios, y la hoja sigue abierta.
   await field.fill("Otro nombre");
   await field.press("Escape");
-  await expect(field).toHaveCount(0);
+  await expect(editor).toHaveCount(0);
   await expect(sheet).toBeVisible();
   await expect(sheet.getByText("Los de los juevs")).toBeVisible();
 
   // Vacío no se puede: el error aparece debajo del campo.
   await sheet.getByRole("button", { name: "Editar el nombre del grupo" }).click();
+  await expect(field).toHaveValue("Los de los juevs");
   await field.fill("");
-  await sheet.getByRole("button", { name: "Guardar" }).click();
-  await expect(sheet.getByText("Poné un nombre para el grupo.")).toBeVisible();
+  await editor.getByRole("button", { name: "Guardar" }).click();
+  await expect(editor.getByText("Poné un nombre para el grupo.")).toBeVisible();
 
   // Enter guarda: el nombre nuevo aparece en la hoja y en la barra de arriba.
   await field.fill("Los de los jueves");
   await field.press("Enter");
-  await expect(field).toHaveCount(0);
+  await expect(editor).toHaveCount(0);
   await expect(sheet.getByText("Los de los jueves")).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(page.getByRole("heading", { name: "Los de los jueves", level: 1 })).toBeVisible();
@@ -174,26 +177,30 @@ test("como administrador, le cambio el nombre a un invitado ahí mismo (HU-33)",
   // A mi jugador (que tiene cuenta) no se le puede cambiar el nombre desde acá.
   await expect(page.getByRole("button", { name: "Editar a Joaco Prueba" })).toHaveCount(0);
 
+  // "Editar" abre una ventanita que dice a quién le estás cambiando el nombre.
   await page.getByRole("button", { name: "Editar a Tomii" }).click();
-  const field = page.getByRole("textbox", { name: "Nombre de Tomii" });
+  const editor = page.getByRole("dialog", { name: "Cambiarle el nombre a Tomii" });
+  const field = editor.getByRole("textbox", { name: "Nombre de Tomii" });
   await expect(field).toHaveValue("Tomii");
   await expect(field).toBeFocused();
 
-  // "Cancelar" vuelve atrás sin cambios.
+  // La ✕ cierra sin cambios y el foco vuelve a "Editar".
   await field.fill("Otro");
-  await page.getByRole("button", { name: "Cancelar" }).click();
-  await expect(field).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "Editar a Tomii" })).toBeVisible();
+  await editor.getByRole("button", { name: "Cerrar" }).click();
+  await expect(editor).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Editar a Tomii" })).toBeFocused();
 
   // No puede quedar con el nombre de otro jugador: el error aparece debajo del campo.
   await page.getByRole("button", { name: "Editar a Tomii" }).click();
+  await expect(field).toHaveValue("Tomii");
   await field.fill("JULI");
-  await page.getByRole("button", { name: "Guardar" }).click();
-  await expect(page.getByText("Ya hay un jugador que se llama así.")).toBeVisible();
+  await editor.getByRole("button", { name: "Guardar" }).click();
+  await expect(editor.getByText("Ya hay un jugador que se llama así.")).toBeVisible();
   await expect(field).toHaveValue("JULI");
 
   await field.fill("Tomi");
-  await page.getByRole("button", { name: "Guardar" }).click();
+  await editor.getByRole("button", { name: "Guardar" }).click();
+  await expect(editor).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Editar a Tomi", exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "Editar a Tomii" })).toHaveCount(0);
   await expect(page).toHaveURL(/\/integrantes$/);
