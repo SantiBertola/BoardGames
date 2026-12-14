@@ -68,7 +68,7 @@ export function GroupSwitcher({
                   aria-current="true"
                   // Una franja azul a la izquierda y el nombre en azul: se nota cuál
                   // es, sin un ícono que compita con "Editar".
-                  className="border-l-4 border-primary bg-secondary"
+                  className="border-l-4 border-l-primary bg-secondary"
                 >
                   {rename ? (
                     <InlineNameEditor
