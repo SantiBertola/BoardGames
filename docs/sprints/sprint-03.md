@@ -1,0 +1,107 @@
+# Sprint 3
+
+- **Fechas:** 2026-12-15 – 2026-12-22, de martes a martes. Es una excepción: el sprint cierra el día de la juntada de fin de año (decidido por Santi el 2026-12-15). El siguiente se arma en la retro.
+- **Objetivo:** **el martes 22 guardamos en CasiGano las partidas de la juntada y las vemos en la app.**
+- **Disponibilidad:** media-baja. Santi rinde el viernes 18, así que el jueves 17 y el viernes 18 hay poco tiempo. Hay más tiempo hoy, el miércoles 16 y el fin de semana.
+- **Referencia de puntos:** 8 (decidida en la retro del Sprint 2). **Se comprometen 15** porque la juntada del 22 es la fecha que importa (decidido por Santi el 2026-12-15): las cinco historias son un mismo recorrido (armar, comenzar, finalizar y ver), con un solo módulo y un solo diseño, y en los Sprints 1 y 2 se hicieron 11 y 12 puntos en dos días.
+- **Línea de corte:** el **lunes 21 a la noche** no se suma nada nuevo. Desde ahí, solo arreglos, para no estrenar código el día de la juntada.
+
+## Primero: dos tareas sin puntos
+Van antes que las historias.
+
+### Base de datos aparte para desarrollo (rama de Neon)
+Hoy `.env.local` apunta a la base de producción: correr la app en local, los E2E o una migración toca los datos reales. Neon permite crear una **rama** de la base: una copia de producción que se hace en segundos y que después cambia por su cuenta, como una rama de git.
+
+- **Lo hace Santi** (Claude no maneja claves): en la consola de Neon, Branches → New branch, con el nombre `dev`, el padre `main` y los datos actuales. Después, en Connect con la rama `dev`, copia la dirección con pooling en `DATABASE_URL_POOLED` y la directa en `DATABASE_URL`, en `.env.local`. Las direcciones de producción salen de `.env.local`: quedan solo en Vercel.
+- **Cómo se prueba:** reiniciar `npm run dev`, cambiarle el nombre a un grupo en local y ver que en https://casi-gano.vercel.app siga igual.
+- **Cómo se migra producción** (decidido por Santi el 2026-12-15): **en el build de Vercel.** Un script `vercel-build` (Vercel lo usa en lugar de `build` si existe) corre `prisma migrate deploy` antes de `next build`, **solo cuando `VERCEL_ENV` es `production`**, así las previews nunca migran producción. La base se migra antes de que el código nuevo quede publicado, y nadie tiene que acordarse de hacerlo. Si la migración pasa y el build falla después, queda la base migrada con el código viejo: por eso sigue la regla de que cada migración sea compatible con el código que está en producción.
+  - Se descartaron migrar a mano al mergear (es fácil olvidarse, la página falla unos minutos y hace falta la clave de producción en la compu de Santi) y una GitHub Action (corre en paralelo con el deploy de Vercel y hay que cargar la clave en GitHub).
+  - Santi verifica en Vercel (Settings → Environment Variables) que `DATABASE_URL`, la conexión directa, esté cargada para Production.
+- **Hecho el 2026-12-15:** Santi creó la rama `dev` y cambió `.env.local`. Claude comprobó, sin cambiar nada, que la app local se conecta a la rama `dev` (con las 5 migraciones y los datos copiados) y no a producción.
+- **Terminada cuando:** `.env.local` apunta a `dev`, el `vercel-build` está en `main` y la primera migración de partidas llegó a producción sola.
+
+### Bocetos de las partidas
+Una sola tanda, con **dos o tres opciones** de cada pantalla (acuerdo de la retro del Sprint 2), para que Santi elija a más tardar el miércoles 16:
+- **Armar una partida:** una sola pantalla o en pasos (juego, modo, jugadores), y dónde está "Nueva partida".
+- **La partida en curso**, con "Finalizar" y "Cancelar".
+- **Finalizar:** cómo se cargan las posiciones y los empates desde el celular (tocar en orden, arrastrar o elegir un número).
+- **El historial y el detalle de una partida.**
+
+Entregable: `docs/bocetos/sprint-03.html` (para ver en el celular) y `docs/bocetos/sprint-03.md` (decisiones). Recién con los bocetos elegidos se programan las pantallas.
+
+## Historias
+
+### Comprometidas
+| Historia | Puntos | Issue |
+|---|---|---|
+| HU-13 · Armar una partida (sin repartir en equipos) | 5 | [#15](https://github.com/SantiBertola/BoardGames/issues/15) |
+| HU-14 · Comenzar una partida | 1 | [#16](https://github.com/SantiBertola/BoardGames/issues/16) |
+| HU-15 · Finalizar una partida competitiva | 5 | [#17](https://github.com/SantiBertola/BoardGames/issues/17) |
+| HU-18 · Cancelar una partida | 1 | [#20](https://github.com/SantiBertola/BoardGames/issues/20) |
+| HU-23 · Ver el historial de partidas | 3 | [#25](https://github.com/SantiBertola/BoardGames/issues/25) |
+| **Total comprometido** | **15** | |
+
+### Si sobra tiempo, en este orden
+| Historia | Puntos | Issue |
+|---|---|---|
+| HU-24 · Tabla de posiciones general | 3 | [#26](https://github.com/SantiBertola/BoardGames/issues/26) |
+| HU-34 · Los juegos de mi grupo | 3 | [#73](https://github.com/SantiBertola/BoardGames/issues/73) |
+| HU-05 · Invitar amigos con un link | 3 | [#7](https://github.com/SantiBertola/BoardGames/issues/7) |
+| HU-06 · Unirme a un grupo y elegir mi jugador | 5 | [#8](https://github.com/SantiBertola/BoardGames/issues/8) |
+
+- **HU-34 después del 22** (decidido por Santi el 2026-12-15): hoy CasiGano lo usa un solo grupo, así que todos los juegos del catálogo son los suyos y armar una partida puede elegir de esa lista. Además, su migración mueve datos reales, y es lo último que conviene tocar antes de la juntada.
+- **Las invitaciones** (HU-05 y HU-06) son para que los amigos vean las partidas desde sus celulares. Si no llegan, el 22 se ven en el celular de Santi y van primeras en el Sprint 4.
+
+### Quedan afuera
+- **Por equipos y cooperativos** (HU-16, HU-17 y la nueva **HU-35 · Repartir en equipos**, 3 pts, [#77](https://github.com/SantiBertola/BoardGames/issues/77)): el 22 se juegan Catan, Splendor y Harmonies, los tres competitivos. Al armar una partida se puede elegir el modo, pero el reparto en equipos y su forma de finalizar llegan más adelante.
+- **HU-20 · Cargar una partida ya jugada:** si el 22 algo falla, las partidas se anotan en un papel y esta es la siguiente historia.
+
+### Por qué estos puntajes
+- **HU-13 (5):** es la más grande hasta ahora. Módulo nuevo `partidas`, modelos `Match` y `Participation` con su migración, un formulario y varias reglas: mínimo y máximo de jugadores, el modo de la partida y que nadie esté en dos partidas en curso.
+  - **Se separó "repartir en equipos"** en la HU-35 (3 pts): con los equipos adentro, la HU-13 estaba más cerca de 8 que de 5, y para el 22 no hacen falta.
+- **HU-14 (1):** un botón, el cambio de estado y la hora de inicio. Se hace junto con la HU-13.
+- **HU-15 (5):** cargar las posiciones desde el celular y el cálculo de puntos con empates, que es la regla más delicada del dominio. Sin esta no se guarda ningún resultado.
+- **HU-18 (1):** un botón y el cambio de estado. Para que no quede una partida colgada si algo sale mal.
+- **HU-23 (3):** la pestaña Partidas deja de decir "Muy pronto": lista de la más nueva a la más vieja, con el ganador, y el detalle de cada partida. Lo de cargar más al bajar puede esperar si se complica (hoy no hay partidas).
+- **HU-24 (3):** sumar los puntos guardados por jugador, con los desempates (victorias y partidas jugadas). Saca el "Muy pronto" de Tabla.
+
+## Santi escribe código: el cálculo de puntos con empates
+Primera parte de código de Santi (acción de la retro del Sprint 2).
+- **Qué:** una función pura, `calculateStandingPoints`, en `src/modules/partidas/domain/`. Recibe la posición de cada jugador y devuelve sus puntos de tabla: con 4 jugadores, 4, 3, 2 y 1; con dos empatados primeros, 3, 3, 2 y 1 (se reparten los puestos que ocupan, redondeando para abajo). La regla completa está en `docs/02-modelo-de-dominio.md`, "Posiciones y empates" y "Puntos de tabla".
+- **Con sus tests** en Vitest: los casos sin empate, empates arriba, en el medio y abajo, y todos empatados.
+- **Cómo:** Claude deja armado el archivo con la firma de la función, lo que tiene que hacer y un test de ejemplo, y se lo explica. Santi la escribe y Claude la revisa en el PR de la HU-15.
+- **Fecha límite: el domingo 20 a la noche.** Mientras tanto, Claude arma la pantalla de finalizar sobre esa función. Si el domingo no está, la terminan juntos esa noche, para no trabar la HU-15.
+- Para no cargarlo más en la semana del final, no hay otra parte para Santi en este sprint.
+
+## Plan técnico
+| Día | Qué |
+|---|---|
+| Mar 15 | Planning. Rama `dev` de Neon y `vercel-build`. Bocetos de las partidas. |
+| Mié 16 | Santi elige los bocetos. HU-13 y HU-14. Santi arranca con su función. |
+| Jue 17 y vie 18 | Final de Santi. Claude avanza con la HU-18, la HU-23 y la pantalla de finalizar, y deja PRs chicos para que Santi les dé el OK cuando pueda. |
+| Sáb 19 y dom 20 | Santi termina su función y entra la HU-15. Si da, lo de "si sobra tiempo". |
+| Lun 21 | **Ensayo general:** Santi carga una partida de mentira completa en producción, desde el celular, y se arregla lo que aparezca. Línea de corte a la noche. |
+| Mar 22 | Juntada: se usa de verdad. Review ahí mismo. |
+
+1. **`vercel-build`:** script en `package.json` que corre `prisma migrate deploy` solo en producción y después `next build`.
+2. **HU-13 y HU-14:** módulo `src/modules/partidas` con `Match` (grupo, juego, modo, estado, fecha, inicio, fin, creada por, eliminada) y `Participation` (partida, jugador, posición, puntaje del juego, puntos de tabla). `Team` se crea con la HU-35. La migración tiene que ser compatible con el código de producción (solo tablas nuevas). Reglas en `domain/` con tests unitarios: cantidad de jugadores, jugadores activos del grupo y nadie en dos partidas en curso (se valida al armar y al comenzar). Solo los administradores arman, comienzan, finalizan y cancelan.
+3. **HU-18:** cancelar desde la partida en preparación o en curso.
+4. **HU-15:** la pantalla de finalizar elegida en los bocetos, el puntaje del juego opcional y los puntos guardados al finalizar con la función de Santi.
+5. **HU-23:** `/grupos/[id]/partidas` con la lista y `/grupos/[id]/partidas/[matchId]` con el detalle.
+6. **E2E** del recorrido completo: armar, comenzar, finalizar con un empate y verla en el historial.
+
+## Acciones de la retro del Sprint 2
+- [ ] **Bocetos con dos o tres opciones** antes de construir cualquier pantalla. Esta vez, todas las de partidas en una sola tanda.
+- [ ] Cada PR dice qué cambia a la vista, y Claude no toca lo que no se pidió.
+- [ ] **Santi escribe código:** el cálculo de puntos con empates (ver arriba).
+- [ ] **Base de datos aparte para desarrollo**, con la rama `dev` de Neon y la migración en el build de Vercel (ver arriba).
+- [ ] Crear los tags y releases `v0.1.0` y `v0.2.0`. Los hace otra sesión de Claude.
+- [ ] Pedirle a alguien del grupo que pruebe en Android: el 22, en la juntada.
+- [ ] Preguntarle al grupo qué opina del mosaico de Juegos: el 22, en persona.
+
+## Riesgos
+- **Es mucho para una semana con un final.** Si se atrasa, lo primero que sale es lo de "si sobra tiempo". Lo indispensable es armar, comenzar y finalizar: sin la HU-23 las partidas se guardan igual y se ven después.
+- **Los PRs necesitan el OK de Santi**, y el jueves y el viernes tiene poco tiempo: PRs chicos y fáciles de revisar.
+- **La función de Santi está en el camino de la juntada:** fecha límite el domingo 20, y si no está, se termina en pareja esa noche.
+- **La primera migración automática:** se prueba en la rama `dev` y con el ensayo del lunes 21, no el día de la juntada.
+- **Un corte de red en la juntada:** se anotan las partidas en un papel y se cargan después (HU-20).
