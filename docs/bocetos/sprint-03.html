@@ -300,22 +300,32 @@
   // Lo elegido
   const E = [];
   E.push(op(`<span class="elegida">1</span>Armar · C`, "Primero quiénes juegan; los juegos que no admiten esa cantidad se apagan. \"Comenzar\" lleva a ordenar la mesa; \"Guardar sin comenzar\" la deja armada para más tarde.", primeroJug));
-  const filaOrden = (n, k) => `<div class="r"><span class="pos ${k === 1 ? "p1" : ""}">${k}</span><b>${n}</b>${k === 1 ? '<span class="marca">Arranca</span>' : ""}<span class="sp"></span><i data-lucide="grip-vertical" class="grip"></i></div>`;
+  const COL = { Tomi: "#C8312B", Juli: "#2F6DB5", Fede: "#F4F1EA", Santi: "#E8812F" };
+  const punto = (c, t = 22) => `<span style="width:${t}px;height:${t}px;border-radius:50%;background:${c};border:2px solid ${c === "#F4F1EA" ? "#B9BFCB" : "rgba(0,0,0,.15)"};flex:none"></span>`;
+  const filaOrden = (n, k) => `<div class="r"><span class="pos ${k === 1 ? "p1" : ""}">${k}</span><b>${n}</b>${k === 1 ? '<span class="marca">Arranca</span>' : ""}<span class="sp"></span>${punto(COL[n])}<i data-lucide="grip-vertical" class="grip"></i></div>`;
+  const anillo = (n) => `box-shadow:0 0 0 3px #fff,0 0 0 6px ${COL[n]}${COL[n] === "#F4F1EA" ? ",0 0 0 7px #B9BFCB" : ""}`;
   const ordenMesa = tel(cerrar("¿Quién arranca?"),
-    `<div class="aviso"><i data-lucide="pointer"></i>Tocá al que arranca y acomodá al resto en el orden en que juegan, arrastrando desde las rayitas.</div>
+    `<div class="aviso"><i data-lucide="pointer"></i>Tocá al que arranca y acomodá al resto en el orden en que juegan, arrastrando desde las rayitas. El círculo es el color de cada uno: es opcional.</div>
      <div class="lista">${["Tomi", "Juli", "Fede", "Santi"].map((n, k) => filaOrden(n, k + 1)).join("")}</div>
      <div class="btn sec2" style="height:40px;font-size:13px"><i data-lucide="shuffle"></i>Sortear quién arranca</div>
      <div class="mesa" style="transform:scale(.7);margin:-34px auto"><div class="c"><img src="${IMG.catan}" alt=""></div>
-       <div class="p" style="left:83px;top:-6px"><b style="background:var(--dorado);color:var(--texto)">T</b>Tomi</div><div class="p" style="right:-14px;top:83px"><b>J</b>Juli</div>
-       <div class="p" style="left:83px;bottom:-14px"><b>F</b>Fede</div><div class="p" style="left:-14px;top:83px"><b>S</b>Santi</div></div>`,
+       <div class="p" style="left:83px;top:-6px"><b style="background:var(--dorado);color:var(--texto);${anillo("Tomi")}">T</b>Tomi</div><div class="p" style="right:-14px;top:83px"><b style="${anillo("Juli")}">J</b>Juli</div>
+       <div class="p" style="left:83px;bottom:-14px"><b style="${anillo("Fede")}">F</b>Fede</div><div class="p" style="left:-14px;top:83px"><b style="${anillo("Santi")}">S</b>Santi</div></div>`,
     `<div class="btn oro"><i data-lucide="play"></i>Empezar a jugar</div>`);
+  const paleta = [["Rojo", "#C8312B"], ["Azul", "#2F6DB5"], ["Blanco", "#F4F1EA"], ["Naranja", "#E8812F"], ["Verde", "#3E8E4E"], ["Amarillo", "#F2C230"], ["Negro", "#22252B"], ["Violeta", "#7A4DB0"]];
+  const hojaColor = `<div class="ph velo" style="position:relative"><div class="top"><i data-lucide="x"></i>¿Quién arranca?</div><div class="main"><div class="lista">${["Tomi", "Juli", "Fede", "Santi"].map((n, k) => filaOrden(n, k + 1)).join("")}</div></div>
+     <div class="hoja"><div class="sec">Color de Tomi</div>
+       <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px 6px">${paleta.map(([n, c]) => `<div style="display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;${["Azul", "Blanco", "Naranja"].includes(n) ? "opacity:.35" : ""}">${n === "Rojo" ? `<span style="display:flex;border-radius:50%;box-shadow:0 0 0 3px #fff,0 0 0 5px var(--azul)">${punto(c, 36)}</span>` : punto(c, 36)}${n}</div>`).join("")}</div>
+       <div class="det">Los apagados ya los eligió otro.</div>
+       <div class="btn txt">Sin color</div></div></div>`;
   E.push(op(`<span class="elegida">1</span>Después de "Comenzar": la mesa`, "Antes de arrancar, quién empieza y en qué orden se juega (pedido de Santi). El primero lleva \"Arranca\" y la mesa de abajo muestra cómo quedan sentados. \"Sortear\" elige al que arranca al azar. El orden se puede cambiar después desde los tres puntos de la partida.", ordenMesa));
+  E.push(op(`<span class="elegida">1</span>El color de cada uno (opcional)`, "Tocando el círculo de un jugador se elige su color: los de las fichas de casi todos los juegos (Catan, Carcassonne, Ticket to Ride). Un color que ya eligió otro se apaga. En la mesa, cada uno lleva un anillo de su color.", hojaColor));
   const mesaGrande = (menu) => tel(`<div class="top"><i data-lucide="arrow-left"></i>Catan<span class="x"><i data-lucide="ellipsis"></i></span></div>`,
     `<div style="display:flex;align-items:center;gap:8px;justify-content:center"><span class="punto"></span><span class="enc" style="color:var(--azul)">En curso · desde las 21:40</span></div>
      <div class="reloj" style="font-size:60px;line-height:1">1:12:45</div>
      <div class="mesa"><div class="c"><img src="${IMG.catan}" alt=""></div>
-       <div class="p" style="left:83px;top:-6px"><b style="background:var(--dorado);color:var(--texto)">T</b>Tomi</div><div class="p" style="right:-14px;top:83px"><b>J</b>Juli</div>
-       <div class="p" style="left:83px;bottom:-14px"><b>F</b>Fede</div><div class="p" style="left:-14px;top:83px"><b>S</b>Santi</div></div>
+       <div class="p" style="left:83px;top:-6px"><b style="background:var(--dorado);color:var(--texto);${anillo("Tomi")}">T</b>Tomi</div><div class="p" style="right:-14px;top:83px"><b style="${anillo("Juli")}">J</b>Juli</div>
+       <div class="p" style="left:83px;bottom:-14px"><b style="${anillo("Fede")}">F</b>Fede</div><div class="p" style="left:-14px;top:83px"><b style="${anillo("Santi")}">S</b>Santi</div></div>
      <div class="det" style="text-align:center">Arrancó Tomi y se juega hacia la derecha.</div>`,
     `<div class="btn oro"><i data-lucide="flag"></i>Finalizar y cargar posiciones</div>`, barra("Partidas"));
   E.push(op(`<span class="elegida">2</span>En curso · B, con el reloj grande`, "La mesa con los jugadores en el orden en que se sentaron y el reloj grande arriba. Cancelar va en el menú de los tres puntos. Más adelante, esta pantalla sirve para marcar quién está conectado y cargar los dados que salieron.", mesaGrande()));
@@ -347,7 +357,6 @@
     `<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:12px;padding:0 10px">
        <span style="width:84px;height:84px;border-radius:50%;background:var(--suave);color:var(--azul);display:flex;align-items:center;justify-content:center"><i data-lucide="dices" style="width:40px;height:40px"></i></span>
        <div class="sec" style="font-size:20px">Todavía no jugaron ninguna partida</div>
-       <div class="det" style="font-size:14px">Armá la primera: cuando la terminen, aparece acá, agrupada por día.</div>
        <div class="btn oro" style="width:100%"><i data-lucide="plus"></i>Nueva partida</div></div>`,
     "", barra("Partidas"));
   E.push(op(`<span class="elegida">4</span>Partidas, la primera vez`, "La pestaña sin partidas: reemplaza al \"Muy pronto\" de hoy. Si hay una partida en curso pero ninguna terminada, arriba va su tarjeta azul y abajo este mismo mensaje.", vacia));
@@ -358,15 +367,19 @@
   const detalle = (podio) => tel(cerrar("Partida"), `${cabDet}${podio}${datosDet}${listaDet}`, "", barra("Partidas"));
   const podioActual = `<div class="podio"><div>Tomi<i style="height:52px">2</i></div><div class="g">Santi<i style="height:76px">1</i></div><div>Juli<i style="height:52px">2</i></div></div>`;
   const ava = (l, t, anillo, borde) => `<span style="width:${t}px;height:${t}px;border-radius:50%;background:var(--azul);color:#fff;display:flex;align-items:center;justify-content:center;font:700 ${Math.round(t / 2.6)}px Figtree,sans-serif;box-shadow:0 0 0 3px #fff,0 0 0 ${borde}px ${anillo}">${l}</span>`;
-  const podioCartas = `<div style="display:flex;gap:8px;align-items:flex-end">
-     ${[["Tomi", "T", 2, 8, "#C7CEDB", 0], ["Santi", "S", 1, 10, "var(--dorado)", 1], ["Juli", "J", 2, 8, "#C7CEDB", 0]].map(([n, l, p, vp, c, g]) => `<div style="flex:1;background:${g ? "linear-gradient(160deg,#2F4675,#1B2A4A)" : "#fff"};color:${g ? "#fff" : "var(--texto)"};border:1px solid ${g ? "transparent" : "var(--borde)"};border-radius:16px;padding:${g ? "16px 6px 12px" : "12px 6px 10px"};display:flex;flex-direction:column;align-items:center;gap:6px;box-shadow:0 6px 16px rgba(20,28,46,${g ? ".25" : ".06"})">
-       ${g ? '<i data-lucide="crown" style="color:var(--dorado);width:20px;height:20px;margin-bottom:-2px"></i>' : ""}${ava(l, g ? 52 : 40, c, 6)}<b style="font-size:13px">${n}</b><span style="font-size:11px;opacity:.75">${p}.º · ${vp} PV</span></div>`).join("")}</div>`;
-  const podioHeroe = `<div style="background:linear-gradient(160deg,#2F4675,#1B2A4A);color:#fff;border-radius:18px;padding:16px;display:flex;align-items:center;gap:14px;box-shadow:0 8px 20px rgba(20,28,46,.25)">
-       ${ava("S", 62, "var(--dorado)", 7)}<div style="flex:1"><div style="display:flex;align-items:center;gap:6px;color:var(--dorado);font-weight:700;font-size:12px;letter-spacing:.06em"><i data-lucide="crown" style="width:16px;height:16px"></i>GANADOR</div><div style="font:700 24px Fraunces,serif">Santi</div><div style="font-size:12px;opacity:.8">10 puntos de victoria · +4</div></div></div>
-     <div style="display:flex;gap:8px">${[["Tomi", "T"], ["Juli", "J"]].map(([n, l]) => `<div style="flex:1;display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--borde);border-radius:99px;padding:5px 12px 5px 5px">${ava(l, 30, "#C7CEDB", 4)}<div><b style="font-size:13px">${n}</b><div class="det">2.º, empate</div></div></div>`).join("")}</div>`;
+  const corona = (t) => `<i data-lucide="crown" style="color:var(--dorado);width:${t}px;height:${t}px;fill:var(--dorado)"></i>`;
+  const podioModerno = `<div style="display:flex;gap:6px;align-items:flex-end;padding-top:6px">
+     ${[["Tomi", "T", 2, 54, 0], ["Santi", "S", 1, 84, 1], ["Juli", "J", 2, 54, 0]].map(([n, l, p, h, g]) => `<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px">
+       ${g ? corona(22) : ""}${ava(l, g ? 50 : 40, g ? "var(--dorado)" : "#C7CEDB", g ? 6 : 5)}<b style="font-size:13px">${n}</b>
+       <div style="width:100%;height:${h}px;border-radius:14px 14px 4px 4px;background:${g ? "linear-gradient(180deg,#FFE15C,#F2C230)" : "linear-gradient(180deg,#E9EDF5,#D6DCE8)"};display:flex;align-items:flex-start;justify-content:center;padding-top:8px;font:700 22px Fraunces,serif;color:${g ? "var(--texto)" : "var(--azul)"}">${p}</div></div>`).join("")}</div>`;
+  const medalla = (l, oro, t) => `<span style="position:relative;display:flex;flex-direction:column;align-items:center">
+       <span style="display:flex;gap:2px;margin-bottom:-6px"><i style="width:${t / 4}px;height:${t / 2.4}px;background:${oro ? "#C8312B" : "var(--azul)"};transform:skewX(14deg)"></i><i style="width:${t / 4}px;height:${t / 2.4}px;background:${oro ? "#C8312B" : "var(--azul)"};transform:skewX(-14deg)"></i></span>
+       <span style="width:${t}px;height:${t}px;border-radius:50%;background:${oro ? "radial-gradient(circle at 35% 30%,#FFF3A8,#F2C230 55%,#C99A12)" : "radial-gradient(circle at 35% 30%,#FFFFFF,#CBD2DD 55%,#9AA4B5)"};display:flex;align-items:center;justify-content:center;font:700 ${t / 2.4}px Fraunces,serif;color:var(--texto);box-shadow:0 4px 10px rgba(20,28,46,.2),inset 0 0 0 3px rgba(255,255,255,.5)">${l}</span></span>`;
+  const podioMedallas = `<div style="background:#fff;border:1px solid var(--borde);border-radius:16px;padding:14px 8px 12px;display:flex;justify-content:space-around;align-items:flex-end">
+     ${[["Tomi", "T", "2.º", 0], ["Santi", "S", "1.º", 1], ["Juli", "J", "2.º", 0]].map(([n, l, p, g]) => `<div style="display:flex;flex-direction:column;align-items:center;gap:6px">${medalla(l, g, g ? 64 : 48)}<b style="font-size:${g ? 15 : 13}px">${n}</b><span class="det">${p}${g ? "" : " · empate"}</span></div>`).join("")}</div>`;
   E.push(op(`<span class="elegida">4</span>Detalle · podio 1: escalones (el de antes)`, "El que viste: tres escalones y el primero en dorado.", detalle(podioActual)));
-  E.push(op(`<span class="elegida">4</span>Detalle · podio 2: tarjetas`, "Tres tarjetas con la inicial en un círculo, como un ranking de juego. El ganador es más alta, en azul con degradé, corona y anillo dorado; el resto con anillo gris.", detalle(podioCartas)));
-  E.push(op(`<span class="elegida">4</span>Detalle · podio 3: el ganador destacado`, "Una franja grande para el ganador, con su corona, sus puntos de victoria y los de tabla. Abajo, el segundo y el tercero en dos píldoras chicas. Es el que más festeja al que ganó.", detalle(podioHeroe)));
+  E.push(op(`<span class="elegida">4</span>Detalle · podio 4: escalones con jugadores`, "La misma idea del 1, más moderna: cada uno parado arriba de su escalón con su inicial en un círculo. Escalones redondeados con degradé, el del ganador dorado y con corona.", detalle(podioModerno)));
+  E.push(op(`<span class="elegida">4</span>Detalle · podio 5: medallas`, "Sin escalones: una medalla por jugador, de oro para el ganador y de plata para los segundos, con cinta y la inicial grabada. Más de juego, más de festejo.", detalle(podioMedallas)));
   document.getElementById("elegidas").innerHTML = E.join("");
 
   lucide.createIcons();
