@@ -132,7 +132,7 @@
 <h1>Partidas</h1>
 <p class="nota">Bocetos del Sprint 3, para elegir antes de programar (acuerdo de la retro del Sprint 2). Son cuatro pantallas, con dos o tres opciones cada una: elegí una por pantalla, o pedí una mezcla. El ejemplo es una partida de Catan de la juntada del martes 22, con nombres de prueba. Siguen <code>docs/identidad-visual.md</code>: azul pizarra y dorado, botones de 48 px y sin emojis. Las decisiones y las preguntas están en <code>sprint-03.md</code>.</p>
 
-<h2 class="tit">Lo que eligió Santi (2026-12-15)</h2>
+<h2 class="tit">Lo que eligió Santi (aprobado el 2026-12-15)</h2>
 <p class="nota">La mezcla elegida, pantalla por pantalla. Más abajo siguen todas las opciones que se mostraron, para que quede el registro.</p>
 <div class="fila" id="elegidas"></div>
 
@@ -377,9 +377,7 @@
        <span style="width:${t}px;height:${t}px;border-radius:50%;background:${oro ? "radial-gradient(circle at 35% 30%,#FFF3A8,#F2C230 55%,#C99A12)" : "radial-gradient(circle at 35% 30%,#FFFFFF,#CBD2DD 55%,#9AA4B5)"};display:flex;align-items:center;justify-content:center;font:700 ${t / 2.4}px Fraunces,serif;color:var(--texto);box-shadow:0 4px 10px rgba(20,28,46,.2),inset 0 0 0 3px rgba(255,255,255,.5)">${l}</span></span>`;
   const podioMedallas = `<div style="background:#fff;border:1px solid var(--borde);border-radius:16px;padding:14px 8px 12px;display:flex;justify-content:space-around;align-items:flex-end">
      ${[["Tomi", "T", "2.º", 0], ["Santi", "S", "1.º", 1], ["Juli", "J", "2.º", 0]].map(([n, l, p, g]) => `<div style="display:flex;flex-direction:column;align-items:center;gap:6px">${medalla(l, g, g ? 64 : 48)}<b style="font-size:${g ? 15 : 13}px">${n}</b><span class="det">${p}${g ? "" : " · empate"}</span></div>`).join("")}</div>`;
-  E.push(op(`<span class="elegida">4</span>Detalle · podio 1: escalones (el de antes)`, "El que viste: tres escalones y el primero en dorado.", detalle(podioActual)));
-  E.push(op(`<span class="elegida">4</span>Detalle · podio 4: escalones con jugadores`, "La misma idea del 1, más moderna: cada uno parado arriba de su escalón con su inicial en un círculo. Escalones redondeados con degradé, el del ganador dorado y con corona.", detalle(podioModerno)));
-  E.push(op(`<span class="elegida">4</span>Detalle · podio 5: medallas`, "Sin escalones: una medalla por jugador, de oro para el ganador y de plata para los segundos, con cinta y la inicial grabada. Más de juego, más de festejo.", detalle(podioMedallas)));
+  E.push(op(`<span class="elegida">4</span>Detalle · B, con podio de escalones`, "La foto del juego, la fecha y el modo; el podio con cada uno parado arriba de su escalón (el ganador en dorado y con corona); la duración y el horario; y el resultado completo con los puntos de victoria. Santi eligió este podio entre cinco.", detalle(podioModerno)));
   document.getElementById("elegidas").innerHTML = E.join("");
 
   lucide.createIcons();

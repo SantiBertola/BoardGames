@@ -1,6 +1,6 @@
 # Bocetos · Sprint 3: partidas
 
-> Estado: **elegidos por Santi el 2026-12-15**, con cambios a cada opción; falta que apruebe la versión final (la sección "Lo que eligió Santi" del HTML). Siguen `docs/identidad-visual.md`: azul pizarra y dorado, Fraunces y Figtree, sin emojis y botones de 48 px.
+> Estado: **aprobados por Santi el 2026-12-15.** Siguen `docs/identidad-visual.md`: azul pizarra y dorado, Fraunces y Figtree, sin emojis y botones de 48 px.
 
 **Ver los bocetos:** abrir [`sprint-03.html`](sprint-03.html) en el navegador. El ejemplo es una partida de Catan de la juntada del martes 22, con nombres de prueba.
 
@@ -40,7 +40,7 @@ Está arriba de todo en el HTML, en "Lo que eligió Santi". Las opciones que se 
 5. **Partidas, la primera vez:** en lugar del "Muy pronto" de hoy, "Todavía no jugaron ninguna partida" y el botón "Nueva partida", sin más texto. Si hay una partida en curso pero ninguna terminada, arriba va su tarjeta azul.
 6. **Historial: A (tarjetas), agrupadas por día.** Cada fecha con partidas es un encabezado que se abre y se cierra; la más nueva viene abierta. Dentro de cada día, las tarjetas muestran la hora.
 7. **Detalle: B (con podio), con más datos.** Arriba la foto del juego, la fecha y el modo; después el podio, la duración y el horario; abajo el resultado completo con los puntos de victoria y de tabla.
-   - (❓ Santi pidió ver un podio más moderno. Descartó las tarjetas y el ganador destacado. Falta elegir entre tres: 1, los escalones de antes; 4, escalones redondeados con cada uno parado arriba con su inicial, y el ganador en dorado con corona; 5, medallas con cinta, de oro para el ganador y de plata para el resto.)
+   - **Podio: escalones con jugadores** (el 4). Cada uno parado arriba de su escalón con su inicial en un círculo; escalones redondeados con degradé, el del ganador dorado y con corona. Santi descartó las tarjetas, el ganador destacado y las medallas.
 
 En las opciones originales, Claude había recomendado A, A, A, B y B.
 
@@ -48,7 +48,7 @@ En las opciones originales, Claude había recomendado A, A, A, B y B.
 Saber quién arranca y en qué orden se juega es un dato nuevo: cada participación guarda su **lugar en la mesa** (1 es el que arranca) y su **color**, opcional. Se suma a la HU-14 (comenzar), que ahora pregunta el orden antes de arrancar. Sirve también para lo que viene: marcar quién está conectado y cargar los dados de cada turno.
 
 ## Cargar una partida ya jugada
-Es la **HU-20** (3 pts), que estaba afuera del sprint. Se arma igual que una partida nueva, con un campo de fecha, y se pasa directo a cargar las posiciones: sin horario, sin duración y sin orden de la mesa. Reusa las pantallas de armar y finalizar, por eso se boceta cuando entre.
+Es la **HU-20** (3 pts): entró última en "si sobra tiempo" (decidido por Santi el 2026-12-15). Se arma igual que una partida nueva, con un campo de fecha, y se pasa directo a cargar las posiciones: sin horario, sin duración y sin orden de la mesa. Reusa las pantallas de armar y finalizar, por eso se boceta cuando entre.
 
 ## Fuera de estos bocetos
 - Repartir en equipos (HU-35) y finalizar por equipos o cooperativos (HU-16 y HU-17): después de la juntada.
