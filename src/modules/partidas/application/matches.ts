@@ -15,6 +15,7 @@ import {
   bySeat,
   byTimesPlayed,
   canArrangeTable,
+  canCancelMatch,
   canFinishMatch,
   canManageMatches,
   canStartMatch,
@@ -31,7 +32,9 @@ import {
   findOpenMatches,
   findPlayersInProgress,
   hasFinishedMatches,
+  findFinishedMatches,
   insertMatch,
+  markCancelled,
   saveResult,
   saveTable,
   updateTurn,
@@ -167,6 +170,17 @@ export async function listOpenMatches(groupId: string): Promise<OpenMatches | nu
     hasFinishedMatches(groupId),
   ]);
   return { matches: await viewsOf(groupId, open, canManage), hasFinished, canManage };
+}
+
+/**
+ * El historial del grupo (HU-23): las partidas finalizadas, la más nueva primero.
+ * Null si no sos del grupo.
+ */
+export async function listFinishedMatches(groupId: string): Promise<MatchView[] | null> {
+  const group = await getMyGroup(groupId);
+  if (!group) return null;
+  const finished = await findFinishedMatches(groupId);
+  return viewsOf(groupId, finished, canManageMatches(group.role));
 }
 
 /** En qué juego está cada jugador con una partida en curso, con el nombre del juego. */
@@ -423,6 +437,31 @@ export async function finishMatch(
     return { ok: true };
   } catch (error) {
     console.error("[partidas] Error al finalizar una partida", error);
+    return { ok: false, error: SOMETHING_WENT_WRONG };
+  }
+}
+
+export type CancelResult = { ok: true } | { ok: false; error: string };
+
+/**
+ * Cancelar una partida (HU-18), armada sin comenzar o en curso: deja de aparecer
+ * y no cuenta para la tabla ni el historial. Solo los administradores.
+ */
+export async function cancelMatch(groupId: string, matchId: string): Promise<CancelResult> {
+  const user = await getCurrentUser();
+  if (!user) return { ok: false, error: SESSION_CLOSED };
+  const group = await getMyGroup(groupId);
+  if (!group || !canManageMatches(group.role)) {
+    return { ok: false, error: "Solo los administradores pueden cancelar partidas." };
+  }
+  try {
+    const match = await findMatch(groupId, matchId);
+    if (!match || !canCancelMatch(match.status) || !(await markCancelled(matchId))) {
+      return { ok: false, error: "Esta partida ya terminó o ya se canceló." };
+    }
+    return { ok: true };
+  } catch (error) {
+    console.error("[partidas] Error al cancelar una partida", error);
     return { ok: false, error: SOMETHING_WENT_WRONG };
   }
 }

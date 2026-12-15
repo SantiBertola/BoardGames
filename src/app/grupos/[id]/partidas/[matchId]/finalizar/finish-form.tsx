@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useState } from "react";
-import { Equal, GripVertical, Hand, MoveVertical } from "lucide-react";
+import { Equal, GripVertical, Hand } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { MatchFormState } from "../../actions";
 import { useDragReorder } from "../../use-drag-reorder";
@@ -10,7 +10,8 @@ import { moveTo } from "../orden/seating";
 export type FinishPlayer = { playerId: string; name: string };
 
 /**
- * Finalizar (HU-15, boceto 3 · A "tocar en orden", con arrastrar): se toca a los
+ * Finalizar (HU-15, boceto 3 · A "tocar en orden", con arrastrar; sin el aviso
+ * "¿Te equivocaste?", que Santi pidió sacar el 2026-12-15): se toca a los
  * jugadores en el orden en que terminaron y van subiendo a la lista. Ya cargados,
  * cada fila se arrastra desde las rayitas para corregir un toque sin querer. El
  * empate se marca o se quita en la fila. El puntaje del juego (puntos de victoria)
@@ -82,16 +83,13 @@ export function FinishForm({
         ))}
       </div>
 
-      <p className="flex gap-2 text-sm text-muted-foreground">
-        {complete ? (
-          <MoveVertical aria-hidden className="mt-0.5 size-4 flex-none" />
-        ) : (
+      {/* Mientras se cargan, la instrucción; ya completos, nada (Santi, 2026-12-15). */}
+      {!complete && (
+        <p className="flex gap-2 text-sm text-muted-foreground">
           <Hand aria-hidden className="mt-0.5 size-4 flex-none" />
-        )}
-        {complete
-          ? "¿Te equivocaste? Arrastrá desde las rayitas para cambiar el orden."
-          : "Tocá a los jugadores en el orden en que terminaron."}
-      </p>
+          Tocá a los jugadores en el orden en que terminaron.
+        </p>
+      )}
 
       {order.length > 0 && (
         <ol

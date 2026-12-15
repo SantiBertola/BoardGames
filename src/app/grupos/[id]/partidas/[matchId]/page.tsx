@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { Flag, Play } from "lucide-react";
-import { cn } from "@/lib/utils";
 import { CATEGORY_LABELS } from "@/modules/catalogo";
 import { type MatchView, PIECE_COLORS, getMatch } from "@/modules/partidas";
-import { passTurnAction } from "../actions";
-import { MatchClock, StartTime } from "../match-clock";
+import { cancelMatchAction, passTurnAction } from "../actions";
+import { LocalDay, LocalTime, MatchClock, StartTime } from "../match-clock";
+import { Podium, ResultList, durationMinutes, formatDuration } from "../match-result";
 import { BackLink, type ColorSwatch, PlayerCircle, TableView } from "../match-ui";
 import { MatchMenu } from "./match-menu";
 import { LiveRefresh, TurnControls } from "./turn-controls";
@@ -20,8 +21,8 @@ export const metadata: Metadata = { title: "Partida" };
  * - en preparación: quiénes juegan y "Comenzar", que lleva a "¿Quién arranca?";
  * - en curso: la mesa con el reloj grande (boceto "En curso · B"), el turno, el
  *   botón dorado "Finalizar y cargar posiciones" (HU-15) y los tres puntos, con
- *   "Cambiar el orden" (y "Cancelar", con la HU-18);
- * - finalizada: el resultado (el detalle con el podio llega con la HU-23).
+ *   "Cambiar el orden" y "Cancelar partida" (HU-18, también sin comenzar);
+ * - finalizada: el detalle con el podio (HU-23).
  */
 export default function MatchPage({ params }: PageProps<"/grupos/[id]/partidas/[matchId]">) {
   return (
@@ -44,11 +45,18 @@ async function Match({ params }: Pick<PageProps<"/grupos/[id]/partidas/[matchId]
     <div className="flex flex-col gap-4">
       <div className="-mt-2 flex items-center justify-between">
         <BackLink href={`/grupos/${id}/partidas`} label="Partidas" />
-        {match.status === "IN_PROGRESS" && match.canManage && (
-          <MatchMenu gameName={match.game.name} orderHref={`${matchUrl}/orden`} />
+        {match.canManage && (match.status === "IN_PROGRESS" || match.status === "SETUP") && (
+          <MatchMenu
+            gameName={match.game.name}
+            orderHref={match.status === "IN_PROGRESS" ? `${matchUrl}/orden` : undefined}
+            started={match.status === "IN_PROGRESS"}
+            cancelAction={cancelMatchAction.bind(null, id, matchId)}
+          />
         )}
       </div>
-      <h2 className="-mt-3 text-center text-3xl font-bold break-words">{match.game.name}</h2>
+      {match.status !== "FINISHED" && (
+        <h2 className="-mt-3 text-center text-3xl font-bold break-words">{match.game.name}</h2>
+      )}
       {match.status === "IN_PROGRESS" && match.startedAt ? (
         <InProgress
           match={match}
@@ -132,60 +140,57 @@ function InProgress({
 }
 
 /**
- * Finalizada (HU-15): el resultado, con la posición, el puntaje del juego y los
- * puntos de tabla de cada uno. El detalle con el podio llega con la HU-23.
+ * Finalizada: el detalle (boceto 4 · B, con podio de escalones). Arriba la foto
+ * del juego, la fecha y el modo; después el podio, la duración y el horario; abajo
+ * el resultado completo con los puntos de victoria y de tabla.
  */
 function Finished({ match }: { match: MatchView }) {
-  const minutes =
-    match.startedAt && match.finishedAt
-      ? Math.round((match.finishedAt.getTime() - match.startedAt.getTime()) / 60_000)
-      : null;
+  const minutes = durationMinutes(match);
+  const image = match.game.thumbnailUrl ?? match.game.imageUrl;
+  const day = match.startedAt ?? match.finishedAt;
   return (
-    <section aria-label="Resultado" className="flex flex-col gap-3">
-      <p className="text-center text-sm text-muted-foreground">
-        Finalizada · {CATEGORY_LABELS[match.mode]}
-        {minutes !== null && ` · ${formatDuration(minutes)}`}
-      </p>
-      <ol className="flex flex-col divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card">
-        {match.participants.map((participant) => (
-          <li key={participant.playerId} className="flex min-h-14 items-center gap-3 px-4">
-            <PositionCircle position={participant.position} />
-            <span className="min-w-0 flex-1 truncate font-semibold">{participant.name}</span>
-            {participant.gameScore !== null && (
-              <span className="text-sm text-muted-foreground">{participant.gameScore} PV</span>
-            )}
-            {participant.standingPoints !== null && (
-              <span className="w-8 text-right text-sm font-bold text-primary">
-                +{participant.standingPoints}
-              </span>
-            )}
-          </li>
-        ))}
-      </ol>
+    <section aria-label="Partida finalizada" className="flex flex-col gap-4">
+      <div className="flex items-center gap-3">
+        {image ? (
+          <Image
+            src={image}
+            alt=""
+            width={64}
+            height={64}
+            sizes="64px"
+            className="size-16 flex-none object-contain"
+          />
+        ) : (
+          <span aria-hidden className="size-16 flex-none rounded-xl bg-secondary" />
+        )}
+        <div className="min-w-0">
+          <h2 className="text-2xl leading-tight font-bold break-words">{match.game.name}</h2>
+          <p className="text-sm text-muted-foreground">
+            {day && <LocalDay date={day.toISOString()} />}
+            {day && " · "}
+            {CATEGORY_LABELS[match.mode]}
+          </p>
+        </div>
+      </div>
+      <Podium participants={match.participants} />
+      <dl className="flex gap-2">
+        <div className="flex-1 rounded-xl border border-border bg-card px-3 py-2">
+          <dt className="text-xs text-muted-foreground">Duración</dt>
+          <dd className="font-semibold">{minutes === null ? "–" : formatDuration(minutes)}</dd>
+        </div>
+        {match.startedAt && match.finishedAt && (
+          <div className="flex-1 rounded-xl border border-border bg-card px-3 py-2">
+            <dt className="text-xs text-muted-foreground">Horario</dt>
+            <dd className="font-semibold">
+              De <LocalTime date={match.startedAt.toISOString()} /> a{" "}
+              <LocalTime date={match.finishedAt.toISOString()} />
+            </dd>
+          </div>
+        )}
+      </dl>
+      <ResultList participants={match.participants} />
     </section>
   );
-}
-
-function PositionCircle({ position }: { position: number | null }) {
-  return (
-    <span
-      className={cn(
-        "flex size-8 flex-none items-center justify-center rounded-full text-sm font-bold",
-        position === 1 ? "bg-gold text-gold-foreground" : "bg-secondary text-primary",
-      )}
-    >
-      <span className="sr-only">Posición </span>
-      {position ?? "–"}
-    </span>
-  );
-}
-
-/** "1 h 15 min", "45 min". */
-function formatDuration(minutes: number): string {
-  if (minutes < 60) return `${minutes} min`;
-  const h = Math.floor(minutes / 60);
-  const m = minutes % 60;
-  return m ? `${h} h ${m} min` : `${h} h`;
 }
 
 /** En preparación: quiénes juegan y, para los administradores, "Comenzar". */

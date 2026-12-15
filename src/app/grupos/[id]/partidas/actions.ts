@@ -4,6 +4,7 @@ import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import {
   arrangeMatchTable,
+  cancelMatch,
   createMatch,
   finishMatch,
   passTurn,
@@ -93,4 +94,11 @@ export async function finishMatchAction(
 /** Los puntos de tabla de unas posiciones, para verlos antes de confirmar (null si todavía no hay). */
 export async function previewPointsAction(positions: number[]): Promise<number[] | null> {
   return previewStandingPoints(positions);
+}
+
+/** "Sí, cancelar" (HU-18): la partida deja de aparecer y se vuelve a Partidas. */
+export async function cancelMatchAction(groupId: string, matchId: string): Promise<MatchFormState> {
+  const result = await cancelMatch(groupId, matchId);
+  if (!result.ok) return { error: result.error };
+  redirect(`/grupos/${groupId}/partidas`);
 }

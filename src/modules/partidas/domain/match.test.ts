@@ -7,6 +7,7 @@ import {
   bySeat,
   byTimesPlayed,
   canArrangeTable,
+  canCancelMatch,
   canFinishMatch,
   canManageMatches,
   canStartMatch,
@@ -340,5 +341,14 @@ describe("validateResult", () => {
         scores: { tomi: "8,5" },
       }),
     ).toEqual({ ok: false, error: "El puntaje de Tomi tiene que ser un número entero." });
+  });
+});
+
+describe("canCancelMatch", () => {
+  it("se cancela una partida sin comenzar o en curso, no una terminada", () => {
+    expect(canCancelMatch("SETUP")).toBe(true);
+    expect(canCancelMatch("IN_PROGRESS")).toBe(true);
+    expect(canCancelMatch("FINISHED")).toBe(false);
+    expect(canCancelMatch("CANCELLED")).toBe(false);
   });
 });

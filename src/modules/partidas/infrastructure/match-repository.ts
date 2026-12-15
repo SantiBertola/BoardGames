@@ -96,6 +96,15 @@ export async function findOpenMatches(groupId: string): Promise<MatchRecord[]> {
   return [...inProgress, ...matches.filter((match) => match.status === "SETUP")];
 }
 
+/** Las partidas finalizadas del grupo (el historial, HU-23), la más nueva primero. */
+export async function findFinishedMatches(groupId: string): Promise<MatchRecord[]> {
+  return getDb().match.findMany({
+    where: { groupId, deleted: false, status: "FINISHED" },
+    orderBy: [{ finishedAt: "desc" }, { createdAt: "desc" }],
+    select: matchFields,
+  });
+}
+
 /** Si el grupo ya terminó alguna partida (para "Todavía no jugaron ninguna partida"). */
 export async function hasFinishedMatches(groupId: string): Promise<boolean> {
   const match = await getDb().match.findFirst({
@@ -215,4 +224,16 @@ export async function saveResult(
     }
     return true;
   });
+}
+
+/**
+ * Cancela una partida (HU-18): solo si sigue sin comenzar o en curso. Devuelve
+ * false si ya no estaba (por ejemplo, otro administrador la finalizó antes).
+ */
+export async function markCancelled(matchId: string): Promise<boolean> {
+  const { count } = await getDb().match.updateMany({
+    where: { id: matchId, status: { in: ["SETUP", "IN_PROGRESS"] } },
+    data: { status: "CANCELLED", turnPlayerId: null },
+  });
+  return count > 0;
 }

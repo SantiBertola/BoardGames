@@ -6,6 +6,7 @@
  * Ver docs/adr/0002-arquitectura-general.md.
  */
 export {
+  type CancelResult,
   type CreateMatchResult,
   type FinishResult,
   type MatchGame,
@@ -18,10 +19,12 @@ export {
   type TableResult,
   type TurnResult,
   arrangeMatchTable,
+  cancelMatch,
   createMatch,
   finishMatch,
   getMatch,
   getMatchSetupOptions,
+  listFinishedMatches,
   listOpenMatches,
   passTurn,
   previewStandingPoints,

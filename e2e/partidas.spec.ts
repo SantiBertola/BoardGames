@@ -173,15 +173,37 @@ test("armo una partida, elijo quién arranca, el orden y los colores, y queda en
   await page.getByRole("textbox", { name: "Puntos de victoria de Tomi" }).fill("10");
   await page.getByRole("button", { name: "Confirmar resultado" }).click();
 
-  // Queda finalizada, con el resultado.
+  // Queda finalizada: el detalle con el podio (los empatados, los dos en el 1) y el resultado.
   await expect(page).toHaveURL(matchUrl);
+  const finished = page.getByRole("region", { name: "Partida finalizada" });
+  await expect(finished.getByRole("heading", { name: gameName })).toBeVisible();
+  await expect(finished.getByRole("list", { name: "Podio" }).getByRole("listitem")).toHaveText([
+    /Tomi.*1/,
+    /Juli.*1/,
+    /Santi Prueba.*3/,
+  ]);
+  await expect(finished).toContainText("Duración");
   const result = page.getByRole("region", { name: "Resultado" }).getByRole("listitem");
-  await expect(result).toHaveText([/1Juli10 PV/, /1Tomi10 PV/, /3Santi Prueba/]);
+  await expect(result).toHaveText([/1Juliempate10 PV/, /1Tomiempate10 PV/, /3Santi Prueba$/]);
 
   // Ya no está en curso: el inicio vuelve a ofrecer "Nueva partida" en dorado.
   await page.goto(groupUrl);
   await expect(page.getByRole("article")).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Nueva partida" })).toBeVisible();
+
+  // Y aparece en el historial de Partidas, en el día de hoy (abierto), con quiénes ganaron.
+  await page.goto(`${groupUrl}/partidas`);
+  const history = page.getByRole("region", { name: "Historial" });
+  await expect(history.getByRole("button", { expanded: true })).toContainText("1 partida");
+  const historyCard = history.getByRole("link", { name: new RegExp(gameName) });
+  await expect(historyCard).toContainText("Juli y Tomi");
+  await expect(historyCard).toContainText("Juli, Tomi y Santi Prueba");
+  // El día se cierra y se abre tocándolo.
+  await history.getByRole("button", { expanded: true }).click();
+  await expect(historyCard).toHaveCount(0);
+  await history.getByRole("button", { expanded: false }).click();
+  await historyCard.click();
+  await expect(page).toHaveURL(matchUrl);
 });
 
 test("nadie puede estar en dos partidas en curso, y una partida se puede guardar sin comenzar", async ({
@@ -238,4 +260,42 @@ test("nadie puede estar en dos partidas en curso, y una partida se puede guardar
   await expect(page.getByRole("heading", { name: "¿Quién arranca?" })).toBeVisible();
   await page.getByRole("button", { name: "Empezar a jugar" }).click();
   await expect(page.getByRole("region", { name: "Partida en curso" })).toBeVisible();
+
+  // Una partida en curso se cancela desde los tres puntos, con confirmación (HU-18).
+  await page.getByRole("button", { name: "Más opciones de la partida" }).click();
+  await page.getByRole("button", { name: "Cancelar partida" }).click();
+  await page.getByRole("button", { name: "No, seguir jugando" }).click();
+  await expect(page.getByRole("region", { name: "Partida en curso" })).toBeVisible();
+  await page.getByRole("button", { name: "Más opciones de la partida" }).click();
+  await page.getByRole("button", { name: "Cancelar partida" }).click();
+  await page.getByRole("button", { name: "Sí, cancelar" }).click();
+  await expect(page).toHaveURL(`${groupUrl}/partidas`);
+  await expect(page.getByRole("main").getByRole("link", { name: gameName })).toHaveCount(1);
+});
+
+test("una partida armada sin comenzar se puede cancelar", async ({ page }, testInfo) => {
+  await registerTestUser(page, testInfo, "Caro Prueba");
+  const groupUrl = await groupWithGuests(page, ["Tomi"]);
+  const gameName = await addGame(page, testInfo);
+
+  await page.goto(`${groupUrl}/partidas/nueva`);
+  await player(page, "Caro Prueba").click();
+  await player(page, "Tomi").click();
+  await game(page, gameName).click();
+  await page.getByRole("button", { name: "Guardar sin comenzar" }).click();
+  await expect(page.getByRole("region", { name: "Partida en preparación" })).toBeVisible();
+
+  await page.getByRole("button", { name: "Más opciones de la partida" }).click();
+  // Sin comenzar no hay orden para cambiar: solo cancelar.
+  await expect(page.getByRole("link", { name: "Cambiar el orden" })).toHaveCount(0);
+  await page.getByRole("button", { name: "Cancelar partida" }).click();
+  await expect(page.getByRole("dialog")).toContainText("no va a aparecer en ningún lado");
+  await page.getByRole("button", { name: "Sí, cancelar" }).click();
+
+  // No queda en ningún lado, y los jugadores quedan libres.
+  await expect(page).toHaveURL(`${groupUrl}/partidas`);
+  await expect(
+    page.getByRole("heading", { name: "Todavía no jugaron ninguna partida" }),
+  ).toBeVisible();
+  await expect(page.getByRole("main").getByRole("link", { name: gameName })).toHaveCount(0);
 });

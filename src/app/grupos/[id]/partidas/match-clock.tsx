@@ -90,3 +90,45 @@ export function ElapsedSince({ startedAt }: { startedAt: string }) {
   const m = minutes % 60;
   return <>{m ? `hace ${h} h ${m} min` : `hace ${h} h`}</>;
 }
+
+const subscribeNothing = () => () => {};
+
+/** True recién en el navegador: las fechas se dibujan en la zona horaria del celular. */
+export function useInBrowser(): boolean {
+  return useSyncExternalStore(
+    subscribeNothing,
+    () => true,
+    () => false,
+  );
+}
+
+/** "22:55", en la hora del celular. */
+export function formatTime(date: Date | string): string {
+  return new Date(date).toLocaleTimeString("es-AR", {
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  });
+}
+
+/** "Martes 22 de diciembre" (con el año si no es este), en la fecha del celular. */
+export function formatDay(date: Date | string): string {
+  const day = new Date(date);
+  const text = day.toLocaleDateString("es-AR", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    ...(day.getFullYear() === new Date().getFullYear() ? {} : { year: "numeric" }),
+  });
+  return text.charAt(0).toUpperCase() + text.slice(1).replace(",", "");
+}
+
+/** Una hora ("22:55"), dibujada en el navegador. */
+export function LocalTime({ date }: { date: string }) {
+  return useInBrowser() ? <>{formatTime(date)}</> : null;
+}
+
+/** Un día ("Martes 22 de diciembre"), dibujado en el navegador. */
+export function LocalDay({ date }: { date: string }) {
+  return useInBrowser() ? <>{formatDay(date)}</> : null;
+}

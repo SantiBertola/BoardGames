@@ -343,3 +343,13 @@ export function validateResult(
   }
   return { ok: true, rows };
 }
+
+// ─── Cancelar una partida (HU-18) ─────────────────────────────────────────────
+
+/**
+ * Si una partida se puede cancelar: una armada sin comenzar o una en curso. Una
+ * cancelada no cuenta para nada y no aparece en ningún lado (ni en el historial).
+ */
+export function canCancelMatch(status: MatchStatus): boolean {
+  return status === "SETUP" || status === "IN_PROGRESS";
+}
