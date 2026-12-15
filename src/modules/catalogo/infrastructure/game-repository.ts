@@ -34,6 +34,12 @@ export async function findGameById(id: string): Promise<CatalogGameDetail | null
   });
 }
 
+/** Varios juegos a la vez (los de las partidas de un grupo). */
+export async function findGamesByIds(ids: readonly string[]): Promise<CatalogGame[]> {
+  if (ids.length === 0) return [];
+  return getDb().game.findMany({ where: { id: { in: [...ids] } }, select: catalogFields });
+}
+
 export async function findGameByBggId(bggId: number): Promise<CatalogGame | null> {
   return getDb().game.findUnique({ where: { bggId }, select: catalogFields });
 }

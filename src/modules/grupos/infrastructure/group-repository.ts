@@ -108,6 +108,19 @@ export async function findPlayerNames(groupId: string, exceptPlayerId?: string):
   return players.map((player) => player.name);
 }
 
+/** Un jugador del grupo, activo o no (para mostrar partidas viejas). */
+export type GroupPlayer = { id: string; name: string; active: boolean; isGuest: boolean };
+
+/** Todos los jugadores de un grupo, también los desactivados, por nombre. */
+export async function findAllPlayers(groupId: string): Promise<GroupPlayer[]> {
+  const players = await getDb().player.findMany({
+    where: { groupId },
+    orderBy: { name: "asc" },
+    select: { id: true, name: true, active: true, userId: true },
+  });
+  return players.map(({ userId, ...player }) => ({ ...player, isGuest: userId === null }));
+}
+
 export type PlayerRecord = { id: string; name: string; isGuest: boolean };
 
 /** Un jugador de un grupo, o null si no existe o es de otro grupo. */

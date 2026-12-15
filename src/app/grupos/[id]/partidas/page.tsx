@@ -1,16 +1,47 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
+import { notFound } from "next/navigation";
 import { Dices } from "lucide-react";
-import { ComingSoon } from "../coming-soon";
+import { listOpenMatches } from "@/modules/partidas";
+import { NewMatchLink, OpenMatchCards } from "./match-cards";
 
 export const metadata: Metadata = { title: "Partidas" };
 
-/** Partidas: "Muy pronto" (boceto 2e) hasta las historias de partidas (Sprint 3). */
-export default function MatchesPage() {
+/**
+ * Partidas (bocetos del Sprint 3, "Lo que eligió Santi", punto 5): arriba las
+ * partidas en curso (la tarjeta azul) y las armadas sin comenzar. Mientras no
+ * haya ninguna terminada, "Todavía no jugaron ninguna partida" y "Nueva partida",
+ * sin más texto. El historial, agrupado por día, llega con la HU-23.
+ */
+export default function MatchesPage({ params }: PageProps<"/grupos/[id]/partidas">) {
   return (
-    <ComingSoon
-      icon={<Dices aria-hidden className="size-11 text-primary" />}
-      text="Acá vas a cargar las partidas y ver quién va ganando. Estamos en eso."
-      action={{ section: "juegos", label: "Agregar los juegos" }}
-    />
+    <Suspense fallback={null}>
+      <Matches params={params} />
+    </Suspense>
+  );
+}
+
+async function Matches({ params }: Pick<PageProps<"/grupos/[id]/partidas">, "params">) {
+  const { id } = await params;
+  const open = await listOpenMatches(id);
+  if (!open) notFound();
+
+  return (
+    <>
+      <OpenMatchCards groupId={id} matches={open.matches} />
+      {open.hasFinished ? (
+        open.canManage && <NewMatchLink groupId={id} />
+      ) : (
+        <section className="flex flex-1 flex-col items-center justify-center gap-3 px-2 text-center">
+          <Dices aria-hidden className="size-11 text-primary" />
+          <h2 className="text-2xl font-bold">Todavía no jugaron ninguna partida</h2>
+          {open.canManage && (
+            <div className="mt-1 w-full max-w-64">
+              <NewMatchLink groupId={id} />
+            </div>
+          )}
+        </section>
+      )}
+    </>
   );
 }

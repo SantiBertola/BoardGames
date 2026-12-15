@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useSelectedLayoutSegment } from "next/navigation";
+import { useSelectedLayoutSegments } from "next/navigation";
 import { Dices, House, Package, Trophy, Users } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -17,8 +17,19 @@ const SECTIONS = [
   { segment: "integrantes", label: "Grupo", Icon: Users },
 ] as const;
 
+/**
+ * Las pantallas de un solo paso, con sus botones abajo, van sin la barra (como en
+ * los bocetos del Sprint 3): armar una partida y "¿Quién arranca?".
+ */
+function isFocusedTask(segments: string[]): boolean {
+  const [section, page, subpage] = segments;
+  return section === "partidas" && (page === "nueva" || subpage === "orden");
+}
+
 export function BottomNav({ groupId }: { groupId: string }) {
-  const current = useSelectedLayoutSegment();
+  const segments = useSelectedLayoutSegments();
+  if (isFocusedTask(segments)) return null;
+  const current = segments[0] ?? null;
 
   return (
     <nav

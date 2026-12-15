@@ -1,0 +1,199 @@
+import { expect, type Page, test } from "@playwright/test";
+import { registerTestUser } from "./test-users";
+
+/**
+ * HU-13 · Armar una partida y HU-14 · Comenzar una partida (bocetos del Sprint 3):
+ * armar → "¿Quién arranca?" → la partida en curso.
+ *
+ * Cada test arma su grupo con invitados y agrega un juego desde el BGG de mentira
+ * (e2e/fake-bgg-server.mts), que siempre es "de 2 a 5 jugadores". Los grupos (y
+ * sus partidas, en cascada) y los juegos se borran al terminar (global-teardown.ts).
+ *
+ * Son recorridos largos (registrarse, armar el grupo, agregar el juego y jugar):
+ * con `next dev` tardan más que los 30 s de cada test.
+ */
+test.describe.configure({ timeout: 90_000 });
+
+const nav = (page: Page) => page.getByRole("navigation", { name: "Secciones del grupo" });
+
+/** Un grupo nuevo con su administrador y estos invitados. Devuelve la dirección del grupo. */
+async function groupWithGuests(page: Page, guests: string[]): Promise<string> {
+  await page.goto("/grupos/nuevo");
+  await page.getByRole("textbox", { name: "Nombre del grupo" }).fill("La juntada");
+  await page.getByRole("button", { name: "Crear grupo" }).click();
+  await expect(page.getByRole("heading", { name: "La juntada", level: 1 })).toBeVisible();
+  const groupUrl = page.url();
+  await nav(page).getByRole("link", { name: "Grupo" }).click();
+  for (const name of guests) {
+    await page.getByRole("textbox", { name: "Agregar jugador sin cuenta" }).fill(name);
+    await page.getByRole("button", { name: "Agregar" }).click();
+    await expect(page.getByRole("listitem").filter({ hasText: name })).toBeVisible();
+  }
+  return groupUrl;
+}
+
+/** Agrega al catálogo un juego con un nombre que no usa ningún otro test. */
+async function addGame(page: Page, testInfo: { project: { name: string } }): Promise<string> {
+  const query = `partida${testInfo.project.name}${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+  await nav(page).getByRole("link", { name: "Juegos" }).click();
+  await page.getByRole("searchbox", { name: "Buscar un juego" }).fill(query);
+  const name = `Juego ${query}`;
+  await page
+    .getByRole("region", { name: "En BoardGameGeek" })
+    .getByRole("button", { name: `Agregar ${name}` })
+    .click();
+  await expect(page.getByRole("region", { name: "En CasiGano" })).toContainText(name);
+  return name;
+}
+
+const player = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
+const game = (page: Page, name: string) =>
+  page.getByRole("region", { name: /Juegos para|¿A qué juegan?/ }).getByRole("button", { name });
+
+test("armo una partida, elijo quién arranca, el orden y los colores, y queda en curso", async ({
+  page,
+}, testInfo) => {
+  await registerTestUser(page, testInfo, "Santi Prueba");
+  const groupUrl = await groupWithGuests(page, ["Tomi", "Juli"]);
+  const gameName = await addGame(page, testInfo);
+
+  // Partidas, la primera vez: sin "Muy pronto", y con "Nueva partida".
+  await nav(page).getByRole("link", { name: "Partidas" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Todavía no jugaron ninguna partida" }),
+  ).toBeVisible();
+  await page.getByRole("link", { name: "Nueva partida" }).click();
+  await expect(page.getByRole("heading", { name: "Nueva partida" })).toBeVisible();
+  // Armar es una pantalla de un solo paso: sin la barra de abajo.
+  await expect(nav(page)).toHaveCount(0);
+
+  // Sin elegir nada, pide los jugadores.
+  await page.getByRole("button", { name: "Comenzar", exact: true }).click();
+  await expect(page.getByRole("main").getByRole("alert")).toHaveText("Elegí quiénes juegan.");
+
+  // Con uno solo no entra: el error dice cuántos permite el juego.
+  await player(page, "Santi Prueba").click();
+  await expect(player(page, "Santi Prueba")).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("heading", { name: "Juegos para 1" })).toBeVisible();
+  await game(page, gameName).click();
+  await expect(game(page, gameName)).toContainText("No entra · 2 a 5 jugadores");
+  await page.getByRole("button", { name: "Comenzar", exact: true }).click();
+  await expect(page.getByRole("main").getByRole("alert")).toHaveText(
+    `${gameName} se juega de 2 a 5 jugadores, y eligieron 1.`,
+  );
+
+  // Con tres, sí. El modo viene marcado con la categoría del juego.
+  await player(page, "Tomi").click();
+  await player(page, "Juli").click();
+  await expect(game(page, gameName)).not.toContainText("No entra");
+  await expect(page.getByRole("radio", { name: "Competitivo" })).toBeChecked();
+  await page.getByRole("button", { name: "Comenzar", exact: true }).click();
+
+  // ¿Quién arranca? Sin la barra de abajo, con los jugadores por nombre.
+  await expect(page.getByRole("heading", { name: "¿Quién arranca?" })).toBeVisible();
+  await expect(nav(page)).toHaveCount(0);
+  const order = page.getByRole("list", { name: "Orden de la mesa" }).getByRole("listitem");
+  await expect(order).toHaveText([/Juli/, /Santi Prueba/, /Tomi/]);
+
+  // Tocar a Tomi lo hace arrancar, sin que nadie cambie de silla.
+  await page.getByRole("button", { name: "Que arranque Tomi" }).click();
+  await expect(order).toHaveText([/Tomi.*Arranca/, /Juli/, /Santi Prueba/]);
+
+  // Con el teclado (o arrastrando), Santi pasa a jugar después de Tomi.
+  await page.getByRole("button", { name: "Mover a Santi Prueba" }).press("ArrowUp");
+  await expect(order).toHaveText([/Tomi/, /Santi Prueba/, /Juli/]);
+
+  // Los colores son opcionales y no se repiten.
+  await page.getByRole("button", { name: "Elegir el color de Tomi" }).click();
+  const colors = page.getByRole("dialog", { name: "Color de Tomi" });
+  await colors.getByRole("button", { name: "Rojo" }).click();
+  await expect(page.getByRole("button", { name: "Color de Tomi: Rojo" })).toBeVisible();
+  await page.getByRole("button", { name: "Elegir el color de Juli" }).click();
+  const juliColors = page.getByRole("dialog", { name: "Color de Juli" });
+  await expect(juliColors.getByRole("button", { name: "Rojo" })).toBeDisabled();
+  await juliColors.getByRole("button", { name: "Azul" }).click();
+  await expect(page.getByRole("button", { name: "Color de Juli: Azul" })).toBeVisible();
+
+  await page.getByRole("button", { name: "Empezar a jugar" }).click();
+
+  // En curso: el reloj y la mesa en el orden elegido.
+  const inProgress = page.getByRole("region", { name: "Partida en curso" });
+  await expect(inProgress).toBeVisible();
+  await expect(page.getByRole("heading", { name: gameName })).toBeVisible();
+  await expect(inProgress.getByLabel("Tiempo de juego")).toHaveText(/^0:\d\d$/);
+  await expect(
+    inProgress.getByRole("img", { name: "La mesa: Tomi, Santi Prueba, Juli" }),
+  ).toBeVisible();
+  await expect(inProgress).toContainText("Arrancó Tomi y se juega hacia la derecha");
+  const matchUrl = page.url();
+
+  // Desde los tres puntos se cambia el orden; los colores siguen como estaban.
+  await page.getByRole("button", { name: "Más opciones de la partida" }).click();
+  await page.getByRole("link", { name: "Cambiar el orden" }).click();
+  await expect(page.getByRole("heading", { name: "Cambiar el orden" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Color de Juli: Azul" })).toBeVisible();
+  await page.getByRole("button", { name: "Que arranque Juli" }).click();
+  await page.getByRole("button", { name: "Guardar el orden" }).click();
+  await expect(page).toHaveURL(matchUrl);
+  await expect(page.getByRole("img", { name: "La mesa: Juli, Tomi, Santi Prueba" })).toBeVisible();
+
+  // En el inicio del grupo aparece la tarjeta azul de la partida en curso.
+  await page.goto(groupUrl);
+  const card = page.getByRole("link", { name: new RegExp(`En curso.*${gameName}`) });
+  await expect(card).toContainText("3 jugadores");
+  await card.click();
+  await expect(page).toHaveURL(matchUrl);
+});
+
+test("nadie puede estar en dos partidas en curso, y una partida se puede guardar sin comenzar", async ({
+  page,
+}, testInfo) => {
+  await registerTestUser(page, testInfo, "Lu Prueba");
+  const groupUrl = await groupWithGuests(page, ["Tomi", "Juli", "Fede"]);
+  const gameName = await addGame(page, testInfo);
+
+  // Primera partida, en curso: Lu y Tomi.
+  await page.goto(`${groupUrl}/partidas/nueva`);
+  await player(page, "Lu Prueba").click();
+  await player(page, "Tomi").click();
+  await game(page, gameName).click();
+  await page.getByRole("button", { name: "Comenzar", exact: true }).click();
+  await page.getByRole("button", { name: "Empezar a jugar" }).click();
+  await expect(page.getByRole("region", { name: "Partida en curso" })).toBeVisible();
+
+  // En otra, Lu y Tomi aparecen apagados, con el aviso.
+  await page.goto(`${groupUrl}/partidas/nueva`);
+  await expect(player(page, "Tomi")).toBeDisabled();
+  await expect(player(page, "Lu Prueba")).toBeDisabled();
+  await expect(
+    page.getByText(`Tomi ya está jugando ${gameName}. Finalizala o cancelala antes.`),
+  ).toBeVisible();
+
+  // Juli y Fede sí: la guardo sin comenzar y queda en preparación.
+  await player(page, "Juli").click();
+  await player(page, "Fede").click();
+  await game(page, gameName).click();
+  // La píldora del modo: se toca el ícono (el botón de opción está escondido adentro).
+  await page.locator("label", { has: page.getByRole("radio", { name: "Cooperativo" }) }).click();
+  await expect(page.getByRole("radio", { name: "Cooperativo" })).toBeChecked();
+  await page.getByRole("button", { name: "Guardar sin comenzar" }).click();
+  const setup = page.getByRole("region", { name: "Partida en preparación" });
+  await expect(setup).toContainText("Armada, todavía sin comenzar · Cooperativo");
+  await expect(setup.getByRole("listitem")).toHaveText([/Fede/, /Juli/]);
+
+  // En Partidas se ven las dos: primero la en curso y después la sin comenzar.
+  await page.goto(`${groupUrl}/partidas`);
+  await expect(page.getByRole("main").getByRole("link", { name: gameName })).toHaveCount(2);
+  await expect(page.getByRole("main").getByRole("listitem")).toHaveText([
+    /En curso/,
+    /Sin comenzar.*Fede, Juli/,
+  ]);
+
+  // Se comienza desde la partida: pregunta quién arranca.
+  await page.getByRole("link", { name: /Sin comenzar/ }).click();
+  await expect(page.getByRole("region", { name: "Partida en preparación" })).toBeVisible();
+  await page.getByRole("link", { name: "Comenzar", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "¿Quién arranca?" })).toBeVisible();
+  await page.getByRole("button", { name: "Empezar a jugar" }).click();
+  await expect(page.getByRole("region", { name: "Partida en curso" })).toBeVisible();
+});
