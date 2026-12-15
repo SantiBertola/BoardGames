@@ -15,10 +15,10 @@
 |---|---|---|
 | E1 — Usuarios y grupos | HU-01 a HU-09, HU-31 y HU-32 | 29 |
 | E2 — Catálogo de juegos | HU-10 a HU-12 y HU-34 | 13 |
-| E3 — Partidas | HU-13 a HU-23 | 32 |
+| E3 — Partidas | HU-13 a HU-23 y HU-35 | 35 |
 | E4 — Tabla de posiciones y estadísticas | HU-24 a HU-28 | 12 |
 | Transversales | HU-29 y HU-30 | 4 |
-| **Total** | **33 historias** | **90** |
+| **Total** | **34 historias** | **93** |
 
 ---
 
@@ -158,9 +158,17 @@
 - [ ] **Dado** que elegí un juego, **cuando** elijo a los jugadores activos del grupo, **entonces** la app valida que la cantidad esté entre el mínimo y el máximo del juego.
 - [ ] **Dado** que la cantidad no es válida, **cuando** intento continuar, **entonces** veo un error que dice cuántos jugadores permite el juego.
 - [ ] **Dado** que elegí un juego, **cuando** armo la partida, **entonces** elijo cómo la jugamos esa vez: competitivo, por equipos o cooperativo. Viene marcada la categoría del juego. (Decidido por Santi el 2026-12-14.)
-- [ ] **Dado** que la partida es por equipos, **cuando** elijo a los jugadores, **entonces** los reparto en equipos.
+- [ ] **Dado** que la partida es por equipos, **cuando** elijo a los jugadores, **entonces** los reparto en equipos. Se separó en la **HU-35** (decidido por Santi el 2026-12-15).
 - [ ] **Dado** que un jugador ya está en otra partida en curso, **cuando** lo elijo, **entonces** la app me avisa ("Tomi ya está jugando Catan. Finalizala o cancelala antes") y no me deja sumarlo. Se puede tener más de una partida en curso, pero sin jugadores repetidos. (Decidido por Santi el 2026-12-14.)
 - [ ] **Dado** que la partida está armada, **cuando** la guardo, **entonces** queda en estado "en preparación".
+
+### HU-35 · Repartir en equipos · 3 pts
+> Agregada el 2026-12-15, en la planning del Sprint 3. Se separó de la HU-13: con los equipos adentro, la HU-13 estaba más cerca de 8 puntos que de 5, y para la juntada del 22 no hacen falta (se juegan solo juegos competitivos). Va junto con la HU-16.
+
+**Como** administrador, **quiero** repartir a los jugadores en equipos al armar una partida por equipos **para** después cargar en qué posición quedó cada equipo.
+- [ ] **Dado** que armo una partida en modo "por equipos", **cuando** elijo a los jugadores, **entonces** los reparto en dos o más equipos.
+- [ ] **Dado** que un equipo quedó sin jugadores, **cuando** intento guardar, **entonces** veo un error.
+- [ ] **Dado** que un jugador ya está en un equipo, **cuando** lo paso a otro, **entonces** deja de estar en el primero (cada jugador está en un solo equipo).
 
 ### HU-14 · Comenzar una partida · 1 pt
 **Como** administrador, **quiero** tocar "Comenzar" **para** que quede registrado cuándo empezó.
