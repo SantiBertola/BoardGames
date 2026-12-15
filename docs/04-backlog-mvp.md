@@ -15,10 +15,10 @@
 |---|---|---|
 | E1 — Usuarios y grupos | HU-01 a HU-09, HU-31 y HU-32 | 29 |
 | E2 — Catálogo de juegos | HU-10 a HU-12 y HU-34 | 13 |
-| E3 — Partidas | HU-13 a HU-23 y HU-35 | 35 |
+| E3 — Partidas | HU-13 a HU-23 y HU-35 | 37 |
 | E4 — Tabla de posiciones y estadísticas | HU-24 a HU-28 | 12 |
 | Transversales | HU-29 y HU-30 | 4 |
-| **Total** | **34 historias** | **93** |
+| **Total** | **34 historias** | **95** |
 
 ---
 
@@ -170,9 +170,12 @@
 - [ ] **Dado** que un equipo quedó sin jugadores, **cuando** intento guardar, **entonces** veo un error.
 - [ ] **Dado** que un jugador ya está en un equipo, **cuando** lo paso a otro, **entonces** deja de estar en el primero (cada jugador está en un solo equipo).
 
-### HU-14 · Comenzar una partida · 1 pt
-**Como** administrador, **quiero** tocar "Comenzar" **para** que quede registrado cuándo empezó.
-- [ ] **Dado** que la partida está en preparación, **cuando** toco "Comenzar", **entonces** pasa a "en curso" y se guarda la hora de inicio.
+### HU-14 · Comenzar una partida · 3 pts
+**Como** administrador, **quiero** tocar "Comenzar" **para** que quede registrado cuándo empezó y cómo está armada la mesa.
+- [ ] **Dado** que la partida está en preparación, **cuando** toco "Comenzar", **entonces** elijo quién arranca y el orden en que se juega (arrastrando o con "Sortear quién arranca").
+- [ ] **Dado** que quiero, **cuando** ordeno la mesa, **entonces** puedo elegir un color para cada jugador; un color que ya eligió otro no se puede repetir. Es opcional.
+- [ ] **Dado** que ordené la mesa, **cuando** toco "Empezar a jugar", **entonces** pasa a "en curso" y se guardan la hora de inicio, el lugar de cada uno y su color.
+- [ ] **Dado** que la partida está en curso, **cuando** cambio el orden desde su menú, **entonces** se guarda el nuevo orden.
 
 ### HU-15 · Finalizar una partida competitiva · 5 pts
 **Como** administrador, **quiero** cargar las posiciones al terminar **para** que se sumen los puntos de cada uno.

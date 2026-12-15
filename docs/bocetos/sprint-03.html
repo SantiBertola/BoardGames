@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bocetos · Partidas (Sprint 3)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,700&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+<style>
+  :root { --azul: #25375E; --dorado: #FFD60A; --texto: #141C2E; --fondo: #F8F9FC; --suave: #E8ECF5; --gris: #5B6478; --borde: #D9DEEA; --rojo: #B42318; }
+  * { box-sizing: border-box; }
+  body { font-family: Figtree, system-ui, sans-serif; margin: 24px; color: var(--texto); background: #ECEEF3; }
+  h1 { font-family: Fraunces, serif; font-size: 26px; margin: 0 0 6px; }
+  h2.tit { font-family: Fraunces, serif; font-size: 22px; margin: 40px 0 4px; }
+  p.nota { color: var(--gris); font-size: 14px; max-width: 780px; margin: 4px 0 14px; line-height: 1.45; }
+  .fila { display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start; }
+  .op { display: flex; flex-direction: column; gap: 8px; width: 320px; }
+  .op h3 { margin: 0; font-size: 15px; }
+  .op p { margin: 0; font-size: 13px; color: var(--gris); line-height: 1.4; }
+  .ph { width: 320px; height: 640px; background: var(--fondo); border: 8px solid #1B2238; border-radius: 34px; overflow: hidden; box-shadow: 0 10px 24px rgba(20,28,46,.18); display: flex; flex-direction: column; }
+  .top { display: flex; align-items: center; gap: 6px; padding: 10px 12px; border-bottom: 1px solid var(--borde); font-family: Fraunces, serif; font-size: 17px; background: #fff; }
+  .top .av { margin-left: auto; width: 32px; height: 32px; border-radius: 50%; background: var(--azul); color: #fff; display: flex; align-items: center; justify-content: center; font: 700 12px Figtree, sans-serif; }
+  .top .x { margin-left: auto; color: var(--gris); }
+  .main { padding: 12px; display: flex; flex-direction: column; gap: 12px; flex: 1; overflow-y: auto; }
+  .pie { padding: 10px 12px 14px; border-top: 1px solid var(--borde); background: #fff; display: flex; flex-direction: column; gap: 8px; }
+  .barra { display: flex; justify-content: space-around; border-top: 1px solid var(--borde); background: #fff; padding: 8px 0 10px; font-size: 10px; color: var(--gris); }
+  .barra span.on { color: var(--azul); font-weight: 700; }
+  .lbl { font: 600 12px Figtree, sans-serif; color: var(--gris); text-transform: uppercase; letter-spacing: .04em; }
+  .sec { font-family: Fraunces, serif; font-size: 17px; }
+  .btn { height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 700; font-size: 15px; }
+  .btn.pri { background: var(--azul); color: #fff; }
+  .btn.oro { background: var(--dorado); color: var(--texto); }
+  .btn.sec2 { border: 1px solid var(--borde); background: #fff; color: var(--azul); }
+  .btn.txt { height: 36px; color: var(--gris); font-weight: 600; font-size: 14px; }
+  .btn.peligro { height: 36px; color: var(--rojo); font-weight: 600; font-size: 14px; }
+  .btn.off { opacity: .45; }
+  .busca { height: 40px; border: 1px solid var(--borde); border-radius: 12px; background: #fff; display: flex; align-items: center; gap: 8px; padding: 0 12px; color: var(--gris); font-size: 14px; }
+  .det { font-size: 12px; color: var(--gris); }
+  svg.lucide { width: 18px; height: 18px; flex: none; }
+  .tapa { width: 100%; aspect-ratio: 1; object-fit: contain; background: #fff; border-radius: 10px; border: 1px solid var(--borde); padding: 4px; }
+  .carrusel { display: flex; gap: 10px; overflow-x: auto; overflow-y: hidden; padding: 3px 3px 4px; }
+  .carrusel .j { flex: 0 0 82px; font-size: 12px; font-weight: 600; text-align: center; }
+  .carrusel .j.on .tapa { border: 3px solid var(--azul); box-shadow: 0 0 0 2px var(--dorado); }
+  .pildora { display: flex; gap: 4px; background: var(--suave); border-radius: 99px; padding: 4px; }
+  .pildora a { flex: 0 0 44px; height: 36px; border-radius: 99px; display: flex; align-items: center; justify-content: center; gap: 6px; color: var(--azul); font-size: 13px; font-weight: 700; }
+  .pildora a.on { flex: 1; background: var(--azul); color: #fff; }
+  .pildora a.on svg { color: var(--dorado); }
+  .pildora a:not(.on) span { display: none; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { height: 40px; padding: 0 14px 0 6px; border-radius: 99px; border: 1px solid var(--borde); background: #fff; display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 14px; }
+  .chip .i { width: 28px; height: 28px; border-radius: 50%; background: var(--suave); color: var(--azul); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; }
+  .chip.on { background: var(--azul); color: #fff; border-color: var(--azul); }
+  .chip.on .i { background: var(--dorado); color: var(--texto); }
+  .chip.no { opacity: .5; border-style: dashed; }
+  .aviso { font-size: 12px; color: var(--gris); display: flex; gap: 6px; align-items: flex-start; line-height: 1.35; }
+  .aviso svg { width: 15px; height: 15px; margin-top: 1px; }
+  .cuenta { font-size: 13px; color: var(--azul); font-weight: 600; }
+  .lista { background: #fff; border: 1px solid var(--borde); border-radius: 12px; overflow: hidden; }
+  .lista .r { display: flex; align-items: center; gap: 10px; padding: 0 12px; min-height: 52px; border-top: 1px solid var(--suave); font-size: 14px; }
+  .lista .r:first-child { border-top: none; }
+  .lista .r .sp { flex: 1; }
+  .check { width: 24px; height: 24px; border-radius: 7px; border: 2px solid var(--borde); display: flex; align-items: center; justify-content: center; }
+  .check.on { background: var(--azul); border-color: var(--azul); color: #fff; }
+  .check.on svg { width: 15px; height: 15px; }
+  .pasos { display: flex; gap: 6px; }
+  .pasos i { flex: 1; height: 4px; border-radius: 4px; background: var(--suave); }
+  .pasos i.on { background: var(--azul); }
+  .grilla { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+  .grilla .j { font-size: 12px; font-weight: 600; text-align: center; }
+  .grilla .j.no { opacity: .4; }
+  .resumen { background: #fff; border: 1px solid var(--borde); border-radius: 12px; padding: 12px; display: flex; gap: 12px; align-items: center; }
+  .resumen img { width: 56px; height: 56px; object-fit: contain; }
+  .tarjeta { background: var(--azul); color: #fff; border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+  .punto { width: 10px; height: 10px; border-radius: 50%; background: var(--dorado); animation: late 1.6s infinite; }
+  @keyframes late { 0% { box-shadow: 0 0 0 0 rgba(255,214,10,.7); } 70% { box-shadow: 0 0 0 8px rgba(255,214,10,0); } 100% { box-shadow: 0 0 0 0 rgba(255,214,10,0); } }
+  .enc { font-weight: 700; font-size: 13px; color: var(--dorado); }
+  .reloj { font: 700 44px Fraunces, serif; text-align: center; color: var(--azul); }
+  .avs { display: flex; flex-wrap: wrap; gap: 6px; }
+  .avs span { height: 28px; padding: 0 10px; border-radius: 99px; background: rgba(255,255,255,.15); display: flex; align-items: center; font-size: 13px; font-weight: 600; }
+  .mesa { position: relative; width: 230px; height: 230px; margin: 4px auto; }
+  .mesa .c { position: absolute; inset: 40px; border-radius: 50%; background: var(--suave); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+  .mesa .c img { width: 64px; height: 64px; object-fit: contain; }
+  .mesa .p { position: absolute; width: 64px; text-align: center; font-size: 12px; font-weight: 700; }
+  .mesa .p b { display: flex; width: 40px; height: 40px; margin: 0 auto 2px; border-radius: 50%; background: var(--azul); color: #fff; align-items: center; justify-content: center; }
+  .pos { width: 30px; height: 30px; border-radius: 50%; background: var(--suave); color: var(--azul); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; flex: none; }
+  .pos.p1 { background: var(--dorado); color: var(--texto); }
+  .pos.vacia { background: #fff; border: 2px dashed var(--borde); }
+  .pts { font-weight: 700; color: var(--azul); font-size: 13px; }
+  .pj { width: 54px; height: 34px; border: 1px solid var(--borde); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 13px; color: var(--gris); }
+  .emp { display: flex; align-items: center; gap: 6px; padding: 0 12px; height: 28px; font-size: 12px; font-weight: 700; color: var(--azul); background: #FFF8D6; border-top: 1px solid var(--suave); }
+  .emp svg { width: 14px; height: 14px; }
+  .union { display: flex; justify-content: center; margin: -6px 0; position: relative; z-index: 1; }
+  .union span { font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 99px; background: #fff; border: 1px solid var(--borde); color: var(--gris); display: flex; gap: 4px; align-items: center; }
+  .union span.on { background: var(--dorado); border-color: var(--dorado); color: var(--texto); }
+  .union svg { width: 13px; height: 13px; }
+  .num { display: flex; gap: 4px; }
+  .num b { width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--borde); display: flex; align-items: center; justify-content: center; font-size: 13px; color: var(--gris); background: #fff; }
+  .num b.on { background: var(--azul); color: #fff; border-color: var(--azul); }
+  .agarre { color: var(--borde); }
+  .part { background: #fff; border: 1px solid var(--borde); border-radius: 12px; padding: 10px; display: flex; gap: 10px; align-items: center; }
+  .part img { width: 52px; height: 52px; object-fit: contain; flex: none; }
+  .part .t { flex: 1; min-width: 0; }
+  .part .n { font-weight: 700; font-size: 15px; }
+  .gana { display: flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 600; }
+  .gana svg { width: 15px; height: 15px; color: #C9A400; }
+  .dia { font: 700 13px Figtree, sans-serif; color: var(--azul); display: flex; justify-content: space-between; margin-top: 4px; }
+  .podio { display: flex; align-items: flex-end; justify-content: center; gap: 8px; padding-top: 6px; }
+  .podio div { width: 78px; text-align: center; font-size: 13px; font-weight: 700; }
+  .podio i { display: flex; align-items: flex-start; justify-content: center; padding-top: 6px; border-radius: 10px 10px 0 0; background: var(--suave); color: var(--azul); font: 700 18px Fraunces, serif; font-style: normal; margin-top: 4px; }
+  .podio .g i { background: var(--dorado); color: var(--texto); }
+  .datos { display: flex; gap: 8px; }
+  .datos div { flex: 1; background: #fff; border: 1px solid var(--borde); border-radius: 10px; padding: 8px; font-size: 12px; color: var(--gris); }
+  .datos b { display: block; font-size: 15px; color: var(--texto); }
+  .marca { display: inline-block; font: 700 11px Figtree, sans-serif; background: var(--dorado); color: var(--texto); border-radius: 6px; padding: 2px 7px; margin-left: 6px; vertical-align: middle; }
+  .grip { color: var(--gris); opacity: .6; }
+  .acc { display: flex; align-items: center; gap: 8px; background: #fff; border: 1px solid var(--borde); border-radius: 12px; padding: 0 12px; height: 48px; font-weight: 700; font-size: 14px; color: var(--azul); }
+  .acc .sp { flex: 1; }
+  .acc .det { font-weight: 500; }
+  .grupo-dia { display: flex; flex-direction: column; gap: 8px; }
+  .grupo-dia .cards { display: flex; flex-direction: column; gap: 8px; padding-left: 6px; border-left: 3px solid var(--suave); }
+  .hoja { margin-top: auto; background: #fff; border-radius: 18px 18px 0 0; box-shadow: 0 -6px 20px rgba(20,28,46,.18); padding: 16px 14px 14px; display: flex; flex-direction: column; gap: 10px; }
+  .velo { position: relative; }
+  .velo::before { content: ""; position: absolute; inset: 0; background: rgba(20,28,46,.35); z-index: 1; }
+  .velo .hoja { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; }
+  .pend { display: flex; flex-wrap: wrap; gap: 8px; }
+  .elegida { display: inline-block; font: 700 11px Figtree, sans-serif; background: var(--dorado); color: var(--texto); border-radius: 6px; padding: 2px 7px; margin-right: 6px; }
+</style>
+</head>
+<body>
+<h1>Partidas</h1>
+<p class="nota">Bocetos del Sprint 3, para elegir antes de programar (acuerdo de la retro del Sprint 2). Son cuatro pantallas, con dos o tres opciones cada una: elegí una por pantalla, o pedí una mezcla. El ejemplo es una partida de Catan de la juntada del martes 22, con nombres de prueba. Siguen <code>docs/identidad-visual.md</code>: azul pizarra y dorado, botones de 48 px y sin emojis. Las decisiones y las preguntas están en <code>sprint-03.md</code>.</p>
+
+<h2 class="tit">Lo que eligió Santi (aprobado el 2026-12-15)</h2>
+<p class="nota">La mezcla elegida, pantalla por pantalla. Más abajo siguen todas las opciones que se mostraron, para que quede el registro.</p>
+<div class="fila" id="elegidas"></div>
+
+<h2 class="tit" style="margin-top:56px">Opciones que se mostraron</h2>
+<h2 class="tit">1 · Armar una partida (HU-13)</h2>
+<p class="nota">Se llega con "Nueva partida", desde el inicio del grupo (ya está en los bocetos del Sprint 2) y desde la pestaña Partidas. En las tres opciones: los juegos que más juegan van primero, el modo viene marcado con la categoría del juego, y Lu aparece pero no se puede elegir porque ya está en otra partida en curso.</p>
+<div class="fila" id="armar"></div>
+
+<h2 class="tit">2 · La partida en curso (HU-14 y HU-18)</h2>
+<p class="nota">Después de "Comenzar". En el inicio del grupo sigue la tarjeta azul con el punto dorado (Sprint 2); esto es lo que se ve al tocarla. Cancelar pide confirmación en las dos opciones.</p>
+<div class="fila" id="curso"></div>
+
+<h2 class="tit">3 · Finalizar: cargar las posiciones (HU-15)</h2>
+<p class="nota">La más importante para el martes: tiene que ser rápida con el celular en la mano y la mesa llena de fichas. El mismo resultado en las tres: Santi ganó, Tomi y Juli empataron en el segundo puesto y Fede quedó cuarto. Los puntos de tabla se calculan solos (4, 2, 2 y 1, por el empate) y se ven antes de confirmar. El puntaje del juego (los puntos de victoria de Catan) es opcional.</p>
+<div class="fila" id="finalizar"></div>
+
+<h2 class="tit">4 · El historial y el detalle (HU-23)</h2>
+<p class="nota">La pestaña Partidas deja de decir "Muy pronto". Dos formas de la lista y dos del detalle de una partida.</p>
+<div class="fila" id="historial"></div>
+
+<script>
+  const IMG = {
+    catan: "https://cf.geekdo-images.com/0XODRpReiZBFUffEcqT5-Q__original/img/oRc0AomWA9ZtFqQDZiZbIyKE1j0=/0x0/filters:format(png)/pic9156909.png",
+    harmonies: "https://cf.geekdo-images.com/A_XP2_VN3ugyqPhezowB_w__original/img/_Rv8lSr3fC1oDRkrQleQW2H2yCs=/0x0/filters:format(png)/pic8026369.png",
+    carcassonne: "https://cf.geekdo-images.com/peUgu3A20LRmAXAMyDQfpQ__original/img/bP18m_PYjyFOv1IBGgMOteQUneA=/0x0/filters:format(jpeg)/pic8621446.jpg",
+    monopoly: "https://cf.geekdo-images.com/9nGoBZ0MRbi6rdH47sj2Qg__original/img/bA8irydTCNlE38QSzM9EhcUIuNU=/0x0/filters:format(jpeg)/pic5786795.jpg",
+    pandemic: "https://cf.geekdo-images.com/S3ybV1LAp-8SnHIXLLjVqA__original/img/IsrvRLpUV1TEyZsO5rC-btXaPz0=/0x0/filters:format(jpeg)/pic1534148.jpg",
+  };
+  const arriba = `<div class="top">Acá no hay amigos <i data-lucide="chevron-down"></i><span class="av">SB</span></div>`;
+  const cerrar = (t) => `<div class="top"><i data-lucide="arrow-left"></i>${t}</div>`;
+  const barra = (on) => `<div class="barra">${["Inicio", "Partidas", "Tabla", "Juegos", "Grupo"].map(s => `<span class="${s === on ? "on" : ""}">${s}</span>`).join("")}</div>`;
+  const tel = (top, main, pie = "", abajo = "") => `<div class="ph">${top}<div class="main">${main}</div>${pie ? `<div class="pie">${pie}</div>` : ""}${abajo}</div>`;
+  const op = (t, p, html) => `<div class="op"><h3>${t}</h3><p>${p}</p>${html}</div>`;
+  const modos = (on = 0) => `<div class="pildora">${[["Competitivo", "swords"], ["Equipos", "users-round"], ["Cooperativo", "handshake"]].map(([n, i], k) => `<a class="${k === on ? "on" : ""}"><i data-lucide="${i}"></i><span>${n}</span></a>`).join("")}</div>`;
+  const chip = (n, c = "") => `<span class="chip ${c}"><span class="i">${n[0]}</span>${n}</span>`;
+  const jugadores = chip("Santi", "on") + chip("Tomi", "on") + chip("Juli", "on") + chip("Fede", "on") + chip("Lu", "no") + chip("Caro");
+  const ocupada = `<div class="aviso"><i data-lucide="info"></i>Lu ya está jugando Harmonies. Finalizala o cancelala antes.</div>`;
+  const botonesArmar = `<div class="btn oro"><i data-lucide="play"></i>Comenzar</div><div class="btn txt">Guardar sin comenzar</div>`;
+
+  // 1 · Armar
+  const carrusel = `<div class="carrusel">${[["Catan", IMG.catan, 1], ["Harmonies", IMG.harmonies], ["Carcassonne", IMG.carcassonne], ["Monopoly", IMG.monopoly]].map(([n, s, on]) => `<div class="j ${on ? "on" : ""}"><img class="tapa" src="${s}" alt="">${n}</div>`).join("")}</div>`;
+  const armarA = tel(cerrar("Nueva partida"),
+    `<div class="lbl">Juego · los que más juegan</div>${carrusel}<div class="busca"><i data-lucide="search"></i>Buscar otro juego</div>
+     <div class="lbl">Cómo la juegan</div>${modos(0)}
+     <div style="display:flex;justify-content:space-between;align-items:baseline"><span class="lbl">Quiénes juegan</span><span class="cuenta">4 · Catan: de 3 a 4</span></div>
+     <div class="chips">${jugadores}</div>${ocupada}`,
+    botonesArmar);
+
+  const pasoJuego = tel(cerrar("Nueva partida"),
+    `<div class="pasos"><i class="on"></i><i></i><i></i></div><div class="sec">¿A qué juegan?</div><div class="busca"><i data-lucide="search"></i>Buscar un juego</div>
+     <div class="lbl">Los que más juegan</div>
+     <div class="grilla">${[["Catan", IMG.catan], ["Harmonies", IMG.harmonies], ["Carcassonne", IMG.carcassonne], ["Monopoly", IMG.monopoly], ["Pandemic", IMG.pandemic]].map(([n, s]) => `<div class="j"><img class="tapa" src="${s}" alt="">${n}</div>`).join("")}</div>`);
+  const pasoJug = tel(cerrar("Nueva partida"),
+    `<div class="pasos"><i class="on"></i><i class="on"></i><i></i></div>
+     <div class="resumen"><img src="${IMG.catan}" alt=""><div><b>Catan</b><div class="det">De 3 a 4 jugadores</div></div></div>
+     <div class="sec">¿Quiénes juegan?</div>
+     <div class="lista">${[["Santi", 1], ["Tomi", 1], ["Juli", 1], ["Fede", 1], ["Caro", 0]].map(([n, on]) => `<div class="r"><span class="check ${on ? "on" : ""}">${on ? '<i data-lucide="check"></i>' : ""}</span>${n}<span class="sp"></span></div>`).join("")}<div class="r" style="opacity:.5"><span class="check"></span>Lu<span class="sp"></span><span class="det">Jugando Harmonies</span></div></div>`,
+    `<div class="btn pri">Siguiente · 4 jugadores</div>`);
+  const pasoListo = tel(cerrar("Nueva partida"),
+    `<div class="pasos"><i class="on"></i><i class="on"></i><i class="on"></i></div><div class="sec">¿Cómo la juegan?</div>${modos(0)}
+     <div class="det">Catan es competitivo: cada uno tiene su puesto.</div>
+     <div class="resumen"><img src="${IMG.catan}" alt=""><div><b>Catan</b><div class="det">Santi, Tomi, Juli y Fede</div></div></div>`,
+    botonesArmar);
+
+  const primeroJug = tel(cerrar("Nueva partida"),
+    `<div class="sec">¿Quiénes juegan?</div><div class="chips">${jugadores}</div>${ocupada}
+     <div style="display:flex;justify-content:space-between;align-items:baseline"><span class="lbl">Juegos para 4</span><span class="det">Pandemic es cooperativo</span></div>
+     <div class="grilla">${[["Catan", IMG.catan, 1], ["Harmonies", IMG.harmonies], ["Carcassonne", IMG.carcassonne], ["Monopoly", IMG.monopoly], ["Pandemic", IMG.pandemic]].map(([n, s, on]) => `<div class="j"><img class="tapa" src="${s}" alt="" ${on ? 'style="border:3px solid var(--azul);box-shadow:0 0 0 2px var(--dorado)"' : ""}>${n}</div>`).join("")}<div class="j no"><div class="tapa" style="display:flex;align-items:center;justify-content:center;color:var(--gris);font-size:11px">Cheating Moth<br>3 a 5</div>No entra</div></div>
+     <div class="lbl">Cómo la juegan</div>${modos(0)}`,
+    botonesArmar);
+
+  document.getElementById("armar").innerHTML = [
+    op("A · Todo en una pantalla", "Juego, modo y jugadores, de arriba hacia abajo, sin pasos. Los juegos en una fila que se desliza y los jugadores como botones para tocar. Es la más rápida: se arma en tres toques.", armarA),
+    op("B · En pasos (1 de 3)", "Primero el juego en una grilla grande, después los jugadores y al final el modo. Cada pantalla tiene una sola pregunta. Más toques, pero imposible perderse.", pasoJuego),
+    op("B · En pasos (2 de 3)", "La lista de jugadores con casillas. El botón dice cuántos van y no deja seguir si no entran en el juego.", pasoJug),
+    op("B · En pasos (3 de 3)", "El modo, con la categoría del juego marcada, y el resumen antes de comenzar.", pasoListo),
+    op("C · Primero los jugadores", "Como en la vida real: primero se sientan y después eligen a qué jugar. Al elegir a los jugadores, los juegos que no admiten esa cantidad quedan apagados.", primeroJug),
+  ].join("");
+
+  // 2 · En curso
+  const cursoA = tel(cerrar("Partida en curso"),
+    `<div class="tarjeta"><div style="display:flex;align-items:center;gap:8px"><span class="punto"></span><span class="enc">En curso</span></div>
+       <div style="display:flex;gap:12px;align-items:center"><img src="${IMG.catan}" alt="" style="width:64px;height:64px;object-fit:contain;background:#fff;border-radius:10px;padding:4px"><div><div style="font:700 20px Fraunces,serif">Catan</div><div style="font-size:13px;opacity:.85">Competitivo · empezó 21:40</div></div></div>
+       <div class="avs"><span>Santi</span><span>Tomi</span><span>Juli</span><span>Fede</span></div></div>
+     <div class="reloj">1:12:45</div><div class="det" style="text-align:center;margin-top:-8px">de juego</div>`,
+    `<div class="btn oro"><i data-lucide="flag"></i>Finalizar y cargar posiciones</div><div class="btn peligro">Cancelar partida</div>`, barra("Partidas"));
+  const cursoB = tel(`<div class="top"><i data-lucide="arrow-left"></i>Catan<span class="x"><i data-lucide="ellipsis"></i></span></div>`,
+    `<div style="display:flex;align-items:center;gap:8px;justify-content:center"><span class="punto"></span><span style="font-weight:700;color:var(--azul)">En curso · 1:12:45</span></div>
+     <div class="mesa"><div class="c"><img src="${IMG.catan}" alt=""></div>
+       <div class="p" style="left:83px;top:-6px"><b>S</b>Santi</div><div class="p" style="right:-14px;top:83px"><b>T</b>Tomi</div>
+       <div class="p" style="left:83px;bottom:-14px"><b>J</b>Juli</div><div class="p" style="left:-14px;top:83px"><b>F</b>Fede</div></div>
+     <div class="aviso" style="justify-content:center;margin-top:6px"><i data-lucide="ellipsis"></i>Cancelar está en el menú de los tres puntos</div>`,
+    `<div class="btn oro"><i data-lucide="flag"></i>Finalizar</div>`, barra("Partidas"));
+  document.getElementById("curso").innerHTML = [
+    op("A · La tarjeta y el reloj", "La misma tarjeta azul del inicio, más grande, con el tiempo que lleva la partida. Finalizar en dorado y Cancelar abajo, en rojo y chiquito.", cursoA),
+    op("B · La mesa", "Los jugadores alrededor del juego, como están sentados. Más lindo para mostrar en la juntada. Cancelar queda escondido en el menú, para no tocarlo sin querer.", cursoB),
+  ].join("");
+
+  // 3 · Finalizar
+  const res = [["Santi", 1, 4, 10], ["Tomi", 2, 2, 8], ["Juli", 2, 2, 8], ["Fede", 4, 1, 6]];
+  const posc = (p) => `<span class="pos ${p === 1 ? "p1" : ""}">${p}</span>`;
+  const finA = tel(cerrar("Finalizar · Catan"),
+    `<div class="aviso"><i data-lucide="pointer"></i>Tocá a los jugadores en el orden en que terminaron. Si dos empataron, tocá "Empate" entre ellos.</div>
+     <div class="lista">${res.map(([n, p, pts], k) => `${k === 2 ? `<div class="emp"><i data-lucide="equal"></i>Empate con Tomi</div>` : ""}<div class="r">${posc(p)}<b>${n}</b><span class="sp"></span><span class="pts">+${pts}</span></div>`).join("")}</div>
+     <div class="lbl">Sin posición</div><div class="det">Ya están todos.</div>
+     <div class="btn sec2" style="height:40px;font-size:13px"><i data-lucide="hash"></i>Anotar puntos de victoria (opcional)</div>`,
+    `<div class="btn oro">Confirmar resultado</div><div class="btn txt">Empezar de nuevo</div>`);
+  const filaB = ([n, p, pts, vp]) => `<div class="r"><i data-lucide="grip-vertical" class="agarre"></i>${posc(p)}<b>${n}</b><span class="sp"></span><span class="pj">${vp}</span><span class="pts">+${pts}</span></div>`;
+  const finB = tel(cerrar("Finalizar · Catan"),
+    `<div class="aviso"><i data-lucide="move-vertical"></i>Arrastrá para ordenar. Tocá el botón entre dos jugadores para marcar un empate.</div>
+     <div class="lista">${filaB(res[0])}</div>
+     <div class="union"><span><i data-lucide="equal"></i>Empate</span></div>
+     <div class="lista">${filaB(res[1])}</div>
+     <div class="union"><span class="on"><i data-lucide="equal"></i>Empataron</span></div>
+     <div class="lista">${filaB(res[2])}</div>
+     <div class="union"><span><i data-lucide="equal"></i>Empate</span></div>
+     <div class="lista">${filaB(res[3])}</div>
+     <div class="det">El casillero gris es el puntaje del juego (opcional).</div>`,
+    `<div class="btn oro">Confirmar resultado</div>`);
+  const finC = tel(cerrar("Finalizar · Catan"),
+    `<div class="aviso"><i data-lucide="list-ordered"></i>Elegí el puesto de cada uno. Dos en el mismo número es un empate.</div>
+     <div class="lista">${res.map(([n, p, pts, vp]) => `<div class="r" style="flex-wrap:wrap;padding:8px 12px;gap:8px"><b style="width:100%;display:flex;justify-content:space-between">${n}<span class="pts">+${pts}</span></b><span class="num">${[1, 2, 3, 4].map(x => `<b class="${x === p ? "on" : ""}">${x}</b>`).join("")}</span><span class="sp"></span><span class="pj">${vp}</span></div>`).join("")}</div>`,
+    `<div class="btn oro">Confirmar resultado</div>`);
+  document.getElementById("finalizar").innerHTML = [
+    op("A · Tocar en orden", "Tocás primero al que ganó, después al segundo, y así. Cada uno sube a la lista con su puesto. Para un empate, \"Empate\" lo pone en el mismo puesto que el anterior. Es la más rápida: cuatro toques y listo.", finA),
+    op("B · Arrastrar", "La lista empieza en el orden en que se sentaron y se acomoda arrastrando. Entre cada par de jugadores hay un botón para marcar el empate. El puntaje del juego va en la misma fila.", finB),
+    op("C · Elegir el número", "Cada jugador tiene los números del 1 al 4 y se toca el puesto. Un empate es poner a dos en el mismo número; si quedan puestos imposibles (1, 1, 2), la app lo corrige a 1, 1, 3.", finC),
+  ].join("");
+
+  // 4 · Historial y detalle
+  const partidas = [
+    ["Catan", IMG.catan, "Santi", "Santi, Tomi, Juli y Fede", "22:55", "1 h 15 min"],
+    ["Harmonies", IMG.harmonies, "Lu", "Lu, Caro y Santi", "21:30", "45 min"],
+    ["Catan", IMG.catan, "Tomi y Juli", "Tomi, Juli, Fede y Santi", "20:10", "1 h 30 min"],
+  ];
+  const tarj = ([n, s, g, q, h, d]) => `<div class="part"><img src="${s}" alt=""><div class="t"><div class="n">${n}</div><div class="gana"><i data-lucide="crown"></i>${g}</div><div class="det">${h ? "Mar 22" : "Sáb 19"} · ${d} · ${q}</div></div><i data-lucide="chevron-right" style="color:var(--gris)"></i></div>`;
+  const histA = tel(arriba,
+    `<div class="btn pri"><i data-lucide="plus"></i>Nueva partida</div>${partidas.map(tarj).join("")}${tarj(["Carcassonne", IMG.carcassonne, "Fede", "Fede, Santi y Lu", "", "50 min"])}`,
+    "", barra("Partidas"));
+  const filaC = ([n, s, g, q, h]) => `<div class="r"><span class="det" style="width:38px">${h}</span><b>${n}</b><span class="sp"></span><span class="gana"><i data-lucide="crown"></i>${g}</span></div>`;
+  const histB = tel(arriba,
+    `<div class="btn pri"><i data-lucide="plus"></i>Nueva partida</div>
+     <div class="dia"><span>Martes 22 de diciembre</span><span class="det">3 partidas</span></div><div class="lista">${partidas.map(filaC).join("")}</div>
+     <div class="dia"><span>Sábado 19 de diciembre</span><span class="det">1 partida</span></div><div class="lista">${filaC(["Carcassonne", "", "Fede", "", "18:20"])}</div>`,
+    "", barra("Partidas"));
+  const filaDet = ([n, p, pts, vp]) => `<div class="r">${posc(p)}<b>${n}</b>${p === 2 ? '<span class="det">empate</span>' : ""}<span class="sp"></span><span class="det">${vp} PV</span><span class="pts">+${pts}</span></div>`;
+  const detA = tel(cerrar("Partida"),
+    `<div class="resumen"><img src="${IMG.catan}" alt=""><div><b style="font:700 18px Fraunces,serif">Catan</b><div class="det">Martes 22 de diciembre · Competitivo</div></div></div>
+     <div class="datos"><div>Duración<b>1 h 15 min</b></div><div>De<b>21:40 a 22:55</b></div></div>
+     <div class="lbl">Resultado</div><div class="lista">${res.map(filaDet).join("")}</div>
+     <div class="det">PV: puntos de victoria (el puntaje del juego). Los puntos de tabla son los +.</div>`,
+    "", barra("Partidas"));
+  const detB = tel(cerrar("Partida"),
+    `<div style="text-align:center"><b style="font:700 20px Fraunces,serif">Catan</b><div class="det">Martes 22 de diciembre · 1 h 15 min</div></div>
+     <div class="podio"><div>Tomi<i style="height:56px">2</i></div><div class="g">Santi<i style="height:80px">1</i></div><div>Juli<i style="height:56px">2</i></div></div>
+     <div class="lista">${res.map(filaDet).join("")}</div>`,
+    "", barra("Partidas"));
+  document.getElementById("historial").innerHTML = [
+    op("Lista A · Tarjetas", "Cada partida con la tapa del juego, el ganador con su corona y quiénes jugaron. Se ve linda, pero entran menos en la pantalla.", histA),
+    op("Lista B · Por día", "Agrupadas por juntada: el día arriba y una fila compacta por partida, con la hora y el ganador. Se ve rápido qué se jugó cada noche.", histB),
+    op("Detalle A · La tabla del resultado", "El juego, la fecha, la duración y el resultado en una lista: puesto, puntaje del juego y puntos de tabla.", detA),
+    op("Detalle B · Con podio", "Lo mismo, pero arriba un podio con los tres primeros: el primero en dorado. Con el empate, Tomi y Juli comparten el segundo escalón.", detB),
+  ].join("");
+
+  // Lo elegido
+  const E = [];
+  E.push(op(`<span class="elegida">1</span>Armar · C`, "Primero quiénes juegan; los juegos que no admiten esa cantidad se apagan. \"Comenzar\" lleva a ordenar la mesa; \"Guardar sin comenzar\" la deja armada para más tarde.", primeroJug));
+  const COL = { Tomi: "#C8312B", Juli: "#2F6DB5", Fede: "#F4F1EA", Santi: "#E8812F" };
+  const punto = (c, t = 22) => `<span style="width:${t}px;height:${t}px;border-radius:50%;background:${c};border:2px solid ${c === "#F4F1EA" ? "#B9BFCB" : "rgba(0,0,0,.15)"};flex:none"></span>`;
+  const filaOrden = (n, k) => `<div class="r"><span class="pos ${k === 1 ? "p1" : ""}">${k}</span><b>${n}</b>${k === 1 ? '<span class="marca">Arranca</span>' : ""}<span class="sp"></span>${punto(COL[n])}<i data-lucide="grip-vertical" class="grip"></i></div>`;
+  const anillo = (n) => `box-shadow:0 0 0 3px #fff,0 0 0 6px ${COL[n]}${COL[n] === "#F4F1EA" ? ",0 0 0 7px #B9BFCB" : ""}`;
+  const ordenMesa = tel(cerrar("¿Quién arranca?"),
+    `<div class="aviso"><i data-lucide="pointer"></i>Tocá al que arranca y acomodá al resto en el orden en que juegan, arrastrando desde las rayitas. El círculo es el color de cada uno: es opcional.</div>
+     <div class="lista">${["Tomi", "Juli", "Fede", "Santi"].map((n, k) => filaOrden(n, k + 1)).join("")}</div>
+     <div class="btn sec2" style="height:40px;font-size:13px"><i data-lucide="shuffle"></i>Sortear quién arranca</div>
+     <div class="mesa" style="transform:scale(.7);margin:-34px auto"><div class="c"><img src="${IMG.catan}" alt=""></div>
+       <div class="p" style="left:83px;top:-6px"><b style="background:var(--dorado);color:var(--texto);${anillo("Tomi")}">T</b>Tomi</div><div class="p" style="right:-14px;top:83px"><b style="${anillo("Juli")}">J</b>Juli</div>
+       <div class="p" style="left:83px;bottom:-14px"><b style="${anillo("Fede")}">F</b>Fede</div><div class="p" style="left:-14px;top:83px"><b style="${anillo("Santi")}">S</b>Santi</div></div>`,
+    `<div class="btn oro"><i data-lucide="play"></i>Empezar a jugar</div>`);
+  const paleta = [["Rojo", "#C8312B"], ["Azul", "#2F6DB5"], ["Blanco", "#F4F1EA"], ["Naranja", "#E8812F"], ["Verde", "#3E8E4E"], ["Amarillo", "#F2C230"], ["Negro", "#22252B"], ["Violeta", "#7A4DB0"]];
+  const hojaColor = `<div class="ph velo" style="position:relative"><div class="top"><i data-lucide="x"></i>¿Quién arranca?</div><div class="main"><div class="lista">${["Tomi", "Juli", "Fede", "Santi"].map((n, k) => filaOrden(n, k + 1)).join("")}</div></div>
+     <div class="hoja"><div class="sec">Color de Tomi</div>
+       <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px 6px">${paleta.map(([n, c]) => `<div style="display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;${["Azul", "Blanco", "Naranja"].includes(n) ? "opacity:.35" : ""}">${n === "Rojo" ? `<span style="display:flex;border-radius:50%;box-shadow:0 0 0 3px #fff,0 0 0 5px var(--azul)">${punto(c, 36)}</span>` : punto(c, 36)}${n}</div>`).join("")}</div>
+       <div class="det">Los apagados ya los eligió otro.</div>
+       <div class="btn txt">Sin color</div></div></div>`;
+  E.push(op(`<span class="elegida">1</span>Después de "Comenzar": la mesa`, "Antes de arrancar, quién empieza y en qué orden se juega (pedido de Santi). El primero lleva \"Arranca\" y la mesa de abajo muestra cómo quedan sentados. \"Sortear\" elige al que arranca al azar. El orden se puede cambiar después desde los tres puntos de la partida.", ordenMesa));
+  E.push(op(`<span class="elegida">1</span>El color de cada uno (opcional)`, "Tocando el círculo de un jugador se elige su color: los de las fichas de casi todos los juegos (Catan, Carcassonne, Ticket to Ride). Un color que ya eligió otro se apaga. En la mesa, cada uno lleva un anillo de su color.", hojaColor));
+  const mesaGrande = (menu) => tel(`<div class="top"><i data-lucide="arrow-left"></i>Catan<span class="x"><i data-lucide="ellipsis"></i></span></div>`,
+    `<div style="display:flex;align-items:center;gap:8px;justify-content:center"><span class="punto"></span><span class="enc" style="color:var(--azul)">En curso · desde las 21:40</span></div>
+     <div class="reloj" style="font-size:60px;line-height:1">1:12:45</div>
+     <div class="mesa"><div class="c"><img src="${IMG.catan}" alt=""></div>
+       <div class="p" style="left:83px;top:-6px"><b style="background:var(--dorado);color:var(--texto);${anillo("Tomi")}">T</b>Tomi</div><div class="p" style="right:-14px;top:83px"><b style="${anillo("Juli")}">J</b>Juli</div>
+       <div class="p" style="left:83px;bottom:-14px"><b style="${anillo("Fede")}">F</b>Fede</div><div class="p" style="left:-14px;top:83px"><b style="${anillo("Santi")}">S</b>Santi</div></div>
+     <div class="det" style="text-align:center">Arrancó Tomi y se juega hacia la derecha.</div>`,
+    `<div class="btn oro"><i data-lucide="flag"></i>Finalizar y cargar posiciones</div>`, barra("Partidas"));
+  E.push(op(`<span class="elegida">2</span>En curso · B, con el reloj grande`, "La mesa con los jugadores en el orden en que se sentaron y el reloj grande arriba. Cancelar va en el menú de los tres puntos. Más adelante, esta pantalla sirve para marcar quién está conectado y cargar los dados que salieron.", mesaGrande()));
+  const hojaCancel = `<div class="ph velo" style="position:relative">${`<div class="top"><i data-lucide="arrow-left"></i>Catan<span class="x"><i data-lucide="ellipsis"></i></span></div><div class="main"><div class="reloj" style="font-size:60px">1:12:45</div></div>`}<div class="hoja"><div class="sec">¿Cancelar la partida de Catan?</div><div class="det">No va a contar para la tabla ni el historial. No se puede deshacer.</div><div class="btn" style="background:var(--rojo);color:#fff">Sí, cancelar</div><div class="btn txt">No, seguir jugando</div></div></div>`;
+  E.push(op(`<span class="elegida">2</span>Cancelar, desde los tres puntos`, "El menú tiene \"Cancelar partida\", y antes de cancelar pide confirmación.", hojaCancel));
+  const filaFin = ([n, p, pts, vp]) => `<div class="r">${posc(p)}<b>${n}</b><span class="sp"></span><span class="pj">${vp}</span><span class="pts">${pts ? "+" + pts : ""}</span><i data-lucide="grip-vertical" class="grip"></i></div>`;
+  const finMitad = tel(cerrar("Finalizar · Catan"),
+    `<div class="aviso"><i data-lucide="pointer"></i>Tocá a los jugadores en el orden en que terminaron.</div>
+     <div class="lista">${filaFin(["Santi", 1, 0, 10])}${filaFin([res[1][0], 2, 0, ""])}</div>
+     <div class="det">Los puntos de tabla aparecen cuando están todos.</div>
+     <div class="lbl">Faltan</div><div class="pend">${chip("Juli")}${chip("Fede")}</div>
+     <div class="aviso"><i data-lucide="equal"></i>Si Juli empató con Tomi, tocá "Empate" en su fila después de sumarla.</div>`,
+    `<div class="btn oro off">Confirmar resultado</div>`);
+  const finListo = tel(cerrar("Finalizar · Catan"),
+    `<div class="aviso"><i data-lucide="move-vertical"></i>¿Te equivocaste? Arrastrá desde las rayitas para cambiar el orden.</div>
+     <div class="lista">${filaFin(res[0])}${filaFin(res[1])}<div class="emp"><i data-lucide="equal"></i>Empate con Tomi<span style="flex:1"></span><span style="font-weight:600;color:var(--gris)">Quitar</span></div>${filaFin(res[2])}${filaFin(res[3])}</div>
+     <div class="det">El casillero es el puntaje del juego (puntos de victoria). Es opcional y no cambia la tabla.</div>`,
+    `<div class="btn oro">Confirmar resultado</div><div class="btn txt">Empezar de nuevo</div>`);
+  E.push(op(`<span class="elegida">3</span>Finalizar · A (mientras tocás)`, "Tocás a los jugadores en el orden en que terminaron y van subiendo a la lista. Los puntos de victoria se ven siempre, en cada fila.", finMitad));
+  E.push(op(`<span class="elegida">3</span>Finalizar · A, con arrastrar`, "Con todos cargados, cada fila se puede arrastrar desde las rayitas para corregir un toque sin querer. El empate se marca o se quita en la fila.", finListo));
+  const dia = (t, n, abierto, cards) => `<div class="grupo-dia"><div class="acc"><i data-lucide="${abierto ? "chevron-down" : "chevron-right"}"></i>${t}<span class="sp"></span><span class="det">${n}</span></div>${abierto ? `<div class="cards">${cards}</div>` : ""}</div>`;
+  const histElegida = tel(arriba,
+    `<div class="btn pri"><i data-lucide="plus"></i>Nueva partida</div>
+     ${dia("Martes 22 de diciembre", "3 partidas", true, partidas.map((x) => tarj(x).replace("Mar 22 ·", x[4] + " ·")).join(""))}
+     ${dia("Sábado 19 de diciembre", "1 partida", false)}
+     ${dia("Domingo 13 de diciembre", "2 partidas", false)}`,
+    "", barra("Partidas"));
+  const vacia = tel(arriba,
+    `<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:12px;padding:0 10px">
+       <span style="width:84px;height:84px;border-radius:50%;background:var(--suave);color:var(--azul);display:flex;align-items:center;justify-content:center"><i data-lucide="dices" style="width:40px;height:40px"></i></span>
+       <div class="sec" style="font-size:20px">Todavía no jugaron ninguna partida</div>
+       <div class="btn oro" style="width:100%"><i data-lucide="plus"></i>Nueva partida</div></div>`,
+    "", barra("Partidas"));
+  E.push(op(`<span class="elegida">4</span>Partidas, la primera vez`, "La pestaña sin partidas: reemplaza al \"Muy pronto\" de hoy. Si hay una partida en curso pero ninguna terminada, arriba va su tarjeta azul y abajo este mismo mensaje.", vacia));
+  E.push(op(`<span class="elegida">4</span>Historial · A, por día`, "Las tarjetas agrupadas por fecha. Cada día se abre y se cierra tocándolo; el más nuevo viene abierto.", histElegida));
+  const cabDet = `<div class="resumen"><img src="${IMG.catan}" alt=""><div><b style="font:700 18px Fraunces,serif">Catan</b><div class="det">Martes 22 de diciembre · Competitivo</div></div></div>`;
+  const datosDet = `<div class="datos"><div>Duración<b>1 h 15 min</b></div><div>De<b>21:40 a 22:55</b></div></div>`;
+  const listaDet = `<div class="lista">${res.map(filaDet).join("")}</div>`;
+  const detalle = (podio) => tel(cerrar("Partida"), `${cabDet}${podio}${datosDet}${listaDet}`, "", barra("Partidas"));
+  const podioActual = `<div class="podio"><div>Tomi<i style="height:52px">2</i></div><div class="g">Santi<i style="height:76px">1</i></div><div>Juli<i style="height:52px">2</i></div></div>`;
+  const ava = (l, t, anillo, borde) => `<span style="width:${t}px;height:${t}px;border-radius:50%;background:var(--azul);color:#fff;display:flex;align-items:center;justify-content:center;font:700 ${Math.round(t / 2.6)}px Figtree,sans-serif;box-shadow:0 0 0 3px #fff,0 0 0 ${borde}px ${anillo}">${l}</span>`;
+  const corona = (t) => `<i data-lucide="crown" style="color:var(--dorado);width:${t}px;height:${t}px;fill:var(--dorado)"></i>`;
+  const podioModerno = `<div style="display:flex;gap:6px;align-items:flex-end;padding-top:6px">
+     ${[["Tomi", "T", 2, 54, 0], ["Santi", "S", 1, 84, 1], ["Juli", "J", 2, 54, 0]].map(([n, l, p, h, g]) => `<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px">
+       ${g ? corona(22) : ""}${ava(l, g ? 50 : 40, g ? "var(--dorado)" : "#C7CEDB", g ? 6 : 5)}<b style="font-size:13px">${n}</b>
+       <div style="width:100%;height:${h}px;border-radius:14px 14px 4px 4px;background:${g ? "linear-gradient(180deg,#FFE15C,#F2C230)" : "linear-gradient(180deg,#E9EDF5,#D6DCE8)"};display:flex;align-items:flex-start;justify-content:center;padding-top:8px;font:700 22px Fraunces,serif;color:${g ? "var(--texto)" : "var(--azul)"}">${p}</div></div>`).join("")}</div>`;
+  const medalla = (l, oro, t) => `<span style="position:relative;display:flex;flex-direction:column;align-items:center">
+       <span style="display:flex;gap:2px;margin-bottom:-6px"><i style="width:${t / 4}px;height:${t / 2.4}px;background:${oro ? "#C8312B" : "var(--azul)"};transform:skewX(14deg)"></i><i style="width:${t / 4}px;height:${t / 2.4}px;background:${oro ? "#C8312B" : "var(--azul)"};transform:skewX(-14deg)"></i></span>
+       <span style="width:${t}px;height:${t}px;border-radius:50%;background:${oro ? "radial-gradient(circle at 35% 30%,#FFF3A8,#F2C230 55%,#C99A12)" : "radial-gradient(circle at 35% 30%,#FFFFFF,#CBD2DD 55%,#9AA4B5)"};display:flex;align-items:center;justify-content:center;font:700 ${t / 2.4}px Fraunces,serif;color:var(--texto);box-shadow:0 4px 10px rgba(20,28,46,.2),inset 0 0 0 3px rgba(255,255,255,.5)">${l}</span></span>`;
+  const podioMedallas = `<div style="background:#fff;border:1px solid var(--borde);border-radius:16px;padding:14px 8px 12px;display:flex;justify-content:space-around;align-items:flex-end">
+     ${[["Tomi", "T", "2.º", 0], ["Santi", "S", "1.º", 1], ["Juli", "J", "2.º", 0]].map(([n, l, p, g]) => `<div style="display:flex;flex-direction:column;align-items:center;gap:6px">${medalla(l, g, g ? 64 : 48)}<b style="font-size:${g ? 15 : 13}px">${n}</b><span class="det">${p}${g ? "" : " · empate"}</span></div>`).join("")}</div>`;
+  E.push(op(`<span class="elegida">4</span>Detalle · B, con podio de escalones`, "La foto del juego, la fecha y el modo; el podio con cada uno parado arriba de su escalón (el ganador en dorado y con corona); la duración y el horario; y el resultado completo con los puntos de victoria. Santi eligió este podio entre cinco.", detalle(podioModerno)));
+  document.getElementById("elegidas").innerHTML = E.join("");
+
+  lucide.createIcons();
+</script>
+</body>
+</html>

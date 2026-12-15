@@ -3,7 +3,7 @@
 - **Fechas:** 2026-12-15 – 2026-12-22, de martes a martes. Es una excepción: el sprint cierra el día de la juntada de fin de año (decidido por Santi el 2026-12-15). El siguiente se arma en la retro.
 - **Objetivo:** **el martes 22 guardamos en CasiGano las partidas de la juntada y las vemos en la app.**
 - **Disponibilidad:** media-baja. Santi rinde el viernes 18, así que el jueves 17 y el viernes 18 hay poco tiempo. Hay más tiempo hoy, el miércoles 16 y el fin de semana.
-- **Referencia de puntos:** 8 (decidida en la retro del Sprint 2). **Se comprometen 15** porque la juntada del 22 es la fecha que importa (decidido por Santi el 2026-12-15): las cinco historias son un mismo recorrido (armar, comenzar, finalizar y ver), con un solo módulo y un solo diseño, y en los Sprints 1 y 2 se hicieron 11 y 12 puntos en dos días.
+- **Referencia de puntos:** 8 (decidida en la retro del Sprint 2). **Se comprometen 17** (15 en la planning, más 2 de la HU-14 al aprobar los bocetos) porque la juntada del 22 es la fecha que importa (decidido por Santi el 2026-12-15): las cinco historias son un mismo recorrido (armar, comenzar, finalizar y ver), con un solo módulo y un solo diseño, y en los Sprints 1 y 2 se hicieron 11 y 12 puntos en dos días.
 - **Línea de corte:** el **lunes 21 a la noche** no se suma nada nuevo. Desde ahí, solo arreglos, para no estrenar código el día de la juntada.
 
 ## Primero: dos tareas sin puntos
@@ -35,11 +35,11 @@ Entregable: `docs/bocetos/sprint-03.html` (para ver en el celular) y `docs/bocet
 | Historia | Puntos | Issue |
 |---|---|---|
 | HU-13 · Armar una partida (sin repartir en equipos) | 5 | [#15](https://github.com/SantiBertola/BoardGames/issues/15) |
-| HU-14 · Comenzar una partida | 1 | [#16](https://github.com/SantiBertola/BoardGames/issues/16) |
+| HU-14 · Comenzar una partida (quién arranca, orden y colores) | 3 | [#16](https://github.com/SantiBertola/BoardGames/issues/16) |
 | HU-15 · Finalizar una partida competitiva | 5 | [#17](https://github.com/SantiBertola/BoardGames/issues/17) |
 | HU-18 · Cancelar una partida | 1 | [#20](https://github.com/SantiBertola/BoardGames/issues/20) |
 | HU-23 · Ver el historial de partidas | 3 | [#25](https://github.com/SantiBertola/BoardGames/issues/25) |
-| **Total comprometido** | **15** | |
+| **Total comprometido** | **17** | |
 
 ### Si sobra tiempo, en este orden
 | Historia | Puntos | Issue |
@@ -48,18 +48,19 @@ Entregable: `docs/bocetos/sprint-03.html` (para ver en el celular) y `docs/bocet
 | HU-34 · Los juegos de mi grupo | 3 | [#73](https://github.com/SantiBertola/BoardGames/issues/73) |
 | HU-05 · Invitar amigos con un link | 3 | [#7](https://github.com/SantiBertola/BoardGames/issues/7) |
 | HU-06 · Unirme a un grupo y elegir mi jugador | 5 | [#8](https://github.com/SantiBertola/BoardGames/issues/8) |
+| HU-20 · Cargar una partida ya jugada | 3 | [#22](https://github.com/SantiBertola/BoardGames/issues/22) |
 
 - **HU-34 después del 22** (decidido por Santi el 2026-12-15): hoy CasiGano lo usa un solo grupo, así que todos los juegos del catálogo son los suyos y armar una partida puede elegir de esa lista. Además, su migración mueve datos reales, y es lo último que conviene tocar antes de la juntada.
 - **Las invitaciones** (HU-05 y HU-06) son para que los amigos vean las partidas desde sus celulares. Si no llegan, el 22 se ven en el celular de Santi y van primeras en el Sprint 4.
+- **HU-20 al final** (decidido por Santi el 2026-12-15, al ver los bocetos): para cargar las partidas que ya jugaron, solo con la fecha y las posiciones. Reusa las pantallas de armar y finalizar.
 
 ### Quedan afuera
 - **Por equipos y cooperativos** (HU-16, HU-17 y la nueva **HU-35 · Repartir en equipos**, 3 pts, [#77](https://github.com/SantiBertola/BoardGames/issues/77)): el 22 se juegan Catan, Splendor y Harmonies, los tres competitivos. Al armar una partida se puede elegir el modo, pero el reparto en equipos y su forma de finalizar llegan más adelante.
-- **HU-20 · Cargar una partida ya jugada:** si el 22 algo falla, las partidas se anotan en un papel y esta es la siguiente historia.
 
 ### Por qué estos puntajes
 - **HU-13 (5):** es la más grande hasta ahora. Módulo nuevo `partidas`, modelos `Match` y `Participation` con su migración, un formulario y varias reglas: mínimo y máximo de jugadores, el modo de la partida y que nadie esté en dos partidas en curso.
   - **Se separó "repartir en equipos"** en la HU-35 (3 pts): con los equipos adentro, la HU-13 estaba más cerca de 8 que de 5, y para el 22 no hacen falta.
-- **HU-14 (1):** un botón, el cambio de estado y la hora de inicio. Se hace junto con la HU-13.
+- **HU-14 (3, era 1):** al aprobar los bocetos, "Comenzar" pasó a preguntar quién arranca, el orden de la mesa (arrastrar y sortear) y el color opcional de cada uno, que se guardan en cada participación. Es una pantalla nueva con arrastre y dos datos más en el modelo (decidido por Santi el 2026-12-15).
 - **HU-15 (5):** cargar las posiciones desde el celular y el cálculo de puntos con empates, que es la regla más delicada del dominio. Sin esta no se guarda ningún resultado.
 - **HU-18 (1):** un botón y el cambio de estado. Para que no quede una partida colgada si algo sale mal.
 - **HU-23 (3):** la pestaña Partidas deja de decir "Muy pronto": lista de la más nueva a la más vieja, con el ganador, y el detalle de cada partida. Lo de cargar más al bajar puede esperar si se complica (hoy no hay partidas).
@@ -84,7 +85,7 @@ Primera parte de código de Santi (acción de la retro del Sprint 2).
 | Mar 22 | Juntada: se usa de verdad. Review ahí mismo. |
 
 1. **`vercel-build`:** script en `package.json` que corre `prisma migrate deploy` solo en producción y después `next build`.
-2. **HU-13 y HU-14:** módulo `src/modules/partidas` con `Match` (grupo, juego, modo, estado, fecha, inicio, fin, creada por, eliminada) y `Participation` (partida, jugador, posición, puntaje del juego, puntos de tabla). `Team` se crea con la HU-35. La migración tiene que ser compatible con el código de producción (solo tablas nuevas). Reglas en `domain/` con tests unitarios: cantidad de jugadores, jugadores activos del grupo y nadie en dos partidas en curso (se valida al armar y al comenzar). Solo los administradores arman, comienzan, finalizan y cancelan.
+2. **HU-13 y HU-14:** módulo `src/modules/partidas` con `Match` (grupo, juego, modo, estado, fecha, inicio, fin, creada por, eliminada) y `Participation` (partida, jugador, lugar en la mesa, color, posición, puntaje del juego, puntos de tabla). `Team` se crea con la HU-35. La migración tiene que ser compatible con el código de producción (solo tablas nuevas). Reglas en `domain/` con tests unitarios: cantidad de jugadores, jugadores activos del grupo y nadie en dos partidas en curso (se valida al armar y al comenzar). Solo los administradores arman, comienzan, finalizan y cancelan.
 3. **HU-18:** cancelar desde la partida en preparación o en curso.
 4. **HU-15:** la pantalla de finalizar elegida en los bocetos, el puntaje del juego opcional y los puntos guardados al finalizar con la función de Santi.
 5. **HU-23:** `/grupos/[id]/partidas` con la lista y `/grupos/[id]/partidas/[matchId]` con el detalle.
