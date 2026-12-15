@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { Dices } from "lucide-react";
 import { listOpenMatches } from "@/modules/partidas";
-import { NewMatchLink, OpenMatchCards } from "./match-cards";
+import { NewMatchLink, OpenMatchCards, anyInProgress } from "./match-cards";
 
 export const metadata: Metadata = { title: "Partidas" };
 
@@ -30,14 +30,16 @@ async function Matches({ params }: Pick<PageProps<"/grupos/[id]/partidas">, "par
     <>
       <OpenMatchCards groupId={id} matches={open.matches} />
       {open.hasFinished ? (
-        open.canManage && <NewMatchLink groupId={id} />
+        open.canManage && <NewMatchLink groupId={id} secondary={anyInProgress(open.matches)} />
       ) : (
         <section className="flex flex-1 flex-col items-center justify-center gap-3 px-2 text-center">
-          <Dices aria-hidden className="size-11 text-primary" />
+          <span className="flex size-20 items-center justify-center rounded-full bg-secondary">
+            <Dices aria-hidden className="size-10 text-primary" />
+          </span>
           <h2 className="text-2xl font-bold">Todavía no jugaron ninguna partida</h2>
           {open.canManage && (
-            <div className="mt-1 w-full max-w-64">
-              <NewMatchLink groupId={id} />
+            <div className="mt-1 w-full">
+              <NewMatchLink groupId={id} secondary={anyInProgress(open.matches)} />
             </div>
           )}
         </section>

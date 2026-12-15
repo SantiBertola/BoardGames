@@ -7,12 +7,16 @@ import {
   bySeat,
   byTimesPlayed,
   canArrangeTable,
+  canFinishMatch,
   canManageMatches,
   canStartMatch,
   findBusyPlayer,
   fitsPlayerCount,
+  nextTurn,
   playerCountError,
+  positionsFromOrder,
   validateMatchSetup,
+  validateResult,
 } from "./match";
 
 const catan: GameLimits = { name: "Catan", minPlayers: 3, maxPlayers: 4 };
@@ -249,5 +253,92 @@ describe("byTimesPlayed", () => {
       "Brass",
       "Azul",
     ]);
+  });
+});
+
+describe("nextTurn", () => {
+  const seats = ["tomi", "juli", "santi"];
+
+  it("le toca al siguiente en la mesa, y después del último, al primero", () => {
+    expect(nextTurn(seats, "tomi")).toBe("juli");
+    expect(nextTurn(seats, "santi")).toBe("tomi");
+  });
+
+  it("sin turno, o si el jugador ya no está, le toca al que arranca", () => {
+    expect(nextTurn(seats, null)).toBe("tomi");
+    expect(nextTurn(seats, "lu")).toBe("tomi");
+    expect(nextTurn([], null)).toBeNull();
+  });
+});
+
+describe("canFinishMatch", () => {
+  it("solo se finaliza una partida en curso", () => {
+    expect(canFinishMatch("IN_PROGRESS")).toBe(true);
+    expect(canFinishMatch("SETUP")).toBe(false);
+    expect(canFinishMatch("FINISHED")).toBe(false);
+  });
+});
+
+describe("positionsFromOrder", () => {
+  it("sin empates, 1, 2, 3, 4", () => {
+    expect(positionsFromOrder(["a", "b", "c", "d"], new Set())).toEqual([1, 2, 3, 4]);
+  });
+
+  it("los empatados comparten la posición y se saltean las siguientes", () => {
+    expect(positionsFromOrder(["a", "b", "c", "d"], new Set(["b"]))).toEqual([1, 1, 3, 4]);
+    expect(positionsFromOrder(["a", "b", "c", "d"], new Set(["c"]))).toEqual([1, 2, 2, 4]);
+    expect(positionsFromOrder(["a", "b", "c", "d"], new Set(["c", "d"]))).toEqual([1, 2, 2, 2]);
+  });
+
+  it("el primero no puede empatar con nadie de arriba", () => {
+    expect(positionsFromOrder(["a", "b"], new Set(["a"]))).toEqual([1, 2]);
+  });
+});
+
+describe("validateResult", () => {
+  const participants = [
+    { id: "santi", name: "Santi" },
+    { id: "tomi", name: "Tomi" },
+    { id: "juli", name: "Juli" },
+  ];
+
+  it("arma la posición y el puntaje (opcional) de cada uno", () => {
+    const result = validateResult(participants, {
+      order: ["santi", "tomi", "juli"],
+      tiedWithPrevious: ["juli"],
+      scores: { santi: "10", tomi: " 8 ", juli: "" },
+    });
+    expect(result).toEqual({
+      ok: true,
+      rows: [
+        { playerId: "santi", position: 1, gameScore: 10 },
+        { playerId: "tomi", position: 2, gameScore: 8 },
+        { playerId: "juli", position: 2, gameScore: null },
+      ],
+    });
+  });
+
+  it("tienen que estar todos, una vez cada uno", () => {
+    const error = { ok: false, error: "Falta cargar en qué posición terminó cada uno." };
+    expect(
+      validateResult(participants, { order: ["santi", "tomi"], tiedWithPrevious: [], scores: {} }),
+    ).toEqual(error);
+    expect(
+      validateResult(participants, {
+        order: ["santi", "tomi", "tomi"],
+        tiedWithPrevious: [],
+        scores: {},
+      }),
+    ).toEqual(error);
+  });
+
+  it("el puntaje del juego tiene que ser un número entero", () => {
+    expect(
+      validateResult(participants, {
+        order: ["santi", "tomi", "juli"],
+        tiedWithPrevious: [],
+        scores: { tomi: "8,5" },
+      }),
+    ).toEqual({ ok: false, error: "El puntaje de Tomi tiene que ser un número entero." });
   });
 });

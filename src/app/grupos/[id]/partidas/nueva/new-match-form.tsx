@@ -52,7 +52,15 @@ export function NewMatchForm({
   const count = chosen.length;
   const game = games.find((candidate) => candidate.id === gameId) ?? null;
   const busy = players.filter((player) => player.busy);
-  const shown = query.trim() ? games.filter((candidate) => matches(candidate.name, query)) : games;
+  const found = query.trim() ? games.filter((candidate) => matches(candidate.name, query)) : games;
+  // Los que entran primero (en el orden de siempre); los apagados, al final de la fila.
+  const shown =
+    count === 0
+      ? found
+      : [
+          ...found.filter((candidate) => fitsPlayers(candidate, count)),
+          ...found.filter((candidate) => !fitsPlayers(candidate, count)),
+        ];
 
   function togglePlayer(id: string) {
     setChosen((current) =>
@@ -150,18 +158,20 @@ export function NewMatchForm({
             />
           </label>
         )}
-        <ul className="grid grid-cols-3 gap-3">
+        {/* Una fila que se desliza (como en el boceto A): así "Cómo la juegan" y los
+            botones entran en la pantalla sin bajar (pedido de Santi el 2026-12-15). */}
+        <ul className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pt-0.5 pb-1">
           {shown.map((candidate) => {
             const on = candidate.id === gameId;
             const fits = count === 0 || fitsPlayers(candidate, count);
             return (
-              <li key={candidate.id}>
+              <li key={candidate.id} className="relative w-[5.5rem] flex-none snap-start">
                 <button
                   type="button"
                   aria-pressed={on}
                   onClick={() => chooseGame(candidate)}
                   className={cn(
-                    "flex w-full scroll-mb-36 flex-col items-center gap-1 text-center text-[13px] leading-tight font-semibold",
+                    "flex w-full flex-col items-center gap-1 text-center text-[13px] leading-tight font-semibold",
                     !fits && !on && "opacity-40",
                   )}
                 >
@@ -169,7 +179,8 @@ export function NewMatchForm({
                   <span className="line-clamp-2">{candidate.name}</span>
                   {!fits && (
                     <span className="text-xs font-medium text-muted-foreground">
-                      No entra · {candidate.players}
+                      No entra
+                      <span className="sr-only"> · {candidate.players}</span>
                     </span>
                   )}
                 </button>
@@ -182,47 +193,46 @@ export function NewMatchForm({
         )}
       </section>
 
-      {game && mode && (
-        <fieldset className="flex flex-col gap-2">
-          <legend className="mb-2.5 font-heading text-lg font-bold">Cómo la juegan</legend>
-          <div className="flex gap-1 rounded-full bg-secondary p-1">
-            {modes.map((option) => {
-              const active = option.value === mode;
-              return (
-                <label
-                  key={option.value}
-                  className={cn(
-                    // scroll-mb: que la barra de abajo (fija) no la tape al llegar con el teclado.
-                    "flex h-10 scroll-mb-36 cursor-pointer items-center justify-center gap-1.5 rounded-full text-sm font-bold transition-colors has-focus-visible:ring-3 has-focus-visible:ring-ring/50",
-                    active
-                      ? "flex-1 bg-primary px-4 text-primary-foreground shadow-md"
-                      : "w-12 flex-none text-primary",
-                  )}
-                >
-                  <input
-                    type="radio"
-                    name="mode-choice"
-                    value={option.value}
-                    checked={active}
-                    onChange={() => setMode(option.value)}
-                    className="sr-only"
-                  />
-                  <CategoryIcon
-                    category={option.value}
-                    className={cn("size-5 flex-none", active ? "text-gold" : "text-primary")}
-                  />
-                  <span className={active ? undefined : "sr-only"}>{option.label}</span>
-                </label>
-              );
-            })}
-          </div>
-          <p className="text-sm text-muted-foreground">
-            {modes.find((option) => option.value === mode)?.description}
-            {mode === game.category && ` Así es ${game.name}.`}
-            {mode === "TEAMS" && " Por ahora, sin repartir en equipos: eso llega más adelante."}
-          </p>
-        </fieldset>
-      )}
+      <fieldset disabled={!game} className="flex flex-col gap-2">
+        <legend className="mb-2.5 font-heading text-lg font-bold">Cómo la juegan</legend>
+        <div className="flex gap-1 rounded-full bg-secondary p-1">
+          {modes.map((option) => {
+            const active = option.value === mode;
+            return (
+              <label
+                key={option.value}
+                className={cn(
+                  "flex h-10 cursor-pointer items-center justify-center gap-1.5 rounded-full text-sm font-bold transition-colors has-focus-visible:ring-3 has-focus-visible:ring-ring/50",
+                  active
+                    ? "flex-1 bg-primary px-4 text-primary-foreground shadow-md"
+                    : "w-12 flex-none text-primary",
+                )}
+              >
+                <input
+                  type="radio"
+                  name="mode-choice"
+                  value={option.value}
+                  checked={active}
+                  onChange={() => setMode(option.value)}
+                  className="sr-only"
+                />
+                <CategoryIcon
+                  category={option.value}
+                  className={cn("size-5 flex-none", active ? "text-gold" : "text-primary")}
+                />
+                <span className={active ? undefined : "sr-only"}>{option.label}</span>
+              </label>
+            );
+          })}
+        </div>
+        <p className="text-sm text-muted-foreground">
+          {!game || !mode
+            ? "Elegí el juego: viene marcado cómo se juega, y lo podés cambiar."
+            : modes.find((option) => option.value === mode)?.description}
+          {game && mode === game.category && ` Así es ${game.name}.`}
+          {mode === "TEAMS" && " Por ahora, sin repartir en equipos: eso llega más adelante."}
+        </p>
+      </fieldset>
 
       <div className="sticky bottom-0 -mx-4 mt-auto flex flex-col gap-1 border-t border-border bg-card px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
         {state?.error && (

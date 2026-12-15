@@ -7,6 +7,7 @@
  */
 export {
   type CreateMatchResult,
+  type FinishResult,
   type MatchGame,
   type MatchParticipant,
   type MatchSetupOptions,
@@ -15,11 +16,15 @@ export {
   type SetupGame,
   type SetupPlayer,
   type TableResult,
+  type TurnResult,
   arrangeMatchTable,
   createMatch,
+  finishMatch,
   getMatch,
   getMatchSetupOptions,
   listOpenMatches,
+  passTurn,
+  previewStandingPoints,
 } from "./application/matches";
 export {
   MATCH_MODES,
@@ -28,5 +33,6 @@ export {
   PIECE_COLORS,
   type PieceColor,
   canArrangeTable,
+  canFinishMatch,
   canStartMatch,
 } from "./domain/match";

@@ -251,3 +251,95 @@ export function byTimesPlayed<T extends { id: string; name: string }>(
       a.name.localeCompare(b.name, "es"),
   );
 }
+
+// ─── El turno (pedido de Santi el 2026-12-15) ─────────────────────────────────
+
+/**
+ * A quién le toca después: el siguiente en el orden de la mesa, y después del
+ * último, de nuevo el primero. Si no hay turno todavía (o el jugador ya no está
+ * en la mesa), le toca al que arranca.
+ */
+export function nextTurn(seatOrder: readonly string[], current: string | null): string | null {
+  if (seatOrder.length === 0) return null;
+  const index = current === null ? -1 : seatOrder.indexOf(current);
+  if (index === -1) return seatOrder[0];
+  return seatOrder[(index + 1) % seatOrder.length];
+}
+
+// ─── Finalizar una partida competitiva (HU-15) ────────────────────────────────
+
+/** Si una partida se puede finalizar: solo una en curso. */
+export function canFinishMatch(status: MatchStatus): boolean {
+  return status === "IN_PROGRESS";
+}
+
+/**
+ * Las posiciones a partir del orden en que terminaron: el primero es 1.º, y cada
+ * uno es el siguiente puesto, salvo que esté empatado con el de arriba (comparten
+ * la posición y se saltean las siguientes). Con Tomi empatado con Santi:
+ * [Santi, Tomi, Juli, Fede] → [1, 1, 3, 4].
+ */
+export function positionsFromOrder(
+  order: readonly string[],
+  tiedWithPrevious: ReadonlySet<string>,
+): number[] {
+  const positions: number[] = [];
+  order.forEach((playerId, index) => {
+    const tied = index > 0 && tiedWithPrevious.has(playerId);
+    positions.push(tied ? positions[index - 1] : index + 1);
+  });
+  return positions;
+}
+
+/** Lo que llega de la pantalla de finalizar, tal cual. */
+export type ResultInput = {
+  /** Los jugadores en el orden en que terminaron. */
+  order: readonly string[];
+  /** Los que empataron con el de arriba. */
+  tiedWithPrevious: readonly string[];
+  /** El puntaje del juego de cada uno, como lo escribieron (vacío si no lo cargaron). */
+  scores: Readonly<Record<string, string | undefined>>;
+};
+
+export type ResultRow = { playerId: string; position: number; gameScore: number | null };
+
+export type ResultValidation = { ok: true; rows: ResultRow[] } | { ok: false; error: string };
+
+/** El puntaje del juego: un número entero, como los puntos de victoria. */
+const MAX_GAME_SCORE = 100_000;
+
+/**
+ * Valida el resultado: tienen que estar todos los que jugaron, una vez cada uno,
+ * y el puntaje del juego (opcional) tiene que ser un número entero.
+ */
+export function validateResult(
+  participants: readonly { id: string; name: string }[],
+  input: ResultInput,
+): ResultValidation {
+  const ids = participants.map((participant) => participant.id);
+  const { order } = input;
+  const complete =
+    order.length === ids.length &&
+    new Set(order).size === order.length &&
+    order.every((id) => ids.includes(id));
+  if (!complete) {
+    return { ok: false, error: "Falta cargar en qué posición terminó cada uno." };
+  }
+
+  const positions = positionsFromOrder(order, new Set(input.tiedWithPrevious));
+  const rows: ResultRow[] = [];
+  for (const [index, playerId] of order.entries()) {
+    const raw = (input.scores[playerId] ?? "").trim();
+    let gameScore: number | null = null;
+    if (raw !== "") {
+      const value = Number(raw);
+      if (!Number.isInteger(value) || Math.abs(value) > MAX_GAME_SCORE) {
+        const name = participants.find((participant) => participant.id === playerId)?.name;
+        return { ok: false, error: `El puntaje de ${name} tiene que ser un número entero.` };
+      }
+      gameScore = value;
+    }
+    rows.push({ playerId, position: positions[index], gameScore });
+  }
+  return { ok: true, rows };
+}

@@ -1,11 +1,12 @@
 "use client";
 
-import { useActionState, useRef, useState } from "react";
+import { useActionState, useState } from "react";
 import { GripVertical, Hand, Play, Shuffle } from "lucide-react";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
 import type { MatchFormState } from "../../actions";
 import { type ColorSwatch, ColorDot, TableView } from "../../match-ui";
+import { useDragReorder } from "../../use-drag-reorder";
 import { moveTo, rotateToFirst } from "./seating";
 
 export type OrderPlayer = { playerId: string; name: string; color: string | null };
@@ -44,8 +45,6 @@ export function TableOrderForm({
     Object.fromEntries(players.map((player) => [player.playerId, player.color])),
   );
   const [picking, setPicking] = useState<string | null>(null);
-  const [dragging, setDragging] = useState<string | null>(null);
-  const drag = useRef<{ startY: number; rowHeight: number } | null>(null);
 
   const names = new Map(players.map((player) => [player.playerId, player.name]));
   const swatch = (playerId: string) => palette.find((c) => c.value === colors[playerId]) ?? null;
@@ -60,40 +59,7 @@ export function TableOrderForm({
     setOrder((current) => moveTo(current, playerId, to));
   }
 
-  // Arrastrar desde las rayitas: con el dedo o el mouse, la fila sigue al puntero
-  // y cambia de lugar cada vez que pasa la mitad de la fila de al lado.
-  function onPointerDown(event: React.PointerEvent<HTMLButtonElement>, playerId: string) {
-    const row = event.currentTarget.closest("li");
-    if (!row) return;
-    event.currentTarget.setPointerCapture(event.pointerId);
-    drag.current = { startY: event.clientY, rowHeight: row.offsetHeight };
-    setDragging(playerId);
-  }
-
-  function onPointerMove(event: React.PointerEvent<HTMLButtonElement>, playerId: string) {
-    if (!drag.current || dragging !== playerId) return;
-    const steps = Math.round((event.clientY - drag.current.startY) / drag.current.rowHeight);
-    if (steps === 0) return;
-    const from = order.indexOf(playerId);
-    const to = Math.min(Math.max(from + steps, 0), order.length - 1);
-    if (to === from) return;
-    drag.current.startY += (to - from) * drag.current.rowHeight;
-    move(playerId, to);
-  }
-
-  function endDrag() {
-    drag.current = null;
-    setDragging(null);
-  }
-
-  // Con el teclado: las flechas suben y bajan al jugador.
-  function onKeyDown(event: React.KeyboardEvent<HTMLButtonElement>, playerId: string) {
-    const from = order.indexOf(playerId);
-    if (event.key === "ArrowUp" && from > 0) move(playerId, from - 1);
-    else if (event.key === "ArrowDown" && from < order.length - 1) move(playerId, from + 1);
-    else return;
-    event.preventDefault();
-  }
+  const { dragging, handleProps } = useDragReorder(order, move);
 
   return (
     <form action={formAction} className="flex flex-1 flex-col gap-4">
@@ -165,11 +131,7 @@ export function TableOrderForm({
                 type="button"
                 aria-label={`Mover a ${name}`}
                 aria-describedby="como-mover"
-                onPointerDown={(event) => onPointerDown(event, playerId)}
-                onPointerMove={(event) => onPointerMove(event, playerId)}
-                onPointerUp={endDrag}
-                onPointerCancel={endDrag}
-                onKeyDown={(event) => onKeyDown(event, playerId)}
+                {...handleProps(playerId)}
                 className="flex size-11 flex-none cursor-grab touch-none items-center justify-center rounded-lg text-muted-foreground active:cursor-grabbing"
               >
                 <GripVertical aria-hidden className="size-5" />

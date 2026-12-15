@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import { ChevronRight, Package, Users } from "lucide-react";
 import { getMyGroup } from "@/modules/grupos";
 import { listOpenMatches } from "@/modules/partidas";
-import { NewMatchLink, OpenMatchCards } from "./partidas/match-cards";
+import { NewMatchLink, OpenMatchCards, anyInProgress } from "./partidas/match-cards";
 
 export const metadata: Metadata = { title: "Inicio del grupo" };
 
@@ -45,7 +45,9 @@ async function GroupHome({ params }: Pick<PageProps<"/grupos/[id]">, "params">) 
           {open.canManage && <NewMatchLink groupId={group.id} />}
         </section>
       ) : (
-        open.canManage && <NewMatchLink groupId={group.id} />
+        open.canManage && (
+          <NewMatchLink groupId={group.id} secondary={anyInProgress(open.matches)} />
+        )
       )}
       <ul className="flex flex-col divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card">
         <NextStep

@@ -82,7 +82,8 @@ export type TableSeat = { playerId: string; name: string; color: ColorSwatch | n
 /**
  * La mesa (boceto "En curso · B"): el juego en el centro y los jugadores alrededor,
  * en el orden en que juegan y hacia la derecha (como las agujas del reloj),
- * empezando arriba por el que arranca, en dorado.
+ * empezando arriba por el que arranca. En dorado va `highlightId`: en la partida
+ * en curso, a quien le toca; si no se dice, el que arranca.
  *
  * `size` es el ancho en píxeles: la grande en la partida en curso y la chica en
  * "¿Quién arranca?".
@@ -91,13 +92,16 @@ export function TableView({
   seats,
   gameName,
   imageUrl,
+  highlightId,
   size = 260,
 }: {
   seats: readonly TableSeat[];
   gameName: string;
   imageUrl: string | null;
+  highlightId?: string | null;
   size?: number;
 }) {
+  const gold = highlightId ?? seats[0]?.playerId;
   const radius = size / 2 - 26;
   const inner = size - 84;
   const imageSize = Math.round(inner * 0.62);
@@ -139,8 +143,15 @@ export function TableView({
             className="absolute flex w-16 -translate-x-1/2 -translate-y-5 flex-col items-center gap-1"
             style={{ left: x, top: y }}
           >
-            <PlayerCircle name={seat.name} first={index === 0} color={seat.color} />
-            <span className="max-w-16 truncate text-xs font-bold">{seat.name}</span>
+            <PlayerCircle name={seat.name} first={seat.playerId === gold} color={seat.color} />
+            <span
+              className={cn(
+                "max-w-16 truncate text-xs font-bold",
+                seat.playerId === gold && "rounded-md bg-gold px-1 text-gold-foreground",
+              )}
+            >
+              {seat.name}
+            </span>
           </span>
         );
       })}

@@ -127,6 +127,12 @@ test("armo una partida, elijo quién arranca, el orden y los colores, y queda en
   await expect(inProgress).toContainText("Arrancó Tomi y se juega hacia la derecha");
   const matchUrl = page.url();
 
+  // El turno arranca con el que arranca, y "Pasar turno" se lo da al siguiente.
+  const turn = page.getByRole("form", { name: "Turno" });
+  await expect(turn).toContainText("Le toca a Tomi");
+  await turn.getByRole("button", { name: "Pasar turno" }).click();
+  await expect(turn).toContainText("Le toca a Santi Prueba");
+
   // Desde los tres puntos se cambia el orden; los colores siguen como estaban.
   await page.getByRole("button", { name: "Más opciones de la partida" }).click();
   await page.getByRole("link", { name: "Cambiar el orden" }).click();
@@ -136,13 +142,46 @@ test("armo una partida, elijo quién arranca, el orden y los colores, y queda en
   await page.getByRole("button", { name: "Guardar el orden" }).click();
   await expect(page).toHaveURL(matchUrl);
   await expect(page.getByRole("img", { name: "La mesa: Juli, Tomi, Santi Prueba" })).toBeVisible();
+  // Cambiar el orden no le saca el turno a nadie.
+  await expect(turn).toContainText("Le toca a Santi Prueba");
 
-  // En el inicio del grupo aparece la tarjeta azul de la partida en curso.
+  // En el inicio del grupo aparece la tarjeta azul, con a quién le toca y "Finalizar".
   await page.goto(groupUrl);
-  const card = page.getByRole("link", { name: new RegExp(`En curso.*${gameName}`) });
-  await expect(card).toContainText("3 jugadores");
-  await card.click();
+  const card = page.getByRole("article").filter({ hasText: gameName });
+  await expect(card).toContainText("En curso");
+  await expect(card).toContainText("Le toca a Santi Prueba");
+  await card.getByRole("link", { name: "Finalizar y cargar posiciones" }).click();
+
+  // Finalizar (HU-15): sin la barra de abajo; se toca en el orden en que terminaron.
+  await expect(page.getByRole("heading", { name: `Finalizar · ${gameName}` })).toBeVisible();
+  await expect(nav(page)).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Confirmar resultado" })).toBeDisabled();
+  const faltan = page.getByRole("region", { name: "Faltan" });
+  await faltan.getByRole("button", { name: "Juli" }).click();
+  await faltan.getByRole("button", { name: "Santi Prueba" }).click();
+  await faltan.getByRole("button", { name: "Tomi" }).click();
+  const positions = page.getByRole("list", { name: "Posiciones" }).getByRole("listitem");
+  await expect(positions).toHaveText([/1Juli/, /2Santi Prueba/, /3Tomi/]);
+
+  // Me equivoqué: Tomi terminó antes que Santi (con el teclado, o arrastrando).
+  await page.getByRole("button", { name: "Mover a Tomi" }).press("ArrowUp");
+  await expect(positions).toHaveText([/1Juli/, /2Tomi/, /3Santi Prueba/]);
+  // Y empató con Juli: comparten el 1.º y se saltea el 2.º.
+  await page.getByRole("button", { name: "Tomi empató con Juli" }).click();
+  await expect(positions).toHaveText([/1Juli/, /Empate con Juli.*1Tomi/, /3Santi Prueba/]);
+  await page.getByRole("textbox", { name: "Puntos de victoria de Juli" }).fill("10");
+  await page.getByRole("textbox", { name: "Puntos de victoria de Tomi" }).fill("10");
+  await page.getByRole("button", { name: "Confirmar resultado" }).click();
+
+  // Queda finalizada, con el resultado.
   await expect(page).toHaveURL(matchUrl);
+  const result = page.getByRole("region", { name: "Resultado" }).getByRole("listitem");
+  await expect(result).toHaveText([/1Juli10 PV/, /1Tomi10 PV/, /3Santi Prueba/]);
+
+  // Ya no está en curso: el inicio vuelve a ofrecer "Nueva partida" en dorado.
+  await page.goto(groupUrl);
+  await expect(page.getByRole("article")).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Nueva partida" })).toBeVisible();
 });
 
 test("nadie puede estar en dos partidas en curso, y una partida se puede guardar sin comenzar", async ({
@@ -176,6 +215,10 @@ test("nadie puede estar en dos partidas en curso, y una partida se puede guardar
   // La píldora del modo: se toca el ícono (el botón de opción está escondido adentro).
   await page.locator("label", { has: page.getByRole("radio", { name: "Cooperativo" }) }).click();
   await expect(page.getByRole("radio", { name: "Cooperativo" })).toBeChecked();
+  // La fila de juegos se desliza adentro: la página no se ensancha (si no, el celular se aleja).
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+    await page.evaluate(() => document.documentElement.clientWidth),
+  );
   await page.getByRole("button", { name: "Guardar sin comenzar" }).click();
   const setup = page.getByRole("region", { name: "Partida en preparación" });
   await expect(setup).toContainText("Armada, todavía sin comenzar · Cooperativo");
@@ -184,10 +227,9 @@ test("nadie puede estar en dos partidas en curso, y una partida se puede guardar
   // En Partidas se ven las dos: primero la en curso y después la sin comenzar.
   await page.goto(`${groupUrl}/partidas`);
   await expect(page.getByRole("main").getByRole("link", { name: gameName })).toHaveCount(2);
-  await expect(page.getByRole("main").getByRole("listitem")).toHaveText([
-    /En curso/,
-    /Sin comenzar.*Fede, Juli/,
-  ]);
+  await expect(
+    page.getByRole("main").getByRole("listitem").filter({ hasText: gameName }),
+  ).toHaveText([/En curso/, /Sin comenzar.*Fede, Juli/]);
 
   // Se comienza desde la partida: pregunta quién arranca.
   await page.getByRole("link", { name: /Sin comenzar/ }).click();

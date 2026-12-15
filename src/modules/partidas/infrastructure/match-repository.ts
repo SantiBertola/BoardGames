@@ -1,6 +1,6 @@
 import "server-only";
 import { getDb } from "@/shared/db";
-import type { MatchMode, MatchStatus, PieceColor, Seat } from "../domain/match";
+import type { MatchMode, MatchStatus, PieceColor, ResultRow, Seat } from "../domain/match";
 
 /**
  * Acceso a las tablas del módulo partidas (matches y participations). Solo este
@@ -16,8 +16,17 @@ export type MatchRecord = {
   status: MatchStatus;
   playedAt: Date;
   startedAt: Date | null;
+  finishedAt: Date | null;
+  turnPlayerId: string | null;
   createdAt: Date;
-  participations: { playerId: string; seat: number | null; color: PieceColor | null }[];
+  participations: {
+    playerId: string;
+    seat: number | null;
+    color: PieceColor | null;
+    position: number | null;
+    gameScore: number | null;
+    standingPoints: number | null;
+  }[];
 };
 
 const matchFields = {
@@ -28,8 +37,19 @@ const matchFields = {
   status: true,
   playedAt: true,
   startedAt: true,
+  finishedAt: true,
+  turnPlayerId: true,
   createdAt: true,
-  participations: { select: { playerId: true, seat: true, color: true } },
+  participations: {
+    select: {
+      playerId: true,
+      seat: true,
+      color: true,
+      position: true,
+      gameScore: true,
+      standingPoints: true,
+    },
+  },
 } as const;
 
 export type NewMatch = {
@@ -134,7 +154,12 @@ export async function saveTable(
       ? (
           await tx.match.updateMany({
             where: { id: matchId, status: "SETUP" },
-            data: { status: "IN_PROGRESS", startedAt: new Date() },
+            // El turno arranca con el que arranca (el lugar 1).
+            data: {
+              status: "IN_PROGRESS",
+              startedAt: new Date(),
+              turnPlayerId: seats[0]?.playerId,
+            },
           })
         ).count
       : await tx.match.count({ where: { id: matchId, status: { in: ["SETUP", "IN_PROGRESS"] } } });
@@ -144,6 +169,48 @@ export async function saveTable(
       await tx.participation.update({
         where: { matchId_playerId: { matchId, playerId } },
         data: { seat, color },
+      });
+    }
+    return true;
+  });
+}
+
+/**
+ * "Pasar turno": solo si el turno sigue siendo de `from`. Si dos celulares lo
+ * tocan a la vez, el segundo no hace nada (si no, se saltearía a alguien).
+ * Devuelve false si no se cambió.
+ */
+export async function updateTurn(
+  matchId: string,
+  from: string | null,
+  to: string,
+): Promise<boolean> {
+  const { count } = await getDb().match.updateMany({
+    where: { id: matchId, status: "IN_PROGRESS", turnPlayerId: from },
+    data: { turnPlayerId: to },
+  });
+  return count > 0;
+}
+
+/**
+ * Guarda el resultado y pasa la partida a "finalizada" con la hora de fin, todo
+ * en una transacción. Devuelve false si la partida ya no estaba en curso (por
+ * ejemplo, otro administrador la finalizó un segundo antes).
+ */
+export async function saveResult(
+  matchId: string,
+  rows: (ResultRow & { standingPoints: number | null })[],
+): Promise<boolean> {
+  return getDb().$transaction(async (tx) => {
+    const { count } = await tx.match.updateMany({
+      where: { id: matchId, status: "IN_PROGRESS" },
+      data: { status: "FINISHED", finishedAt: new Date(), turnPlayerId: null },
+    });
+    if (count === 0) return false;
+    for (const { playerId, position, gameScore, standingPoints } of rows) {
+      await tx.participation.update({
+        where: { matchId_playerId: { matchId, playerId } },
+        data: { position, gameScore, standingPoints },
       });
     }
     return true;

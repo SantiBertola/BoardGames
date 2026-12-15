@@ -237,6 +237,9 @@ model Match {
   playedAt       DateTime        @default(now())
   /// Cuándo se tocó "Empezar a jugar" (HU-14).
   startedAt      DateTime?
+  /// A quién le toca jugar, en una partida en curso (pedido de Santi el 2026-12-15).
+  /// Es el jugador de una de sus participaciones; al comenzar, el que arranca.
+  turnPlayerId   String?
   /// Cuándo se finalizó (HU-15).
   finishedAt     DateTime?
   createdById    String
