@@ -32,7 +32,7 @@ Está arriba de todo en el HTML, en "Lo que eligió Santi". Las opciones que se 
    - "Guardar sin comenzar" deja la partida armada (en preparación) y no pregunta el orden: se pregunta cuando se comienza (HU-14).
    - El orden se puede cambiar después, desde los tres puntos de la partida en curso.
    - **El color de cada uno, opcional** (pedido de Santi): tocando el círculo de un jugador se elige entre ocho colores de fichas (rojo, azul, blanco, naranja, verde, amarillo, negro y violeta). Un color que ya eligió otro se apaga. En la mesa, cada uno lleva un anillo de su color.
-   - (❓ Elegir la ficha, como en el Monopoly, queda para más adelante: cada juego tiene las suyas y no las trae BGG. ¿De acuerdo?)
+   - **Elegir la ficha** (como en el Monopoly) queda para más adelante (decidido por Santi el 2026-12-15): cada juego tiene las suyas y BGG no las da.
 2. **En curso: B (la mesa), con el reloj más grande.** El reloj va arriba, grande, y los jugadores alrededor del juego en el orden de la mesa, con el que arrancó en dorado. "Cancelar partida" va en el menú de los tres puntos y pide confirmación en una hoja que sube desde abajo.
    - Santi la eligió pensando en lo que viene: marcar quién está conectado a la partida y cargar los dados que salieron (ideas del documento de alcance, "Futuro"). Esta pantalla es donde van a ir.
 3. **Finalizar: A (tocar en orden), y además se puede arrastrar.** Se toca a los jugadores en el orden en que terminaron; ya cargados, cada fila se arrastra desde las rayitas para corregir un toque sin querer. El empate se marca o se quita en la fila ("Empate con Tomi"). Los puntos de tabla aparecen cuando están todos.
