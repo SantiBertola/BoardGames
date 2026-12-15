@@ -114,12 +114,29 @@
   .datos div { flex: 1; background: #fff; border: 1px solid var(--borde); border-radius: 10px; padding: 8px; font-size: 12px; color: var(--gris); }
   .datos b { display: block; font-size: 15px; color: var(--texto); }
   .marca { display: inline-block; font: 700 11px Figtree, sans-serif; background: var(--dorado); color: var(--texto); border-radius: 6px; padding: 2px 7px; margin-left: 6px; vertical-align: middle; }
+  .grip { color: var(--gris); opacity: .6; }
+  .acc { display: flex; align-items: center; gap: 8px; background: #fff; border: 1px solid var(--borde); border-radius: 12px; padding: 0 12px; height: 48px; font-weight: 700; font-size: 14px; color: var(--azul); }
+  .acc .sp { flex: 1; }
+  .acc .det { font-weight: 500; }
+  .grupo-dia { display: flex; flex-direction: column; gap: 8px; }
+  .grupo-dia .cards { display: flex; flex-direction: column; gap: 8px; padding-left: 6px; border-left: 3px solid var(--suave); }
+  .hoja { margin-top: auto; background: #fff; border-radius: 18px 18px 0 0; box-shadow: 0 -6px 20px rgba(20,28,46,.18); padding: 16px 14px 14px; display: flex; flex-direction: column; gap: 10px; }
+  .velo { position: relative; }
+  .velo::before { content: ""; position: absolute; inset: 0; background: rgba(20,28,46,.35); z-index: 1; }
+  .velo .hoja { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; }
+  .pend { display: flex; flex-wrap: wrap; gap: 8px; }
+  .elegida { display: inline-block; font: 700 11px Figtree, sans-serif; background: var(--dorado); color: var(--texto); border-radius: 6px; padding: 2px 7px; margin-right: 6px; }
 </style>
 </head>
 <body>
 <h1>Partidas</h1>
 <p class="nota">Bocetos del Sprint 3, para elegir antes de programar (acuerdo de la retro del Sprint 2). Son cuatro pantallas, con dos o tres opciones cada una: elegí una por pantalla, o pedí una mezcla. El ejemplo es una partida de Catan de la juntada del martes 22, con nombres de prueba. Siguen <code>docs/identidad-visual.md</code>: azul pizarra y dorado, botones de 48 px y sin emojis. Las decisiones y las preguntas están en <code>sprint-03.md</code>.</p>
 
+<h2 class="tit">Lo que eligió Santi (2026-12-15)</h2>
+<p class="nota">La mezcla elegida, pantalla por pantalla. Más abajo siguen todas las opciones que se mostraron, para que quede el registro.</p>
+<div class="fila" id="elegidas"></div>
+
+<h2 class="tit" style="margin-top:56px">Opciones que se mostraron</h2>
 <h2 class="tit">1 · Armar una partida (HU-13)</h2>
 <p class="nota">Se llega con "Nueva partida", desde el inicio del grupo (ya está en los bocetos del Sprint 2) y desde la pestaña Partidas. En las tres opciones: los juegos que más juegan van primero, el modo viene marcado con la categoría del juego, y Lu aparece pero no se puede elegir porque ya está en otra partida en curso.</p>
 <div class="fila" id="armar"></div>
@@ -279,6 +296,53 @@
     op("Detalle A · La tabla del resultado", "El juego, la fecha, la duración y el resultado en una lista: puesto, puntaje del juego y puntos de tabla.", detA),
     op("Detalle B · Con podio", "Lo mismo, pero arriba un podio con los tres primeros: el primero en dorado. Con el empate, Tomi y Juli comparten el segundo escalón.", detB),
   ].join("");
+
+  // Lo elegido
+  const E = [];
+  const chipN = (n, k) => `<span class="chip on"><span class="i">${k}</span>${n}</span>`;
+  const armarElegida = primeroJug.replace(jugadores, chipN("Santi", 1) + chipN("Tomi", 2) + chipN("Juli", 3) + chipN("Fede", 4) + chip("Lu", "no") + chip("Caro"));
+  E.push(op(`<span class="elegida">1</span>Armar · C`, "Primero quiénes juegan; los juegos que no admiten esa cantidad se apagan. El orden en que tocás a los jugadores es el orden en que están sentados, así la mesa de la partida en curso es la de verdad: el número de cada uno es su lugar. \"Comenzar\" arma y arranca en un toque.", armarElegida));
+  const mesaGrande = (menu) => tel(`<div class="top"><i data-lucide="arrow-left"></i>Catan<span class="x"><i data-lucide="ellipsis"></i></span></div>`,
+    `<div style="display:flex;align-items:center;gap:8px;justify-content:center"><span class="punto"></span><span class="enc" style="color:var(--azul)">En curso · desde las 21:40</span></div>
+     <div class="reloj" style="font-size:60px;line-height:1">1:12:45</div>
+     <div class="mesa"><div class="c"><img src="${IMG.catan}" alt=""></div>
+       <div class="p" style="left:83px;top:-6px"><b>S</b>Santi</div><div class="p" style="right:-14px;top:83px"><b>T</b>Tomi</div>
+       <div class="p" style="left:83px;bottom:-14px"><b>J</b>Juli</div><div class="p" style="left:-14px;top:83px"><b>F</b>Fede</div></div>`,
+    `<div class="btn oro"><i data-lucide="flag"></i>Finalizar y cargar posiciones</div>`, barra("Partidas"));
+  E.push(op(`<span class="elegida">2</span>En curso · B, con el reloj grande`, "La mesa con los jugadores en el orden en que se sentaron y el reloj grande arriba. Cancelar va en el menú de los tres puntos. Más adelante, esta pantalla sirve para marcar quién está conectado y cargar los dados que salieron.", mesaGrande()));
+  const hojaCancel = `<div class="ph velo" style="position:relative">${`<div class="top"><i data-lucide="arrow-left"></i>Catan<span class="x"><i data-lucide="ellipsis"></i></span></div><div class="main"><div class="reloj" style="font-size:60px">1:12:45</div></div>`}<div class="hoja"><div class="sec">¿Cancelar la partida de Catan?</div><div class="det">No va a contar para la tabla ni el historial. No se puede deshacer.</div><div class="btn" style="background:var(--rojo);color:#fff">Sí, cancelar</div><div class="btn txt">No, seguir jugando</div></div></div>`;
+  E.push(op(`<span class="elegida">2</span>Cancelar, desde los tres puntos`, "El menú tiene \"Cancelar partida\", y antes de cancelar pide confirmación.", hojaCancel));
+  const filaFin = ([n, p, pts, vp]) => `<div class="r">${posc(p)}<b>${n}</b><span class="sp"></span><span class="pj">${vp}</span><span class="pts">${pts ? "+" + pts : ""}</span><i data-lucide="grip-vertical" class="grip"></i></div>`;
+  const finMitad = tel(cerrar("Finalizar · Catan"),
+    `<div class="aviso"><i data-lucide="pointer"></i>Tocá a los jugadores en el orden en que terminaron.</div>
+     <div class="lista">${filaFin(["Santi", 1, 0, 10])}${filaFin([res[1][0], 2, 0, ""])}</div>
+     <div class="det">Los puntos de tabla aparecen cuando están todos.</div>
+     <div class="lbl">Faltan</div><div class="pend">${chip("Juli")}${chip("Fede")}</div>
+     <div class="aviso"><i data-lucide="equal"></i>Si Juli empató con Tomi, tocá "Empate" en su fila después de sumarla.</div>`,
+    `<div class="btn oro off">Confirmar resultado</div>`);
+  const finListo = tel(cerrar("Finalizar · Catan"),
+    `<div class="aviso"><i data-lucide="move-vertical"></i>¿Te equivocaste? Arrastrá desde las rayitas para cambiar el orden.</div>
+     <div class="lista">${filaFin(res[0])}${filaFin(res[1])}<div class="emp"><i data-lucide="equal"></i>Empate con Tomi<span style="flex:1"></span><span style="font-weight:600;color:var(--gris)">Quitar</span></div>${filaFin(res[2])}${filaFin(res[3])}</div>
+     <div class="det">El casillero es el puntaje del juego (puntos de victoria). Es opcional y no cambia la tabla.</div>`,
+    `<div class="btn oro">Confirmar resultado</div><div class="btn txt">Empezar de nuevo</div>`);
+  E.push(op(`<span class="elegida">3</span>Finalizar · A (mientras tocás)`, "Tocás a los jugadores en el orden en que terminaron y van subiendo a la lista. Los puntos de victoria se ven siempre, en cada fila.", finMitad));
+  E.push(op(`<span class="elegida">3</span>Finalizar · A, con arrastrar`, "Con todos cargados, cada fila se puede arrastrar desde las rayitas para corregir un toque sin querer. El empate se marca o se quita en la fila.", finListo));
+  const dia = (t, n, abierto, cards) => `<div class="grupo-dia"><div class="acc"><i data-lucide="${abierto ? "chevron-down" : "chevron-right"}"></i>${t}<span class="sp"></span><span class="det">${n}</span></div>${abierto ? `<div class="cards">${cards}</div>` : ""}</div>`;
+  const histElegida = tel(arriba,
+    `<div class="btn pri"><i data-lucide="plus"></i>Nueva partida</div>
+     ${dia("Martes 22 de diciembre", "3 partidas", true, partidas.map((x) => tarj(x).replace("Mar 22 ·", x[4] + " ·")).join(""))}
+     ${dia("Sábado 19 de diciembre", "1 partida", false)}
+     ${dia("Domingo 13 de diciembre", "2 partidas", false)}`,
+    "", barra("Partidas"));
+  E.push(op(`<span class="elegida">4</span>Historial · A, por día`, "Las tarjetas agrupadas por fecha. Cada día se abre y se cierra tocándolo; el más nuevo viene abierto.", histElegida));
+  const detElegido = tel(cerrar("Partida"),
+    `<div class="resumen"><img src="${IMG.catan}" alt=""><div><b style="font:700 18px Fraunces,serif">Catan</b><div class="det">Martes 22 de diciembre · Competitivo</div></div></div>
+     <div class="podio"><div>Tomi<i style="height:52px">2</i></div><div class="g">Santi<i style="height:76px">1</i></div><div>Juli<i style="height:52px">2</i></div></div>
+     <div class="datos"><div>Duración<b>1 h 15 min</b></div><div>De<b>21:40 a 22:55</b></div></div>
+     <div class="lista">${res.map(filaDet).join("")}</div>`,
+    "", barra("Partidas"));
+  E.push(op(`<span class="elegida">4</span>Detalle · B, con más datos`, "El podio para festejar, con la foto del juego, la fecha, la duración y el horario de la A, y abajo el resultado completo con los puntos de victoria.", detElegido));
+  document.getElementById("elegidas").innerHTML = E.join("");
 
   lucide.createIcons();
 </script>

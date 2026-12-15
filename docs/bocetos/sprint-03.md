@@ -1,6 +1,6 @@
 # Bocetos · Sprint 3: partidas
 
-> Estado: **para elegir.** Santi elige una opción por pantalla, a más tardar el miércoles 16. Siguen `docs/identidad-visual.md`: azul pizarra y dorado, Fraunces y Figtree, sin emojis y botones de 48 px.
+> Estado: **elegidos por Santi el 2026-12-15**, con cambios a cada opción; falta que apruebe la versión final (la sección "Lo que eligió Santi" del HTML). Siguen `docs/identidad-visual.md`: azul pizarra y dorado, Fraunces y Figtree, sin emojis y botones de 48 px.
 
 **Ver los bocetos:** abrir [`sprint-03.html`](sprint-03.html) en el navegador. El ejemplo es una partida de Catan de la juntada del martes 22, con nombres de prueba.
 
@@ -24,17 +24,21 @@ Las rutas son orientativas: se confirman al programar cada historia. La partida 
 - **Los puntos de tabla se ven antes de confirmar**, para que nadie se sorprenda con el empate (4, 2, 2 y 1 en el ejemplo).
 - **Cancelar siempre pide confirmación.**
 
-## Recomendación de Claude
-Para que Santi decida; no son decisiones tomadas.
-- **Armar: A (todo en una pantalla).** En la juntada se arma con el celular en la mano y todos esperando: tres toques y a jugar. La B es más clara, pero son tres pantallas cada vez. La C es la más natural, pero los juegos se mueven cada vez que cambiás un jugador.
-- **En curso: A (la tarjeta y el reloj).** Es la que sigue el inicio del grupo y deja "Finalizar" a la vista. La B es más linda, pero no se sabe dónde se sienta cada uno (habría que preguntarlo), así que la mesa sería de mentira.
-- **Finalizar: A (tocar en orden).** Es la más rápida y la que menos se equivoca con el celular en una mano. La B (arrastrar) es la que más falla en un celular, y la C es clara pero tiene muchos botones chiquitos.
-- **Historial: B (por día).** Las partidas se juegan por juntadas, y así se ve qué se jugó cada noche.
-- **Detalle: B (con podio).** Es lo que se va a mostrar en la mesa al terminar; el podio lo hace más de festejo.
+## Lo que eligió Santi (2026-12-15)
+Está arriba de todo en el HTML, en "Lo que eligió Santi". Las opciones que se mostraron quedan abajo, como registro.
 
-## Preguntas
-- (❓ ¿"Comenzar" arma y comienza la partida en un solo paso? En la juntada casi siempre se arma y se empieza a jugar enseguida. "Guardar sin comenzar" queda como segunda opción, para dejarla lista antes de que lleguen todos.)
-- (❓ ¿El puntaje del juego, como los puntos de victoria de Catan, va siempre a la vista al finalizar, como en las opciones B y C, o escondido detrás de "Anotar puntos de victoria", como en la A? Es opcional y no cambia la tabla.)
+1. **Armar: C (primero los jugadores).** Al elegir a los jugadores, los juegos que no admiten esa cantidad se apagan. **El orden en que se tocan los jugadores es el orden en que están sentados**, y cada uno muestra su número de lugar: así la mesa de la partida en curso es la de verdad.
+2. **En curso: B (la mesa), con el reloj más grande.** El reloj va arriba, grande, y los jugadores alrededor del juego en el orden en que se sentaron. "Cancelar partida" va en el menú de los tres puntos y pide confirmación en una hoja que sube desde abajo.
+   - Santi la eligió pensando en lo que viene: marcar quién está conectado a la partida y cargar los dados que salieron (ideas del documento de alcance, "Futuro"). Esta pantalla es donde van a ir.
+3. **Finalizar: A (tocar en orden), y además se puede arrastrar.** Se toca a los jugadores en el orden en que terminaron; ya cargados, cada fila se arrastra desde las rayitas para corregir un toque sin querer. El empate se marca o se quita en la fila ("Empate con Tomi"). Los puntos de tabla aparecen cuando están todos.
+4. **Los puntos de victoria se ven siempre:** un casillero en cada fila, opcional.
+5. **Historial: A (tarjetas), agrupadas por día.** Cada fecha con partidas es un encabezado que se abre y se cierra; la más nueva viene abierta. Dentro de cada día, las tarjetas muestran la hora.
+6. **Detalle: B (con podio), con más datos.** Arriba la foto del juego, la fecha y el modo; después el podio, la duración y el horario; abajo el resultado completo con los puntos de victoria y de tabla.
+
+En las opciones originales, Claude había recomendado A, A, A, B y B.
+
+## Pregunta
+- (❓ ¿"Comenzar" arma y arranca la partida en un solo paso, con "Guardar sin comenzar" como segunda opción? Claude lo recomienda: en la juntada casi siempre se arma y se empieza enseguida, y así es un toque menos. "Guardar sin comenzar" sirve para dejar la partida lista mientras llegan todos, y después se comienza desde su pantalla (HU-14). Así está en el boceto.)
 
 ## Fuera de estos bocetos
 - Repartir en equipos (HU-35) y finalizar por equipos o cooperativos (HU-16 y HU-17): después de la juntada.
