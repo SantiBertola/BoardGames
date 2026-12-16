@@ -117,6 +117,10 @@
 <p class="nota">Bocetos de la HU-24 · Tabla de posiciones general, para elegir antes de programar (acuerdo de la retro del Sprint 2). Reemplaza al "Muy pronto" de la pestaña Tabla. Es una sola pantalla, con tres opciones: elegí una, o pedí una mezcla. El ejemplo es el grupo después de la juntada del martes 22, con nombres de prueba. Siguen <code>docs/identidad-visual.md</code>: azul pizarra y dorado, botones de 48 px y sin emojis. Las decisiones y las preguntas están en <code>sprint-03-tabla.md</code>.</p>
 <p class="nota"><b>Lo mismo en las tres:</b> solo cuentan las partidas competitivas (y, cuando existan, las por equipos) finalizadas; las cooperativas y las canceladas no. Se ordena por puntos de tabla; si dos empatan en puntos, va primero el que tiene más victorias, y si también empatan, el que jugó menos partidas (por eso Tomi va antes que Juli). Tu fila se marca en amarillo suave. El filtro por juego es la HU-25: se ve apagado, como lugar reservado.</p>
 
+<h2 class="tit">Lo que eligió Santi (aprobado el 2026-12-16)</h2>
+<div class="fila" id="elegida"></div>
+
+<h2 class="tit" style="margin-top:56px">Opciones que se mostraron</h2>
 <h2 class="tit">La tabla (HU-24)</h2>
 <div class="fila" id="tabla"></div>
 
@@ -151,11 +155,14 @@
        ${g ? coronaG : ""}${ava(n[0], g ? 48 : 38, g ? "var(--dorado)" : "#C7CEDB", g ? 6 : 5)}<b style="font-size:13px">${n}</b><span class="det" style="margin-top:-4px">${p} pts</span>
        <div style="width:100%;height:${h}px;border-radius:14px 14px 4px 4px;background:${g ? "linear-gradient(180deg,#FFE15C,#F2C230)" : "linear-gradient(180deg,#E9EDF5,#D6DCE8)"};display:flex;align-items:flex-start;justify-content:center;padding-top:6px;font:700 20px Fraunces,serif;color:${g ? "var(--texto)" : "var(--azul)"}">${k}</div></div>`).join("")}</div>`;
   const opB = tel(arriba, `<div class="sec" style="font-size:22px">Tabla</div>${filtro}${podio}${tablaA(3)}${pie}`, "", barra("Tabla"));
+  const sinJugar = `<div class="det"><b>Todavía no jugaron:</b> Nico y Mati.</div>`;
+  const elegida = tel(arriba, `<div class="sec" style="font-size:22px">Tabla</div>${filtro}${podio}${tablaA(3)}${sinJugar}${pie}`, "", barra("Tabla"));
 
   // C · Tarjetas con la barrita de victorias
   const tarjeta = ([n, p, g, pj], k) => `<div class="tj ${k === 0 ? "uno" : ""}" style="${n === YO ? "background:#FFF8D6" : ""}"><div class="l1">${pos(k)}${av(n)}<b>${n}</b>${k === 0 ? corona : ""}<span class="pts">${p}<small>pts</small></span></div><div class="barrita"><i style="width:${Math.round((g / pj) * 100)}%"></i></div><div class="det">${g === 1 ? "1 victoria" : `${g} victorias`} de ${pj} partidas</div></div>`;
   const opC = tel(arriba, `<div class="sec" style="font-size:22px">Tabla</div>${filtro}${J.map(tarjeta).join("")}${pie}`, "", barra("Tabla"));
 
+  document.getElementById("elegida").innerHTML = op(`<span class="elegida">Elegida</span>B · Con el podio`, "La que eligió Santi el 2026-12-16. Los que todavía no jugaron van en una línea al pie, sin fila. El filtro por juego (HU-25) se ve apagado hasta que exista.", elegida);
   document.getElementById("tabla").innerHTML = [
     op(`A · La tabla clásica`, "Como la de un torneo: puesto, jugador, partidas jugadas, ganadas y puntos. Entra todo el grupo en una pantalla sin bajar, aun con 8 o 10 jugadores. El primero, en dorado y con corona.", opA),
     op(`<span class="reco">Recomendada</span>B · Con el podio`, "Arriba el podio de escalones, el mismo que eligió Santi para el detalle de una partida: los tres primeros con sus puntos. Abajo, la tabla desde el 4.º. Es la más festiva para mostrar en la juntada, y repite un dibujo que ya conocen.", opB),
