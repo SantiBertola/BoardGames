@@ -1,6 +1,6 @@
 # Bocetos · Sprint 3: gestionar administradores
 
-> Estado: **opciones para que elija Santi.** Siguen `docs/identidad-visual.md`: azul pizarra y dorado, Fraunces y Figtree, sin emojis y botones de 48 px.
+> Estado: **aprobados por Santi el 2026-12-16.** Siguen `docs/identidad-visual.md`: azul pizarra y dorado, Fraunces y Figtree, sin emojis y botones de 48 px.
 
 **Ver los bocetos:** abrir [`sprint-03-administradores.html`](sprint-03-administradores.html) en el navegador. El ejemplo: Tomi y Juli entraron con el link de invitación y quedaron como miembros; Lu y Caro son invitados sin cuenta. Santi nombra a Tomi administrador para que pueda armar y finalizar partidas en la juntada.
 
@@ -13,8 +13,12 @@
 
 Es la **HU-07 · Gestionar administradores** (issue #9, 2 pts), la última de "si sobra tiempo" del Sprint 3. La sumó Santi el 2026-12-16 porque los que entran con el link de invitación (HU-05 y HU-06) quedan como miembros y no pueden armar partidas.
 
-## Lo que eligió Santi
-Todavía no eligió.
+## Lo que eligió Santi (2026-12-16)
+1. **Dónde se nombra: A**, tocar la fila abre una hoja ("me encanta").
+2. **Cualquier administrador le puede sacar el rol a otro**, también a quien creó el grupo. No hay un "dueño" con más permisos.
+3. **Confirmación solo al sacarte el rol a vos mismo.** Nombrar y sacárselo a otro no preguntan.
+4. **No se le avisa al que nombraste:** lo ve en su rol, debajo de su nombre.
+5. **Los botones "Agregar jugador" e "Invitar amigos"** del boceto le gustaron, sobre todo el de invitar. En el boceto están simplificados: "Invitar amigos" (dorado, con el QR) llega con el PR #83 y "Agregar" queda como está hoy (el campo con su botón). Este PR no los toca.
 
 ## Lo que ya está decidido
 Sale del backlog (HU-07) y del modelo de dominio (`Membership` con rol `ADMIN` o `MEMBER`):
@@ -40,11 +44,11 @@ Una sola (dibujada con la A):
 - **Si sos el único administrador:** al tocar tu fila, "Dejar de ser administrador" se ve apagado y abajo dice "Sos el único administrador. Para dejar de serlo, primero nombrá a otro: el grupo no puede quedar sin administradores."
 - **Si hay otro:** se puede, con una confirmación, porque es lo único que no podés deshacer vos solo.
 
-## Las dudas
-- (❓ **¿Dónde se nombra?** Propuesta: la A, tocar la fila abre una hoja.)
-- (❓ **¿Un administrador le puede sacar el rol a otro?** El backlog dice "nombrar a otros miembros como administradores o quitarles el rol". Propuesta: sí, cualquier administrador a cualquier otro, también a Santi, que creó el grupo. No hay un "dueño" con más permisos.)
-- (❓ **¿Confirmación?** Propuesta: solo al sacarte el rol a vos mismo. Nombrar y sacárselo a otro no preguntan, porque se deshacen con un toque.)
-- (❓ **¿Avisarle al que nombraste?** Por ejemplo, "Santi te nombró administrador" la próxima vez que entra. Propuesta: no por ahora; lo ve en su rol, debajo de su nombre.)
+## Las dudas (resueltas el 2026-12-16)
+- (Resuelto. **¿Dónde se nombra?** Propuesta: la A, tocar la fila abre una hoja.)
+- (Resuelto. **¿Un administrador le puede sacar el rol a otro?** El backlog dice "nombrar a otros miembros como administradores o quitarles el rol". Propuesta: sí, cualquier administrador a cualquier otro, también a Santi, que creó el grupo. No hay un "dueño" con más permisos.)
+- (Resuelto. **¿Confirmación?** Propuesta: solo al sacarte el rol a vos mismo. Nombrar y sacárselo a otro no preguntan, porque se deshacen con un toque.)
+- (Resuelto. **¿Avisarle al que nombraste?** Por ejemplo, "Santi te nombró administrador" la próxima vez que entra. Propuesta: no por ahora; lo ve en su rol, debajo de su nombre.)
 
 ## Fuera de estos bocetos
 - Sacar a alguien del grupo y desactivar invitados (HU-09).

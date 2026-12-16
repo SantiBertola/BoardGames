@@ -172,8 +172,8 @@
 <p class="nota">Bocetos de la HU-07 · Gestionar administradores (issue #9, 2 pts), la última de "si sobra tiempo" del Sprint 3. Sirve para que Santi nombre administradores a otros del grupo y puedan armar y finalizar partidas en la juntada. El ejemplo: Tomi y Juli entraron con el link de invitación (HU-05 y HU-06) y quedaron como miembros; Lu y Caro son invitados sin cuenta. Siguen <code>docs/identidad-visual.md</code>: azul pizarra y dorado, botones de 48 px y sin emojis. Las decisiones y las preguntas están en <code>sprint-03-administradores.md</code>.</p>
 <p class="nota"><b>Lo mismo en todas:</b> todo pasa en la pestaña <b>Grupo</b>, en la lista de jugadores que ya existe. Solo los <b>administradores</b> nombran o sacan el rol. A los <b>invitados sin cuenta</b> no se los puede nombrar (no tienen con qué entrar). Un administrador puede hacer todo lo que hoy hace Santi: armar, comenzar, finalizar y cancelar partidas, agregar invitados e invitar amigos. El grupo <b>nunca queda sin administradores</b>.</p>
 
-<h2 class="tit">Lo que eligió Santi</h2>
-<p class="nota">Todavía no eligió.</p>
+<h2 class="tit">Lo que eligió Santi (aprobado el 2026-12-16)</h2>
+<p class="nota">La A: tocar la fila abre una hoja. Cualquier administrador le puede sacar el rol a otro, también a quien creó el grupo. Solo pide confirmación sacarte el rol a vos. No se le avisa al que nombraste: lo ve debajo de su nombre.</p>
 <div class="fila" id="elegida"></div>
 
 <h2 class="tit" style="margin-top:56px">Opciones</h2>
@@ -246,6 +246,13 @@
   document.getElementById("vos").innerHTML = [
     op(`<span class="reco">Recomendada</span>Si sos el único administrador`, "Al tocar tu fila, el botón \"Dejar de ser administrador\" se ve apagado y abajo dice por qué. Así no hay que tocarlo para enterarse.", vosUnico),
     op(`<span class="reco">Recomendada</span>Si hay otro administrador`, "Se puede, pero con confirmación: es lo único que no podés deshacer vos solo. El servidor lo vuelve a chequear (por si dos se lo sacan al mismo tiempo).", vosConf),
+  ].join("");
+
+  document.getElementById("elegida").innerHTML = [
+    op(`<span class="elegida">Elegida</span>1 · A · Nombrar`, "Tocar la fila de alguien con cuenta abre la hoja con \"Nombrar administrador\". Sin confirmación.", aLista),
+    op(`<span class="elegida">Elegida</span>1 · A · Sacarle el rol`, "La misma hoja, con \"Sacarle el rol de administrador\". Sin confirmación.", aSacar),
+    op(`<span class="elegida">Elegida</span>2 · Si sos el único`, "El botón apagado y la explicación abajo.", vosUnico),
+    op(`<span class="elegida">Elegida</span>2 · Si hay otro`, "Con confirmación: es lo único que no podés deshacer vos solo.", vosConf),
   ].join("");
 
   if (window.lucide) lucide.createIcons();

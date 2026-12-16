@@ -2,10 +2,17 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { Avatar } from "@/components/top-bar";
-import { MAX_PLAYER_NAME_LENGTH, canEditGroup, getMyGroup } from "@/modules/grupos";
-import { addGuestPlayerAction, renameGuestPlayerAction } from "../../actions";
+import {
+  MAX_PLAYER_NAME_LENGTH,
+  ONLY_ADMIN_ERROR,
+  canEditGroup,
+  canStopBeingAdmin,
+  getMyGroup,
+} from "@/modules/grupos";
+import { addGuestPlayerAction, changeRoleAction, renameGuestPlayerAction } from "../../actions";
 import { NameEditor } from "../../name-editor";
 import { AddPlayerForm } from "./add-player-form";
+import { MemberSheet, RoleLabel } from "./member-sheet";
 
 export const metadata: Metadata = { title: "Grupo" };
 
@@ -14,6 +21,10 @@ export const metadata: Metadata = { title: "Grupo" };
  * la lista de jugadores (vos primero), agregar invitados (HU-08) y cambiarles el
  * nombre desde una ventanita (HU-33). Solo los administradores ven "Editar" y
  * "Agregar". El nombre del grupo se cambia desde la hoja "Tus grupos".
+ *
+ * Debajo del nombre de cada uno con cuenta va su rol, y un administrador toca
+ * su fila para nombrarlo administrador o sacarle el rol (HU-07, boceto 1A de
+ * docs/bocetos/sprint-03-administradores.html).
  */
 export default function MembersPage({ params }: PageProps<"/grupos/[id]/integrantes">) {
   return (
@@ -46,13 +57,11 @@ async function Members({ params }: Pick<PageProps<"/grupos/[id]/integrantes">, "
                   tone={player.isGuest ? "soft" : "primary"}
                   className="size-9 text-xs"
                 />
-                {player.isMe ? (
-                  // Tu rol, debajo de tu nombre (como en la hoja "Tus grupos").
+                {player.role ? (
+                  // El rol de cada uno con cuenta, debajo de su nombre (HU-07).
                   <span className="flex min-w-0 flex-1 flex-col">
                     <span className="truncate">{player.name}</span>
-                    <span className="text-sm text-muted-foreground">
-                      {isAdmin ? "Administrador" : "Miembro"}
-                    </span>
+                    <RoleLabel role={player.role} />
                   </span>
                 ) : (
                   <span className={rowText}>{player.name}</span>
@@ -63,7 +72,23 @@ async function Members({ params }: Pick<PageProps<"/grupos/[id]/integrantes">, "
             );
             return (
               <li key={player.id}>
-                {player.isGuest && isAdmin ? (
+                {player.role && isAdmin ? (
+                  <MemberSheet
+                    name={player.name}
+                    role={player.role}
+                    isMe={player.isMe}
+                    canStopBeingAdmin={canStopBeingAdmin(group.adminCount)}
+                    onlyAdminText={ONLY_ADMIN_ERROR}
+                    action={changeRoleAction.bind(
+                      null,
+                      group.id,
+                      player.id,
+                      player.role === "ADMIN" ? "MEMBER" : "ADMIN",
+                    )}
+                  >
+                    {row}
+                  </MemberSheet>
+                ) : player.isGuest && isAdmin ? (
                   <NameEditor
                     name={player.name}
                     action={renameGuestPlayerAction.bind(null, group.id, player.id)}

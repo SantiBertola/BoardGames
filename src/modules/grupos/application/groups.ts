@@ -4,6 +4,7 @@ import { getCurrentUser } from "@/modules/identidad";
 import {
   type CreateGroupInput,
   type RenameGroupInput,
+  type Role,
   canEditGroup,
   planNewGroup,
   validateGroupName,
@@ -17,6 +18,7 @@ import {
   validatePlayerName,
 } from "../domain/player";
 import {
+  changeMemberRole,
   type GroupDetail,
   type GroupPlayer,
   type GroupSummary,
@@ -155,6 +157,28 @@ export async function renameGuestPlayer(
     return { ok: true };
   } catch (error) {
     console.error("[grupos] Error al cambiar el nombre de un jugador", error);
+    return { ok: false, formError: "Algo salió mal. Probá de nuevo en un rato." };
+  }
+}
+
+/**
+ * Nombra administrador a la cuenta de un jugador, o le saca el rol (HU-07).
+ * Solo los administradores, y nunca deja el grupo sin ninguno: lo chequea el
+ * repositorio dentro de una transacción (ver `changeMemberRole`).
+ */
+export async function changeRole(
+  groupId: string,
+  playerId: string,
+  newRole: Role,
+): Promise<GroupFormResult> {
+  const user = await getCurrentUser();
+  if (!user) return { ok: false, formError: "Tu sesión se cerró. Volvé a ingresar." };
+
+  try {
+    const check = await changeMemberRole(groupId, user.id, playerId, newRole);
+    return check.ok ? { ok: true } : { ok: false, formError: check.error };
+  } catch (error) {
+    console.error("[grupos] Error al cambiar el rol", error);
     return { ok: false, formError: "Algo salió mal. Probá de nuevo en un rato." };
   }
 }

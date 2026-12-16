@@ -49,10 +49,12 @@ Entregable: `docs/bocetos/sprint-03.html` (para ver en el celular) y `docs/bocet
 | HU-05 · Invitar amigos con un link | 3 | [#7](https://github.com/SantiBertola/BoardGames/issues/7) |
 | HU-06 · Unirme a un grupo y elegir mi jugador | 5 | [#8](https://github.com/SantiBertola/BoardGames/issues/8) |
 | HU-20 · Cargar una partida ya jugada | 3 | [#22](https://github.com/SantiBertola/BoardGames/issues/22) |
+| HU-07 · Gestionar administradores | 2 | [#9](https://github.com/SantiBertola/BoardGames/issues/9) |
 
 - **HU-34 después del 22** (decidido por Santi el 2026-12-15): hoy CasiGano lo usa un solo grupo, así que todos los juegos del catálogo son los suyos y armar una partida puede elegir de esa lista. Además, su migración mueve datos reales, y es lo último que conviene tocar antes de la juntada.
 - **Las invitaciones** (HU-05 y HU-06) son para que los amigos vean las partidas desde sus celulares. Si no llegan, el 22 se ven en el celular de Santi y van primeras en el Sprint 4.
 - **HU-20 al final** (decidido por Santi el 2026-12-15, al ver los bocetos): para cargar las partidas que ya jugaron, solo con la fecha y las posiciones. Reusa las pantallas de armar y finalizar.
+- **HU-07 al final de todo** (pedido por Santi el 2026-12-16, al elegir los bocetos de las invitaciones): quien entra con el link queda como miembro y no puede armar ni finalizar partidas. Con la HU-07, Santi puede nombrar administrador a otro para que cargue una mesa.
 
 ### Quedan afuera
 - **Por equipos y cooperativos** (HU-16, HU-17 y la nueva **HU-35 · Repartir en equipos**, 3 pts, [#77](https://github.com/SantiBertola/BoardGames/issues/77)): el 22 se juegan Catan, Splendor y Harmonies, los tres competitivos. Al armar una partida se puede elegir el modo, pero el reparto en equipos y su forma de finalizar llegan más adelante.
