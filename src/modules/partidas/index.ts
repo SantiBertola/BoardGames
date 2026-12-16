@@ -20,6 +20,7 @@ export {
   type TurnResult,
   arrangeMatchTable,
   cancelMatch,
+  countMatchesForInvitation,
   createMatch,
   finishMatch,
   getMatch,

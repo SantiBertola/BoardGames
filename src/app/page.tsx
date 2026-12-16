@@ -5,7 +5,13 @@ import { AppLogo } from "@/components/app-logo";
 import { AccountLink, TopBarFrame } from "@/components/top-bar";
 import { buttonVariants } from "@/components/ui/button";
 import { Wordmark } from "@/components/wordmark";
-import { LAST_GROUP_COOKIE, listMyGroups, pickGroupToOpen } from "@/modules/grupos";
+import {
+  LAST_GROUP_COOKIE,
+  PENDING_INVITATION_COOKIE,
+  isInvitationCode,
+  listMyGroups,
+  pickGroupToOpen,
+} from "@/modules/grupos";
 import { type CurrentUser, getCurrentUser } from "@/modules/identidad";
 import { APP_NAME, APP_PITCH, APP_TAGLINE } from "@/shared/app-info";
 
@@ -16,6 +22,8 @@ import { APP_NAME, APP_PITCH, APP_TAGLINE } from "@/shared/app-info";
  * - Con sesión y sin grupos: "Armá tu grupo de juego" (1b).
  * - Con sesión y con grupos: al último grupo que usaste (guardado en una cookie);
  *   si ya no sos miembro, al primero de tu lista.
+ * - Con sesión y una invitación pendiente (HU-06): de vuelta al link, para
+ *   terminar de unirse. Es lo que pasa al crear la cuenta o ingresar desde una invitación.
  *
  * Todo depende de la sesión y no hay nada fijo que mostrar mientras tanto, así
  * que la página no usa Suspense: el servidor decide antes de mandar nada y, si
@@ -31,8 +39,12 @@ export default async function Home() {
   const user = await getCurrentUser();
   if (!user) return <Welcome />;
 
+  const cookieStore = await cookies();
+  const pendingInvitation = cookieStore.get(PENDING_INVITATION_COOKIE)?.value;
+  if (isInvitationCode(pendingInvitation)) redirect(`/i/${pendingInvitation}`);
+
   const groups = await listMyGroups();
-  const lastGroupId = (await cookies()).get(LAST_GROUP_COOKIE)?.value;
+  const lastGroupId = cookieStore.get(LAST_GROUP_COOKIE)?.value;
   const groupId = pickGroupToOpen(groups, lastGroupId);
   if (groupId) redirect(`/grupos/${groupId}`);
 
@@ -99,9 +111,8 @@ function NoGroupYet({ user }: { user: CurrentUser }) {
         >
           Crear un grupo
         </Link>
-        {/* Hasta que existan las invitaciones (HU-05 y HU-06), no prometemos el link. */}
         <p className="text-sm text-muted-foreground">
-          ¿Tus amigos ya tienen un grupo? Muy pronto vas a poder sumarte con un link que te pasen.
+          ¿Tus amigos ya tienen un grupo? Pediles el link de invitación.
         </p>
       </main>
       <BggCredit />

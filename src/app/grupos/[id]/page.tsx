@@ -4,8 +4,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ChevronRight, Package, Users } from "lucide-react";
 import { getMyGroup } from "@/modules/grupos";
-import { listOpenMatches } from "@/modules/partidas";
+import { countMatchesForInvitation, listOpenMatches } from "@/modules/partidas";
 import { NewMatchLink, OpenMatchCards, anyInProgress } from "./partidas/match-cards";
+import { WelcomeNotice } from "./welcome-notice";
 
 export const metadata: Metadata = { title: "Inicio del grupo" };
 
@@ -15,24 +16,37 @@ export const metadata: Metadata = { title: "Inicio del grupo" };
  * grupo no tenga partidas, qué hacer primero. La tabla corta y las últimas
  * partidas llegan con la HU-24 y la HU-23.
  */
-export default function GroupHomePage({ params }: PageProps<"/grupos/[id]">) {
+export default function GroupHomePage({ params, searchParams }: PageProps<"/grupos/[id]">) {
   return (
     <Suspense fallback={null}>
-      <GroupHome params={params} />
+      <GroupHome params={params} searchParams={searchParams} />
     </Suspense>
   );
 }
 
-async function GroupHome({ params }: Pick<PageProps<"/grupos/[id]">, "params">) {
+async function GroupHome({
+  params,
+  searchParams,
+}: Pick<PageProps<"/grupos/[id]">, "params" | "searchParams">) {
   const { id } = await params;
+  // `?bienvenida`: te acabás de unir con un link (HU-06).
+  const welcome = "bienvenida" in (await searchParams);
   // El layout ya chequeó que seas miembro; esta consulta se reusa (`cache`).
   const [group, open] = await Promise.all([getMyGroup(id), listOpenMatches(id)]);
   if (!group || !open) notFound();
   const players = group.players.length;
   const noMatches = open.matches.length === 0 && !open.hasFinished;
 
+  const me = group.players.find((player) => player.isMe);
+
   return (
     <>
+      {welcome && me && (
+        <WelcomeNotice
+          name={me.name}
+          matches={(await countMatchesForInvitation(group.id)).byPlayer[me.id] ?? 0}
+        />
+      )}
       <OpenMatchCards groupId={group.id} matches={open.matches} />
       {noMatches ? (
         <section className="flex flex-col gap-2.5 rounded-2xl border border-border bg-card px-4 py-5 text-center">

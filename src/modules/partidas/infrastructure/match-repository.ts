@@ -237,3 +237,25 @@ export async function markCancelled(matchId: string): Promise<boolean> {
   });
   return count > 0;
 }
+
+/**
+ * Cuántas partidas finalizadas tiene el grupo y cuántas jugó cada jugador. Lo
+ * usa la invitación (HU-06): "5 jugadores · 12 partidas" y "Tomi · 6 partidas".
+ */
+export async function countFinishedMatches(
+  groupId: string,
+): Promise<{ total: number; byPlayer: Record<string, number> }> {
+  const finished = { groupId, deleted: false, status: "FINISHED" } as const;
+  const [total, perPlayer] = await Promise.all([
+    getDb().match.count({ where: finished }),
+    getDb().participation.groupBy({
+      by: ["playerId"],
+      where: { match: finished },
+      _count: { _all: true },
+    }),
+  ]);
+  return {
+    total,
+    byPlayer: Object.fromEntries(perPlayer.map((row) => [row.playerId, row._count._all])),
+  };
+}

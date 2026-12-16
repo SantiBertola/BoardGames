@@ -144,8 +144,8 @@
 <p class="nota">Bocetos de la HU-05 · Invitar amigos con un link y la HU-06 · Unirme a un grupo y elegir mi jugador, para elegir antes de programar (acuerdo de la retro del Sprint 2). La idea es que el martes 22 los amigos vean las partidas en sus celulares. El ejemplo: Santi invita a Tomi al grupo "Acá no hay amigos", donde Tomi ya jugaba como invitado. Siguen <code>docs/identidad-visual.md</code>: azul pizarra y dorado, botones de 48 px y sin emojis. Las decisiones y las preguntas están en <code>sprint-03-invitaciones.md</code>.</p>
 <p class="nota"><b>Lo mismo en todas:</b> la invitación es un <b>link</b> (no un email), lo crea un <b>administrador</b> y <b>vence a los 7 días</b> (lo dice el backlog). Quien entra con el link queda como <b>miembro</b>: ve las partidas y la tabla, pero no arma ni finaliza partidas (eso es de los administradores). Si ya sos miembro y abrís el link, vas directo al grupo.</p>
 
-<h2 class="tit">Lo que eligió Santi</h2>
-<p class="nota" id="pendiente">Todavía no eligió. Cuando elija, acá van las pantallas aprobadas.</p>
+<h2 class="tit">Lo que eligió Santi (aprobado el 2026-12-16)</h2>
+<p class="nota">Un solo link por grupo, que sirve 7 días para todos los que lo abran, sin "Anular". En "¿Sos alguno?" van solo los invitados activos. Al terminar, al inicio del grupo. Los que entran son miembros; la HU-07 (nombrar administradores) se sumó al final del sprint.</p>
 <div class="fila" id="elegida"></div>
 
 <h2 class="tit" style="margin-top:56px">Opciones</h2>
@@ -229,6 +229,15 @@
     op("Soy nuevo y el nombre ya está", "Si elige \"No, soy nuevo\", se le propone el nombre de su cuenta. Si ya hay un jugador con ese nombre (sin contar mayúsculas, espacios ni acentos), se le pide otro (decidido por Santi el 2026-12-11).", nuevo),
     op("El link venció", "Pasaron los 7 días (o el administrador generó uno nuevo, si se elige así). No importa si tiene cuenta o no.", vencido),
     op("Al terminar", "Entra a Partidas, para ver enseguida lo que jugaron, con un aviso amarillo que se va solo. Como es miembro, no ve \"Nueva partida\". (❓ ¿o al inicio del grupo?)", listo),
+  ].join("");
+
+  const sosElegida = tel(marca, `<div class="det" style="font-size:14px">Para unirte a Acá no hay amigos</div><div class="sec" style="font-size:22px;margin-top:-6px">¿Sos alguno de estos jugadores?</div><div class="det" style="font-size:13px">Si ya jugabas con ellos, elegite y te quedás con tus partidas.</div><div class="lista">${inv.map(([n, p], i) => `<div class="r ${i === 0 ? "on" : ""}"><span class="radio ${i === 0 ? "on" : ""}"></span>${av(n, 1)}<span class="sp"><b>${n}</b></span><span class="det">${p} partidas</span></div>`).join("")}<div class="r"><span class="radio"></span><span class="av" style="background:#fff;border:2px dashed var(--borde);color:var(--gris)"><i data-lucide="plus" style="width:14px;height:14px"></i></span><span class="sp">No, soy nuevo</span></div></div>`, `<div class="btn oro">Soy Tomi, unirme</div><div class="det" style="text-align:center">Te quedás con sus 6 partidas. No se puede deshacer.</div>`);
+  const listoInicio = tel(arriba, `<div class="resumen" style="background:#FFF8D6;border-color:#F2D66B"><i data-lucide="party-popper" style="color:var(--azul)"></i><div><b style="font-size:14px">¡Listo, Tomi! Ya estás en el grupo.</b><div class="det">Tus 6 partidas siguen acá.</div></div></div><div class="lista"><div class="r"><i data-lucide="package"></i><span class="sp">Agregá los juegos que juegan</span></div><div class="r"><i data-lucide="users"></i><span class="sp">Sumá a los jugadores</span><span class="det">5 jugadores</span></div></div>`, "", barra("Inicio"));
+  document.getElementById("elegida").innerHTML = [
+    op(`<span class="elegida">Elegida</span>1 · B · Hoja con el link y un QR`, "En la juntada, cada uno escanea el código desde el celular de Santi.", invB),
+    op(`<span class="elegida">Elegida</span>2 · A · La tarjeta de la invitación`, "Quién invita, a qué grupo, los jugadores y cuántas partidas tienen.", tel(marca, `<div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:14px;text-align:center">${grupoav}<div class="det" style="font-size:14px">Santi te invitó a</div><div class="sec" style="font-size:26px;margin-top:-8px">Acá no hay amigos</div><div class="det" style="font-size:14px">5 jugadores · 12 partidas</div></div>`, `<div class="btn pri"><i data-lucide="user-plus"></i>Crear mi cuenta</div><div class="btn sec2">Ya tengo cuenta</div><div class="det" style="text-align:center">Después de entrar, volvés acá para unirte.</div>`)),
+    op(`<span class="elegida">Elegida</span>3 · A · Lista para elegir`, "Con la aclaración debajo del botón dorado como única confirmación.", sosElegida),
+    op(`<span class="elegida">Elegida</span>Al terminar: el inicio del grupo`, "Con el aviso amarillo. Como es miembro, no ve \"Nueva partida\".", listoInicio),
   ].join("");
 
   if (window.lucide) lucide.createIcons();

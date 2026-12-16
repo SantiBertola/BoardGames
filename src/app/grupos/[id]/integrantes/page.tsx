@@ -2,18 +2,25 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { Avatar } from "@/components/top-bar";
-import { MAX_PLAYER_NAME_LENGTH, canEditGroup, getMyGroup } from "@/modules/grupos";
-import { addGuestPlayerAction, renameGuestPlayerAction } from "../../actions";
+import {
+  INVITATION_DAYS,
+  MAX_PLAYER_NAME_LENGTH,
+  canEditGroup,
+  getMyGroup,
+} from "@/modules/grupos";
+import { addGuestPlayerAction, invitationLinkAction, renameGuestPlayerAction } from "../../actions";
 import { NameEditor } from "../../name-editor";
 import { AddPlayerForm } from "./add-player-form";
+import { InviteSheet } from "./invite-sheet";
 
 export const metadata: Metadata = { title: "Grupo" };
 
 /**
  * Grupo: los jugadores (boceto 2c). Lo que antes estaba en la página del grupo:
  * la lista de jugadores (vos primero), agregar invitados (HU-08) y cambiarles el
- * nombre desde una ventanita (HU-33). Solo los administradores ven "Editar" y
- * "Agregar". El nombre del grupo se cambia desde la hoja "Tus grupos".
+ * nombre desde una ventanita (HU-33). Solo los administradores ven "Editar",
+ * "Agregar" e "Invitar amigos" (HU-05). El nombre del grupo se cambia desde la
+ * hoja "Tus grupos".
  */
 export default function MembersPage({ params }: PageProps<"/grupos/[id]/integrantes">) {
   return (
@@ -82,10 +89,16 @@ async function Members({ params }: Pick<PageProps<"/grupos/[id]/integrantes">, "
           })}
         </ul>
         {isAdmin && (
-          <AddPlayerForm
-            action={addGuestPlayerAction.bind(null, group.id)}
-            maxLength={MAX_PLAYER_NAME_LENGTH}
-          />
+          <>
+            <AddPlayerForm
+              action={addGuestPlayerAction.bind(null, group.id)}
+              maxLength={MAX_PLAYER_NAME_LENGTH}
+            />
+            <InviteSheet
+              getLink={invitationLinkAction.bind(null, group.id)}
+              days={INVITATION_DAYS}
+            />
+          </>
         )}
       </section>
     </>

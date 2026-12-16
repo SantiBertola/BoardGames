@@ -28,6 +28,7 @@ import { calculateStandingPoints } from "../domain/standing-points";
 import {
   type MatchRecord,
   countFinishedByGame,
+  countFinishedMatches,
   findMatch,
   findOpenMatches,
   findPlayersInProgress,
@@ -181,6 +182,18 @@ export async function listFinishedMatches(groupId: string): Promise<MatchView[] 
   if (!group) return null;
   const finished = await findFinishedMatches(groupId);
   return viewsOf(groupId, finished, canManageMatches(group.role));
+}
+
+/**
+ * Cuántas partidas finalizadas tiene un grupo, en total y por jugador, para la
+ * pantalla de la invitación (HU-06). No chequea que seas miembro: quien abre el
+ * link todavía no lo es. Por eso son solo números, y la pantalla la llama
+ * después de validar el link.
+ */
+export async function countMatchesForInvitation(
+  groupId: string,
+): Promise<{ total: number; byPlayer: Record<string, number> }> {
+  return countFinishedMatches(groupId);
 }
 
 /** En qué juego está cada jugador con una partida en curso, con el nombre del juego. */

@@ -1,6 +1,6 @@
 # Bocetos · Sprint 3: las invitaciones
 
-> Estado: **para que elija Santi.** Siguen `docs/identidad-visual.md`: azul pizarra y dorado, Fraunces y Figtree, sin emojis y botones de 48 px.
+> Estado: **aprobados por Santi el 2026-12-16.** Siguen `docs/identidad-visual.md`: azul pizarra y dorado, Fraunces y Figtree, sin emojis y botones de 48 px.
 
 **Ver los bocetos:** abrir [`sprint-03-invitaciones.html`](sprint-03-invitaciones.html) en el navegador. El ejemplo: Santi invita a Tomi al grupo "Acá no hay amigos", donde Tomi ya jugaba como invitado.
 
@@ -15,8 +15,17 @@
 
 Son las historias de "si sobra tiempo" del Sprint 3: HU-05 (issue #7, 3 pts) y HU-06 (issue #8, 5 pts). La idea es que el martes 22 los amigos vean las partidas desde sus celulares.
 
-## Lo que eligió Santi
-Todavía no eligió.
+## Lo que eligió Santi (2026-12-16)
+1. **Invitar: B · hoja con el link y un código QR.** En la juntada, cada uno lo escanea desde el celular de Santi.
+2. **Al abrir el link: A · la tarjeta de la invitación.**
+3. **¿Sos alguno?: A · lista para elegir**, con "No, soy nuevo" al final. Debajo del botón dorado va la aclaración "Te quedás con sus N partidas. No se puede deshacer." (como en la opción B): es la única confirmación, sin una ventana más.
+4. **Los casos de borde**, como están.
+5. **Un solo link por grupo:** mientras no venza, "Invitar amigos" muestra el mismo; cuando vence, se crea otro solo. Sirve para todos los que lo abran durante 7 días.
+6. **Sin "Anular el link".**
+7. **Si alguien elige el jugador equivocado,** lo arregla Claude a mano en la base. Deshacerlo desde la app queda para más adelante, con "Unir dos jugadores".
+8. **En la lista van solo los invitados activos.** Hoy no hay desactivados (se desactivan con la HU-09), así que no cambia nada para el 22.
+9. **Al terminar, al inicio del grupo** (no a Partidas), con el aviso "¡Listo, Tomi! Ya estás en el grupo."
+10. **Los que entran con el link son miembros** y no arman partidas. Santi pidió sumar la **HU-07 · Gestionar administradores** (2 pts, #9) al sprint, última en "si sobra tiempo".
 
 ## Lo que ya está decidido
 Sale del backlog (HU-05 y HU-06), del alcance y del modelo de dominio ("Invitación" y "Jugador"):
@@ -48,13 +57,13 @@ Sale del backlog (HU-05 y HU-06), del alcance y del modelo de dominio ("Invitaci
 - **A · Lista para elegir** (la recomendada): una fila por invitado con sus partidas, y "No, soy nuevo" al final de la lista. El botón dorado dice "Soy Tomi, unirme".
 - **B · Cuadros grandes:** de a tres, más fáciles de tocar; "No, soy nuevo" como botón aparte. Con muchos invitados hay que bajar.
 
-## Dudas para Santi
-- (❓ **¿Un solo link por grupo o uno nuevo cada vez?** Propuesta de Claude: un link por grupo, que sirve para todos los que quieras durante 7 días; al tocar "Invitar amigos" se muestra el mismo mientras esté vigente, y cuando vence se crea otro solo. Así no quedan muchos links dando vueltas. La otra opción es que cada vez que tocás se cree uno nuevo, y todos sirven sus 7 días.)
-- (❓ **¿Hace falta "Anular el link"?** Por si se reenvía a alguien que no tenía que entrar. Propuesta: no para el 22; un administrador puede desactivar al jugador después, con la HU-09.)
-- (❓ **¿Qué pasa si alguien elige el jugador equivocado?** Por ejemplo, Juli elige a Tomi. Propuesta: pedir confirmación ("Te quedás con sus 6 partidas. No se puede deshacer.") y que, si pasa, lo arregle Claude a mano en la base; deshacerlo desde la app queda para más adelante, junto con "Unir dos jugadores".)
-- (❓ **¿Mostrar los invitados desactivados en "¿Sos alguno?"?** Propuesta: no, solo los activos.)
-- (❓ **¿A dónde llega al terminar?** Propuesta: a Partidas, para que vea enseguida lo que jugaron, con un aviso "¡Listo, Tomi! Ya estás en el grupo." La otra: al inicio del grupo, como cuando entrás normalmente.)
-- (❓ **¿Los que entran con el link deberían poder armar partidas?** Hoy solo los administradores arman, comienzan y finalizan. Si en la juntada querés que otro cargue una mesa, hace falta nombrarlo administrador, que es la HU-07 (2 pts, fuera del sprint). Propuesta: para el 22 los carga Santi.)
+## Las dudas (resueltas el 2026-12-16)
+- (Resuelto: un solo link. **¿Un solo link por grupo o uno nuevo cada vez?** Propuesta de Claude: un link por grupo, que sirve para todos los que quieras durante 7 días; al tocar "Invitar amigos" se muestra el mismo mientras esté vigente, y cuando vence se crea otro solo. Así no quedan muchos links dando vueltas. La otra opción es que cada vez que tocás se cree uno nuevo, y todos sirven sus 7 días.)
+- (Resuelto: no. **¿Hace falta "Anular el link"?** Por si se reenvía a alguien que no tenía que entrar. Propuesta: no para el 22; un administrador puede desactivar al jugador después, con la HU-09.)
+- (Resuelto: confirmación debajo del botón y arreglo a mano. **¿Qué pasa si alguien elige el jugador equivocado?** Por ejemplo, Juli elige a Tomi. Propuesta: pedir confirmación ("Te quedás con sus 6 partidas. No se puede deshacer.") y que, si pasa, lo arregle Claude a mano en la base; deshacerlo desde la app queda para más adelante, junto con "Unir dos jugadores".)
+- (Resuelto: solo los activos. **¿Mostrar los invitados desactivados en "¿Sos alguno?"?** Propuesta: no, solo los activos.)
+- (Resuelto: al inicio del grupo. **¿A dónde llega al terminar?** Propuesta: a Partidas, para que vea enseguida lo que jugaron, con un aviso "¡Listo, Tomi! Ya estás en el grupo." La otra: al inicio del grupo, como cuando entrás normalmente.)
+- (Resuelto: entra la HU-07 al final del sprint. **¿Los que entran con el link deberían poder armar partidas?** Hoy solo los administradores arman, comienzan y finalizan. Si en la juntada querés que otro cargue una mesa, hace falta nombrarlo administrador, que es la HU-07 (2 pts, fuera del sprint). Propuesta: para el 22 los carga Santi.)
 
 ## Fuera de estos bocetos
 - Invitar por email (Resend), nombrar administradores (HU-07), sacar miembros (HU-09) y unir dos jugadores (fuera del MVP).

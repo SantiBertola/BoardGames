@@ -27,5 +27,22 @@ export {
   type Role,
   canEditGroup,
 } from "./domain/group";
+export {
+  type InvitationLink,
+  type InvitationLinkResult,
+  type InvitationPlayer,
+  type InvitationView,
+  type JoinResult,
+  getInvitation,
+  getInvitationLink,
+  joinGroupWithInvitation,
+} from "./application/invitations";
+export {
+  INVITATION_DAYS,
+  type JoinChoice,
+  PENDING_INVITATION_COOKIE,
+  PENDING_INVITATION_MAX_AGE,
+  isInvitationCode,
+} from "./domain/invitation";
 export { type AddGuestPlayerInput, type RenamePlayerInput } from "./domain/player";
 export { LAST_GROUP_COOKIE, lastGroupCookie, pickGroupToOpen } from "./domain/last-group";

@@ -2,7 +2,13 @@
 
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
-import { addGuestPlayer, createGroup, renameGroup, renameGuestPlayer } from "@/modules/grupos";
+import {
+  addGuestPlayer,
+  createGroup,
+  getInvitationLink,
+  renameGroup,
+  renameGuestPlayer,
+} from "@/modules/grupos";
 
 /**
  * Estado de un formulario con un solo campo de nombre: el error (si hubo) y lo
@@ -89,4 +95,17 @@ export async function renameGuestPlayerAction(
     return { values: input, saved: true };
   }
   return { fieldErrors: result.fieldErrors, formError: result.formError, values: input };
+}
+
+/** El link de "Invitar amigos", listo para la hoja: el código y hasta cuándo sirve. */
+export type InvitationLinkState = { code: string; expiresAt: string } | { error: string };
+
+/**
+ * "Invitar amigos" (HU-05): el link vigente del grupo, o uno nuevo si no hay.
+ * La fecha viaja como texto: el navegador la escribe con su zona horaria.
+ */
+export async function invitationLinkAction(groupId: string): Promise<InvitationLinkState> {
+  const result = await getInvitationLink(groupId);
+  if (!result.ok) return { error: result.error };
+  return { code: result.link.code, expiresAt: result.link.expiresAt.toISOString() };
 }

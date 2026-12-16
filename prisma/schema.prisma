@@ -31,6 +31,7 @@ model User {
   players        Player[]
   createdGroups  Group[]
   createdMatches Match[]
+  invitations    Invitation[]
 
   @@map("users")
 }
@@ -107,6 +108,7 @@ model Group {
   memberships Membership[]
   players     Player[]
   matches     Match[]
+  invitations Invitation[]
 
   @@map("groups")
 }
@@ -124,6 +126,25 @@ model Membership {
   @@unique([userId, groupId])
   @@index([groupId])
   @@map("memberships")
+}
+
+/// El link para unirse a un grupo (HU-05). Hay uno vigente por grupo: mientras no
+/// venza, "Invitar amigos" muestra el mismo, y sirve para todos los que lo abran.
+model Invitation {
+  id          String   @id @default(cuid())
+  /// Lo que va en el link (`/i/<código>`): corto y difícil de adivinar.
+  code        String   @unique
+  groupId     String
+  group       Group    @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  createdById String
+  createdBy   User     @relation(fields: [createdById], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+  /// A los 7 días de creada ya no sirve.
+  expiresAt   DateTime
+
+  @@index([groupId, expiresAt])
+  @@index([createdById])
+  @@map("invitations")
 }
 
 /// Quien aparece en las partidas de un grupo. Sin usuario vinculado es un invitado.
