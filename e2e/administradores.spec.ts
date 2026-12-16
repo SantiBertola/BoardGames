@@ -1,51 +1,50 @@
-import { expect, type Page, test } from "@playwright/test";
-import { config } from "dotenv";
-import { Client } from "pg";
+import { type Browser, expect, type Page, test } from "@playwright/test";
 import { E2E_PASSWORD, newTestEmail, registerTestUser } from "./test-users";
-
-config({ path: ".env.local", quiet: true });
 
 /**
  * HU-07 · Gestionar administradores. Santi nombra a Tomi administrador desde la
  * hoja de su fila en Grupo, Tomi pasa a ver lo de administrador, y Santi deja
  * de serlo (con confirmación). Antes, como único administrador, no puede.
  *
- * Tomi se suma al grupo directo en la base: en `main` todavía no están las
- * invitaciones (HU-05 y HU-06, PR #83). Los datos se borran al terminar en
- * global-teardown.ts (el grupo, con sus membresías y jugadores, en cascada).
+ * Tomi entra al grupo con el link de "Invitar amigos" (HU-05 y HU-06), como en
+ * invitaciones.spec.ts. Los datos se borran al terminar en global-teardown.ts.
  */
 
-/** Crea una cuenta con un email conocido (para encontrarla en la base). */
-async function register(page: Page, name: string, email: string) {
-  await page.goto("/registrarme");
-  await page.getByLabel("Nombre").fill(name);
-  await page.getByLabel("Email").fill(email);
-  await page.getByLabel("Contraseña").fill(E2E_PASSWORD);
-  await page.getByRole("button", { name: "Crear cuenta" }).click();
-  await page.waitForURL("/");
+/** "Invitar amigos": abre la hoja y devuelve el link (sale de la etiqueta del QR). */
+async function invitationLink(page: Page): Promise<string> {
+  await page.getByRole("button", { name: "Invitar amigos" }).click();
+  const qr = page
+    .getByRole("dialog", { name: "Invitá a tus amigos" })
+    .getByRole("img", { name: /Código QR del link/ });
+  await expect(qr).toBeVisible();
+  const link = ((await qr.getAttribute("aria-label")) ?? "").replace("Código QR del link ", "");
+  await page.keyboard.press("Escape");
+  return link;
 }
 
-/** Suma a la cuenta con ese email al grupo como miembro, con su jugador. */
-async function joinAsMember(groupId: string, email: string, playerName: string) {
-  const client = new Client({ connectionString: process.env.DATABASE_URL });
-  await client.connect();
-  try {
-    const { rows } = await client.query<{ id: string }>("SELECT id FROM users WHERE email = $1", [
-      email,
-    ]);
-    const userId = rows[0].id;
-    const id = () => `e2e${Date.now()}${Math.random().toString(36).slice(2, 10)}`;
-    await client.query(
-      `INSERT INTO memberships (id, role, "userId", "groupId") VALUES ($1, 'MEMBER', $2, $3)`,
-      [id(), userId, groupId],
-    );
-    await client.query(
-      `INSERT INTO players (id, name, "groupId", "userId") VALUES ($1, $2, $3, $4)`,
-      [id(), playerName, groupId, userId],
-    );
-  } finally {
-    await client.end();
-  }
+/**
+ * Tomi abre el link en su navegador, crea la cuenta desde la invitación y se
+ * une como "Tomi" (el grupo no tiene invitados: va directo a elegir el nombre).
+ */
+async function joinWithLink(
+  browser: Browser,
+  link: string,
+  testInfo: { project: { name: string } },
+): Promise<Page> {
+  const tomi = await (await browser.newContext()).newPage();
+  await tomi.goto(link);
+  await tomi.getByRole("button", { name: "Crear mi cuenta" }).click();
+  await expect(tomi).toHaveURL("/registrarme");
+  await tomi.getByRole("textbox", { name: "Nombre" }).fill("Tomi Prueba");
+  await tomi.getByRole("textbox", { name: "Email" }).fill(newTestEmail(testInfo));
+  await tomi.getByRole("textbox", { name: "Contraseña" }).fill(E2E_PASSWORD);
+  await tomi.getByRole("button", { name: "Crear cuenta" }).click();
+  await expect(tomi).toHaveURL(link);
+  await expect(tomi.getByRole("heading", { name: "¿Con qué nombre jugás?" })).toBeVisible();
+  await tomi.getByRole("textbox", { name: "Tu nombre en el grupo" }).fill("Tomi");
+  await tomi.getByRole("button", { name: "Unirme" }).click();
+  await expect(tomi.getByText("¡Listo, Tomi! Ya estás en el grupo.")).toBeVisible();
+  return tomi;
 }
 
 async function openMembers(page: Page, groupId: string) {
@@ -68,14 +67,11 @@ test("como administrador, nombro a otro administrador y después dejo de serlo (
   await expect(page.getByRole("heading", { name: "Los del 22", level: 1 })).toBeVisible();
   const groupId = new URL(page.url()).pathname.split("/")[2];
 
-  // Tomi tiene cuenta y está en el grupo como miembro.
-  const context = await browser.newContext();
-  const tomi = await context.newPage();
-  const tomiEmail = newTestEmail(testInfo);
-  await register(tomi, "Tomi Prueba", tomiEmail);
-  await joinAsMember(groupId, tomiEmail, "Tomi");
-
+  // Tomi entra con el link de "Invitar amigos" y queda como miembro.
   await openMembers(page, groupId);
+  const tomi = await joinWithLink(browser, await invitationLink(page), testInfo);
+
+  await page.reload();
   await expect(row(page, "Tomi").getByText("Miembro")).toBeVisible();
   await expect(row(page, "Santi Prueba").getByText("Administrador")).toBeVisible();
 
@@ -114,5 +110,5 @@ test("como administrador, nombro a otro administrador y después dejo de serlo (
   await expect(
     tomi.getByRole("dialog").getByRole("button", { name: "Dejar de ser administrador" }),
   ).toBeDisabled();
-  await context.close();
+  await tomi.context().close();
 });

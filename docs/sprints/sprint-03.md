@@ -32,29 +32,31 @@ Entregable: `docs/bocetos/sprint-03.html` (para ver en el celular) y `docs/bocet
 ## Historias
 
 ### Comprometidas
-| Historia | Puntos | Issue |
-|---|---|---|
-| HU-13 · Armar una partida (sin repartir en equipos) | 5 | [#15](https://github.com/SantiBertola/BoardGames/issues/15) |
-| HU-14 · Comenzar una partida (quién arranca, orden y colores) | 3 | [#16](https://github.com/SantiBertola/BoardGames/issues/16) |
-| HU-15 · Finalizar una partida competitiva | 5 | [#17](https://github.com/SantiBertola/BoardGames/issues/17) |
-| HU-18 · Cancelar una partida | 1 | [#20](https://github.com/SantiBertola/BoardGames/issues/20) |
-| HU-23 · Ver el historial de partidas | 3 | [#25](https://github.com/SantiBertola/BoardGames/issues/25) |
-| **Total comprometido** | **17** | |
+| Historia | Puntos | Issue | Estado |
+|---|---|---|---|
+| HU-13 · Armar una partida (sin repartir en equipos) | 5 | [#15](https://github.com/SantiBertola/BoardGames/issues/15) | Hecha (PR #81) |
+| HU-14 · Comenzar una partida (quién arranca, orden y colores) | 3 | [#16](https://github.com/SantiBertola/BoardGames/issues/16) | Hecha (PR #81) |
+| HU-15 · Finalizar una partida competitiva | 5 | [#17](https://github.com/SantiBertola/BoardGames/issues/17) | Hecha (PR #81) |
+| HU-18 · Cancelar una partida | 1 | [#20](https://github.com/SantiBertola/BoardGames/issues/20) | Hecha (PR #81) |
+| HU-23 · Ver el historial de partidas | 3 | [#25](https://github.com/SantiBertola/BoardGames/issues/25) | Hecha (PR #81) |
+| **Total comprometido** | **17** | | **17 hechos** |
 
 ### Si sobra tiempo, en este orden
-| Historia | Puntos | Issue |
-|---|---|---|
-| HU-24 · Tabla de posiciones general | 3 | [#26](https://github.com/SantiBertola/BoardGames/issues/26) |
-| HU-34 · Los juegos de mi grupo | 3 | [#73](https://github.com/SantiBertola/BoardGames/issues/73) |
-| HU-05 · Invitar amigos con un link | 3 | [#7](https://github.com/SantiBertola/BoardGames/issues/7) |
-| HU-06 · Unirme a un grupo y elegir mi jugador | 5 | [#8](https://github.com/SantiBertola/BoardGames/issues/8) |
-| HU-20 · Cargar una partida ya jugada | 3 | [#22](https://github.com/SantiBertola/BoardGames/issues/22) |
-| HU-07 · Gestionar administradores | 2 | [#9](https://github.com/SantiBertola/BoardGames/issues/9) |
+| Historia | Puntos | Issue | Estado |
+|---|---|---|---|
+| HU-24 · Tabla de posiciones general | 3 | [#26](https://github.com/SantiBertola/BoardGames/issues/26) | Hecha (PR #82) |
+| HU-34 · Los juegos de mi grupo | 3 | [#73](https://github.com/SantiBertola/BoardGames/issues/73) | Después del 22 |
+| HU-05 · Invitar amigos con un link | 3 | [#7](https://github.com/SantiBertola/BoardGames/issues/7) | Hecha (PR #83) |
+| HU-06 · Unirme a un grupo y elegir mi jugador | 5 | [#8](https://github.com/SantiBertola/BoardGames/issues/8) | Hecha (PR #83) |
+| HU-20 · Cargar una partida ya jugada | 3 | [#22](https://github.com/SantiBertola/BoardGames/issues/22) | Hecha (PR #84) |
+| HU-07 · Gestionar administradores | 2 | [#9](https://github.com/SantiBertola/BoardGames/issues/9) | Hecha (PR #85) |
 
 - **HU-34 después del 22** (decidido por Santi el 2026-12-15): hoy CasiGano lo usa un solo grupo, así que todos los juegos del catálogo son los suyos y armar una partida puede elegir de esa lista. Además, su migración mueve datos reales, y es lo último que conviene tocar antes de la juntada.
 - **Las invitaciones** (HU-05 y HU-06) son para que los amigos vean las partidas desde sus celulares. Si no llegan, el 22 se ven en el celular de Santi y van primeras en el Sprint 4.
 - **HU-20 al final** (decidido por Santi el 2026-12-15, al ver los bocetos): para cargar las partidas que ya jugaron, solo con la fecha y las posiciones. Reusa las pantallas de armar y finalizar.
 - **HU-07 al final de todo** (pedido por Santi el 2026-12-16, al elegir los bocetos de las invitaciones): quien entra con el link queda como miembro y no puede armar ni finalizar partidas. Con la HU-07, Santi puede nombrar administrador a otro para que cargue una mesa.
+
+**Hechas: 17 puntos comprometidos y 16 de "si sobra tiempo"** (HU-24, HU-05, HU-06, HU-20 y HU-07), 33 en total. Solo quedó la HU-34, que pasó a después del 22 por decisión de Santi. El ensayo del lunes 21 sigue el guion de [`sprint-03-ensayo.md`](sprint-03-ensayo.md).
 
 ### Quedan afuera
 - **Por equipos y cooperativos** (HU-16, HU-17 y la nueva **HU-35 · Repartir en equipos**, 3 pts, [#77](https://github.com/SantiBertola/BoardGames/issues/77)): el 22 se juegan Catan, Splendor y Harmonies, los tres competitivos. Al armar una partida se puede elegir el modo, pero el reparto en equipos y su forma de finalizar llegan más adelante.
@@ -94,11 +96,11 @@ Primera parte de código de Santi (acción de la retro del Sprint 2).
 6. **E2E** del recorrido completo: armar, comenzar, finalizar con un empate y verla en el historial.
 
 ## Acciones de la retro del Sprint 2
-- [ ] **Bocetos con dos o tres opciones** antes de construir cualquier pantalla. Esta vez, todas las de partidas en una sola tanda.
-- [ ] Cada PR dice qué cambia a la vista, y Claude no toca lo que no se pidió.
-- [ ] **Santi escribe código:** el cálculo de puntos con empates (ver arriba).
-- [ ] **Base de datos aparte para desarrollo**, con la rama `dev` de Neon y la migración en el build de Vercel (ver arriba).
-- [ ] Crear los tags y releases `v0.1.0` y `v0.2.0`. Los hace otra sesión de Claude.
+- [x] **Bocetos con dos o tres opciones** antes de construir cualquier pantalla. Esta vez, todas las de partidas en una sola tanda.
+- [x] Cada PR dice qué cambia a la vista, y Claude no toca lo que no se pidió.
+- [ ] **Santi escribe código:** el cálculo de puntos con empates (ver arriba). Lo escribió Claude el 2026-12-15, a pedido de Santi; Santi arranca con las historias nuevas después del 22.
+- [x] **Base de datos aparte para desarrollo**, con la rama `dev` de Neon y la migración en el build de Vercel (ver arriba).
+- [x] Crear los tags y releases `v0.1.0` y `v0.2.0`. Hechos por otra sesión de Claude.
 - [ ] Pedirle a alguien del grupo que pruebe en Android: el 22, en la juntada.
 - [ ] Preguntarle al grupo qué opina del mosaico de Juegos: el 22, en persona.
 
