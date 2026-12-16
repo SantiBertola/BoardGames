@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Check, Copy, Send, Share2 } from "lucide-react";
+import { Check, Copy, QrCode as QrCodeIcon, Share2 } from "lucide-react";
 import { encode } from "uqr";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
@@ -43,7 +43,7 @@ export function InviteSheet({ getLink, days }: Props) {
         onClick={openSheet}
         className="flex h-12 items-center justify-center gap-2 rounded-xl bg-gold text-base font-bold text-gold-foreground shadow-sm"
       >
-        <Send aria-hidden className="size-5" />
+        <QrCodeIcon aria-hidden className="size-5" />
         Invitar amigos
       </button>
       <Sheet open={open} onOpenChange={setOpen}>
