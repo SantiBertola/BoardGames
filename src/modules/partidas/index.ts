@@ -36,6 +36,7 @@ export {
   PIECE_COLORS,
   type PieceColor,
   canArrangeTable,
+  canManageMatches,
   canFinishMatch,
   canStartMatch,
 } from "./domain/match";

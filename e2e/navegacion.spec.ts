@@ -41,10 +41,10 @@ test("cambio de grupo desde la hoja y quedo en la misma sección; al abrir la ap
   await createGroup(page, "Familia");
   const familiaUrl = page.url();
 
-  // Estoy en "Familia", en la sección Tabla, que todavía dice "Muy pronto".
+  // Estoy en "Familia", en la sección Tabla, todavía sin partidas.
   await sections(page).getByRole("link", { name: "Tabla" }).click();
   await expect(page).toHaveURL(`${familiaUrl}/tabla`);
-  await expect(page.getByRole("heading", { name: "Muy pronto" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Todavía no hay posiciones" })).toBeVisible();
   await expect(sections(page).getByRole("link", { name: "Tabla" })).toHaveAttribute(
     "aria-current",
     "page",
