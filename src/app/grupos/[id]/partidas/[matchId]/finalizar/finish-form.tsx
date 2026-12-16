@@ -19,15 +19,22 @@ export type FinishPlayer = { playerId: string; name: string };
  *
  * Cuando están todos, aparecen los puntos de tabla: los calcula el servidor con la
  * misma función que los guarda, así nadie se sorprende con el empate.
+ *
+ * La reusa la partida ya jugada (HU-20), con otro botón y los datos de armar y la
+ * fecha en `children` (campos ocultos).
  */
 export function FinishForm({
   players,
   action,
   preview,
+  submitLabel = "Confirmar resultado",
+  children,
 }: {
   players: FinishPlayer[];
   action: (state: MatchFormState, formData: FormData) => Promise<MatchFormState>;
   preview: (positions: number[]) => Promise<number[] | null>;
+  submitLabel?: string;
+  children?: React.ReactNode;
 }) {
   const [state, formAction, pending] = useActionState(action, null);
   const [order, setOrder] = useState<string[]>([]);
@@ -71,6 +78,7 @@ export function FinishForm({
 
   return (
     <form action={formAction} className="flex flex-1 flex-col gap-4">
+      {children}
       {/* Lo que se manda: el orden y los empates (los puntajes van en cada casillero). */}
       <div hidden>
         {order.map((playerId, index) => (
@@ -227,7 +235,7 @@ export function FinishForm({
           disabled={pending || !complete}
           className="flex h-12 items-center justify-center gap-2 rounded-xl bg-gold text-base font-bold text-gold-foreground disabled:opacity-50"
         >
-          Confirmar resultado
+          {submitLabel}
         </button>
         {order.length > 0 && (
           <button

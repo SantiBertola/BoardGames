@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ChevronRight, Flag, Plus } from "lucide-react";
+import { ChevronRight, Flag, History, Plus } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { initials } from "@/shared/initials";
 import type { MatchView } from "@/modules/partidas";
@@ -134,6 +134,23 @@ export function NewMatchLink({ groupId, secondary }: { groupId: string; secondar
     >
       <Plus aria-hidden className="size-5" />
       Nueva partida
+    </Link>
+  );
+}
+
+/**
+ * "Cargar una partida ya jugada" (HU-20), debajo de "Nueva partida" en Partidas y
+ * en el inicio. Un botón de texto, para no competir con "Nueva partida", pero en
+ * azul y en negrita (Santi pidió que no quede gris, el 2026-12-16).
+ */
+export function PlayedMatchLink({ groupId }: { groupId: string }) {
+  return (
+    <Link
+      href={`/grupos/${groupId}/partidas/ya-jugada`}
+      className="-mt-1.5 flex h-11 items-center justify-center gap-2 rounded-xl text-[15px] font-bold text-primary hover:bg-muted"
+    >
+      <History aria-hidden className="size-5" />
+      Cargar una partida ya jugada
     </Link>
   );
 }

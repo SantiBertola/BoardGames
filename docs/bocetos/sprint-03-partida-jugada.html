@@ -149,8 +149,8 @@
 <p class="nota">Bocetos de la HU-20 · Cargar una partida ya jugada (issue #22, 3 pts), la última de "si sobra tiempo" del Sprint 3. Sirve para cargar las partidas que el grupo ya jugó, o las que en la juntada se anoten en papel (por ejemplo, si se corta internet). El ejemplo: Santi carga el Catan que jugaron el sábado 19 y ganó Santi, el miércoles 23 (el día después de la juntada). Siguen <code>docs/identidad-visual.md</code>: azul pizarra y dorado, botones de 48 px y sin emojis. Las decisiones y las preguntas están en <code>sprint-03-partida-jugada.md</code>.</p>
 <p class="nota"><b>Lo mismo en todas:</b> se reusan las pantallas que ya existen. Primero <b>armar</b> (quiénes juegan, a qué y cómo) y después <b>las posiciones</b>, igual que finalizar (tocar en orden, arrastrar, empate y puntos de victoria opcionales). Los <b>puntos de tabla se calculan solos</b>, como al finalizar. La partida se guarda directamente <b>finalizada</b>, sin hora de inicio ni de fin, así que no tiene duración. Solo la cargan los <b>administradores</b>. No se puede elegir una <b>fecha futura</b>.</p>
 
-<h2 class="tit">Lo que eligió Santi</h2>
-<p class="nota">Todavía no eligió.</p>
+<h2 class="tit">Lo que eligió Santi (aprobado el 2026-12-16)</h2>
+<p class="nota">La hora no importa: el día alcanza. Sin límite hacia atrás y nunca una fecha futura. El historial se ordena por fecha.</p>
 <div class="fila" id="elegida"></div>
 
 <h2 class="tit" style="margin-top:56px">Opciones</h2>
@@ -263,7 +263,14 @@
     op("B · El detalle", "El de siempre, con la duración en \"–\" y sin el horario.", detB),
   ].join("");
 
-  document.getElementById("elegida").innerHTML = "";
+  const yaAzul = `<div class="btn txt" style="color:var(--azul);font-weight:700"><i data-lucide="history"></i>Cargar una partida ya jugada</div>`;
+  const detElegido = tel(cerrar("Partida"), `${cab}${podio}<div class="aviso"><i data-lucide="history"></i>Cargada después: sin duración ni horario.</div><div class="lista">${res.map(filaDet).join("")}</div>`, "", barra("Partidas"));
+  document.getElementById("elegida").innerHTML = [
+    op(`<span class="elegida">Elegida</span>1 · A, que se note más`, "El botón de texto en azul y en negrita, no en gris. También va en el inicio, debajo de \"Nueva partida\".", tel(arriba, `${nueva}${yaAzul}${resto}`, "", barra("Partidas"))),
+    op(`<span class="elegida">Elegida</span>2 · A · La fecha arriba de armar`, "\"Hoy\", \"Ayer\" y el calendario del celular. Viene marcado \"Hoy\".", fechaA),
+    op(`<span class="elegida">Elegida</span>4 · B · Sin marca en el historial`, "La tarjeta solo pierde la hora y la duración, y va al final de su día.", histB),
+    op(`<span class="elegida">Elegida</span>4 · El detalle, con un aviso chico`, "Una línea en lugar de \"Duración\" y \"Horario\".", detElegido),
+  ].join("");
 
   if (window.lucide) lucide.createIcons();
 </script>

@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
-import { Flag, Play } from "lucide-react";
+import { Flag, History, Play } from "lucide-react";
 import { CATEGORY_LABELS } from "@/modules/catalogo";
 import { type MatchView, PIECE_COLORS, getMatch } from "@/modules/partidas";
 import { cancelMatchAction, passTurnAction } from "../actions";
@@ -147,7 +147,9 @@ function InProgress({
 function Finished({ match }: { match: MatchView }) {
   const minutes = durationMinutes(match);
   const image = match.game.thumbnailUrl ?? match.game.imageUrl;
-  const day = match.startedAt ?? match.finishedAt;
+  const day = match.startedAt ?? match.finishedAt ?? match.playedAt;
+  // Cargada después (HU-20): sin horas de inicio y fin.
+  const playedLater = match.finishedAt === null;
   return (
     <section aria-label="Partida finalizada" className="flex flex-col gap-4">
       <div className="flex items-center gap-3">
@@ -173,21 +175,28 @@ function Finished({ match }: { match: MatchView }) {
         </div>
       </div>
       <Podium participants={match.participants} />
-      <dl className="flex gap-2">
-        <div className="flex-1 rounded-xl border border-border bg-card px-3 py-2">
-          <dt className="text-xs text-muted-foreground">Duración</dt>
-          <dd className="font-semibold">{minutes === null ? "–" : formatDuration(minutes)}</dd>
-        </div>
-        {match.startedAt && match.finishedAt && (
+      {playedLater ? (
+        <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
+          <History aria-hidden className="size-4 flex-none" />
+          Cargada después: sin duración ni horario.
+        </p>
+      ) : (
+        <dl className="flex gap-2">
           <div className="flex-1 rounded-xl border border-border bg-card px-3 py-2">
-            <dt className="text-xs text-muted-foreground">Horario</dt>
-            <dd className="font-semibold">
-              De <LocalTime date={match.startedAt.toISOString()} /> a{" "}
-              <LocalTime date={match.finishedAt.toISOString()} />
-            </dd>
+            <dt className="text-xs text-muted-foreground">Duración</dt>
+            <dd className="font-semibold">{minutes === null ? "–" : formatDuration(minutes)}</dd>
           </div>
-        )}
-      </dl>
+          {match.startedAt && match.finishedAt && (
+            <div className="flex-1 rounded-xl border border-border bg-card px-3 py-2">
+              <dt className="text-xs text-muted-foreground">Horario</dt>
+              <dd className="font-semibold">
+                De <LocalTime date={match.startedAt.toISOString()} /> a{" "}
+                <LocalTime date={match.finishedAt.toISOString()} />
+              </dd>
+            </div>
+          )}
+        </dl>
+      )}
       <ResultList participants={match.participants} />
     </section>
   );

@@ -5,14 +5,20 @@ import { notFound } from "next/navigation";
 import { ChevronRight, Package, Users } from "lucide-react";
 import { getMyGroup } from "@/modules/grupos";
 import { listOpenMatches } from "@/modules/partidas";
-import { NewMatchLink, OpenMatchCards, anyInProgress } from "./partidas/match-cards";
+import {
+  NewMatchLink,
+  OpenMatchCards,
+  PlayedMatchLink,
+  anyInProgress,
+} from "./partidas/match-cards";
 
 export const metadata: Metadata = { title: "Inicio del grupo" };
 
 /**
  * Inicio del grupo (bocetos 2a y 2b del Sprint 2): arriba, las partidas en curso
  * (la tarjeta azul) y las armadas sin comenzar, y "Nueva partida". Mientras el
- * grupo no tenga partidas, qué hacer primero. La tabla corta y las últimas
+ * grupo no tenga partidas, qué hacer primero. Debajo de "Nueva partida",
+ * "Cargar una partida ya jugada" (HU-20, pedido de Santi el 2026-12-16). La tabla corta y las últimas
  * partidas llegan con la HU-24 y la HU-23.
  */
 export default function GroupHomePage({ params }: PageProps<"/grupos/[id]">) {
@@ -42,11 +48,19 @@ async function GroupHome({ params }: Pick<PageProps<"/grupos/[id]">, "params">) 
               ? "Armá la primera: elegí quiénes juegan y a qué."
               : "Cuando un administrador arme la primera, la vas a ver acá."}
           </p>
-          {open.canManage && <NewMatchLink groupId={group.id} />}
+          {open.canManage && (
+            <>
+              <NewMatchLink groupId={group.id} />
+              <PlayedMatchLink groupId={group.id} />
+            </>
+          )}
         </section>
       ) : (
         open.canManage && (
-          <NewMatchLink groupId={group.id} secondary={anyInProgress(open.matches)} />
+          <>
+            <NewMatchLink groupId={group.id} secondary={anyInProgress(open.matches)} />
+            <PlayedMatchLink groupId={group.id} />
+          </>
         )
       )}
       <ul className="flex flex-col divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card">

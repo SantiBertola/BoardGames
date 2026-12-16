@@ -74,6 +74,37 @@ export async function insertMatch(match: NewMatch): Promise<{ id: string }> {
   });
 }
 
+/**
+ * Guarda una partida ya jugada (HU-20) directamente finalizada, con su fecha, las
+ * posiciones y los puntos: sin horas de inicio y fin. Todo en una sola escritura.
+ */
+export async function insertPlayedMatch(
+  match: NewMatch & {
+    playedAt: Date;
+    rows: (ResultRow & { standingPoints: number | null })[];
+  },
+): Promise<{ id: string }> {
+  return getDb().match.create({
+    data: {
+      groupId: match.groupId,
+      gameId: match.gameId,
+      mode: match.mode,
+      status: "FINISHED",
+      playedAt: match.playedAt,
+      createdById: match.createdById,
+      participations: {
+        create: match.rows.map(({ playerId, position, gameScore, standingPoints }) => ({
+          playerId,
+          position,
+          gameScore,
+          standingPoints,
+        })),
+      },
+    },
+    select: { id: true },
+  });
+}
+
 /** Una partida de un grupo, o null si no existe, es de otro grupo o fue eliminada. */
 export async function findMatch(groupId: string, matchId: string): Promise<MatchRecord | null> {
   return getDb().match.findFirst({
@@ -96,13 +127,19 @@ export async function findOpenMatches(groupId: string): Promise<MatchRecord[]> {
   return [...inProgress, ...matches.filter((match) => match.status === "SETUP")];
 }
 
-/** Las partidas finalizadas del grupo (el historial, HU-23), la más nueva primero. */
+/**
+ * Las partidas finalizadas del grupo (el historial, HU-23), la más nueva primero.
+ * Se ordenan por cuándo terminaron o, las cargadas después (HU-20), que no tienen
+ * hora de fin, por su fecha. Se ordena acá y no en la base: Postgres pone primero
+ * las que no tienen hora de fin, y una de 2019 quedaba arriba de todo.
+ */
 export async function findFinishedMatches(groupId: string): Promise<MatchRecord[]> {
-  return getDb().match.findMany({
+  const matches = await getDb().match.findMany({
     where: { groupId, deleted: false, status: "FINISHED" },
-    orderBy: [{ finishedAt: "desc" }, { createdAt: "desc" }],
     select: matchFields,
   });
+  const when = (match: MatchRecord) => (match.finishedAt ?? match.playedAt).getTime();
+  return matches.sort((a, b) => when(b) - when(a) || b.createdAt.getTime() - a.createdAt.getTime());
 }
 
 /** Si el grupo ya terminó alguna partida (para "Todavía no jugaron ninguna partida"). */

@@ -9,6 +9,7 @@ import {
   finishMatch,
   passTurn,
   previewStandingPoints,
+  recordPlayedMatch,
 } from "@/modules/partidas";
 
 /** El error del formulario, si hubo. Lo que eligió la persona queda en la pantalla. */
@@ -89,6 +90,33 @@ export async function finishMatchAction(
   });
   if (!result.ok) return { error: result.error };
   redirect(`/grupos/${groupId}/partidas/${matchId}`);
+}
+
+/**
+ * "Guardar partida" de una partida ya jugada (HU-20): lo de armar (`playerIds`,
+ * `gameId`, `mode`), la fecha (`day` y `timezoneOffset`, del celular) y el
+ * resultado, como al finalizar. Lleva al detalle de la partida.
+ */
+export async function recordPlayedMatchAction(
+  groupId: string,
+  _previous: MatchFormState,
+  formData: FormData,
+): Promise<MatchFormState> {
+  const order = formData.getAll("order").map(String);
+  const result = await recordPlayedMatch(groupId, {
+    gameId: String(formData.get("gameId") ?? ""),
+    mode: String(formData.get("mode") ?? ""),
+    playerIds: formData.getAll("playerIds").map(String),
+    day: String(formData.get("day") ?? ""),
+    timezoneOffset: Number(formData.get("timezoneOffset") ?? 0),
+    order,
+    tiedWithPrevious: formData.getAll("tied").map(String),
+    scores: Object.fromEntries(
+      order.map((playerId) => [playerId, String(formData.get(`score-${playerId}`) ?? "")]),
+    ),
+  });
+  if (!result.ok) return { error: result.error };
+  redirect(`/grupos/${groupId}/partidas/${result.matchId}`);
 }
 
 /** Los puntos de tabla de unas posiciones, para verlos antes de confirmar (null si todavía no hay). */
