@@ -1,0 +1,58 @@
+"use server";
+
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
+import {
+  PENDING_INVITATION_COOKIE,
+  PENDING_INVITATION_MAX_AGE,
+  isInvitationCode,
+  joinGroupWithInvitation,
+} from "@/modules/grupos";
+import { NEW_PLAYER } from "./new-player";
+
+/**
+ * "Crear mi cuenta" o "Ya tengo cuenta" desde una invitación (HU-06): guarda el
+ * código en una cookie y lleva a la pantalla de siempre. Cuando termina de
+ * entrar (con email o con Google), `/` ve la cookie y lo trae de vuelta al link.
+ */
+export async function signInFromInvitationAction(
+  code: string,
+  destination: "/registrarme" | "/ingresar",
+): Promise<void> {
+  if (isInvitationCode(code)) {
+    (await cookies()).set(PENDING_INVITATION_COOKIE, code, {
+      path: "/",
+      maxAge: PENDING_INVITATION_MAX_AGE,
+      sameSite: "lax",
+      httpOnly: true,
+    });
+  }
+  redirect(destination);
+}
+
+/** El error de "Unirme", si lo hubo: `field` dice si es del nombre. */
+export type JoinState = { error: string; field?: "name"; name?: string } | null;
+
+/**
+ * "Soy Tomi, unirme" o "Unirme" (HU-06). Si sale bien, borra la invitación
+ * pendiente y lleva al inicio del grupo con el aviso de bienvenida (decidido por
+ * Santi el 2026-12-16).
+ */
+export async function joinAction(
+  code: string,
+  _previous: JoinState,
+  formData: FormData,
+): Promise<JoinState> {
+  const playerId = String(formData.get("playerId") ?? "");
+  const name = String(formData.get("name") ?? "");
+  if (playerId === "") return { error: 'Elegí quién sos, o "No, soy nuevo".' };
+
+  const result = await joinGroupWithInvitation(
+    code,
+    playerId === NEW_PLAYER ? { newName: name } : { playerId },
+  );
+  if (!result.ok) return { error: result.error, field: result.field, name };
+
+  (await cookies()).delete(PENDING_INVITATION_COOKIE);
+  redirect(`/grupos/${result.groupId}?bienvenida`);
+}

@@ -1,5 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
-import { registerTestUser } from "./test-users";
+import { registerTestUser, addGuestPlayers } from "./test-users";
 
 /**
  * Los campos se buscan con getByRole y no con getByLabel: Next deja en el DOM,
@@ -122,32 +122,40 @@ test("como administrador, agrego jugadores invitados y no puedo repetir un nombr
   await createGroup(page, "Los de los jueves");
   await openGroupSection(page);
 
-  const field = page.getByRole("textbox", { name: "Agregar jugador sin cuenta" });
-  const add = page.getByRole("button", { name: "Agregar" });
+  // "Agregar jugador" abre una ventanita arriba de todo (pedido de Santi el 2026-12-17).
+  await page.getByRole("button", { name: "Agregar jugador", exact: true }).click();
+  const dialog = page.getByRole("dialog", { name: "Agregar un jugador sin cuenta" });
+  const field = dialog.getByRole("textbox", { name: "Nombre del jugador" });
+  const add = dialog.getByRole("button", { name: "Agregar", exact: true });
 
   // Vacío no se puede.
   await add.click();
-  await expect(page.getByText("Poné un nombre para el jugador.")).toBeVisible();
+  await expect(dialog.getByText("Poné un nombre para el jugador.")).toBeVisible();
 
-  // Lo agrego: aparece en la lista como invitado y el campo queda vacío.
+  // Lo agrego: la ventanita queda abierta y vacía, y dice a quién agregué.
   await field.fill("  Tomi ");
   await add.click();
-  const tomi = page.getByRole("listitem").filter({ hasText: "Tomi" });
-  await expect(tomi.getByText("Invitado")).toBeVisible();
+  await expect(dialog.getByText("Listo, Tomi ya está en el grupo.")).toBeVisible();
   await expect(field).toHaveValue("");
-  await expect(page.getByText("Poné un nombre para el jugador.")).toHaveCount(0);
+  await expect(dialog.getByText("Poné un nombre para el jugador.")).toHaveCount(0);
 
   // El mismo nombre, aunque cambien las mayúsculas, no se puede repetir.
   await field.fill("tomi");
   await add.click();
-  await expect(page.getByText("Ya hay un jugador que se llama así.")).toBeVisible();
+  await expect(dialog.getByText("Ya hay un jugador que se llama así.")).toBeVisible();
   await expect(field).toHaveValue("tomi");
-  await expect(page.getByRole("listitem").filter({ hasText: /tomi/i })).toHaveCount(1);
 
   // Tampoco el de un jugador con cuenta (el mío).
   await field.fill("Iara Prueba");
   await add.click();
-  await expect(page.getByText("Ya hay un jugador que se llama así.")).toBeVisible();
+  await expect(dialog.getByText("Ya hay un jugador que se llama así.")).toBeVisible();
+
+  // Al cerrar, Tomi está en la lista como invitado, una sola vez.
+  await page.keyboard.press("Escape");
+  await expect(dialog).toHaveCount(0);
+  const tomi = page.getByRole("listitem").filter({ hasText: "Tomi" });
+  await expect(tomi.getByText("Invitado")).toBeVisible();
+  await expect(page.getByRole("listitem").filter({ hasText: /tomi/i })).toHaveCount(1);
 
   // Después de recargar, el invitado sigue ahí.
   await page.reload();
@@ -161,11 +169,7 @@ test("como administrador, le cambio el nombre a un invitado ahí mismo (HU-33)",
   await createGroup(page, "Los de los jueves");
   await openGroupSection(page);
 
-  for (const name of ["Tomii", "Juli"]) {
-    await page.getByRole("textbox", { name: "Agregar jugador sin cuenta" }).fill(name);
-    await page.getByRole("button", { name: "Agregar" }).click();
-    await expect(page.getByRole("listitem").filter({ hasText: name })).toBeVisible();
-  }
+  await addGuestPlayers(page, ["Tomii", "Juli"]);
 
   // Yo voy primero; después, los demás por nombre.
   await expect(page.getByRole("main").getByRole("listitem")).toHaveText([

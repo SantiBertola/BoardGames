@@ -95,7 +95,7 @@ test("como administrador, nombro a otro administrador y después dejo de serlo (
 
   // Tomi ya ve lo de administrador: agregar jugadores.
   await openMembers(tomi, groupId);
-  await expect(tomi.getByRole("textbox", { name: "Agregar jugador sin cuenta" })).toBeVisible();
+  await expect(tomi.getByRole("button", { name: "Agregar jugador", exact: true })).toBeVisible();
 
   // Ahora sí puedo dejar de serlo, con confirmación.
   await row(page, "Santi Prueba").getByRole("button").click();
@@ -106,7 +106,7 @@ test("como administrador, nombro a otro administrador y después dejo de serlo (
   await expect(row(page, "Santi Prueba").getByText("Miembro")).toBeVisible();
   // Como miembro, ya no puedo tocar las filas ni agregar jugadores.
   await expect(row(page, "Tomi").getByRole("button")).toHaveCount(0);
-  await expect(page.getByRole("textbox", { name: "Agregar jugador sin cuenta" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Agregar jugador", exact: true })).toHaveCount(0);
 
   // Tomi, el único administrador que queda, tampoco puede dejar de serlo.
   await tomi.reload();

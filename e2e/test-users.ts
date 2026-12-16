@@ -1,4 +1,4 @@
-import type { Page } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
 
 /** Dominio reservado para pruebas (.test nunca existe en internet). */
 export const E2E_EMAIL_DOMAIN = "e2e.casigano.test";
@@ -23,4 +23,20 @@ export async function registerTestUser(
   await page.getByLabel("Contraseña").fill(E2E_PASSWORD);
   await page.getByRole("button", { name: "Crear cuenta" }).click();
   await page.waitForURL("/");
+}
+
+/**
+ * Agrega jugadores invitados desde Grupo: "Agregar jugador" abre una ventanita
+ * que queda abierta para cargar varios seguidos; al final se cierra con Escape.
+ */
+export async function addGuestPlayers(page: Page, names: string[]): Promise<void> {
+  await page.getByRole("button", { name: "Agregar jugador", exact: true }).click();
+  const dialog = page.getByRole("dialog", { name: "Agregar un jugador sin cuenta" });
+  for (const name of names) {
+    await dialog.getByRole("textbox", { name: "Nombre del jugador" }).fill(name);
+    await dialog.getByRole("button", { name: "Agregar", exact: true }).click();
+    await expect(dialog.getByText(`Listo, ${name.trim()} ya está en el grupo.`)).toBeVisible();
+  }
+  await page.keyboard.press("Escape");
+  await expect(dialog).toHaveCount(0);
 }

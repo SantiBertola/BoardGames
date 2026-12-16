@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bocetos · Invitaciones (Sprint 3)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,700&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+<style>
+  :root { --azul: #25375E; --dorado: #FFD60A; --texto: #141C2E; --fondo: #F8F9FC; --suave: #E8ECF5; --gris: #5B6478; --borde: #D9DEEA; --rojo: #B42318; }
+  * { box-sizing: border-box; }
+  body { font-family: Figtree, system-ui, sans-serif; margin: 24px; color: var(--texto); background: #ECEEF3; }
+  h1 { font-family: Fraunces, serif; font-size: 26px; margin: 0 0 6px; }
+  h2.tit { font-family: Fraunces, serif; font-size: 22px; margin: 40px 0 4px; }
+  p.nota { color: var(--gris); font-size: 14px; max-width: 780px; margin: 4px 0 14px; line-height: 1.45; }
+  .fila { display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start; }
+  .op { display: flex; flex-direction: column; gap: 8px; width: 320px; }
+  .op h3 { margin: 0; font-size: 15px; }
+  .op p { margin: 0; font-size: 13px; color: var(--gris); line-height: 1.4; }
+  .ph { width: 320px; height: 640px; background: var(--fondo); border: 8px solid #1B2238; border-radius: 34px; overflow: hidden; box-shadow: 0 10px 24px rgba(20,28,46,.18); display: flex; flex-direction: column; }
+  .top { display: flex; align-items: center; gap: 6px; padding: 10px 12px; border-bottom: 1px solid var(--borde); font-family: Fraunces, serif; font-size: 17px; background: #fff; }
+  .top .av { margin-left: auto; width: 32px; height: 32px; border-radius: 50%; background: var(--azul); color: #fff; display: flex; align-items: center; justify-content: center; font: 700 12px Figtree, sans-serif; }
+  .top .x { margin-left: auto; color: var(--gris); }
+  .main { padding: 12px; display: flex; flex-direction: column; gap: 12px; flex: 1; overflow-y: auto; }
+  .pie { padding: 10px 12px 14px; border-top: 1px solid var(--borde); background: #fff; display: flex; flex-direction: column; gap: 8px; }
+  .barra { display: flex; justify-content: space-around; border-top: 1px solid var(--borde); background: #fff; padding: 8px 0 10px; font-size: 10px; color: var(--gris); }
+  .barra span.on { color: var(--azul); font-weight: 700; }
+  .lbl { font: 600 12px Figtree, sans-serif; color: var(--gris); text-transform: uppercase; letter-spacing: .04em; }
+  .sec { font-family: Fraunces, serif; font-size: 17px; }
+  .btn { height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 700; font-size: 15px; }
+  .btn.pri { background: var(--azul); color: #fff; }
+  .btn.oro { background: var(--dorado); color: var(--texto); }
+  .btn.sec2 { border: 1px solid var(--borde); background: #fff; color: var(--azul); }
+  .btn.txt { height: 36px; color: var(--gris); font-weight: 600; font-size: 14px; }
+  .btn.peligro { height: 36px; color: var(--rojo); font-weight: 600; font-size: 14px; }
+  .btn.off { opacity: .45; }
+  .det { font-size: 12px; color: var(--gris); }
+  svg.lucide { width: 18px; height: 18px; flex: none; }
+  .aviso { font-size: 12px; color: var(--gris); display: flex; gap: 6px; align-items: flex-start; line-height: 1.35; }
+  .aviso svg { width: 15px; height: 15px; margin-top: 1px; }
+  .lista { background: #fff; border: 1px solid var(--borde); border-radius: 12px; overflow: hidden; }
+  .lista .r { display: flex; align-items: center; gap: 10px; padding: 0 12px; min-height: 52px; border-top: 1px solid var(--suave); font-size: 14px; }
+  .lista .r:first-child { border-top: none; }
+  .lista .r .sp { flex: 1; }
+  .check { width: 24px; height: 24px; border-radius: 7px; border: 2px solid var(--borde); display: flex; align-items: center; justify-content: center; }
+  .check.on { background: var(--azul); border-color: var(--azul); color: #fff; }
+  .check.on svg { width: 15px; height: 15px; }
+  .pasos { display: flex; gap: 6px; }
+  .pasos i { flex: 1; height: 4px; border-radius: 4px; background: var(--suave); }
+  .pasos i.on { background: var(--azul); }
+  .grilla { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+  .grilla .j { font-size: 12px; font-weight: 600; text-align: center; }
+  .grilla .j.no { opacity: .4; }
+  .resumen { background: #fff; border: 1px solid var(--borde); border-radius: 12px; padding: 12px; display: flex; gap: 12px; align-items: center; }
+  .resumen img { width: 56px; height: 56px; object-fit: contain; }
+  .tarjeta { background: var(--azul); color: #fff; border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+  .punto { width: 10px; height: 10px; border-radius: 50%; background: var(--dorado); animation: late 1.6s infinite; }
+  @keyframes late { 0% { box-shadow: 0 0 0 0 rgba(255,214,10,.7); } 70% { box-shadow: 0 0 0 8px rgba(255,214,10,0); } 100% { box-shadow: 0 0 0 0 rgba(255,214,10,0); } }
+  .enc { font-weight: 700; font-size: 13px; color: var(--dorado); }
+  .reloj { font: 700 44px Fraunces, serif; text-align: center; color: var(--azul); }
+  .avs { display: flex; flex-wrap: wrap; gap: 6px; }
+  .avs span { height: 28px; padding: 0 10px; border-radius: 99px; background: rgba(255,255,255,.15); display: flex; align-items: center; font-size: 13px; font-weight: 600; }
+  .mesa { position: relative; width: 230px; height: 230px; margin: 4px auto; }
+  .mesa .c { position: absolute; inset: 40px; border-radius: 50%; background: var(--suave); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+  .mesa .c img { width: 64px; height: 64px; object-fit: contain; }
+  .mesa .p { position: absolute; width: 64px; text-align: center; font-size: 12px; font-weight: 700; }
+  .mesa .p b { display: flex; width: 40px; height: 40px; margin: 0 auto 2px; border-radius: 50%; background: var(--azul); color: #fff; align-items: center; justify-content: center; }
+  .pos { width: 30px; height: 30px; border-radius: 50%; background: var(--suave); color: var(--azul); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; flex: none; }
+  .pos.p1 { background: var(--dorado); color: var(--texto); }
+  .pos.vacia { background: #fff; border: 2px dashed var(--borde); }
+  .pts { font-weight: 700; color: var(--azul); font-size: 13px; }
+  .pj { width: 54px; height: 34px; border: 1px solid var(--borde); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 13px; color: var(--gris); }
+  .emp { display: flex; align-items: center; gap: 6px; padding: 0 12px; height: 28px; font-size: 12px; font-weight: 700; color: var(--azul); background: #FFF8D6; border-top: 1px solid var(--suave); }
+  .emp svg { width: 14px; height: 14px; }
+  .union { display: flex; justify-content: center; margin: -6px 0; position: relative; z-index: 1; }
+  .union span { font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 99px; background: #fff; border: 1px solid var(--borde); color: var(--gris); display: flex; gap: 4px; align-items: center; }
+  .union span.on { background: var(--dorado); border-color: var(--dorado); color: var(--texto); }
+  .union svg { width: 13px; height: 13px; }
+  .agarre { color: var(--borde); }
+  .gana { display: flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 600; }
+  .gana svg { width: 15px; height: 15px; color: #C9A400; }
+  .dia { font: 700 13px Figtree, sans-serif; color: var(--azul); display: flex; justify-content: space-between; margin-top: 4px; }
+  .elegida { display: inline-block; font: 700 11px Figtree, sans-serif; background: var(--dorado); color: var(--texto); border-radius: 6px; padding: 2px 7px; margin-right: 6px; }
+  .elegida { display: inline-block; font: 700 11px Figtree, sans-serif; background: var(--dorado); color: var(--texto); border-radius: 6px; padding: 2px 7px; margin-right: 6px; }
+  .reco { display: inline-block; font: 700 11px Figtree, sans-serif; background: var(--azul); color: #fff; border-radius: 6px; padding: 2px 7px; margin-right: 6px; }
+  .filtro { flex: none; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+  .filtro span { flex: none; height: 32px; padding: 0 12px; border-radius: 99px; border: 1px solid var(--borde); background: #fff; display: flex; align-items: center; font-size: 13px; font-weight: 600; color: var(--azul); }
+  .filtro span.on { background: var(--azul); color: #fff; border-color: var(--azul); }
+  .filtro span.pronto { opacity: .5; border-style: dashed; }
+  .tabla { flex: none; background: #fff; border: 1px solid var(--borde); border-radius: 12px; overflow: hidden; }
+  .tabla .cab, .tabla .f { display: grid; grid-template-columns: 26px 1fr 34px 34px 40px; align-items: center; gap: 6px; padding: 0 10px; }
+  .tabla .cab { height: 32px; font-size: 11px; font-weight: 700; color: var(--gris); text-transform: uppercase; letter-spacing: .03em; background: var(--fondo); border-bottom: 1px solid var(--borde); }
+  .tabla .f { height: 50px; border-top: 1px solid var(--borde); font-size: 14px; }
+  .tabla .cab + .f { border-top: 0; }
+  .tabla .n { display: flex; align-items: center; gap: 8px; font-weight: 700; min-width: 0; }
+  .tabla .c { text-align: center; color: var(--gris); font-size: 13px; }
+  .tabla .p { text-align: right; font: 700 17px Fraunces, serif; color: var(--azul); }
+  .tabla .f.yo { background: #FFF8D6; }
+  .pos { width: 26px; height: 26px; border-radius: 50%; background: var(--suave); color: var(--azul); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 12px; }
+  .pos.p1 { background: var(--dorado); color: var(--texto); }
+  .av { width: 30px; height: 30px; border-radius: 50%; background: var(--azul); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 12px; flex: none; }
+  .tj { flex: none; background: #fff; border: 1px solid var(--borde); border-radius: 14px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; }
+  .tj .l1 { display: flex; align-items: center; gap: 10px; }
+  .tj .pts { margin-left: auto; font: 700 22px Fraunces, serif; color: var(--azul); }
+  .tj .pts small { font: 600 11px Figtree, sans-serif; color: var(--gris); margin-left: 2px; }
+  .barrita { height: 6px; border-radius: 99px; background: var(--suave); overflow: hidden; }
+  .barrita i { display: block; height: 100%; background: var(--dorado); border-radius: 99px; }
+  .tj.uno { border: 2px solid var(--dorado); }
+  .vacia { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 12px; padding: 0 10px; }
+  .vacia .circ { width: 84px; height: 84px; border-radius: 50%; background: var(--suave); color: var(--azul); display: flex; align-items: center; justify-content: center; }
+  .hoja { position: absolute; left: 0; right: 0; bottom: 0; background: #fff; border-radius: 20px 20px 0 0; padding: 10px 14px 16px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 -8px 24px rgba(20,28,46,.18); }
+  .hoja .asa { width: 40px; height: 4px; border-radius: 4px; background: var(--borde); margin: 0 auto 2px; }
+  .velo { position: absolute; inset: 0; background: rgba(20,28,46,.35); }
+  .ph { position: relative; }
+  .link { display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 12px; border-radius: 10px; background: var(--fondo); border: 1px solid var(--borde); font: 600 13px ui-monospace, monospace; color: var(--azul); }
+  .link span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .qr { width: 170px; height: 170px; margin: 0 auto; border-radius: 14px; border: 1px solid var(--borde); background: #fff; padding: 10px; display: grid; grid-template-columns: repeat(21, 1fr); }
+  .qr i { display: block; }
+  .qr i.n { background: var(--texto); }
+  .wa { background: #1F9D55; color: #fff; }
+  .radio { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--borde); flex: none; }
+  .radio.on { border: 7px solid var(--azul); }
+  .lista .r.on { background: #FFF8D6; }
+  .grupoav { display: flex; justify-content: center; }
+  .grupoav span { width: 38px; height: 38px; border-radius: 50%; background: var(--azul); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px; margin-left: -8px; box-shadow: 0 0 0 3px var(--fondo); }
+  .grupoav span.inv { background: var(--suave); color: var(--azul); }
+  .campo { display: flex; flex-direction: column; gap: 6px; }
+  .campo .in { height: 48px; border: 1px solid var(--borde); border-radius: 10px; background: #fff; display: flex; align-items: center; padding: 0 12px; font-size: 15px; }
+  .campo .in.err { border-color: var(--rojo); }
+  .err { color: var(--rojo); font-size: 13px; }
+  .cuadros { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+  .cuadros .q { background: #fff; border: 1px solid var(--borde); border-radius: 14px; padding: 12px 4px 10px; display: flex; flex-direction: column; align-items: center; gap: 6px; font-weight: 700; font-size: 13px; }
+  .cuadros .q.on { border: 2px solid var(--azul); background: #FFF8D6; }
+  .cuadros .q .det { font-weight: 500; font-size: 11px; }
+  .cuadros .q b { width: 44px; height: 44px; border-radius: 50%; background: var(--suave); color: var(--azul); display: flex; align-items: center; justify-content: center; }
+  .cuadros .q.on b { background: var(--azul); color: #fff; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border-radius: 99px; background: var(--suave); color: var(--azul); font-size: 12px; font-weight: 700; }
+</style>
+</head>
+<body>
+<h1>Invitaciones</h1>
+<p class="nota">Bocetos de la HU-05 · Invitar amigos con un link y la HU-06 · Unirme a un grupo y elegir mi jugador, para elegir antes de programar (acuerdo de la retro del Sprint 2). La idea es que el martes 22 los amigos vean las partidas en sus celulares. El ejemplo: Santi invita a Tomi al grupo "Acá no hay amigos", donde Tomi ya jugaba como invitado. Siguen <code>docs/identidad-visual.md</code>: azul pizarra y dorado, botones de 48 px y sin emojis. Las decisiones y las preguntas están en <code>sprint-03-invitaciones.md</code>.</p>
+<p class="nota"><b>Lo mismo en todas:</b> la invitación es un <b>link</b> (no un email), lo crea un <b>administrador</b> y <b>vence a los 7 días</b> (lo dice el backlog). Quien entra con el link queda como <b>miembro</b>: ve las partidas y la tabla, pero no arma ni finaliza partidas (eso es de los administradores). Si ya sos miembro y abrís el link, vas directo al grupo.</p>
+
+<h2 class="tit">Lo que eligió Santi (aprobado el 2026-12-16)</h2>
+<p class="nota">Un solo link por grupo, que sirve 7 días para todos los que lo abran, sin "Anular". En "¿Sos alguno?" van solo los invitados activos. Al terminar, al inicio del grupo. Los que entran son miembros; la HU-07 (nombrar administradores) se sumó al final del sprint.</p>
+<div class="fila" id="elegida"></div>
+
+<h2 class="tit" style="margin-top:56px">Rehacer "¿Sos alguno?" (pedido de Santi el 2026-12-16, al probarla)</h2>
+<p class="nota">A Santi no lo convenció la lista al probarla. Tres opciones; eligió la C.</p>
+<div class="fila" id="rehacer"></div>
+
+<h2 class="tit" style="margin-top:56px">Opciones</h2>
+<h2 class="tit">1 · Invitar (HU-05, el administrador)</h2>
+<p class="nota">Dónde está "Invitar amigos" y qué aparece al tocarlo. En las tres, el botón está en la pestaña Grupo, debajo de los jugadores, y solo lo ven los administradores.</p>
+<div class="fila" id="invitar"></div>
+
+<h2 class="tit">2 · Al abrir el link (HU-06, el amigo)</h2>
+<p class="nota">Tomi toca el link en WhatsApp. Si no tiene cuenta (o no ingresó en ese celular), ve esto. Después de registrarse o ingresar, vuelve solo a la invitación.</p>
+<div class="fila" id="abrir"></div>
+
+<h2 class="tit">3 · ¿Sos alguno de estos jugadores? (HU-06)</h2>
+<p class="nota">Ya con cuenta. Aparecen solo los jugadores invitados (sin cuenta) y activos del grupo. Si el grupo no tiene ninguno, se saltea este paso y se crea su jugador con el nombre de su cuenta.</p>
+<div class="fila" id="sos"></div>
+
+<h2 class="tit">4 · Los casos de borde</h2>
+<p class="nota">Una sola opción de cada una.</p>
+<div class="fila" id="bordes"></div>
+
+<script>
+  const arriba = `<div class="top">Acá no hay amigos <i data-lucide="chevron-down"></i><span class="av" style="width:32px;height:32px;margin-left:auto">SB</span></div>`;
+  const marca = `<div class="top" style="justify-content:center;font-size:19px"><span>Casi<b style="color:#C9A400">Gano</b></span></div>`;
+  const barra = (on) => `<div class="barra">${["Inicio", "Partidas", "Tabla", "Juegos", "Grupo"].map(s => `<span class="${s === on ? "on" : ""}">${s}</span>`).join("")}</div>`;
+  const tel = (top, main, pie = "", abajo = "", extra = "") => `<div class="ph">${top}<div class="main">${main}</div>${pie ? `<div class="pie">${pie}</div>` : ""}${abajo}${extra}</div>`;
+  const op = (t, p, html) => `<div class="op"><h3>${t}</h3><p>${p}</p>${html}</div>`;
+  const av = (n, inv) => `<span class="av" style="${inv ? "background:var(--suave);color:var(--azul)" : ""}">${n[0]}</span>`;
+
+  // La pestaña Grupo, como hoy, con el botón nuevo.
+  const jugadores = [["Santi", 0, "Vos"], ["Tomi", 1, "Invitado"], ["Juli", 1, "Invitado"], ["Fede", 1, "Invitado"], ["Lu", 1, "Invitado"]];
+  const listaJug = `<div class="lista">${jugadores.map(([n, inv, t]) => `<div class="r">${av(n, inv)}<span class="sp">${n}</span><span class="det">${t}</span></div>`).join("")}</div>`;
+  const grupo = (extra = "") => `<div class="sec" style="font-size:20px">Jugadores</div>${listaJug}<div class="btn sec2"><i data-lucide="user-plus"></i>Agregar invitado</div>${extra}`;
+  const botonInvitar = `<div class="btn oro"><i data-lucide="send"></i>Invitar amigos</div>`;
+  const hoja = (contenido) => `<div class="velo"></div><div class="hoja"><div class="asa"></div>${contenido}</div>`;
+  const linkTxt = `<div class="link"><span>casi-gano.vercel.app/i/k7Qx2mP</span><i data-lucide="copy"></i></div>`;
+  const vence = `<div class="det">Sirve para todos los que quieras durante 7 días (hasta el miércoles 23). Entran como miembros.</div>`;
+
+  // QR de mentira (solo dibujo).
+  let qr = ""; let s = 7;
+  for (let y = 0; y < 21; y++) for (let x = 0; x < 21; x++) {
+    const esq = (a, b) => x >= a && x < a + 7 && y >= b && y < b + 7;
+    let on;
+    if (esq(0, 0) || esq(14, 0) || esq(0, 14)) { const cx = x < 7 ? x : x - 14, cy = y < 7 ? y : y - 14; on = cx === 0 || cx === 6 || cy === 0 || cy === 6 || (cx >= 2 && cx <= 4 && cy >= 2 && cy <= 4); }
+    else { s = (s * 9301 + 49297) % 233280; on = s / 233280 > 0.55; }
+    qr += `<i class="${on ? "n" : ""}"></i>`;
+  }
+
+  const invA = tel(arriba, grupo(botonInvitar), "", barra("Grupo"), hoja(`<div class="sec">Invitá a tus amigos</div><div class="det" style="font-size:14px">Mandales este link. Al abrirlo se crean la cuenta y entran al grupo.</div>${linkTxt}<div class="btn pri"><i data-lucide="share-2"></i>Compartir</div><div class="btn sec2"><i data-lucide="copy"></i>Copiar link</div>${vence}`));
+  const invB = tel(arriba, grupo(botonInvitar), "", barra("Grupo"), hoja(`<div class="sec">Invitá a tus amigos</div><div class="det" style="font-size:13px">Que escaneen el código con la cámara, o mandales el link.</div><div class="qr">${qr}</div><div class="btn pri"><i data-lucide="share-2"></i>Compartir link</div><div class="btn txt"><i data-lucide="copy"></i>Copiar link</div>${vence}`));
+  const listaC = `<div class="lista">${jugadores.map(([n, inv, t]) => `<div class="r">${av(n, inv)}<span class="sp">${n}</span>${inv ? `<span class="chip"><i data-lucide="send" style="width:13px;height:13px"></i>Invitar</span>` : `<span class="det">${t}</span>`}</div>`).join("")}</div>`;
+  const invC = tel(arriba, `<div class="sec" style="font-size:20px">Jugadores</div>${listaC}<div class="btn sec2"><i data-lucide="user-plus"></i>Agregar invitado</div><div class="btn txt"><i data-lucide="send"></i>Invitar a alguien nuevo</div>`, "", barra("Grupo"), hoja(`<div class="sec">Invitar a Tomi</div><div class="det" style="font-size:14px">Este link es solo para Tomi: al entrar queda con sus 6 partidas, sin preguntarle quién es.</div>${linkTxt}<div class="btn pri"><i data-lucide="share-2"></i>Compartir</div><div class="det">Vence en 7 días. Sirve una sola vez.</div>`));
+
+  document.getElementById("invitar").innerHTML = [
+    op(`A · Hoja con el link`, "Tocás \"Invitar amigos\" y sube una hoja con el link, \"Compartir\" (abre el menú del celular: WhatsApp, Telegram…) y \"Copiar link\". Es lo justo de la historia.", invA),
+    op(`<span class="reco">Recomendada</span>B · Hoja con el link y un código QR`, "Lo mismo, con un QR grande arriba. En la juntada del 22, Santi muestra la pantalla y cada uno lo escanea con la cámara: sin pasar el link por WhatsApp. Suma poco (una librería chica para dibujar el QR).", invB),
+    op(`C · Un link para cada invitado`, "Junto a cada invitado hay \"Invitar\": el link ya sabe que es Tomi, así que no se le pregunta quién es y no se puede equivocar. Para alguien que no está en la lista, \"Invitar a alguien nuevo\". Es más trabajo (dos clases de link) y se sale del modelo, que tiene un link por grupo.", invC),
+  ].join("");
+
+  // 2 · Al abrir el link sin cuenta
+  const grupoav = `<div class="grupoav"><span>S</span><span class="inv">T</span><span class="inv">J</span><span class="inv">F</span><span class="inv">L</span></div>`;
+  const abrirA = tel(marca, `<div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:14px;text-align:center">${grupoav}<div class="det" style="font-size:14px">Santi te invitó a</div><div class="sec" style="font-size:26px;margin-top:-8px">Acá no hay amigos</div><div class="det" style="font-size:14px">5 jugadores · 12 partidas</div></div>`, `<div class="btn pri"><i data-lucide="user-plus"></i>Crear mi cuenta</div><div class="btn sec2">Ya tengo cuenta</div><div class="det" style="text-align:center">Después de entrar, volvés acá para unirte.</div>`);
+  const abrirB = tel(marca, `<div class="resumen" style="background:#FFF8D6;border-color:#F2D66B"><i data-lucide="mail-open" style="color:var(--azul)"></i><div><b style="font-size:14px">Santi te invitó a "Acá no hay amigos"</b><div class="det">Creá tu cuenta y entrás al grupo.</div></div></div><div class="sec" style="font-size:22px">Creá tu cuenta</div><div class="btn sec2"><b style="font:700 16px Figtree;color:#4285F4">G</b>Seguir con Google</div><div class="campo"><span class="lbl">Nombre</span><div class="in">Tomi</div></div><div class="campo"><span class="lbl">Email</span><div class="in" style="color:var(--gris)">tu@email.com</div></div><div class="campo"><span class="lbl">Contraseña</span><div class="in"></div></div><div class="btn pri">Crear cuenta y unirme</div><div class="btn txt">Ya tengo cuenta</div>`);
+  document.getElementById("abrir").innerHTML = [
+    op(`<span class="reco">Recomendada</span>A · La tarjeta de la invitación`, "Primero ve a qué grupo lo invitan y quién (con las iniciales de los jugadores y cuántas partidas tienen), y elige crear su cuenta o ingresar. Las pantallas de registro e ingreso son las de siempre, y al terminar vuelve acá.", abrirA),
+    op(`B · Directo al registro`, "Cae en \"Creá tu cuenta\", con un aviso amarillo arriba que dice quién lo invitó. Un paso menos, pero no ve el grupo antes de registrarse, y es una variante de la pantalla de registro.", abrirB),
+  ].join("");
+
+  // 3 · ¿Sos alguno?
+  const inv = [["Tomi", 6], ["Juli", 7], ["Fede", 5], ["Lu", 4]];
+  const sosA = tel(marca, `<div class="det" style="font-size:14px">Para unirte a Acá no hay amigos</div><div class="sec" style="font-size:22px;margin-top:-6px">¿Sos alguno de estos jugadores?</div><div class="det" style="font-size:13px">Si ya jugabas con ellos, elegite y te quedás con tus partidas.</div><div class="lista">${inv.map(([n, p], i) => `<div class="r ${i === 0 ? "on" : ""}"><span class="radio ${i === 0 ? "on" : ""}"></span>${av(n, 1)}<span class="sp"><b>${n}</b></span><span class="det">${p} partidas</span></div>`).join("")}<div class="r"><span class="radio"></span><span class="av" style="background:#fff;border:2px dashed var(--borde);color:var(--gris)"><i data-lucide="plus" style="width:14px;height:14px"></i></span><span class="sp">No, soy nuevo</span></div></div>`, `<div class="btn oro">Soy Tomi, unirme</div>`);
+  const sosB = tel(marca, `<div class="det" style="font-size:14px">Para unirte a Acá no hay amigos</div><div class="sec" style="font-size:22px;margin-top:-6px">¿Sos alguno de estos jugadores?</div><div class="cuadros">${inv.map(([n, p], i) => `<div class="q ${i === 0 ? "on" : ""}"><b>${n[0]}</b>${n}<span class="det">${p} partidas</span></div>`).join("")}</div><div class="btn sec2">No, soy nuevo</div>`, `<div class="btn oro">Soy Tomi, unirme</div><div class="det" style="text-align:center">Te quedás con sus 6 partidas. No se puede deshacer.</div>`);
+  document.getElementById("sos").innerHTML = [
+    op(`<span class="reco">Recomendada</span>A · Lista para elegir`, "Una fila por invitado, con cuántas partidas jugó, y \"No, soy nuevo\" al final de la misma lista. El botón dorado dice a quién elegiste. Con muchos invitados sigue entrando bien.", sosA),
+    op(`B · Cuadros grandes`, "Los invitados en cuadros de a tres, más fáciles de tocar, y \"No, soy nuevo\" aparte, como botón. Debajo del botón dorado, la aclaración de que no se deshace. Con más de 9 invitados hay que bajar.", sosB),
+  ].join("");
+
+  // 4 · Bordes
+  const nuevo = tel(marca, `<div class="sec" style="font-size:22px">¿Con qué nombre jugás?</div><div class="det" style="font-size:13px">Así te van a ver en las partidas de este grupo.</div><div class="campo"><span class="lbl">Tu nombre en el grupo</span><div class="in err">Tomi</div><span class="err">Ya hay un Tomi en el grupo. Probá con otro, por ejemplo "Tomi G.".</span></div>`, `<div class="btn oro">Unirme</div>`);
+  const vencido = tel(marca, `<div class="vacia"><span class="circ"><i data-lucide="calendar-x" style="width:40px;height:40px"></i></span><div class="sec" style="font-size:20px">Esta invitación venció</div><div class="det" style="font-size:14px">Los links duran 7 días. Pedile a quien te invitó que te mande uno nuevo.</div></div>`);
+  const listo = tel(arriba, `<div class="resumen" style="background:#FFF8D6;border-color:#F2D66B"><i data-lucide="party-popper" style="color:var(--azul)"></i><div><b style="font-size:14px">¡Listo, Tomi! Ya estás en el grupo.</b><div class="det">Tus 6 partidas siguen acá.</div></div></div><div class="sec" style="font-size:18px">Partidas</div><div class="lista"><div class="r"><b class="sp">Catan</b><span class="gana"><i data-lucide="crown"></i>Juli</span></div><div class="r"><b class="sp">Splendor</b><span class="gana"><i data-lucide="crown"></i>Tomi</span></div></div>`, "", barra("Partidas"));
+  document.getElementById("bordes").innerHTML = [
+    op("Soy nuevo y el nombre ya está", "Si elige \"No, soy nuevo\", se le propone el nombre de su cuenta. Si ya hay un jugador con ese nombre (sin contar mayúsculas, espacios ni acentos), se le pide otro (decidido por Santi el 2026-12-11).", nuevo),
+    op("El link venció", "Pasaron los 7 días (o el administrador generó uno nuevo, si se elige así). No importa si tiene cuenta o no.", vencido),
+    op("Al terminar", "Entra a Partidas, para ver enseguida lo que jugaron, con un aviso amarillo que se va solo. Como es miembro, no ve \"Nueva partida\". (❓ ¿o al inicio del grupo?)", listo),
+  ].join("");
+
+  const sosElegida = tel(marca, `<div class="det" style="font-size:14px">Para unirte a Acá no hay amigos</div><div class="sec" style="font-size:22px;margin-top:-6px">¿Sos alguno de estos jugadores?</div><div class="det" style="font-size:13px">Si ya jugabas con ellos, elegite y te quedás con tus partidas.</div><div class="lista">${inv.map(([n, p], i) => `<div class="r ${i === 0 ? "on" : ""}"><span class="radio ${i === 0 ? "on" : ""}"></span>${av(n, 1)}<span class="sp"><b>${n}</b></span><span class="det">${p} partidas</span></div>`).join("")}<div class="r"><span class="radio"></span><span class="av" style="background:#fff;border:2px dashed var(--borde);color:var(--gris)"><i data-lucide="plus" style="width:14px;height:14px"></i></span><span class="sp">No, soy nuevo</span></div></div>`, `<div class="btn oro">Soy Tomi, unirme</div><div class="det" style="text-align:center">Te quedás con sus 6 partidas. No se puede deshacer.</div>`);
+  const listoInicio = tel(arriba, `<div class="resumen" style="background:#FFF8D6;border-color:#F2D66B"><i data-lucide="party-popper" style="color:var(--azul)"></i><div><b style="font-size:14px">¡Listo, Tomi! Ya estás en el grupo.</b><div class="det">Tus 6 partidas siguen acá.</div></div></div><div class="lista"><div class="r"><i data-lucide="package"></i><span class="sp">Agregá los juegos que juegan</span></div><div class="r"><i data-lucide="users"></i><span class="sp">Sumá a los jugadores</span><span class="det">5 jugadores</span></div></div>`, "", barra("Inicio"));
+  // Rehacer "¿Sos alguno?"
+  const invR = [["Tomi", 6, 2, "Catan"], ["Juli", 7, 3, "Splendor"], ["Lu", 4, 1, "Catan"]];
+  const encab = `<div class="det" style="font-size:14px">Para unirte a Acá no hay amigos</div><div class="sec" style="font-size:22px;margin-top:-6px">¿Sos alguno de estos jugadores?</div>`;
+  const rA = tel(marca, `${encab}<div class="lista">${invR.map(([n, p], i) => `<div class="r ${i === 0 ? "on" : ""}"><span class="radio ${i === 0 ? "on" : ""}"></span>${av(n, 1)}<span class="sp"><b>${n}</b></span><span class="det">${p} partidas</span></div>`).join("")}<div class="r"><span class="radio"></span><span class="av" style="background:#fff;border:2px dashed var(--borde);color:var(--gris)"><i data-lucide="plus" style="width:14px;height:14px"></i></span><span class="sp">No, soy nuevo</span></div></div><div class="btn oro">Soy Tomi, unirme</div><div class="det" style="text-align:center;margin-top:-4px">Te quedás con sus 6 partidas. No se puede deshacer.</div>`);
+  const rB = tel(marca, `${encab}<div class="det" style="font-size:13px;margin-top:-4px">Tocá tu nombre.</div><div class="cuadros">${invR.map(([n, p], i) => `<div class="q ${i === 0 ? "on" : ""}"><b>${n[0]}</b>${n}<span class="det">${p} partidas</span></div>`).join("")}<div class="q" style="border-style:dashed"><b style="background:#fff;border:2px dashed var(--borde)"><i data-lucide="plus"></i></b>Soy nuevo<span class="det">&nbsp;</span></div></div><div class="btn oro">Soy Tomi, unirme</div><div class="det" style="text-align:center;margin-top:-4px">Te quedás con sus 6 partidas. No se puede deshacer.</div>`);
+  const rC = tel(marca, `${encab}${invR.map(([n, p, g, ult], i) => `<div class="resumen" style="${i === 0 ? "border:2px solid var(--azul);background:#FFF8D6" : ""};padding:10px 12px">${av(n, 1)}<div style="flex:1"><b>${n}</b><div class="det">${p} partidas · ganó ${g} · última: ${ult}</div></div>${i === 0 ? `<i data-lucide="check-circle-2" style="color:var(--azul)"></i>` : ""}</div>`).join("")}<div class="btn sec2"><i data-lucide="plus"></i>No, soy nuevo</div>`, `<div class="btn oro">Soy Tomi, unirme</div><div class="det" style="text-align:center">Te quedás con sus 6 partidas. No se puede deshacer.</div>`);
+  document.getElementById("rehacer").innerHTML = [
+    op("A · La misma lista, con el botón pegado", "Igual que ahora, pero el botón va justo debajo de la lista y no abajo de todo. Sin hueco en el medio. Es el cambio más chico.", rA),
+    op("B · Cuadros grandes", "Los invitados en cuadros de a tres, más fáciles de tocar, con \"Soy nuevo\" como un cuadro más. El botón, justo debajo. Es la B que se mostró al principio.", rB),
+    op("C · Tarjetas con más datos", "Una tarjeta por invitado con lo que jugó: partidas, victorias y la última. Así es más fácil reconocerse (\"ah, yo gané la de Catan\"). \"No, soy nuevo\" aparte; el botón queda abajo.", rC),
+  ].join("");
+
+  document.getElementById("elegida").innerHTML = [
+    op(`<span class="elegida">Elegida</span>1 · B · Hoja con el link y un QR`, "En la juntada, cada uno escanea el código desde el celular de Santi.", invB),
+    op(`<span class="elegida">Elegida</span>2 · A · La tarjeta de la invitación`, "Quién invita, a qué grupo, los jugadores y cuántas partidas tienen.", tel(marca, `<div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:14px;text-align:center">${grupoav}<div class="det" style="font-size:14px">Santi te invitó a</div><div class="sec" style="font-size:26px;margin-top:-8px">Acá no hay amigos</div><div class="det" style="font-size:14px">5 jugadores · 12 partidas</div></div>`, `<div class="btn pri"><i data-lucide="user-plus"></i>Crear mi cuenta</div><div class="btn sec2">Ya tengo cuenta</div><div class="det" style="text-align:center">Después de entrar, volvés acá para unirte.</div>`)),
+    op(`<span class="elegida">Elegida</span>3 · C · Tarjetas con más datos`, "Elegida por Santi al probar la lista (la A) en la app. Con la aclaración debajo del botón dorado como única confirmación.", rC),
+    op(`<span class="elegida">Elegida</span>Al terminar: el inicio del grupo`, "Con el aviso amarillo. Como es miembro, no ve \"Nueva partida\".", listoInicio),
+  ].join("");
+
+  if (window.lucide) lucide.createIcons();
+</script>
+</body>
+</html>
