@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bocetos · Administradores (Sprint 3)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,700&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+<style>
+  :root { --azul: #25375E; --dorado: #FFD60A; --texto: #141C2E; --fondo: #F8F9FC; --suave: #E8ECF5; --gris: #5B6478; --borde: #D9DEEA; --rojo: #B42318; }
+  * { box-sizing: border-box; }
+  body { font-family: Figtree, system-ui, sans-serif; margin: 24px; color: var(--texto); background: #ECEEF3; }
+  h1 { font-family: Fraunces, serif; font-size: 26px; margin: 0 0 6px; }
+  h2.tit { font-family: Fraunces, serif; font-size: 22px; margin: 40px 0 4px; }
+  p.nota { color: var(--gris); font-size: 14px; max-width: 780px; margin: 4px 0 14px; line-height: 1.45; }
+  .fila { display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start; }
+  .op { display: flex; flex-direction: column; gap: 8px; width: 320px; }
+  .op h3 { margin: 0; font-size: 15px; }
+  .op p { margin: 0; font-size: 13px; color: var(--gris); line-height: 1.4; }
+  .ph { width: 320px; height: 640px; background: var(--fondo); border: 8px solid #1B2238; border-radius: 34px; overflow: hidden; box-shadow: 0 10px 24px rgba(20,28,46,.18); display: flex; flex-direction: column; }
+  .top { display: flex; align-items: center; gap: 6px; padding: 10px 12px; border-bottom: 1px solid var(--borde); font-family: Fraunces, serif; font-size: 17px; background: #fff; }
+  .top .av { margin-left: auto; width: 32px; height: 32px; border-radius: 50%; background: var(--azul); color: #fff; display: flex; align-items: center; justify-content: center; font: 700 12px Figtree, sans-serif; }
+  .top .x { margin-left: auto; color: var(--gris); }
+  .main { padding: 12px; display: flex; flex-direction: column; gap: 12px; flex: 1; overflow-y: auto; }
+  .pie { padding: 10px 12px 14px; border-top: 1px solid var(--borde); background: #fff; display: flex; flex-direction: column; gap: 8px; }
+  .barra { display: flex; justify-content: space-around; border-top: 1px solid var(--borde); background: #fff; padding: 8px 0 10px; font-size: 10px; color: var(--gris); }
+  .barra span.on { color: var(--azul); font-weight: 700; }
+  .lbl { font: 600 12px Figtree, sans-serif; color: var(--gris); text-transform: uppercase; letter-spacing: .04em; }
+  .sec { font-family: Fraunces, serif; font-size: 17px; }
+  .btn { height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 700; font-size: 15px; }
+  .btn.pri { background: var(--azul); color: #fff; }
+  .btn.oro { background: var(--dorado); color: var(--texto); }
+  .btn.sec2 { border: 1px solid var(--borde); background: #fff; color: var(--azul); }
+  .btn.txt { height: 36px; color: var(--gris); font-weight: 600; font-size: 14px; }
+  .btn.peligro { height: 36px; color: var(--rojo); font-weight: 600; font-size: 14px; }
+  .btn.off { opacity: .45; }
+  .busca { height: 40px; border: 1px solid var(--borde); border-radius: 12px; background: #fff; display: flex; align-items: center; gap: 8px; padding: 0 12px; color: var(--gris); font-size: 14px; }
+  .det { font-size: 12px; color: var(--gris); }
+  svg.lucide { width: 18px; height: 18px; flex: none; }
+  .tapa { width: 100%; aspect-ratio: 1; object-fit: contain; background: #fff; border-radius: 10px; border: 1px solid var(--borde); padding: 4px; }
+  .carrusel { display: flex; gap: 10px; overflow-x: auto; overflow-y: hidden; padding: 3px 3px 4px; }
+  .carrusel .j { flex: 0 0 82px; font-size: 12px; font-weight: 600; text-align: center; }
+  .carrusel .j.on .tapa { border: 3px solid var(--azul); box-shadow: 0 0 0 2px var(--dorado); }
+  .pildora { display: flex; gap: 4px; background: var(--suave); border-radius: 99px; padding: 4px; }
+  .pildora a { flex: 0 0 44px; height: 36px; border-radius: 99px; display: flex; align-items: center; justify-content: center; gap: 6px; color: var(--azul); font-size: 13px; font-weight: 700; }
+  .pildora a.on { flex: 1; background: var(--azul); color: #fff; }
+  .pildora a.on svg { color: var(--dorado); }
+  .pildora a:not(.on) span { display: none; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { height: 40px; padding: 0 14px 0 6px; border-radius: 99px; border: 1px solid var(--borde); background: #fff; display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 14px; }
+  .chip .i { width: 28px; height: 28px; border-radius: 50%; background: var(--suave); color: var(--azul); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; }
+  .chip.on { background: var(--azul); color: #fff; border-color: var(--azul); }
+  .chip.on .i { background: var(--dorado); color: var(--texto); }
+  .chip.no { opacity: .5; border-style: dashed; }
+  .aviso { font-size: 12px; color: var(--gris); display: flex; gap: 6px; align-items: flex-start; line-height: 1.35; }
+  .aviso svg { width: 15px; height: 15px; margin-top: 1px; }
+  .cuenta { font-size: 13px; color: var(--azul); font-weight: 600; }
+  .lista { background: #fff; border: 1px solid var(--borde); border-radius: 12px; overflow: hidden; }
+  .lista .r { display: flex; align-items: center; gap: 10px; padding: 0 12px; min-height: 52px; border-top: 1px solid var(--suave); font-size: 14px; }
+  .lista .r:first-child { border-top: none; }
+  .lista .r .sp { flex: 1; }
+  .check { width: 24px; height: 24px; border-radius: 7px; border: 2px solid var(--borde); display: flex; align-items: center; justify-content: center; }
+  .check.on { background: var(--azul); border-color: var(--azul); color: #fff; }
+  .check.on svg { width: 15px; height: 15px; }
+  .pasos { display: flex; gap: 6px; }
+  .pasos i { flex: 1; height: 4px; border-radius: 4px; background: var(--suave); }
+  .pasos i.on { background: var(--azul); }
+  .grilla { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+  .grilla .j { font-size: 12px; font-weight: 600; text-align: center; }
+  .grilla .j.no { opacity: .4; }
+  .resumen { background: #fff; border: 1px solid var(--borde); border-radius: 12px; padding: 12px; display: flex; gap: 12px; align-items: center; }
+  .resumen img { width: 56px; height: 56px; object-fit: contain; }
+  .tarjeta { background: var(--azul); color: #fff; border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+  .punto { width: 10px; height: 10px; border-radius: 50%; background: var(--dorado); animation: late 1.6s infinite; }
+  @keyframes late { 0% { box-shadow: 0 0 0 0 rgba(255,214,10,.7); } 70% { box-shadow: 0 0 0 8px rgba(255,214,10,0); } 100% { box-shadow: 0 0 0 0 rgba(255,214,10,0); } }
+  .enc { font-weight: 700; font-size: 13px; color: var(--dorado); }
+  .reloj { font: 700 44px Fraunces, serif; text-align: center; color: var(--azul); }
+  .avs { display: flex; flex-wrap: wrap; gap: 6px; }
+  .avs span { height: 28px; padding: 0 10px; border-radius: 99px; background: rgba(255,255,255,.15); display: flex; align-items: center; font-size: 13px; font-weight: 600; }
+  .mesa { position: relative; width: 230px; height: 230px; margin: 4px auto; }
+  .mesa .c { position: absolute; inset: 40px; border-radius: 50%; background: var(--suave); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+  .mesa .c img { width: 64px; height: 64px; object-fit: contain; }
+  .mesa .p { position: absolute; width: 64px; text-align: center; font-size: 12px; font-weight: 700; }
+  .mesa .p b { display: flex; width: 40px; height: 40px; margin: 0 auto 2px; border-radius: 50%; background: var(--azul); color: #fff; align-items: center; justify-content: center; }
+  .pos { width: 30px; height: 30px; border-radius: 50%; background: var(--suave); color: var(--azul); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; flex: none; }
+  .pos.p1 { background: var(--dorado); color: var(--texto); }
+  .pos.vacia { background: #fff; border: 2px dashed var(--borde); }
+  .pts { font-weight: 700; color: var(--azul); font-size: 13px; }
+  .pj { width: 54px; height: 34px; border: 1px solid var(--borde); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 13px; color: var(--gris); }
+  .emp { display: flex; align-items: center; gap: 6px; padding: 0 12px; height: 28px; font-size: 12px; font-weight: 700; color: var(--azul); background: #FFF8D6; border-top: 1px solid var(--suave); }
+  .emp svg { width: 14px; height: 14px; }
+  .union { display: flex; justify-content: center; margin: -6px 0; position: relative; z-index: 1; }
+  .union span { font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 99px; background: #fff; border: 1px solid var(--borde); color: var(--gris); display: flex; gap: 4px; align-items: center; }
+  .union span.on { background: var(--dorado); border-color: var(--dorado); color: var(--texto); }
+  .union svg { width: 13px; height: 13px; }
+  .num { display: flex; gap: 4px; }
+  .num b { width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--borde); display: flex; align-items: center; justify-content: center; font-size: 13px; color: var(--gris); background: #fff; }
+  .num b.on { background: var(--azul); color: #fff; border-color: var(--azul); }
+  .agarre { color: var(--borde); }
+  .part { background: #fff; border: 1px solid var(--borde); border-radius: 12px; padding: 10px; display: flex; gap: 10px; align-items: center; }
+  .part img { width: 52px; height: 52px; object-fit: contain; flex: none; }
+  .part .t { flex: 1; min-width: 0; }
+  .part .n { font-weight: 700; font-size: 15px; }
+  .gana { display: flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 600; }
+  .gana svg { width: 15px; height: 15px; color: #C9A400; }
+  .dia { font: 700 13px Figtree, sans-serif; color: var(--azul); display: flex; justify-content: space-between; margin-top: 4px; }
+  .podio { display: flex; align-items: flex-end; justify-content: center; gap: 8px; padding-top: 6px; }
+  .podio div { width: 78px; text-align: center; font-size: 13px; font-weight: 700; }
+  .podio i { display: flex; align-items: flex-start; justify-content: center; padding-top: 6px; border-radius: 10px 10px 0 0; background: var(--suave); color: var(--azul); font: 700 18px Fraunces, serif; font-style: normal; margin-top: 4px; }
+  .podio .g i { background: var(--dorado); color: var(--texto); }
+  .datos { display: flex; gap: 8px; }
+  .datos div { flex: 1; background: #fff; border: 1px solid var(--borde); border-radius: 10px; padding: 8px; font-size: 12px; color: var(--gris); }
+  .datos b { display: block; font-size: 15px; color: var(--texto); }
+  .marca { display: inline-block; font: 700 11px Figtree, sans-serif; background: var(--dorado); color: var(--texto); border-radius: 6px; padding: 2px 7px; margin-left: 6px; vertical-align: middle; }
+  .grip { color: var(--gris); opacity: .6; }
+  .acc { display: flex; align-items: center; gap: 8px; background: #fff; border: 1px solid var(--borde); border-radius: 12px; padding: 0 12px; height: 48px; font-weight: 700; font-size: 14px; color: var(--azul); }
+  .acc .sp { flex: 1; }
+  .acc .det { font-weight: 500; }
+  .grupo-dia { display: flex; flex-direction: column; gap: 8px; }
+  .grupo-dia .cards { display: flex; flex-direction: column; gap: 8px; padding-left: 6px; border-left: 3px solid var(--suave); }
+  .hoja { margin-top: auto; background: #fff; border-radius: 18px 18px 0 0; box-shadow: 0 -6px 20px rgba(20,28,46,.18); padding: 16px 14px 14px; display: flex; flex-direction: column; gap: 10px; }
+  .velo { position: relative; }
+  .velo::before { content: ""; position: absolute; inset: 0; background: rgba(20,28,46,.35); z-index: 1; }
+  .velo .hoja { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; }
+  .pend { display: flex; flex-wrap: wrap; gap: 8px; }
+  .elegida { display: inline-block; font: 700 11px Figtree, sans-serif; background: var(--dorado); color: var(--texto); border-radius: 6px; padding: 2px 7px; margin-right: 6px; }
+</style>
+<style>
+  .reco { display: inline-block; font: 700 11px Figtree, sans-serif; background: var(--azul); color: #fff; border-radius: 6px; padding: 2px 7px; margin-right: 6px; }
+  .cuando { display: flex; gap: 6px; }
+  .cuando span { flex: 1; height: 40px; border-radius: 99px; border: 1px solid var(--borde); background: #fff; display: flex; align-items: center; justify-content: center; gap: 5px; font-size: 13px; font-weight: 700; color: var(--azul); }
+  .cuando span.on { background: var(--azul); border-color: var(--azul); color: #fff; }
+  .cuando svg { width: 15px; height: 15px; }
+  .campo { display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--borde); background: #fff; font-size: 14px; font-weight: 600; }
+  .campo svg { color: var(--gris); margin-left: auto; }
+  .marca-ya { display: inline-flex; align-items: center; gap: 3px; font-size: 11px; font-weight: 700; color: var(--azul); background: var(--suave); border-radius: 99px; padding: 1px 7px; }
+  .marca-ya svg { width: 12px; height: 12px; }
+  .cal { background: #fff; border-radius: 14px; padding: 10px; display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; font-size: 12px; }
+  .cal b { color: var(--gris); font-size: 11px; }
+  .cal span { height: 30px; display: flex; align-items: center; justify-content: center; border-radius: 50%; }
+  .cal span.on { background: var(--azul); color: #fff; font-weight: 700; }
+  .cal span.no { color: #C2C8D4; }
+</style>
+</head>
+<style>
+  .av2 { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font: 700 12px Figtree, sans-serif; flex: none; }
+  .av2.c { background: var(--azul); color: #fff; }
+  .av2.g { background: var(--suave); color: var(--azul); }
+  .nom { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+  .nom small { font-size: 12px; color: var(--gris); }
+  .nom small.adm { color: var(--azul); font-weight: 700; display: inline-flex; align-items: center; gap: 3px; }
+  .nom small.adm svg { width: 13px; height: 13px; color: #C9A400; }
+  .tag { font-size: 13px; color: var(--gris); }
+  .sw { width: 44px; height: 26px; border-radius: 99px; background: var(--borde); position: relative; flex: none; }
+  .sw::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.2); }
+  .sw.on { background: var(--azul); }
+  .sw.on::after { left: 21px; }
+  .sw.off { opacity: .4; }
+  .modal { position: absolute; left: 18px; right: 18px; top: 190px; z-index: 2; background: #fff; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 10px 30px rgba(20,28,46,.3); }
+  .modal p { margin: 0; font-size: 13px; color: var(--gris); line-height: 1.4; }
+  .btn.rojo { border: 1px solid var(--rojo); color: var(--rojo); background: #fff; }
+  .lista .r.toca { cursor: pointer; }
+  .flecha { color: var(--borde); }
+  .capa { position: absolute; inset: 0; background: rgba(20,28,46,.35); z-index: 1; }
+  .hoja2 { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; }
+  .sec-tit { display: flex; justify-content: space-between; align-items: baseline; }
+</style>
+<body>
+<h1>Gestionar administradores</h1>
+<p class="nota">Bocetos de la HU-07 · Gestionar administradores (issue #9, 2 pts), la última de "si sobra tiempo" del Sprint 3. Sirve para que Santi nombre administradores a otros del grupo y puedan armar y finalizar partidas en la juntada. El ejemplo: Tomi y Juli entraron con el link de invitación (HU-05 y HU-06) y quedaron como miembros; Lu y Caro son invitados sin cuenta. Siguen <code>docs/identidad-visual.md</code>: azul pizarra y dorado, botones de 48 px y sin emojis. Las decisiones y las preguntas están en <code>sprint-03-administradores.md</code>.</p>
+<p class="nota"><b>Lo mismo en todas:</b> todo pasa en la pestaña <b>Grupo</b>, en la lista de jugadores que ya existe. Solo los <b>administradores</b> nombran o sacan el rol. A los <b>invitados sin cuenta</b> no se los puede nombrar (no tienen con qué entrar). Un administrador puede hacer todo lo que hoy hace Santi: armar, comenzar, finalizar y cancelar partidas, agregar invitados e invitar amigos. El grupo <b>nunca queda sin administradores</b>.</p>
+
+<h2 class="tit">Lo que eligió Santi (aprobado el 2026-12-16)</h2>
+<p class="nota">La A: tocar la fila abre una hoja. Cualquier administrador le puede sacar el rol a otro, también a quien creó el grupo. Solo pide confirmación sacarte el rol a vos. No se le avisa al que nombraste: lo ve debajo de su nombre.</p>
+<div class="fila" id="elegida"></div>
+
+<h2 class="tit" style="margin-top:56px">Opciones</h2>
+<h2 class="tit">1 · Dónde se nombra</h2>
+<p class="nota">Cómo se ve la lista y qué se toca para nombrar a Tomi administrador. En las tres, debajo del nombre de cada uno con cuenta se ve su rol (hoy solo se ve el tuyo).</p>
+<div class="fila" id="donde"></div>
+
+<h2 class="tit">2 · Sacarte el rol a vos</h2>
+<p class="nota">El backlog pide que el único administrador no se pueda sacar el rol y que la app le explique por qué. Se dibuja con la opción A; con las otras es igual.</p>
+<div class="fila" id="vos"></div>
+
+<script>
+  const arriba = `<div class="top">Acá no hay amigos <i data-lucide="chevron-down"></i><span class="av">SB</span></div>`;
+  const barra = (on) => `<div class="barra">${["Inicio", "Partidas", "Tabla", "Juegos", "Grupo"].map(s => `<span class="${s === on ? "on" : ""}">${s}</span>`).join("")}</div>`;
+  const tel = (top, main, pie = "", abajo = "", extra = "") => `<div class="ph" style="position:relative">${top}<div class="main">${main}</div>${pie ? `<div class="pie">${pie}</div>` : ""}${abajo}${extra}</div>`;
+  const op = (t, p, html) => `<div class="op"><h3>${t}</h3><p>${p}</p>${html}</div>`;
+  const adm = `<small class="adm"><i data-lucide="crown"></i>Administrador</small>`;
+  const mie = `<small>Miembro</small>`;
+  // [nombre, cuenta?, rol (a = admin, m = miembro), vos?]
+  const gente = (tomiAdm = false) => [["Santi", 1, "a", 1], ["Tomi", 1, tomiAdm ? "a" : "m"], ["Juli", 1, "m"], ["Lu", 0], ["Caro", 0]];
+  const fila = ([n, c, rol, vos], derecha = "") => `<div class="r"><span class="av2 ${c ? "c" : "g"}">${n[0]}</span><span class="nom">${n}${c ? (rol === "a" ? adm : mie) : ""}</span>${vos ? `<span class="tag">Vos</span>` : ""}${!c ? `<span class="tag">Invitado</span>` : ""}${derecha}</div>`;
+  const pieLista = `<div class="btn sec2"><i data-lucide="user-plus"></i>Agregar jugador</div><div class="btn sec2"><i data-lucide="qr-code"></i>Invitar amigos</div>`;
+  const grupo = (lista, extra = "") => `<div class="sec">Jugadores</div><div class="lista">${lista}</div>${extra}${pieLista}`;
+
+  // A · Hoja al tocar la fila
+  const listaA = (tomiAdm) => gente(tomiAdm).map(p => fila(p, p[1] && !p[3] ? `<i data-lucide="chevron-right" class="flecha"></i>` : (p[3] ? `<i data-lucide="chevron-right" class="flecha"></i>` : `<i data-lucide="pencil" class="flecha"></i>`))).join("");
+  const hojaTomi = `<div class="capa"></div><div class="hoja hoja2"><div style="width:40px;height:4px;border-radius:4px;background:var(--borde);margin:0 auto 2px"></div>
+    <div style="display:flex;gap:10px;align-items:center"><span class="av2 c">T</span><span class="nom"><b style="font:700 18px Fraunces,serif">Tomi</b>${mie}</span></div>
+    <div class="btn pri"><i data-lucide="crown"></i>Nombrar administrador</div>
+    <div class="det">Va a poder armar y finalizar partidas, agregar jugadores e invitar amigos.</div></div>`;
+  const aLista = tel(arriba, grupo(listaA(false)), "", barra("Grupo"), hojaTomi);
+  const hojaTomiAdm = `<div class="capa"></div><div class="hoja hoja2"><div style="width:40px;height:4px;border-radius:4px;background:var(--borde);margin:0 auto 2px"></div>
+    <div style="display:flex;gap:10px;align-items:center"><span class="av2 c">T</span><span class="nom"><b style="font:700 18px Fraunces,serif">Tomi</b>${adm}</span></div>
+    <div class="btn rojo">Sacarle el rol de administrador</div>
+    <div class="det">Sigue en el grupo como miembro.</div></div>`;
+  const aSacar = tel(arriba, grupo(listaA(true)), "", barra("Grupo"), hojaTomiAdm);
+
+  // B · Interruptor en la fila
+  const listaB = gente(false).map(p => fila(p, p[1] ? `<span class="sw ${p[2] === "a" ? "on" : ""} ${p[3] ? "off" : ""}"></span>` : "")).join("");
+  const bLista = tel(arriba, grupo(listaB, `<div class="aviso"><i data-lucide="info"></i>El interruptor de la derecha es "administrador". Al prenderlo o apagarlo, pregunta antes.</div>`), "", barra("Grupo"));
+  const modalB = `<div class="capa"></div><div class="modal"><b style="font:700 17px Fraunces,serif">¿Nombrar a Tomi administrador?</b><p>Va a poder armar y finalizar partidas, agregar jugadores e invitar amigos.</p><div class="btn pri">Nombrar</div><div class="btn txt">Cancelar</div></div>`;
+  const bModal = tel(arriba, grupo(listaB), "", barra("Grupo"), modalB);
+
+  // C · Sección "Administradores"
+  const filaC = ([n, , , vos], x = "") => `<div class="r"><span class="av2 c">${n[0]}</span><span class="nom">${n}</span>${vos ? `<span class="tag">Vos</span>` : ""}${x}</div>`;
+  const listaC = `<div class="sec">Administradores</div><div class="lista">${filaC(["Santi", 1, "a", 1])}</div><div class="btn txt" style="color:var(--azul);font-weight:700"><i data-lucide="crown"></i>Nombrar otro administrador</div>`;
+  const cLista = tel(arriba, listaC + grupo(gente(false).map(p => fila(p)).join("")), "", barra("Grupo"));
+  const hojaC = `<div class="capa"></div><div class="hoja hoja2"><div class="sec">¿A quién nombrás?</div><div class="det">Solo los que tienen cuenta. Lu y Caro son invitados.</div>
+    <div class="lista">${fila(["Tomi", 1, "m"], `<i data-lucide="chevron-right" class="flecha"></i>`)}${fila(["Juli", 1, "m"], `<i data-lucide="chevron-right" class="flecha"></i>`)}</div><div class="btn txt">Cancelar</div></div>`;
+  const cHoja = tel(arriba, listaC + grupo(gente(false).map(p => fila(p)).join("")), "", barra("Grupo"), hojaC);
+
+  document.getElementById("donde").innerHTML = [
+    op(`<span class="reco">Recomendada</span>A · Tocar la fila abre una hoja`, "Cada uno con cuenta tiene una flechita. Al tocar a Tomi sube una hoja con su nombre, su rol y un solo botón: \"Nombrar administrador\". Es como la hoja \"Tus grupos\" y deja lugar para lo que viene (sacar a alguien del grupo, HU-09). Nombrar no pide confirmación: se deshace igual de fácil.", aLista),
+    op(`<span class="reco">Recomendada</span>A · Con Tomi ya administrador`, "La misma hoja cambia el botón: \"Sacarle el rol de administrador\", en rojo con borde. Tampoco pide confirmación (Tomi sigue en el grupo y se lo podés volver a dar).", aSacar),
+    op("B · Un interruptor en cada fila", "Cada uno con cuenta tiene un interruptor \"administrador\" a la derecha. Se ve todo de un vistazo, pero no dice qué es sin una aclaración y es fácil tocarlo sin querer en la juntada: por eso pregunta siempre antes.", bLista),
+    op("B · Al tocar el interruptor", "Una ventana para confirmar, al prenderlo y al apagarlo.", bModal),
+    op("C · Una sección \"Administradores\"", "Arriba de los jugadores, la lista de administradores y un botón \"Nombrar otro administrador\". Queda clarísimo quién manda, pero la pantalla se alarga y cada uno aparece dos veces.", cLista),
+    op("C · Al tocar \"Nombrar otro administrador\"", "Una hoja con los miembros con cuenta que no son administradores. Para sacar el rol, se toca al administrador en la sección de arriba.", cHoja),
+  ].join("");
+
+  // 2 · Sacarte el rol a vos (con A)
+  const hojaVosUnico = `<div class="capa"></div><div class="hoja hoja2"><div style="width:40px;height:4px;border-radius:4px;background:var(--borde);margin:0 auto 2px"></div>
+    <div style="display:flex;gap:10px;align-items:center"><span class="av2 c">S</span><span class="nom"><b style="font:700 18px Fraunces,serif">Santi (vos)</b>${adm}</span></div>
+    <div class="btn rojo off">Dejar de ser administrador</div>
+    <div class="aviso"><i data-lucide="info"></i>Sos el único administrador. Para dejar de serlo, primero nombrá a otro: el grupo no puede quedar sin administradores.</div></div>`;
+  const vosUnico = tel(arriba, grupo(listaA(false)), "", barra("Grupo"), hojaVosUnico);
+  const modalVos = `<div class="capa"></div><div class="modal"><b style="font:700 17px Fraunces,serif">¿Dejar de ser administrador?</b><p>No vas a poder armar ni finalizar partidas. Para volver a serlo, te tiene que nombrar Tomi.</p><div class="btn rojo">Dejar de serlo</div><div class="btn txt">Cancelar</div></div>`;
+  const vosConf = tel(arriba, grupo(listaA(true)), "", barra("Grupo"), modalVos);
+
+  document.getElementById("vos").innerHTML = [
+    op(`<span class="reco">Recomendada</span>Si sos el único administrador`, "Al tocar tu fila, el botón \"Dejar de ser administrador\" se ve apagado y abajo dice por qué. Así no hay que tocarlo para enterarse.", vosUnico),
+    op(`<span class="reco">Recomendada</span>Si hay otro administrador`, "Se puede, pero con confirmación: es lo único que no podés deshacer vos solo. El servidor lo vuelve a chequear (por si dos se lo sacan al mismo tiempo).", vosConf),
+  ].join("");
+
+  document.getElementById("elegida").innerHTML = [
+    op(`<span class="elegida">Elegida</span>1 · A · Nombrar`, "Tocar la fila de alguien con cuenta abre la hoja con \"Nombrar administrador\". Sin confirmación.", aLista),
+    op(`<span class="elegida">Elegida</span>1 · A · Sacarle el rol`, "La misma hoja, con \"Sacarle el rol de administrador\". Sin confirmación.", aSacar),
+    op(`<span class="elegida">Elegida</span>2 · Si sos el único`, "El botón apagado y la explicación abajo.", vosUnico),
+    op(`<span class="elegida">Elegida</span>2 · Si hay otro`, "Con confirmación: es lo único que no podés deshacer vos solo.", vosConf),
+  ].join("");
+
+  if (window.lucide) lucide.createIcons();
+</script>
+</body>
+</html>

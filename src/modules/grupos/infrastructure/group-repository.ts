@@ -1,6 +1,7 @@
 import "server-only";
 import { Prisma } from "@/generated/prisma/client";
 import { getDb } from "@/shared/db";
+import { type RoleChangeCheck, checkRoleChange } from "../domain/admin";
 import type { NewGroup, Role } from "../domain/group";
 import { mePlayerFirst } from "../domain/player";
 
@@ -15,7 +16,13 @@ export type GroupDetail = {
   id: string;
   name: string;
   role: Role;
-  players: { id: string; name: string; isGuest: boolean; isMe: boolean }[];
+  /** Cuántos administradores tiene el grupo (HU-07: nunca menos de uno). */
+  adminCount: number;
+  /**
+   * `role` es el rol de su cuenta en el grupo (HU-07); null para los invitados
+   * sin cuenta, que no tienen membresía.
+   */
+  players: { id: string; name: string; isGuest: boolean; isMe: boolean; role: Role | null }[];
 };
 
 /**
@@ -62,22 +69,26 @@ export async function findGroupForMember(
             orderBy: { name: "asc" },
             select: { id: true, name: true, userId: true },
           },
+          memberships: { select: { userId: true, role: true } },
         },
       },
     },
   });
   if (!membership) return null;
   const { group, role } = membership;
+  const roles = new Map(group.memberships.map((member) => [member.userId, member.role]));
   return {
     id: group.id,
     name: group.name,
     role,
+    adminCount: group.memberships.filter((member) => member.role === "ADMIN").length,
     players: mePlayerFirst(
       group.players.map((player) => ({
         id: player.id,
         name: player.name,
         isGuest: player.userId === null,
         isMe: player.userId === userId,
+        role: (player.userId && roles.get(player.userId)) || null,
       })),
     ),
   };
@@ -161,4 +172,46 @@ export async function insertGuestPlayer(groupId: string, name: string): Promise<
     if (isUniqueViolation(error)) return "taken";
     throw error;
   }
+}
+
+/**
+ * Cambia el rol de la cuenta de un jugador (HU-07): `actorUserId` lo nombra
+ * administrador o le saca el rol. Las reglas son las del dominio
+ * (`checkRoleChange`), pero se aplican acá adentro de una transacción con la
+ * fila del grupo bloqueada (`FOR UPDATE`): si dos administradores se sacan el
+ * rol al mismo tiempo, el segundo espera al primero, ve que queda uno solo y no
+ * lo deja. Sin el bloqueo, los dos contarían "2 administradores" y el grupo
+ * quedaría sin ninguno.
+ */
+export async function changeMemberRole(
+  groupId: string,
+  actorUserId: string,
+  playerId: string,
+  newRole: Role,
+): Promise<RoleChangeCheck> {
+  return getDb().$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT id FROM groups WHERE id = ${groupId} FOR UPDATE`;
+    const memberships = await tx.membership.findMany({
+      where: { groupId },
+      select: { id: true, userId: true, role: true },
+    });
+    const player = await tx.player.findFirst({
+      where: { id: playerId, groupId },
+      select: { userId: true },
+    });
+    const actor = memberships.find((member) => member.userId === actorUserId);
+    const target = player?.userId
+      ? memberships.find((member) => member.userId === player.userId)
+      : undefined;
+    const check = checkRoleChange({
+      actorRole: actor?.role ?? null,
+      targetRole: target?.role ?? null,
+      newRole,
+      adminCount: memberships.filter((member) => member.role === "ADMIN").length,
+    });
+    if (check.ok && check.changed && target) {
+      await tx.membership.update({ where: { id: target.id }, data: { role: newRole } });
+    }
+    return check;
+  });
 }

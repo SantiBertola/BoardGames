@@ -2,7 +2,14 @@
 
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
-import { addGuestPlayer, createGroup, renameGroup, renameGuestPlayer } from "@/modules/grupos";
+import {
+  type Role,
+  addGuestPlayer,
+  changeRole,
+  createGroup,
+  renameGroup,
+  renameGuestPlayer,
+} from "@/modules/grupos";
 
 /**
  * Estado de un formulario con un solo campo de nombre: el error (si hubo) y lo
@@ -89,4 +96,26 @@ export async function renameGuestPlayerAction(
     return { values: input, saved: true };
   }
   return { fieldErrors: result.fieldErrors, formError: result.formError, values: input };
+}
+
+/** Estado de la hoja de un integrante (HU-07): el error, si hubo. */
+export type RoleFormState = { error?: string; saved?: true } | null;
+
+/**
+ * "Nombrar administrador", "Sacarle el rol de administrador" y "Dejar de ser
+ * administrador" (HU-07), desde la hoja de cada integrante en Grupo. El grupo,
+ * el jugador y el rol nuevo llegan atados con `bind` desde la página. Al
+ * guardar, `refresh()` vuelve a pedir la lista (y tus permisos, si te lo sacaste).
+ */
+export async function changeRoleAction(
+  groupId: string,
+  playerId: string,
+  role: Role,
+): Promise<RoleFormState> {
+  const result = await changeRole(groupId, playerId, role);
+  if (result.ok) {
+    refresh();
+    return { saved: true };
+  }
+  return { error: result.formError };
 }
