@@ -304,3 +304,44 @@ test("una partida armada sin comenzar se puede cancelar", async ({ page }, testI
   ).toBeVisible();
   await expect(page.getByRole("main").getByRole("link", { name: gameName })).toHaveCount(0);
 });
+
+test("la tabla de posiciones: el podio, la tabla desde el 4.º y los que todavía no jugaron (HU-24)", async ({
+  page,
+}, testInfo) => {
+  await registerTestUser(page, testInfo, "Ana Prueba");
+  const groupUrl = await groupWithGuests(page, ["Tomi", "Juli", "Fede", "Lu"]);
+  const gameName = await addGame(page, testInfo);
+
+  // Sin partidas terminadas, la tabla todavía no tiene posiciones.
+  await nav(page).getByRole("link", { name: "Tabla" }).click();
+  await expect(page.getByRole("heading", { name: "Todavía no hay posiciones" })).toBeVisible();
+
+  // Una partida de 4 (Lu no juega): Fede gana, después Juli, Ana y Tomi.
+  await page.goto(`${groupUrl}/partidas/nueva`);
+  for (const name of ["Ana Prueba", "Tomi", "Juli", "Fede"]) await player(page, name).click();
+  await game(page, gameName).click();
+  await page.getByRole("button", { name: "Comenzar", exact: true }).click();
+  await page.getByRole("button", { name: "Empezar a jugar" }).click();
+  await page.getByRole("link", { name: "Finalizar y cargar posiciones" }).click();
+  const faltan = page.getByRole("region", { name: "Faltan" });
+  for (const name of ["Fede", "Juli", "Ana Prueba", "Tomi"]) {
+    await faltan.getByRole("button", { name }).click();
+  }
+  await page.getByRole("button", { name: "Confirmar resultado" }).click();
+  await expect(page.getByRole("region", { name: "Partida finalizada" })).toBeVisible();
+
+  // La tabla: el podio con los tres primeros (el 1.º en el medio) y sus puntos.
+  await page.goto(`${groupUrl}/tabla`);
+  await expect(page.getByRole("heading", { name: "Tabla" })).toBeVisible();
+  await expect(page.getByRole("list", { name: "Podio" }).getByRole("listitem")).toHaveText([
+    /Juli3 ptsPosición 2/,
+    /Fede4 ptsPosición 1/,
+    /Ana Prueba2 ptsPosición 3/,
+  ]);
+  // Desde el 4.º, la tabla con partidas jugadas, ganadas y puntos.
+  const rows = page.getByRole("table").getByRole("row");
+  await expect(rows).toHaveText([/#JugadorPJGPts/, /4Tomi101/]);
+  // Lu no jugó: va al pie, sin fila. El filtro por juego se ve apagado (HU-25).
+  await expect(page.getByText("Todavía no jugaron: Lu.")).toBeVisible();
+  await expect(page.getByRole("group", { name: /Filtrar por juego/ })).toContainText(gameName);
+});

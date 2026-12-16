@@ -57,7 +57,15 @@ export function PositionCircle({ position }: { position: number | null }) {
  * cada uno parado arriba de su escalón con su inicial; el ganador en el medio, en
  * dorado y con corona. Con empate, comparten la altura del escalón.
  */
-export function Podium({ participants }: { participants: readonly MatchParticipant[] }) {
+/** Uno del podio: el de una partida o el de la tabla (HU-24), que suma "18 pts". */
+export type PodiumEntry = {
+  playerId: string;
+  name: string;
+  position: number | null;
+  caption?: string;
+};
+
+export function Podium({ participants }: { participants: readonly PodiumEntry[] }) {
   const top = participants.slice(0, 3);
   const shown = top.length >= 2 ? [top[1], top[0], ...top.slice(2)] : top;
   const height = (position: number | null) => (position === 1 ? 84 : position === 2 ? 56 : 40);
@@ -79,7 +87,12 @@ export function Podium({ participants }: { participants: readonly MatchParticipa
             >
               {participant.name.charAt(0).toUpperCase()}
             </span>
-            <span className="max-w-full truncate text-sm font-bold">{participant.name}</span>
+            <span className="flex max-w-full flex-col items-center">
+              <span className="max-w-full truncate text-sm font-bold">{participant.name}</span>
+              {participant.caption && (
+                <span className="text-xs text-muted-foreground">{participant.caption}</span>
+              )}
+            </span>
             <span
               style={{ height: height(participant.position) }}
               className={cn(

@@ -5,4 +5,5 @@
  * solo pueden importar desde `@/modules/estadisticas`, nunca desde sus carpetas internas.
  * Ver docs/adr/0002-arquitectura-general.md.
  */
-export {};
+export { type GroupStandings, type StandingView, getStandings } from "./application/standings";
+export { COUNTED_MODES } from "./domain/standings";
