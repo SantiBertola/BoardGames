@@ -345,3 +345,85 @@ test("la tabla de posiciones: el podio, la tabla desde el 4.º y los que todaví
   await expect(page.getByText("Todavía no jugaron: Lu.")).toBeVisible();
   await expect(page.getByRole("group", { name: /Filtrar por juego/ })).toContainText(gameName);
 });
+
+test("cargo una partida ya jugada, de ayer, y queda finalizada en su día (HU-20)", async ({
+  page,
+}, testInfo) => {
+  await registerTestUser(page, testInfo, "Santi Prueba");
+  const groupUrl = await groupWithGuests(page, ["Tomi", "Juli"]);
+  const gameName = await addGame(page, testInfo);
+
+  // En el inicio y en Partidas, debajo de "Nueva partida".
+  await page.goto(groupUrl);
+  await expect(page.getByRole("link", { name: "Cargar una partida ya jugada" })).toBeVisible();
+  await nav(page).getByRole("link", { name: "Partidas" }).click();
+  await expect(page).toHaveURL(/\/partidas$/);
+  await page.getByRole("link", { name: "Cargar una partida ya jugada" }).click();
+  await expect(page).toHaveURL(/\/partidas\/ya-jugada$/);
+  await expect(page.getByRole("heading", { name: "Partida ya jugada" })).toBeVisible();
+  await expect(nav(page)).toHaveCount(0);
+
+  // La fecha viene en "Hoy"; una del futuro no se acepta y vuelve a "Hoy".
+  const today = page.getByRole("button", { name: "Hoy", exact: true });
+  await expect(today).toHaveAttribute("aria-pressed", "true");
+  const tomorrow = await page.evaluate(() => {
+    const date = new Date();
+    date.setDate(date.getDate() + 1);
+    const pad = (value: number) => String(value).padStart(2, "0");
+    return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+  });
+  await expect(page.locator('input[type="date"]')).toHaveAttribute("max", /^\d{4}-\d{2}-\d{2}$/);
+  await page.locator('input[type="date"]').fill(tomorrow);
+  await expect(today).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: "Ayer", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Ayer", exact: true })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+
+  // Sin jugadores no sigue.
+  await page.getByRole("button", { name: "Seguir: cargar posiciones" }).click();
+  await expect(page.getByRole("main").getByRole("alert")).toHaveText("Elegí quiénes juegan.");
+  for (const name of ["Santi Prueba", "Tomi", "Juli"]) await player(page, name).click();
+  await game(page, gameName).click();
+  await page.getByRole("button", { name: "Seguir: cargar posiciones" }).click();
+
+  // Las posiciones, como al finalizar. "Volver" encuentra armar como estaba.
+  await expect(page.getByRole("heading", { name: `Resultado · ${gameName}` })).toBeVisible();
+  await expect(page.getByRole("main")).toContainText("· Competitivo");
+  await page.getByRole("button", { name: "Volver" }).click();
+  await expect(player(page, "Tomi")).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: "Seguir: cargar posiciones" }).click();
+
+  const faltan = page.getByRole("region", { name: "Faltan" });
+  await faltan.getByRole("button", { name: "Tomi" }).click();
+  await faltan.getByRole("button", { name: "Santi Prueba" }).click();
+  await faltan.getByRole("button", { name: "Juli" }).click();
+  await page.getByRole("button", { name: "Guardar partida" }).click();
+
+  // Queda finalizada, sin duración ni horario, con los puntos de tabla.
+  const finished = page.getByRole("region", { name: "Partida finalizada" });
+  await expect(finished.getByRole("heading", { name: gameName })).toBeVisible();
+  await expect(finished).toContainText("Cargada después: sin duración ni horario.");
+  await expect(finished).not.toContainText("Duración");
+  await expect(page.getByRole("region", { name: "Resultado" }).getByRole("listitem")).toHaveText([
+    /1Tomi\+\d+$/,
+    /2Santi Prueba\+\d+$/,
+    /3Juli\+\d+$/,
+  ]);
+
+  // En el historial, en el día de ayer y sin hora.
+  await page.goto(`${groupUrl}/partidas`);
+  const history = page.getByRole("region", { name: "Historial" });
+  const yesterday = await page.evaluate(() => {
+    const date = new Date();
+    date.setDate(date.getDate() - 1);
+    return date.toLocaleDateString("es-AR", { weekday: "long", day: "numeric", month: "long" });
+  });
+  await expect(history.getByRole("button", { expanded: true })).toContainText(
+    new RegExp(yesterday.replace(",", ""), "i"),
+  );
+  const card = history.getByRole("link", { name: new RegExp(gameName) });
+  await expect(card).toContainText("Tomi, Santi Prueba y Juli");
+  await expect(card).not.toContainText(/\d{1,2}:\d{2}/);
+});

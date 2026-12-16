@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bocetos · Partida ya jugada (Sprint 3)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,700&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+<style>
+  :root { --azul: #25375E; --dorado: #FFD60A; --texto: #141C2E; --fondo: #F8F9FC; --suave: #E8ECF5; --gris: #5B6478; --borde: #D9DEEA; --rojo: #B42318; }
+  * { box-sizing: border-box; }
+  body { font-family: Figtree, system-ui, sans-serif; margin: 24px; color: var(--texto); background: #ECEEF3; }
+  h1 { font-family: Fraunces, serif; font-size: 26px; margin: 0 0 6px; }
+  h2.tit { font-family: Fraunces, serif; font-size: 22px; margin: 40px 0 4px; }
+  p.nota { color: var(--gris); font-size: 14px; max-width: 780px; margin: 4px 0 14px; line-height: 1.45; }
+  .fila { display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start; }
+  .op { display: flex; flex-direction: column; gap: 8px; width: 320px; }
+  .op h3 { margin: 0; font-size: 15px; }
+  .op p { margin: 0; font-size: 13px; color: var(--gris); line-height: 1.4; }
+  .ph { width: 320px; height: 640px; background: var(--fondo); border: 8px solid #1B2238; border-radius: 34px; overflow: hidden; box-shadow: 0 10px 24px rgba(20,28,46,.18); display: flex; flex-direction: column; }
+  .top { display: flex; align-items: center; gap: 6px; padding: 10px 12px; border-bottom: 1px solid var(--borde); font-family: Fraunces, serif; font-size: 17px; background: #fff; }
+  .top .av { margin-left: auto; width: 32px; height: 32px; border-radius: 50%; background: var(--azul); color: #fff; display: flex; align-items: center; justify-content: center; font: 700 12px Figtree, sans-serif; }
+  .top .x { margin-left: auto; color: var(--gris); }
+  .main { padding: 12px; display: flex; flex-direction: column; gap: 12px; flex: 1; overflow-y: auto; }
+  .pie { padding: 10px 12px 14px; border-top: 1px solid var(--borde); background: #fff; display: flex; flex-direction: column; gap: 8px; }
+  .barra { display: flex; justify-content: space-around; border-top: 1px solid var(--borde); background: #fff; padding: 8px 0 10px; font-size: 10px; color: var(--gris); }
+  .barra span.on { color: var(--azul); font-weight: 700; }
+  .lbl { font: 600 12px Figtree, sans-serif; color: var(--gris); text-transform: uppercase; letter-spacing: .04em; }
+  .sec { font-family: Fraunces, serif; font-size: 17px; }
+  .btn { height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 700; font-size: 15px; }
+  .btn.pri { background: var(--azul); color: #fff; }
+  .btn.oro { background: var(--dorado); color: var(--texto); }
+  .btn.sec2 { border: 1px solid var(--borde); background: #fff; color: var(--azul); }
+  .btn.txt { height: 36px; color: var(--gris); font-weight: 600; font-size: 14px; }
+  .btn.peligro { height: 36px; color: var(--rojo); font-weight: 600; font-size: 14px; }
+  .btn.off { opacity: .45; }
+  .busca { height: 40px; border: 1px solid var(--borde); border-radius: 12px; background: #fff; display: flex; align-items: center; gap: 8px; padding: 0 12px; color: var(--gris); font-size: 14px; }
+  .det { font-size: 12px; color: var(--gris); }
+  svg.lucide { width: 18px; height: 18px; flex: none; }
+  .tapa { width: 100%; aspect-ratio: 1; object-fit: contain; background: #fff; border-radius: 10px; border: 1px solid var(--borde); padding: 4px; }
+  .carrusel { display: flex; gap: 10px; overflow-x: auto; overflow-y: hidden; padding: 3px 3px 4px; }
+  .carrusel .j { flex: 0 0 82px; font-size: 12px; font-weight: 600; text-align: center; }
+  .carrusel .j.on .tapa { border: 3px solid var(--azul); box-shadow: 0 0 0 2px var(--dorado); }
+  .pildora { display: flex; gap: 4px; background: var(--suave); border-radius: 99px; padding: 4px; }
+  .pildora a { flex: 0 0 44px; height: 36px; border-radius: 99px; display: flex; align-items: center; justify-content: center; gap: 6px; color: var(--azul); font-size: 13px; font-weight: 700; }
+  .pildora a.on { flex: 1; background: var(--azul); color: #fff; }
+  .pildora a.on svg { color: var(--dorado); }
+  .pildora a:not(.on) span { display: none; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { height: 40px; padding: 0 14px 0 6px; border-radius: 99px; border: 1px solid var(--borde); background: #fff; display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 14px; }
+  .chip .i { width: 28px; height: 28px; border-radius: 50%; background: var(--suave); color: var(--azul); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; }
+  .chip.on { background: var(--azul); color: #fff; border-color: var(--azul); }
+  .chip.on .i { background: var(--dorado); color: var(--texto); }
+  .chip.no { opacity: .5; border-style: dashed; }
+  .aviso { font-size: 12px; color: var(--gris); display: flex; gap: 6px; align-items: flex-start; line-height: 1.35; }
+  .aviso svg { width: 15px; height: 15px; margin-top: 1px; }
+  .cuenta { font-size: 13px; color: var(--azul); font-weight: 600; }
+  .lista { background: #fff; border: 1px solid var(--borde); border-radius: 12px; overflow: hidden; }
+  .lista .r { display: flex; align-items: center; gap: 10px; padding: 0 12px; min-height: 52px; border-top: 1px solid var(--suave); font-size: 14px; }
+  .lista .r:first-child { border-top: none; }
+  .lista .r .sp { flex: 1; }
+  .check { width: 24px; height: 24px; border-radius: 7px; border: 2px solid var(--borde); display: flex; align-items: center; justify-content: center; }
+  .check.on { background: var(--azul); border-color: var(--azul); color: #fff; }
+  .check.on svg { width: 15px; height: 15px; }
+  .pasos { display: flex; gap: 6px; }
+  .pasos i { flex: 1; height: 4px; border-radius: 4px; background: var(--suave); }
+  .pasos i.on { background: var(--azul); }
+  .grilla { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+  .grilla .j { font-size: 12px; font-weight: 600; text-align: center; }
+  .grilla .j.no { opacity: .4; }
+  .resumen { background: #fff; border: 1px solid var(--borde); border-radius: 12px; padding: 12px; display: flex; gap: 12px; align-items: center; }
+  .resumen img { width: 56px; height: 56px; object-fit: contain; }
+  .tarjeta { background: var(--azul); color: #fff; border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+  .punto { width: 10px; height: 10px; border-radius: 50%; background: var(--dorado); animation: late 1.6s infinite; }
+  @keyframes late { 0% { box-shadow: 0 0 0 0 rgba(255,214,10,.7); } 70% { box-shadow: 0 0 0 8px rgba(255,214,10,0); } 100% { box-shadow: 0 0 0 0 rgba(255,214,10,0); } }
+  .enc { font-weight: 700; font-size: 13px; color: var(--dorado); }
+  .reloj { font: 700 44px Fraunces, serif; text-align: center; color: var(--azul); }
+  .avs { display: flex; flex-wrap: wrap; gap: 6px; }
+  .avs span { height: 28px; padding: 0 10px; border-radius: 99px; background: rgba(255,255,255,.15); display: flex; align-items: center; font-size: 13px; font-weight: 600; }
+  .mesa { position: relative; width: 230px; height: 230px; margin: 4px auto; }
+  .mesa .c { position: absolute; inset: 40px; border-radius: 50%; background: var(--suave); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+  .mesa .c img { width: 64px; height: 64px; object-fit: contain; }
+  .mesa .p { position: absolute; width: 64px; text-align: center; font-size: 12px; font-weight: 700; }
+  .mesa .p b { display: flex; width: 40px; height: 40px; margin: 0 auto 2px; border-radius: 50%; background: var(--azul); color: #fff; align-items: center; justify-content: center; }
+  .pos { width: 30px; height: 30px; border-radius: 50%; background: var(--suave); color: var(--azul); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; flex: none; }
+  .pos.p1 { background: var(--dorado); color: var(--texto); }
+  .pos.vacia { background: #fff; border: 2px dashed var(--borde); }
+  .pts { font-weight: 700; color: var(--azul); font-size: 13px; }
+  .pj { width: 54px; height: 34px; border: 1px solid var(--borde); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 13px; color: var(--gris); }
+  .emp { display: flex; align-items: center; gap: 6px; padding: 0 12px; height: 28px; font-size: 12px; font-weight: 700; color: var(--azul); background: #FFF8D6; border-top: 1px solid var(--suave); }
+  .emp svg { width: 14px; height: 14px; }
+  .union { display: flex; justify-content: center; margin: -6px 0; position: relative; z-index: 1; }
+  .union span { font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 99px; background: #fff; border: 1px solid var(--borde); color: var(--gris); display: flex; gap: 4px; align-items: center; }
+  .union span.on { background: var(--dorado); border-color: var(--dorado); color: var(--texto); }
+  .union svg { width: 13px; height: 13px; }
+  .num { display: flex; gap: 4px; }
+  .num b { width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--borde); display: flex; align-items: center; justify-content: center; font-size: 13px; color: var(--gris); background: #fff; }
+  .num b.on { background: var(--azul); color: #fff; border-color: var(--azul); }
+  .agarre { color: var(--borde); }
+  .part { background: #fff; border: 1px solid var(--borde); border-radius: 12px; padding: 10px; display: flex; gap: 10px; align-items: center; }
+  .part img { width: 52px; height: 52px; object-fit: contain; flex: none; }
+  .part .t { flex: 1; min-width: 0; }
+  .part .n { font-weight: 700; font-size: 15px; }
+  .gana { display: flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 600; }
+  .gana svg { width: 15px; height: 15px; color: #C9A400; }
+  .dia { font: 700 13px Figtree, sans-serif; color: var(--azul); display: flex; justify-content: space-between; margin-top: 4px; }
+  .podio { display: flex; align-items: flex-end; justify-content: center; gap: 8px; padding-top: 6px; }
+  .podio div { width: 78px; text-align: center; font-size: 13px; font-weight: 700; }
+  .podio i { display: flex; align-items: flex-start; justify-content: center; padding-top: 6px; border-radius: 10px 10px 0 0; background: var(--suave); color: var(--azul); font: 700 18px Fraunces, serif; font-style: normal; margin-top: 4px; }
+  .podio .g i { background: var(--dorado); color: var(--texto); }
+  .datos { display: flex; gap: 8px; }
+  .datos div { flex: 1; background: #fff; border: 1px solid var(--borde); border-radius: 10px; padding: 8px; font-size: 12px; color: var(--gris); }
+  .datos b { display: block; font-size: 15px; color: var(--texto); }
+  .marca { display: inline-block; font: 700 11px Figtree, sans-serif; background: var(--dorado); color: var(--texto); border-radius: 6px; padding: 2px 7px; margin-left: 6px; vertical-align: middle; }
+  .grip { color: var(--gris); opacity: .6; }
+  .acc { display: flex; align-items: center; gap: 8px; background: #fff; border: 1px solid var(--borde); border-radius: 12px; padding: 0 12px; height: 48px; font-weight: 700; font-size: 14px; color: var(--azul); }
+  .acc .sp { flex: 1; }
+  .acc .det { font-weight: 500; }
+  .grupo-dia { display: flex; flex-direction: column; gap: 8px; }
+  .grupo-dia .cards { display: flex; flex-direction: column; gap: 8px; padding-left: 6px; border-left: 3px solid var(--suave); }
+  .hoja { margin-top: auto; background: #fff; border-radius: 18px 18px 0 0; box-shadow: 0 -6px 20px rgba(20,28,46,.18); padding: 16px 14px 14px; display: flex; flex-direction: column; gap: 10px; }
+  .velo { position: relative; }
+  .velo::before { content: ""; position: absolute; inset: 0; background: rgba(20,28,46,.35); z-index: 1; }
+  .velo .hoja { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; }
+  .pend { display: flex; flex-wrap: wrap; gap: 8px; }
+  .elegida { display: inline-block; font: 700 11px Figtree, sans-serif; background: var(--dorado); color: var(--texto); border-radius: 6px; padding: 2px 7px; margin-right: 6px; }
+</style>
+<style>
+  .reco { display: inline-block; font: 700 11px Figtree, sans-serif; background: var(--azul); color: #fff; border-radius: 6px; padding: 2px 7px; margin-right: 6px; }
+  .cuando { display: flex; gap: 6px; }
+  .cuando span { flex: 1; height: 40px; border-radius: 99px; border: 1px solid var(--borde); background: #fff; display: flex; align-items: center; justify-content: center; gap: 5px; font-size: 13px; font-weight: 700; color: var(--azul); }
+  .cuando span.on { background: var(--azul); border-color: var(--azul); color: #fff; }
+  .cuando svg { width: 15px; height: 15px; }
+  .campo { display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--borde); background: #fff; font-size: 14px; font-weight: 600; }
+  .campo svg { color: var(--gris); margin-left: auto; }
+  .marca-ya { display: inline-flex; align-items: center; gap: 3px; font-size: 11px; font-weight: 700; color: var(--azul); background: var(--suave); border-radius: 99px; padding: 1px 7px; }
+  .marca-ya svg { width: 12px; height: 12px; }
+  .cal { background: #fff; border-radius: 14px; padding: 10px; display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; font-size: 12px; }
+  .cal b { color: var(--gris); font-size: 11px; }
+  .cal span { height: 30px; display: flex; align-items: center; justify-content: center; border-radius: 50%; }
+  .cal span.on { background: var(--azul); color: #fff; font-weight: 700; }
+  .cal span.no { color: #C2C8D4; }
+</style>
+</head>
+<body>
+<h1>Cargar una partida ya jugada</h1>
+<p class="nota">Bocetos de la HU-20 · Cargar una partida ya jugada (issue #22, 3 pts), la última de "si sobra tiempo" del Sprint 3. Sirve para cargar las partidas que el grupo ya jugó, o las que en la juntada se anoten en papel (por ejemplo, si se corta internet). El ejemplo: Santi carga el Catan que jugaron el sábado 19 y ganó Santi, el miércoles 23 (el día después de la juntada). Siguen <code>docs/identidad-visual.md</code>: azul pizarra y dorado, botones de 48 px y sin emojis. Las decisiones y las preguntas están en <code>sprint-03-partida-jugada.md</code>.</p>
+<p class="nota"><b>Lo mismo en todas:</b> se reusan las pantallas que ya existen. Primero <b>armar</b> (quiénes juegan, a qué y cómo) y después <b>las posiciones</b>, igual que finalizar (tocar en orden, arrastrar, empate y puntos de victoria opcionales). Los <b>puntos de tabla se calculan solos</b>, como al finalizar. La partida se guarda directamente <b>finalizada</b>, sin hora de inicio ni de fin, así que no tiene duración. Solo la cargan los <b>administradores</b>. No se puede elegir una <b>fecha futura</b>.</p>
+
+<h2 class="tit">Lo que eligió Santi (aprobado el 2026-12-16)</h2>
+<p class="nota">La hora no importa: el día alcanza. Sin límite hacia atrás y nunca una fecha futura. El historial se ordena por fecha.</p>
+<div class="fila" id="elegida"></div>
+
+<h2 class="tit" style="margin-top:56px">Opciones</h2>
+<h2 class="tit">1 · Dónde se empieza</h2>
+<p class="nota">Dónde está el botón para cargar una partida ya jugada. "Nueva partida" queda como está.</p>
+<div class="fila" id="entrada"></div>
+
+<h2 class="tit">2 · La fecha</h2>
+<p class="nota">Dónde se elige y cómo. La hora no se pide.</p>
+<div class="fila" id="fecha"></div>
+
+<h2 class="tit">3 · Las posiciones</h2>
+<p class="nota">Una sola opción: la pantalla de finalizar, con otro título y otro botón.</p>
+<div class="fila" id="posiciones"></div>
+
+<h2 class="tit">4 · En el historial y en el detalle</h2>
+<p class="nota">Cómo se ve después una partida cargada así. Va en el día que se eligió.</p>
+<div class="fila" id="historial"></div>
+
+<script>
+  const IMG = {
+    catan: "https://cf.geekdo-images.com/0XODRpReiZBFUffEcqT5-Q__original/img/oRc0AomWA9ZtFqQDZiZbIyKE1j0=/0x0/filters:format(png)/pic9156909.png",
+    harmonies: "https://cf.geekdo-images.com/A_XP2_VN3ugyqPhezowB_w__original/img/_Rv8lSr3fC1oDRkrQleQW2H2yCs=/0x0/filters:format(png)/pic8026369.png",
+    carcassonne: "https://cf.geekdo-images.com/peUgu3A20LRmAXAMyDQfpQ__original/img/bP18m_PYjyFOv1IBGgMOteQUneA=/0x0/filters:format(jpeg)/pic8621446.jpg",
+    monopoly: "https://cf.geekdo-images.com/9nGoBZ0MRbi6rdH47sj2Qg__original/img/bA8irydTCNlE38QSzM9EhcUIuNU=/0x0/filters:format(jpeg)/pic5786795.jpg",
+  };
+  const arriba = `<div class="top">Acá no hay amigos <i data-lucide="chevron-down"></i><span class="av">SB</span></div>`;
+  const cerrar = (t) => `<div class="top"><i data-lucide="arrow-left"></i>${t}</div>`;
+  const barra = (on) => `<div class="barra">${["Inicio", "Partidas", "Tabla", "Juegos", "Grupo"].map(s => `<span class="${s === on ? "on" : ""}">${s}</span>`).join("")}</div>`;
+  const tel = (top, main, pie = "", abajo = "", extra = "") => `<div class="ph" style="position:relative">${top}<div class="main">${main}</div>${pie ? `<div class="pie">${pie}</div>` : ""}${abajo}${extra}</div>`;
+  const op = (t, p, html) => `<div class="op"><h3>${t}</h3><p>${p}</p>${html}</div>`;
+  const modos = (on = 0) => `<div class="pildora">${[["Competitivo", "swords"], ["Equipos", "users-round"], ["Cooperativo", "handshake"]].map(([n, i], k) => `<a class="${k === on ? "on" : ""}"><i data-lucide="${i}"></i><span>${n}</span></a>`).join("")}</div>`;
+  const chip = (n, c = "") => `<span class="chip ${c}"><span class="i">${n[0]}</span>${n}</span>`;
+  const jugadores = chip("Santi", "on") + chip("Tomi", "on") + chip("Juli", "on") + chip("Fede", "on") + chip("Lu") + chip("Caro");
+  const carrusel = `<div class="carrusel">${[["Catan", IMG.catan, 1], ["Harmonies", IMG.harmonies], ["Carcassonne", IMG.carcassonne], ["Monopoly", IMG.monopoly]].map(([n, s, on]) => `<div class="j ${on ? "on" : ""}"><img class="tapa" src="${s}" alt="">${n}</div>`).join("")}</div>`;
+  const armar = (extraArriba = "") => `${extraArriba}<div class="sec">¿Quiénes juegan?</div><div class="chips">${jugadores}</div>
+     <div style="display:flex;justify-content:space-between;align-items:baseline"><span class="lbl">Juegos para 4</span><span class="det">Catan: de 3 a 4</span></div>${carrusel}
+     <div class="lbl">Cómo la juegan</div>${modos(0)}`;
+  const cuando = (on) => `<div class="sec">¿Cuándo la jugaron?</div><div class="cuando">${[["Hoy"], ["Ayer"], ["Sáb 19", "calendar"]].map(([t, i], k) => `<span class="${k === on ? "on" : ""}">${i ? `<i data-lucide="${i}"></i>` : ""}${t}</span>`).join("")}</div>`;
+
+  // Partidas, con historial (como hoy).
+  const part = ([n, s, g, det, ya]) => `<div class="part"><img src="${s}" alt=""><div class="t"><div class="n">${n}</div><div class="gana"><i data-lucide="crown"></i>${g}</div><div class="det">${det}</div></div><i data-lucide="chevron-right" style="color:var(--gris)"></i></div>`;
+  const dia = (t, n, abierto, cards = "") => `<div class="grupo-dia"><div class="acc"><i data-lucide="${abierto ? "chevron-down" : "chevron-right"}"></i>${t}<span class="sp"></span><span class="det">${n}</span></div>${abierto ? `<div class="cards">${cards}</div>` : ""}</div>`;
+  const hoyCards = part(["Harmonies", IMG.harmonies, "Lu", "21:30 · 45 min · Lu, Caro y Santi"]);
+  const nueva = `<div class="btn oro"><i data-lucide="plus"></i>Nueva partida</div>`;
+  const ya = `<div class="btn txt"><i data-lucide="history"></i>Cargar una partida ya jugada</div>`;
+  const resto = `${dia("Martes 22 de diciembre", "1 partida", true, hoyCards)}${dia("Domingo 13 de diciembre", "2 partidas", false)}`;
+
+  const entA = tel(arriba, `${nueva}${ya}${resto}`, "", barra("Partidas"));
+  const entB = tel(cerrar("Nueva partida"), armar(), `<div class="btn oro"><i data-lucide="play"></i>Comenzar</div><div class="btn txt">Guardar sin comenzar</div><div class="btn sec2"><i data-lucide="history"></i>Ya la jugamos: cargar el resultado</div>`);
+  const hojaC = `<div class="velo"></div><div class="hoja"><div class="asa" style="width:40px;height:4px;border-radius:4px;background:var(--borde);margin:0 auto 2px"></div><div class="sec">Nueva partida</div><div class="btn oro"><i data-lucide="play"></i>La vamos a jugar ahora</div><div class="btn sec2"><i data-lucide="history"></i>Ya la jugamos</div><div class="det" style="text-align:center">"Ya la jugamos" es para cargar una con la fecha y las posiciones.</div></div>`;
+  const entC = tel(arriba, `${nueva}${resto}`, "", barra("Partidas"), hojaC);
+
+  document.getElementById("entrada").innerHTML = [
+    op(`<span class="reco">Recomendada</span>A · Un botón chico debajo de "Nueva partida"`, "En Partidas, debajo del botón dorado, uno de texto gris: \"Cargar una partida ya jugada\". No le hace competencia a \"Nueva partida\", que es lo que se usa en la juntada. También aparece con la pestaña vacía, debajo de \"Nueva partida\".", entA),
+    op("B · Al final de armar", "Se toca \"Nueva partida\" como siempre y, al final de armar, un tercer botón: \"Ya la jugamos: cargar el resultado\". Un solo camino, pero la pantalla de armar queda con tres botones y el nuevo queda escondido hasta haber elegido todo.", entB),
+    op("C · \"Nueva partida\" pregunta", "\"Nueva partida\" abre una hoja: \"La vamos a jugar ahora\" o \"Ya la jugamos\". Queda claro que son dos cosas, pero le suma un toque a cada partida de la juntada, que es lo que más se usa.", entC),
+  ].join("");
+
+  // 2 · La fecha
+  const sinOcupados = `<div class="aviso"><i data-lucide="info"></i>Lu está jugando Harmonies ahora, pero acá se puede elegir: es otra partida, de otro día.</div>`;
+  const fechaA = tel(cerrar("Partida ya jugada"), armar(cuando(2)) + sinOcupados, `<div class="btn oro">Seguir: cargar posiciones<i data-lucide="arrow-right"></i></div>`);
+  const fechaB = tel(cerrar("Resultado · Catan"),
+    `<div class="lbl">Fecha</div><div class="campo">Sábado 19 de diciembre<i data-lucide="calendar"></i></div>
+     <div class="aviso"><i data-lucide="pointer"></i>Tocá a los jugadores en el orden en que terminaron.</div>
+     <div class="lbl">Faltan</div><div class="pend">${chip("Santi")}${chip("Tomi")}${chip("Juli")}${chip("Fede")}</div>`,
+    `<div class="btn oro off">Guardar partida</div>`);
+  const cal = `<div class="velo"></div><div class="hoja"><div class="sec">Diciembre 2026</div><div class="cal">${["L", "M", "M", "J", "V", "S", "D"].map(d => `<b>${d}</b>`).join("")}<span></span>${Array.from({ length: 31 }, (_, i) => i + 1).map(d => `<span class="${d === 19 ? "on" : d > 23 ? "no" : ""}">${d}</span>`).join("")}</div><div class="det">Del 24 en adelante, apagados: no se puede elegir una fecha futura.</div><div class="btn pri">Listo</div></div>`;
+  const fechaC = tel(cerrar("Partida ya jugada"), armar(cuando(2)), `<div class="btn oro">Seguir: cargar posiciones</div>`, "", cal);
+
+  document.getElementById("fecha").innerHTML = [
+    op(`<span class="reco">Recomendada</span>A · Arriba de armar, con atajos`, "La pantalla de armar, con \"¿Cuándo la jugaron?\" arriba de todo: \"Hoy\", \"Ayer\" y un tercer botón que abre el calendario del celular (al elegir, muestra el día, como \"Sáb 19\"). Viene marcado \"Hoy\", que es lo más común (lo de la juntada anotado en papel). Los jugadores que están en una partida en curso se pueden elegir. El botón dorado lleva a las posiciones.", fechaA),
+    op("A · Al tocar el calendario", "El calendario es el del celular (en Android y en iPhone se ve distinto): lo dibujo así para que se entienda. Los días que todavía no pasaron no se pueden tocar.", fechaC),
+    op("B · En la pantalla de las posiciones", "Armar queda igual que siempre y la fecha va arriba de las posiciones, en un campo que abre el calendario. Más simple de programar, pero son dos toques más para \"hoy\" y la fecha queda lejos del resto de los datos de la partida.", fechaB),
+  ].join("");
+
+  // 3 · Las posiciones
+  const posc = (p) => `<span class="pos ${p === 1 ? "p1" : ""}">${p}</span>`;
+  const filaFin = ([n, p, pts, vp]) => `<div class="r">${posc(p)}<b>${n}</b><span class="sp"></span><span class="pj">${vp}</span><span class="pts">${pts ? "+" + pts : ""}</span><i data-lucide="grip-vertical" class="grip"></i></div>`;
+  const res = [["Santi", 1, 10, 10], ["Tomi", 2, 7, 8], ["Juli", 3, 5, ""], ["Fede", 4, 3, ""]];
+  const posListo = tel(cerrar("Resultado · Catan"),
+    `<div class="det">Sábado 19 de diciembre · Competitivo</div>
+     <div class="lista">${res.map(filaFin).join("")}</div>
+     <div class="det">El casillero es el puntaje del juego (puntos de victoria). Es opcional y no cambia la tabla.</div>`,
+    `<div class="btn oro">Guardar partida</div><div class="btn txt">Empezar de nuevo</div>`);
+  document.getElementById("posiciones").innerHTML = [
+    op("Las posiciones, como al finalizar", "Lo mismo que finalizar: tocar en orden, arrastrar desde las rayitas, \"Empate\" en la fila y los puntos de victoria opcionales. Arriba, la fecha elegida y el modo, para chequear. Los puntos de tabla aparecen cuando están todos. El botón dice \"Guardar partida\" y lleva al detalle.", posListo),
+  ].join("");
+
+  // 4 · Historial y detalle
+  const tarjYa = part(["Catan", IMG.catan, "Santi", `<span class="marca-ya"><i data-lucide="history"></i>Cargada después</span> · Santi, Tomi, Juli y Fede`]);
+  const tarjSin = part(["Catan", IMG.catan, "Santi", "Santi, Tomi, Juli y Fede"]);
+  const vivo = part(["Carcassonne", IMG.carcassonne, "Fede", "18:20 · 50 min · Fede, Santi y Lu"]);
+  const histA = tel(arriba, `${nueva}${ya}${dia("Martes 22 de diciembre", "3 partidas", false)}${dia("Sábado 19 de diciembre", "2 partidas", true, vivo + tarjYa)}${dia("Domingo 13 de diciembre", "2 partidas", false)}`, "", barra("Partidas"));
+  const histB = tel(arriba, `${nueva}${ya}${dia("Martes 22 de diciembre", "3 partidas", false)}${dia("Sábado 19 de diciembre", "2 partidas", true, vivo + tarjSin)}${dia("Domingo 13 de diciembre", "2 partidas", false)}`, "", barra("Partidas"));
+  const ava = (l, t, anillo, borde) => `<span style="width:${t}px;height:${t}px;border-radius:50%;background:var(--azul);color:#fff;display:flex;align-items:center;justify-content:center;font:700 ${Math.round(t / 2.6)}px Figtree,sans-serif;box-shadow:0 0 0 3px #fff,0 0 0 ${borde}px ${anillo}">${l}</span>`;
+  const podio = `<div style="display:flex;gap:6px;align-items:flex-end;padding-top:6px">
+     ${[["Tomi", "T", 2, 54, 0], ["Santi", "S", 1, 84, 1], ["Juli", "J", 3, 40, 0]].map(([n, l, p, h, g]) => `<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px">
+       ${g ? `<i data-lucide="crown" style="color:var(--dorado);width:22px;height:22px;fill:var(--dorado)"></i>` : ""}${ava(l, g ? 50 : 40, g ? "var(--dorado)" : "#C7CEDB", g ? 6 : 5)}<b style="font-size:13px">${n}</b>
+       <div style="width:100%;height:${h}px;border-radius:14px 14px 4px 4px;background:${g ? "linear-gradient(180deg,#FFE15C,#F2C230)" : "linear-gradient(180deg,#E9EDF5,#D6DCE8)"};display:flex;align-items:flex-start;justify-content:center;padding-top:8px;font:700 22px Fraunces,serif;color:${g ? "var(--texto)" : "var(--azul)"}">${p}</div></div>`).join("")}</div>`;
+  const filaDet = ([n, p, pts, vp]) => `<div class="r">${posc(p)}<b>${n}</b><span class="sp"></span>${vp ? `<span class="det">${vp} PV</span>` : ""}<span class="pts">+${pts}</span></div>`;
+  const cab = `<div class="resumen"><img src="${IMG.catan}" alt=""><div><b style="font:700 18px Fraunces,serif">Catan</b><div class="det">Sábado 19 de diciembre · Competitivo</div></div></div>`;
+  const detA = tel(cerrar("Partida"), `${cab}${podio}<div class="datos"><div style="flex:1">Cargada después<b>por Santi, sin duración</b></div></div><div class="lista">${res.map(filaDet).join("")}</div>`, "", barra("Partidas"));
+  const detB = tel(cerrar("Partida"), `${cab}${podio}<div class="datos"><div>Duración<b>–</b></div></div><div class="lista">${res.map(filaDet).join("")}</div>`, "", barra("Partidas"));
+
+  document.getElementById("historial").innerHTML = [
+    op(`<span class="reco">Recomendada</span>A · Con la marca "Cargada después"`, "En la tarjeta, en lugar de la hora y la duración (que no tiene), una etiqueta chica: \"Cargada después\". Dentro del día va al final, debajo de las que se jugaron en vivo.", histA),
+    op(`<span class="reco">Recomendada</span>A · El detalle`, "Igual que el de siempre, pero en lugar de \"Duración\" y \"Horario\" dice \"Cargada después por Santi, sin duración\". Cuenta para la tabla igual que las otras.", detA),
+    op("B · Sin marca", "La tarjeta solo pierde la hora y la duración; no se distingue de otra forma. Más limpia, pero no se sabe por qué no tiene hora.", histB),
+    op("B · El detalle", "El de siempre, con la duración en \"–\" y sin el horario.", detB),
+  ].join("");
+
+  const yaAzul = `<div class="btn txt" style="color:var(--azul);font-weight:700"><i data-lucide="history"></i>Cargar una partida ya jugada</div>`;
+  const detElegido = tel(cerrar("Partida"), `${cab}${podio}<div class="aviso"><i data-lucide="history"></i>Cargada después: sin duración ni horario.</div><div class="lista">${res.map(filaDet).join("")}</div>`, "", barra("Partidas"));
+  document.getElementById("elegida").innerHTML = [
+    op(`<span class="elegida">Elegida</span>1 · A, que se note más`, "El botón de texto en azul y en negrita, no en gris. También va en el inicio, debajo de \"Nueva partida\".", tel(arriba, `${nueva}${yaAzul}${resto}`, "", barra("Partidas"))),
+    op(`<span class="elegida">Elegida</span>2 · A · La fecha arriba de armar`, "\"Hoy\", \"Ayer\" y el calendario del celular. Viene marcado \"Hoy\".", fechaA),
+    op(`<span class="elegida">Elegida</span>4 · B · Sin marca en el historial`, "La tarjeta solo pierde la hora y la duración, y va al final de su día.", histB),
+    op(`<span class="elegida">Elegida</span>4 · El detalle, con un aviso chico`, "Una línea en lugar de \"Duración\" y \"Horario\".", detElegido),
+  ].join("");
+
+  if (window.lucide) lucide.createIcons();
+</script>
+</body>
+</html>

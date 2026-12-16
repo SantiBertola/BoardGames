@@ -13,14 +13,18 @@ export type HistoryItem = {
   imageUrl: string | null;
   winners: string;
   players: string;
-  finishedAt: string;
+  /** Cuándo terminó o, si se cargó después (HU-20), su fecha. */
+  at: string;
+  /** Si `at` tiene hora: las cargadas después no la tienen. */
+  withTime: boolean;
   duration: string | null;
 };
 
 /**
  * El historial (boceto 4 · A, por día, el que eligió Santi): las partidas
  * finalizadas agrupadas por fecha. Cada día se abre y se cierra tocándolo; el
- * más nuevo viene abierto. Dentro, las tarjetas con la hora en que terminó.
+ * más nuevo viene abierto. Dentro, las tarjetas con la hora en que terminó; las
+ * cargadas después (HU-20), sin hora y al final de su día (Santi, 2026-12-16).
  *
  * Es de cliente porque el día depende de la zona horaria del celular: una
  * partida que terminó a las 23:30 en Argentina, en el servidor ya es otro día.
@@ -32,7 +36,7 @@ export function MatchHistory({ groupId, items }: { groupId: string; items: Histo
 
   const days: { key: string; label: string; items: HistoryItem[] }[] = [];
   for (const item of items) {
-    const label = formatDay(item.finishedAt);
+    const label = formatDay(item.at);
     const last = days[days.length - 1];
     if (last?.label === label) last.items.push(item);
     else days.push({ key: label, label, items: [item] });
@@ -68,7 +72,10 @@ export function MatchHistory({ groupId, items }: { groupId: string; items: Histo
             </button>
             {open && (
               <ul className="flex flex-col gap-2 border-l-[3px] border-secondary pl-1.5">
-                {day.items.map((item) => (
+                {[
+                  ...day.items.filter((item) => item.withTime),
+                  ...day.items.filter((item) => !item.withTime),
+                ].map((item) => (
                   <li key={item.id}>
                     <HistoryCard groupId={groupId} item={item} />
                   </li>
@@ -110,7 +117,9 @@ function HistoryCard({ groupId, item }: { groupId: string; item: HistoryItem }) 
           </span>
         )}
         <span className="truncate text-[13px] text-muted-foreground">
-          {[formatTime(item.finishedAt), item.duration, item.players].filter(Boolean).join(" · ")}
+          {[item.withTime && formatTime(item.at), item.duration, item.players]
+            .filter(Boolean)
+            .join(" · ")}
         </span>
       </span>
       <ChevronRight aria-hidden className="size-5 flex-none text-muted-foreground" />

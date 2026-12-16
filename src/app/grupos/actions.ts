@@ -3,7 +3,9 @@
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import {
+  type Role,
   addGuestPlayer,
+  changeRole,
   createGroup,
   getInvitationLink,
   renameGroup,
@@ -108,4 +110,26 @@ export async function invitationLinkAction(groupId: string): Promise<InvitationL
   const result = await getInvitationLink(groupId);
   if (!result.ok) return { error: result.error };
   return { code: result.link.code, expiresAt: result.link.expiresAt.toISOString() };
+}
+
+/** Estado de la hoja de un integrante (HU-07): el error, si hubo. */
+export type RoleFormState = { error?: string; saved?: true } | null;
+
+/**
+ * "Nombrar administrador", "Sacarle el rol de administrador" y "Dejar de ser
+ * administrador" (HU-07), desde la hoja de cada integrante en Grupo. El grupo,
+ * el jugador y el rol nuevo llegan atados con `bind` desde la página. Al
+ * guardar, `refresh()` vuelve a pedir la lista (y tus permisos, si te lo sacaste).
+ */
+export async function changeRoleAction(
+  groupId: string,
+  playerId: string,
+  role: Role,
+): Promise<RoleFormState> {
+  const result = await changeRole(groupId, playerId, role);
+  if (result.ok) {
+    refresh();
+    return { saved: true };
+  }
+  return { error: result.formError };
 }

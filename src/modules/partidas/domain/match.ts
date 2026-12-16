@@ -353,3 +353,49 @@ export function validateResult(
 export function canCancelMatch(status: MatchStatus): boolean {
   return status === "SETUP" || status === "IN_PROGRESS";
 }
+
+// ─── Cargar una partida ya jugada (HU-20) ─────────────────────────────────────
+
+/**
+ * La fecha de una partida ya jugada: llega del celular como "2026-12-19" (el día
+ * en su calendario) y con su diferencia con UTC en minutos (`getTimezoneOffset`:
+ * 180 en Argentina). La hora no importa (decidido por Santi el 2026-12-16): se
+ * guarda el mediodía de ese día en la zona del celular, así se ve en el mismo día
+ * aunque quien mira esté unas horas corrido.
+ *
+ * No puede ser después de hoy (hoy, en el celular de quien la carga). Hacia atrás
+ * no hay límite, para poder cargar las de antes de la app; solo se descartan las
+ * fechas absurdas, antes de 1900.
+ */
+export type PlayedDateValidation = { ok: true; playedAt: Date } | { ok: false; error: string };
+
+const DAY_TEXT = /^(\d{4})-(\d{2})-(\d{2})$/;
+/** Las zonas horarias van de UTC-12 a UTC+14. */
+const MAX_OFFSET_MINUTES = 14 * 60;
+
+export function parsePlayedDate(
+  day: string,
+  timezoneOffset: number,
+  now: Date = new Date(),
+): PlayedDateValidation {
+  const match = DAY_TEXT.exec(day.trim());
+  if (!match) return { ok: false, error: "Elegí cuándo la jugaron." };
+  const [year, month, date] = match.slice(1).map(Number);
+  const utcMidnight = Date.UTC(year, month - 1, date);
+  const real = new Date(utcMidnight);
+  const exists =
+    real.getUTCFullYear() === year &&
+    real.getUTCMonth() === month - 1 &&
+    real.getUTCDate() === date;
+  if (!exists || year < 1900) return { ok: false, error: "Esa fecha no existe." };
+
+  const offset =
+    Number.isInteger(timezoneOffset) && Math.abs(timezoneOffset) <= MAX_OFFSET_MINUTES
+      ? timezoneOffset
+      : 0;
+  // Hoy, en el calendario del celular.
+  const today = new Date(now.getTime() - offset * 60_000).toISOString().slice(0, 10);
+  if (day.trim() > today) return { ok: false, error: "La fecha no puede ser después de hoy." };
+
+  return { ok: true, playedAt: new Date(utcMidnight + 12 * 3_600_000 + offset * 60_000) };
+}

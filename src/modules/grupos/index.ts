@@ -12,6 +12,7 @@ export {
   type GroupPlayer,
   type GroupSummary,
   addGuestPlayer,
+  changeRole,
   createGroup,
   getMyGroup,
   listGroupPlayers,
@@ -44,5 +45,6 @@ export {
   PENDING_INVITATION_MAX_AGE,
   isInvitationCode,
 } from "./domain/invitation";
+export { ONLY_ADMIN_ERROR, canStopBeingAdmin } from "./domain/admin";
 export { type AddGuestPlayerInput, type RenamePlayerInput } from "./domain/player";
 export { LAST_GROUP_COOKIE, lastGroupCookie, pickGroupToOpen } from "./domain/last-group";

@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { Dices } from "lucide-react";
 import { listFinishedMatches, listOpenMatches } from "@/modules/partidas";
-import { NewMatchLink, OpenMatchCards, anyInProgress } from "./match-cards";
+import { NewMatchLink, OpenMatchCards, PlayedMatchLink, anyInProgress } from "./match-cards";
 import { type HistoryItem, MatchHistory } from "./match-history";
 import { durationMinutes, formatDuration, joinNames, winnersOf } from "./match-result";
 
@@ -40,8 +40,9 @@ async function Matches({ params }: Pick<PageProps<"/grupos/[id]/partidas">, "par
           </span>
           <h2 className="text-2xl font-bold">Todavía no jugaron ninguna partida</h2>
           {open.canManage && (
-            <div className="mt-1 w-full">
+            <div className="mt-1 flex w-full flex-col gap-2">
               <NewMatchLink groupId={id} secondary={secondary} />
+              <PlayedMatchLink groupId={id} />
             </div>
           )}
         </section>
@@ -57,14 +58,21 @@ async function Matches({ params }: Pick<PageProps<"/grupos/[id]/partidas">, "par
       imageUrl: match.game.thumbnailUrl ?? match.game.imageUrl,
       winners: winnersOf(match.participants),
       players: joinNames(match.participants.map((participant) => participant.name)),
-      finishedAt: (match.finishedAt ?? match.playedAt).toISOString(),
+      // Las cargadas después (HU-20) no tienen hora: van con su fecha, sin hora.
+      at: (match.finishedAt ?? match.playedAt).toISOString(),
+      withTime: match.finishedAt !== null,
       duration: minutes === null ? null : formatDuration(minutes),
     };
   });
 
   return (
     <>
-      {open.canManage && <NewMatchLink groupId={id} secondary={secondary} />}
+      {open.canManage && (
+        <>
+          <NewMatchLink groupId={id} secondary={secondary} />
+          <PlayedMatchLink groupId={id} />
+        </>
+      )}
       <OpenMatchCards groupId={id} matches={open.matches} />
       <MatchHistory groupId={id} items={history} />
     </>

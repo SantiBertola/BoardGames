@@ -21,6 +21,7 @@ import {
   canStartMatch,
   findBusyPlayer,
   nextTurn,
+  parsePlayedDate,
   validateMatchSetup,
   validateResult,
 } from "../domain/match";
@@ -37,6 +38,7 @@ import {
   hasFinishedMatches,
   findFinishedMatches,
   insertMatch,
+  insertPlayedMatch,
   markCancelled,
   saveResult,
   saveTable,
@@ -471,6 +473,70 @@ export async function finishMatch(
     return { ok: true };
   } catch (error) {
     console.error("[partidas] Error al finalizar una partida", error);
+    return { ok: false, error: SOMETHING_WENT_WRONG };
+  }
+}
+
+/** Lo que llega de "Partida ya jugada" (HU-20): armar, la fecha y el resultado. */
+export type PlayedMatchInput = MatchSetupInput &
+  ResultInput & {
+    /** El día en el calendario del celular: "2026-12-19". */
+    day: string;
+    /** La diferencia del celular con UTC, en minutos (`getTimezoneOffset`). */
+    timezoneOffset: number;
+  };
+
+/**
+ * Carga una partida ya jugada (HU-20): se crea directamente finalizada, con la
+ * fecha elegida y sin horas de inicio y fin. Los puntos de tabla se calculan igual
+ * que al finalizar. Solo los administradores, y por ahora solo competitivas.
+ *
+ * Los jugadores que están en una partida en curso se pueden elegir: la regla de
+ * "nadie en dos partidas a la vez" es para las que se están jugando.
+ */
+export async function recordPlayedMatch(
+  groupId: string,
+  input: PlayedMatchInput,
+): Promise<CreateMatchResult> {
+  const user = await getCurrentUser();
+  if (!user) return { ok: false, error: SESSION_CLOSED };
+  const group = await getMyGroup(groupId);
+  if (!group || !canManageMatches(group.role)) {
+    return { ok: false, error: "Solo los administradores pueden cargar partidas." };
+  }
+
+  try {
+    const date = parsePlayedDate(input.day, input.timezoneOffset);
+    if (!date.ok) return date;
+
+    const [game] = input.gameId ? await getGamesByIds([input.gameId]) : [];
+    const setup = validateMatchSetup(input, {
+      game: game ?? null,
+      groupPlayers: group.players.map((player) => ({ ...player, active: true })),
+      busy: new Map(),
+    });
+    if (!setup.ok) return setup;
+    if (setup.value.mode !== "COMPETITIVE") {
+      return { ok: false, error: "Cargar partidas por equipos o cooperativas llega más adelante." };
+    }
+
+    const result = validateResult(
+      group.players.filter((player) => setup.value.playerIds.includes(player.id)),
+      input,
+    );
+    if (!result.ok) return result;
+    const points = standingPointsFor(result.rows.map((row) => row.position));
+
+    const { id } = await insertPlayedMatch({
+      groupId,
+      createdById: user.id,
+      ...setup.value,
+      playedAt: date.playedAt,
+      rows: result.rows.map((row, index) => ({ ...row, standingPoints: points?.[index] ?? null })),
+    });
+    return { ok: true, matchId: id };
+  } catch (error) {
+    console.error("[partidas] Error al cargar una partida ya jugada", error);
     return { ok: false, error: SOMETHING_WENT_WRONG };
   }
 }
