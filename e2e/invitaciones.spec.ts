@@ -1,5 +1,5 @@
 import { type Browser, expect, type Page, test } from "@playwright/test";
-import { E2E_PASSWORD, newTestEmail, registerTestUser } from "./test-users";
+import { E2E_PASSWORD, newTestEmail, registerTestUser, addGuestPlayers } from "./test-users";
 
 /**
  * HU-05 · Invitar amigos con un link y HU-06 · Unirme a un grupo y elegir mi
@@ -20,11 +20,7 @@ async function groupWithGuests(page: Page, groupName: string, guests: string[]) 
     .getByRole("navigation", { name: "Secciones del grupo" })
     .getByRole("link", { name: "Grupo" })
     .click();
-  for (const guest of guests) {
-    await page.getByRole("textbox", { name: "Agregar jugador sin cuenta" }).fill(guest);
-    await page.getByRole("button", { name: "Agregar" }).click();
-    await expect(page.getByRole("listitem").filter({ hasText: guest })).toBeVisible();
-  }
+  await addGuestPlayers(page, guests);
 }
 
 /** "Invitar amigos": abre la hoja y devuelve el link (sale del QR). */

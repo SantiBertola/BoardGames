@@ -1,5 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
-import { registerTestUser } from "./test-users";
+import { registerTestUser, addGuestPlayers } from "./test-users";
 
 /**
  * HU-13 · Armar una partida y HU-14 · Comenzar una partida (bocetos del Sprint 3):
@@ -24,11 +24,7 @@ async function groupWithGuests(page: Page, guests: string[]): Promise<string> {
   await expect(page.getByRole("heading", { name: "La juntada", level: 1 })).toBeVisible();
   const groupUrl = page.url();
   await nav(page).getByRole("link", { name: "Grupo" }).click();
-  for (const name of guests) {
-    await page.getByRole("textbox", { name: "Agregar jugador sin cuenta" }).fill(name);
-    await page.getByRole("button", { name: "Agregar" }).click();
-    await expect(page.getByRole("listitem").filter({ hasText: name })).toBeVisible();
-  }
+  await addGuestPlayers(page, guests);
   return groupUrl;
 }
 
