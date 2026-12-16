@@ -14,6 +14,7 @@ export {
   type MatchSetupOptions,
   type MatchView,
   type OpenMatches,
+  type PlayedMatchInput,
   type SetupGame,
   type SetupPlayer,
   type TableResult,
@@ -28,6 +29,7 @@ export {
   listOpenMatches,
   passTurn,
   previewStandingPoints,
+  recordPlayedMatch,
 } from "./application/matches";
 export {
   MATCH_MODES,

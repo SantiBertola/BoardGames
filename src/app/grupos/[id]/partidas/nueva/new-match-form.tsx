@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useActionState, useState } from "react";
-import { Check, Info, Play, Search } from "lucide-react";
+import { ArrowRight, Check, Info, Play, Search } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { GameCategory } from "@/modules/catalogo";
 import type { MatchFormState } from "../actions";
@@ -21,6 +21,8 @@ export type FormGame = {
   players: string | null;
 };
 export type FormMode = { value: GameCategory; label: string; description: string };
+/** Lo elegido al armar, para seguir con las posiciones (partida ya jugada, HU-20). */
+export type MatchChoice = { playerIds: string[]; gameId: string; mode: GameCategory };
 
 /**
  * "Nueva partida" (HU-13, boceto "Armar · C"): primero quiénes juegan y después
@@ -31,19 +33,27 @@ export type FormMode = { value: GameCategory; label: string; description: string
  * Las reglas las vuelve a chequear el servidor (por ejemplo, que nadie esté en
  * otra partida en curso): si algo no da, el error aparece arriba de los botones
  * y lo elegido queda como estaba.
+ *
+ * Con `played` es la primera parte de cargar una partida ya jugada (HU-20): arriba
+ * va la fecha (`top`), los jugadores que están en otra partida se pueden elegir, y
+ * el único botón, "Seguir: cargar posiciones", no guarda nada: pasa lo elegido a
+ * las posiciones. Todo se vuelve a chequear en el servidor al guardar.
  */
 export function NewMatchForm({
   players,
   games,
   modes,
   action,
+  played,
 }: {
   players: FormPlayer[];
   games: FormGame[];
   modes: FormMode[];
-  action: (state: MatchFormState, formData: FormData) => Promise<MatchFormState>;
+  action?: (state: MatchFormState, formData: FormData) => Promise<MatchFormState>;
+  played?: { top: React.ReactNode; onContinue: (choice: MatchChoice) => void };
 }) {
-  const [state, formAction, pending] = useActionState(action, null);
+  const [state, formAction, pending] = useActionState(action ?? noAction, null);
+  const [playedError, setPlayedError] = useState<string | null>(null);
   const [chosen, setChosen] = useState<string[]>([]);
   const [gameId, setGameId] = useState<string | null>(null);
   const [mode, setMode] = useState<GameCategory | null>(null);
@@ -51,7 +61,8 @@ export function NewMatchForm({
 
   const count = chosen.length;
   const game = games.find((candidate) => candidate.id === gameId) ?? null;
-  const busy = players.filter((player) => player.busy);
+  // En una partida ya jugada no importa quién está jugando otra ahora.
+  const busy = played ? [] : players.filter((player) => player.busy);
   const found = query.trim() ? games.filter((candidate) => matches(candidate.name, query)) : games;
   // Los que entran primero (en el orden de siempre); los apagados, al final de la fila.
   const shown =
@@ -74,8 +85,31 @@ export function NewMatchForm({
     setMode(next.category);
   }
 
+  /** "Seguir: cargar posiciones": lo mínimo para no llegar a las posiciones con algo que falta. */
+  function continueToResult(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!played) return;
+    const error =
+      count === 0
+        ? "Elegí quiénes juegan."
+        : !game || !mode
+          ? "Elegí a qué juegan."
+          : !fitsPlayers(game, count)
+            ? `${game.name} se juega ${game.players ?? "con otra cantidad"}, y eligieron ${count}.`
+            : mode !== "COMPETITIVE"
+              ? "Cargar partidas por equipos o cooperativas llega más adelante."
+              : null;
+    setPlayedError(error);
+    if (!error && game && mode) played.onContinue({ playerIds: chosen, gameId: game.id, mode });
+  }
+
   return (
-    <form action={formAction} className="flex flex-1 flex-col gap-5">
+    <form
+      action={played ? undefined : formAction}
+      onSubmit={played ? continueToResult : undefined}
+      className="flex flex-1 flex-col gap-5"
+    >
+      {played?.top}
       {chosen.map((id) => (
         <input key={id} type="hidden" name="playerIds" value={id} />
       ))}
@@ -101,14 +135,14 @@ export function NewMatchForm({
                 <button
                   type="button"
                   aria-pressed={on}
-                  disabled={player.busy !== null}
+                  disabled={!played && player.busy !== null}
                   onClick={() => togglePlayer(player.id)}
                   className={cn(
                     "flex h-11 items-center gap-2 rounded-full border py-0 pr-4 pl-1.5 text-[15px] font-semibold transition-colors",
                     on
                       ? "border-primary bg-primary text-primary-foreground"
                       : "border-border bg-card",
-                    player.busy && "border-dashed opacity-50",
+                    !played && player.busy && "border-dashed opacity-50",
                   )}
                 >
                   <span
@@ -235,33 +269,56 @@ export function NewMatchForm({
       </fieldset>
 
       <div className="sticky bottom-0 -mx-4 mt-auto flex flex-col gap-1 border-t border-border bg-card px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-        {state?.error && (
+        {(played ? playedError : state?.error) && (
           <p role="alert" className="pb-1 text-sm font-medium text-destructive">
-            {state.error}
+            {played ? playedError : state?.error}
           </p>
         )}
-        <button
-          type="submit"
-          name="intent"
-          value="start"
-          disabled={pending}
-          className="flex h-12 items-center justify-center gap-2 rounded-xl bg-gold text-base font-bold text-gold-foreground disabled:opacity-60"
-        >
-          <Play aria-hidden className="size-5" />
-          Comenzar
-        </button>
-        <button
-          type="submit"
-          name="intent"
-          value="save"
-          disabled={pending}
-          className="flex h-10 items-center justify-center text-sm font-semibold text-muted-foreground disabled:opacity-60"
-        >
-          Guardar sin comenzar
-        </button>
+        {played ? (
+          <button
+            type="submit"
+            className="flex h-12 items-center justify-center gap-2 rounded-xl bg-gold text-base font-bold text-gold-foreground"
+          >
+            Seguir: cargar posiciones
+            <ArrowRight aria-hidden className="size-5" />
+          </button>
+        ) : (
+          <LiveButtons pending={pending} />
+        )}
       </div>
     </form>
   );
+}
+
+/** "Comenzar" y "Guardar sin comenzar", los de una partida que se va a jugar ahora. */
+function LiveButtons({ pending }: { pending: boolean }) {
+  return (
+    <>
+      <button
+        type="submit"
+        name="intent"
+        value="start"
+        disabled={pending}
+        className="flex h-12 items-center justify-center gap-2 rounded-xl bg-gold text-base font-bold text-gold-foreground disabled:opacity-60"
+      >
+        <Play aria-hidden className="size-5" />
+        Comenzar
+      </button>
+      <button
+        type="submit"
+        name="intent"
+        value="save"
+        disabled={pending}
+        className="flex h-10 items-center justify-center text-sm font-semibold text-muted-foreground disabled:opacity-60"
+      >
+        Guardar sin comenzar
+      </button>
+    </>
+  );
+}
+
+async function noAction(): Promise<MatchFormState> {
+  return null;
 }
 
 /**

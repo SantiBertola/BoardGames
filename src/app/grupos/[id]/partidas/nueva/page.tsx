@@ -3,20 +3,14 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { buttonVariants } from "@/components/ui/button";
-import { CATEGORY_DESCRIPTIONS, describePlayers } from "@/modules/catalogo";
+import { describePlayers } from "@/modules/catalogo";
 import { getMatchSetupOptions } from "@/modules/partidas";
 import { createMatchAction } from "../actions";
 import { BackLink } from "../match-ui";
-import { type FormMode, NewMatchForm } from "./new-match-form";
+import { MODES } from "./modes";
+import { NewMatchForm } from "./new-match-form";
 
 export const metadata: Metadata = { title: "Nueva partida" };
-
-/** Cortos, para que entren en la píldora (los mismos del filtro de Juegos). */
-const MODES: FormMode[] = [
-  { value: "COMPETITIVE", label: "Competitivo", description: CATEGORY_DESCRIPTIONS.COMPETITIVE },
-  { value: "TEAMS", label: "Equipos", description: CATEGORY_DESCRIPTIONS.TEAMS },
-  { value: "COOPERATIVE", label: "Cooperativo", description: CATEGORY_DESCRIPTIONS.COOPERATIVE },
-];
 
 /**
  * Armar una partida (HU-13). Solo los administradores: un miembro que llega

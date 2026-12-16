@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  parsePlayedDate,
   type BusyPlayers,
   type GameLimits,
   arrangeTable,
@@ -350,5 +351,51 @@ describe("canCancelMatch", () => {
     expect(canCancelMatch("IN_PROGRESS")).toBe(true);
     expect(canCancelMatch("FINISHED")).toBe(false);
     expect(canCancelMatch("CANCELLED")).toBe(false);
+  });
+});
+
+describe("parsePlayedDate", () => {
+  // Miércoles 23 de diciembre, 10:00 en Argentina (UTC-3, offset 180).
+  const now = new Date("2026-12-23T13:00:00Z");
+
+  it("guarda el mediodía del día elegido, en la zona del celular", () => {
+    const result = parsePlayedDate("2026-12-19", 180, now);
+    expect(result).toEqual({ ok: true, playedAt: new Date("2026-12-19T15:00:00Z") });
+  });
+
+  it("deja cargar una de hoy, aunque el mediodía todavía no llegó", () => {
+    expect(parsePlayedDate("2026-12-23", 180, now).ok).toBe(true);
+  });
+
+  it("no deja una fecha futura (criterio 2 de la HU-20)", () => {
+    expect(parsePlayedDate("2026-12-24", 180, now)).toEqual({
+      ok: false,
+      error: "La fecha no puede ser después de hoy.",
+    });
+  });
+
+  it("usa el hoy del celular: a las 22:00 en Argentina, en UTC ya es mañana", () => {
+    const late = new Date("2026-12-24T01:00:00Z"); // 22:00 del 23 en Argentina.
+    expect(parsePlayedDate("2026-12-24", 180, late).ok).toBe(false);
+    expect(parsePlayedDate("2026-12-23", 180, late).ok).toBe(true);
+  });
+
+  it("no tiene límite hacia atrás", () => {
+    expect(parsePlayedDate("2019-03-02", 180, now).ok).toBe(true);
+  });
+
+  it("rechaza lo que no es una fecha", () => {
+    expect(parsePlayedDate("", 180, now)).toEqual({ ok: false, error: "Elegí cuándo la jugaron." });
+    expect(parsePlayedDate("19/12/2026", 180, now).ok).toBe(false);
+    expect(parsePlayedDate("2026-02-30", 180, now)).toEqual({
+      ok: false,
+      error: "Esa fecha no existe.",
+    });
+    expect(parsePlayedDate("1850-01-01", 180, now).ok).toBe(false);
+  });
+
+  it("con una zona horaria imposible, usa UTC", () => {
+    const result = parsePlayedDate("2026-12-19", 99_999, now);
+    expect(result).toEqual({ ok: true, playedAt: new Date("2026-12-19T12:00:00Z") });
   });
 });
