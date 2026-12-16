@@ -184,7 +184,12 @@ test("armo una partida, elijo quién arranca, el orden y los colores, y queda en
   ]);
   await expect(finished).toContainText("Duración");
   const result = page.getByRole("region", { name: "Resultado" }).getByRole("listitem");
-  await expect(result).toHaveText([/1Juliempate10 PV/, /1Tomiempate10 PV/, /3Santi Prueba$/]);
+  // Puntos de tabla con 3 jugadores: los dos primeros se reparten 3 + 2 → 2 cada uno.
+  await expect(result).toHaveText([
+    /1Juliempate10 PV\+2$/,
+    /1Tomiempate10 PV\+2$/,
+    /3Santi Prueba\+1$/,
+  ]);
 
   // Ya no está en curso: el inicio vuelve a ofrecer "Nueva partida" en dorado.
   await page.goto(groupUrl);

@@ -356,9 +356,9 @@ export async function passTurn(
 }
 
 /**
- * Los puntos de tabla con la función de Santi (domain/standing-points.ts). Mientras
- * no esté escrita, tira un error: entonces no hay puntos (null) y la partida se
- * guarda igual, con las posiciones. Se completan cuando la función esté.
+ * Los puntos de tabla (domain/standing-points.ts). Si el cálculo fallara, la
+ * partida se guarda igual, con las posiciones, y los puntos quedan en null: un
+ * error en la tabla no puede hacer perder el resultado de una partida.
  */
 function standingPointsFor(positions: number[]): number[] | null {
   try {

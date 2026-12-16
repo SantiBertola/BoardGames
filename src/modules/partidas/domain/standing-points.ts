@@ -1,10 +1,8 @@
 /**
  * Puntos de tabla de una partida competitiva (HU-15).
  *
- * ─── Esta función la escribe Santi (Sprint 3, fecha límite: domingo 20) ───────
- * Claude dejó la firma, la regla y un test de ejemplo en standing-points.test.ts.
- * Es TypeScript puro: no toca la base ni la pantalla, así que se prueba sola con
- * `npm test` (o `npm run test:watch` para que se vuelva a correr al guardar).
+ * La escribió Claude el 2026-12-15, a pedido de Santi: él se suma a escribir
+ * código en las historias que vengan después de la juntada del 22.
  *
  * LA REGLA (docs/02-modelo-de-dominio.md, "Posiciones y empates" y "Puntos de tabla"):
  *
@@ -32,6 +30,19 @@
  *   las posiciones (para [3, 1, 1, 4] → [2, 3, 3, 1]).
  */
 export function calculateStandingPoints(positions: readonly number[]): number[] {
-  // TODO(Santi): reemplazar esto por el cálculo de la regla de arriba.
-  throw new Error(`Falta escribir calculateStandingPoints (posiciones: ${positions.join(", ")})`);
+  const players = positions.length;
+  /** Lo que vale un puesto: el 1.º vale N, el último vale 1. */
+  const pointsOfPlace = (place: number) => players - place + 1;
+
+  return positions.map((position) => {
+    // Los que comparten esta posición (incluido este jugador) ocupan juntos los
+    // puestos que van desde `position` hasta `position + tied - 1`.
+    const tied = positions.filter((other) => other === position).length;
+    let total = 0;
+    for (let place = position; place < position + tied; place++) {
+      total += pointsOfPlace(place);
+    }
+    // Se reparten esos puntos en partes iguales, redondeando para abajo.
+    return Math.floor(total / tied);
+  });
 }
