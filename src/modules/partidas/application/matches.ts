@@ -1,0 +1,467 @@
+import "server-only";
+import { type CatalogGame, getGamesByIds, listGames } from "@/modules/catalogo";
+import { type GroupPlayer, getMyGroup, listGroupPlayers } from "@/modules/grupos";
+import { getCurrentUser } from "@/modules/identidad";
+import {
+  type BusyPlayers,
+  type MatchMode,
+  type MatchSetupInput,
+  type MatchStatus,
+  type PieceColor,
+  type ResultInput,
+  type TableInput,
+  arrangeTable,
+  busyPlayerMessage,
+  bySeat,
+  byTimesPlayed,
+  canArrangeTable,
+  canCancelMatch,
+  canFinishMatch,
+  canManageMatches,
+  canStartMatch,
+  findBusyPlayer,
+  nextTurn,
+  validateMatchSetup,
+  validateResult,
+} from "../domain/match";
+import { calculateStandingPoints } from "../domain/standing-points";
+import {
+  type MatchRecord,
+  countFinishedByGame,
+  findMatch,
+  findOpenMatches,
+  findPlayersInProgress,
+  hasFinishedMatches,
+  findFinishedMatches,
+  insertMatch,
+  markCancelled,
+  saveResult,
+  saveTable,
+  updateTurn,
+} from "../infrastructure/match-repository";
+
+const SESSION_CLOSED = "Tu sesión se cerró. Volvé a ingresar.";
+const SOMETHING_WENT_WRONG = "Algo salió mal. Probá de nuevo en un rato.";
+const ONLY_ADMINS = "Solo los administradores pueden armar y comenzar partidas.";
+
+/** El juego de una partida, con lo que muestran las pantallas. */
+export type MatchGame = Pick<
+  CatalogGame,
+  "id" | "name" | "imageUrl" | "thumbnailUrl" | "minPlayers" | "maxPlayers" | "category"
+>;
+
+/** Quién juega una partida: su lugar en la mesa y su color, si ya se eligieron. */
+export type MatchParticipant = {
+  playerId: string;
+  name: string;
+  isGuest: boolean;
+  seat: number | null;
+  color: PieceColor | null;
+  /** Al finalizar (HU-15): su posición, el puntaje del juego y los puntos de tabla. */
+  position: number | null;
+  gameScore: number | null;
+  standingPoints: number | null;
+};
+
+/** Una partida, como la muestran sus pantallas. */
+export type MatchView = {
+  id: string;
+  status: MatchStatus;
+  mode: MatchMode;
+  game: MatchGame;
+  playedAt: Date;
+  startedAt: Date | null;
+  finishedAt: Date | null;
+  /** A quién le toca, en una partida en curso. */
+  turnPlayerId: string | null;
+  /**
+   * En el orden de la mesa (los que todavía no tienen lugar, por nombre). En una
+   * partida finalizada, por posición.
+   */
+  participants: MatchParticipant[];
+  /** Si quien mira es administrador del grupo. */
+  canManage: boolean;
+};
+
+/** Un juego del catálogo cuando falta (no debería pasar: los juegos no se borran). */
+const missingGame = (id: string): MatchGame => ({
+  id,
+  name: "Juego",
+  imageUrl: null,
+  thumbnailUrl: null,
+  minPlayers: null,
+  maxPlayers: null,
+  category: "COMPETITIVE",
+});
+
+function toView(
+  match: MatchRecord,
+  games: ReadonlyMap<string, MatchGame>,
+  players: ReadonlyMap<string, GroupPlayer>,
+  canManage: boolean,
+): MatchView {
+  const participants = match.participations.map((participation) => {
+    const player = players.get(participation.playerId);
+    return {
+      ...participation,
+      name: player?.name ?? "Jugador",
+      isGuest: player?.isGuest ?? true,
+    };
+  });
+  const bySeatOrPosition =
+    match.status === "FINISHED"
+      ? bySeat(participants).sort((a, b) => (a.position ?? 99) - (b.position ?? 99))
+      : bySeat(participants);
+  return {
+    id: match.id,
+    status: match.status,
+    mode: match.mode,
+    game: games.get(match.gameId) ?? missingGame(match.gameId),
+    playedAt: match.playedAt,
+    startedAt: match.startedAt,
+    finishedAt: match.finishedAt,
+    // Las partidas que empezaron antes de que existiera el turno: le toca al que arrancó.
+    turnPlayerId:
+      match.status === "IN_PROGRESS"
+        ? (match.turnPlayerId ?? bySeatOrPosition[0]?.playerId ?? null)
+        : null,
+    participants: bySeatOrPosition,
+    canManage,
+  };
+}
+
+/** Los juegos y los jugadores de unas partidas, para armar sus vistas. */
+async function viewsOf(groupId: string, matches: MatchRecord[], canManage: boolean) {
+  const [games, players] = await Promise.all([
+    getGamesByIds(matches.map((match) => match.gameId)),
+    listGroupPlayers(groupId),
+  ]);
+  const gamesById = new Map(games.map((game) => [game.id, game]));
+  const playersById = new Map(players.map((player) => [player.id, player]));
+  return matches.map((match) => toView(match, gamesById, playersById, canManage));
+}
+
+/**
+ * Una partida del grupo (HU-14). Null si no existe, si fue eliminada o si no
+ * sos de ese grupo: desde afuera no se puede saber nada.
+ */
+export async function getMatch(groupId: string, matchId: string): Promise<MatchView | null> {
+  const group = await getMyGroup(groupId);
+  if (!group) return null;
+  const match = await findMatch(groupId, matchId);
+  if (!match) return null;
+  const [view] = await viewsOf(groupId, [match], canManageMatches(group.role));
+  return view;
+}
+
+/** Las partidas sin terminar del grupo, y si ya terminó alguna. */
+export type OpenMatches = { matches: MatchView[]; hasFinished: boolean; canManage: boolean };
+
+/**
+ * Lo que muestran el inicio del grupo y la pestaña Partidas: las partidas en
+ * curso (la tarjeta azul) y las armadas sin comenzar. Null si no sos del grupo.
+ */
+export async function listOpenMatches(groupId: string): Promise<OpenMatches | null> {
+  const group = await getMyGroup(groupId);
+  if (!group) return null;
+  const canManage = canManageMatches(group.role);
+  const [open, hasFinished] = await Promise.all([
+    findOpenMatches(groupId),
+    hasFinishedMatches(groupId),
+  ]);
+  return { matches: await viewsOf(groupId, open, canManage), hasFinished, canManage };
+}
+
+/**
+ * El historial del grupo (HU-23): las partidas finalizadas, la más nueva primero.
+ * Null si no sos del grupo.
+ */
+export async function listFinishedMatches(groupId: string): Promise<MatchView[] | null> {
+  const group = await getMyGroup(groupId);
+  if (!group) return null;
+  const finished = await findFinishedMatches(groupId);
+  return viewsOf(groupId, finished, canManageMatches(group.role));
+}
+
+/** En qué juego está cada jugador con una partida en curso, con el nombre del juego. */
+async function busyPlayers(groupId: string): Promise<BusyPlayers> {
+  const inProgress = await findPlayersInProgress(groupId);
+  const games = await getGamesByIds(inProgress.map((row) => row.gameId));
+  const names = new Map(games.map((game) => [game.id, game.name]));
+  return new Map(
+    inProgress.map((row) => [
+      row.playerId,
+      { matchId: row.matchId, gameName: names.get(row.gameId) ?? "otra partida" },
+    ]),
+  );
+}
+
+/** Un jugador para elegir al armar: si está en otra partida en curso, el aviso. */
+export type SetupPlayer = { id: string; name: string; isGuest: boolean; busy: string | null };
+
+/** Un juego para elegir al armar, con su categoría (para marcar el modo). */
+export type SetupGame = MatchGame;
+
+/** Todo lo que necesita la pantalla "Nueva partida" (HU-13). */
+export type MatchSetupOptions = {
+  canManage: boolean;
+  /** Los jugadores activos, vos primero. */
+  players: SetupPlayer[];
+  /** Los juegos, primero los que el grupo más juega. */
+  games: SetupGame[];
+};
+
+/** Las opciones para armar una partida. Null si no sos del grupo. */
+export async function getMatchSetupOptions(groupId: string): Promise<MatchSetupOptions | null> {
+  const group = await getMyGroup(groupId);
+  if (!group) return null;
+  const canManage = canManageMatches(group.role);
+  if (!canManage) return { canManage, players: [], games: [] };
+
+  const [busy, games, timesPlayed] = await Promise.all([
+    busyPlayers(groupId),
+    listGames(),
+    countFinishedByGame(groupId),
+  ]);
+  return {
+    canManage,
+    players: group.players.map((player) => {
+      const other = busy.get(player.id);
+      return {
+        id: player.id,
+        name: player.name,
+        isGuest: player.isGuest,
+        busy: other ? busyPlayerMessage(player.name, other.gameName) : null,
+      };
+    }),
+    games: byTimesPlayed(games, timesPlayed),
+  };
+}
+
+export type CreateMatchResult = { ok: true; matchId: string } | { ok: false; error: string };
+
+/**
+ * Arma una partida (HU-13): queda "en preparación". Para comenzarla, después se
+ * acomoda la mesa (HU-14). Solo los administradores.
+ */
+export async function createMatch(
+  groupId: string,
+  input: MatchSetupInput,
+): Promise<CreateMatchResult> {
+  const user = await getCurrentUser();
+  if (!user) return { ok: false, error: SESSION_CLOSED };
+  // Se chequea acá aunque la pantalla no se la muestre a un miembro: cualquiera
+  // puede llamar a una Server Action a mano.
+  const group = await getMyGroup(groupId);
+  if (!group || !canManageMatches(group.role)) return { ok: false, error: ONLY_ADMINS };
+
+  try {
+    const [busy, [game]] = await Promise.all([
+      busyPlayers(groupId),
+      input.gameId ? getGamesByIds([input.gameId]) : Promise.resolve([]),
+    ]);
+    const validation = validateMatchSetup(input, {
+      game: game ?? null,
+      groupPlayers: group.players.map((player) => ({ ...player, active: true })),
+      busy,
+    });
+    if (!validation.ok) return validation;
+
+    const { id } = await insertMatch({ groupId, createdById: user.id, ...validation.value });
+    return { ok: true, matchId: id };
+  } catch (error) {
+    console.error("[partidas] Error al armar una partida", error);
+    return { ok: false, error: SOMETHING_WENT_WRONG };
+  }
+}
+
+export type TableResult = { ok: true } | { ok: false; error: string };
+
+/**
+ * "Empezar a jugar" (HU-14): guarda quién arranca, el orden de la mesa y los
+ * colores, y pasa la partida a "en curso" con la hora de inicio. Si la partida
+ * ya está en curso, solo cambia el orden (desde su menú). Solo los administradores.
+ */
+export async function arrangeMatchTable(
+  groupId: string,
+  matchId: string,
+  input: TableInput,
+): Promise<TableResult> {
+  const user = await getCurrentUser();
+  if (!user) return { ok: false, error: SESSION_CLOSED };
+  const group = await getMyGroup(groupId);
+  if (!group || !canManageMatches(group.role)) return { ok: false, error: ONLY_ADMINS };
+
+  try {
+    const match = await findMatch(groupId, matchId);
+    if (!match || !canArrangeTable(match.status)) {
+      return { ok: false, error: "Esta partida ya terminó." };
+    }
+    const table = arrangeTable(
+      match.participations.map((participation) => participation.playerId),
+      input,
+    );
+    if (!table.ok) return table;
+
+    const start = canStartMatch(match.status);
+    if (start) {
+      // Puede que alguien haya comenzado otra partida con uno de estos jugadores
+      // mientras esta estaba armada (decidido por Santi el 2026-12-14).
+      const players = await listGroupPlayers(groupId);
+      const names = new Map(players.map((player) => [player.id, player.name]));
+      const busy = findBusyPlayer(
+        table.seats.map(({ playerId }) => ({ id: playerId, name: names.get(playerId) ?? "" })),
+        await busyPlayers(groupId),
+        matchId,
+      );
+      if (busy) return { ok: false, error: busy };
+    }
+
+    if (!(await saveTable(matchId, table.seats, { start }))) {
+      return { ok: false, error: "La partida cambió mientras tanto. Volvé a abrirla." };
+    }
+    return { ok: true };
+  } catch (error) {
+    console.error("[partidas] Error al acomodar la mesa", error);
+    return { ok: false, error: SOMETHING_WENT_WRONG };
+  }
+}
+
+export type TurnResult = { ok: true } | { ok: false; error: string };
+
+/**
+ * "Pasar turno" (pedido de Santi el 2026-12-15): le toca al siguiente de la mesa.
+ * Lo puede tocar cualquiera del grupo (no es cargar un resultado). `from` es a
+ * quién le tocaba según la pantalla: si otro celular ya lo pasó, no se pasa dos veces.
+ */
+export async function passTurn(
+  groupId: string,
+  matchId: string,
+  from: string,
+): Promise<TurnResult> {
+  const match = await findMatch(groupId, matchId);
+  // findMatch no alcanza para saber si sos del grupo: getMyGroup sí.
+  if (!match || !(await getMyGroup(groupId))) return { ok: false, error: SESSION_CLOSED };
+  if (match.status !== "IN_PROGRESS") return { ok: false, error: "Esta partida no está en curso." };
+
+  const seatOrder = bySeat(
+    match.participations.map((participation) => ({ ...participation, name: "" })),
+  ).map((participation) => participation.playerId);
+  const current = match.turnPlayerId ?? seatOrder[0];
+  // Si el turno ya cambió en otro celular, la pantalla se actualiza y listo.
+  if (current !== from) return { ok: true };
+  const next = nextTurn(seatOrder, current);
+  if (next) await updateTurn(matchId, match.turnPlayerId, next);
+  return { ok: true };
+}
+
+/**
+ * Los puntos de tabla (domain/standing-points.ts). Si el cálculo fallara, la
+ * partida se guarda igual, con las posiciones, y los puntos quedan en null: un
+ * error en la tabla no puede hacer perder el resultado de una partida.
+ */
+function standingPointsFor(positions: number[]): number[] | null {
+  try {
+    const points = calculateStandingPoints(positions);
+    return points.length === positions.length ? points : null;
+  } catch (error) {
+    console.warn("[partidas] Sin puntos de tabla:", (error as Error).message);
+    return null;
+  }
+}
+
+/**
+ * Los puntos de tabla para mostrar antes de confirmar (bocetos: "para que nadie se
+ * sorprenda con el empate"). Null si todavía no se pueden calcular.
+ */
+export async function previewStandingPoints(positions: number[]): Promise<number[] | null> {
+  if (!(await getCurrentUser())) return null;
+  const valid =
+    Array.isArray(positions) &&
+    positions.length > 0 &&
+    positions.length <= 100 &&
+    positions.every((position) => Number.isInteger(position) && position >= 1);
+  return valid ? standingPointsFor(positions) : null;
+}
+
+export type FinishResult = { ok: true } | { ok: false; error: string };
+
+/**
+ * "Confirmar resultado" (HU-15): guarda la posición de cada uno, el puntaje del
+ * juego y los puntos de tabla, y pasa la partida a "finalizada" con la hora de fin.
+ * Solo los administradores, y por ahora solo partidas competitivas (las por
+ * equipos y cooperativas llegan con la HU-16 y la HU-17).
+ */
+export async function finishMatch(
+  groupId: string,
+  matchId: string,
+  input: ResultInput,
+): Promise<FinishResult> {
+  const user = await getCurrentUser();
+  if (!user) return { ok: false, error: SESSION_CLOSED };
+  const group = await getMyGroup(groupId);
+  if (!group || !canManageMatches(group.role)) {
+    return { ok: false, error: "Solo los administradores pueden finalizar partidas." };
+  }
+
+  try {
+    const match = await findMatch(groupId, matchId);
+    if (!match || !canFinishMatch(match.status)) {
+      return { ok: false, error: "Esta partida no está en curso." };
+    }
+    if (match.mode !== "COMPETITIVE") {
+      return {
+        ok: false,
+        error: "Finalizar partidas por equipos o cooperativas llega más adelante.",
+      };
+    }
+    const players = await listGroupPlayers(groupId);
+    const names = new Map(players.map((player) => [player.id, player.name]));
+    const result = validateResult(
+      match.participations.map(({ playerId }) => ({
+        id: playerId,
+        name: names.get(playerId) ?? "un jugador",
+      })),
+      input,
+    );
+    if (!result.ok) return result;
+
+    const points = standingPointsFor(result.rows.map((row) => row.position));
+    const rows = result.rows.map((row, index) => ({
+      ...row,
+      standingPoints: points?.[index] ?? null,
+    }));
+    if (!(await saveResult(matchId, rows))) {
+      return { ok: false, error: "La partida cambió mientras tanto. Volvé a abrirla." };
+    }
+    return { ok: true };
+  } catch (error) {
+    console.error("[partidas] Error al finalizar una partida", error);
+    return { ok: false, error: SOMETHING_WENT_WRONG };
+  }
+}
+
+export type CancelResult = { ok: true } | { ok: false; error: string };
+
+/**
+ * Cancelar una partida (HU-18), armada sin comenzar o en curso: deja de aparecer
+ * y no cuenta para la tabla ni el historial. Solo los administradores.
+ */
+export async function cancelMatch(groupId: string, matchId: string): Promise<CancelResult> {
+  const user = await getCurrentUser();
+  if (!user) return { ok: false, error: SESSION_CLOSED };
+  const group = await getMyGroup(groupId);
+  if (!group || !canManageMatches(group.role)) {
+    return { ok: false, error: "Solo los administradores pueden cancelar partidas." };
+  }
+  try {
+    const match = await findMatch(groupId, matchId);
+    if (!match || !canCancelMatch(match.status) || !(await markCancelled(matchId))) {
+      return { ok: false, error: "Esta partida ya terminó o ya se canceló." };
+    }
+    return { ok: true };
+  } catch (error) {
+    console.error("[partidas] Error al cancelar una partida", error);
+    return { ok: false, error: SOMETHING_WENT_WRONG };
+  }
+}

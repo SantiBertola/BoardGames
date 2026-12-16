@@ -1,0 +1,355 @@
+/**
+ * Reglas para armar y comenzar una partida (HU-13 y HU-14).
+ *
+ * TypeScript puro, como el dominio de grupos: sin base de datos, sin Next ni React.
+ * Se testea en match.test.ts. Ver docs/02-modelo-de-dominio.md, "Partida" y
+ * "Participación".
+ */
+
+/** Cómo se juega una partida esa vez (docs/03-acuerdos-de-trabajo.md, glosario). */
+export type MatchMode = "COMPETITIVE" | "TEAMS" | "COOPERATIVE";
+export const MATCH_MODES: readonly MatchMode[] = ["COMPETITIVE", "TEAMS", "COOPERATIVE"];
+
+export type MatchStatus = "SETUP" | "IN_PROGRESS" | "FINISHED" | "CANCELLED";
+
+/** El rol de un usuario en el grupo. Es el mismo de `@/modules/grupos`. */
+export type Role = "ADMIN" | "MEMBER";
+
+/**
+ * Si un rol puede armar, comenzar, finalizar y cancelar partidas: solo los
+ * administradores (docs/02-modelo-de-dominio.md).
+ */
+export function canManageMatches(role: Role): boolean {
+  return role === "ADMIN";
+}
+
+// ─── Colores de las fichas (HU-14) ────────────────────────────────────────────
+
+export type PieceColor =
+  "RED" | "BLUE" | "WHITE" | "ORANGE" | "GREEN" | "YELLOW" | "BLACK" | "PURPLE";
+
+/**
+ * Los ocho colores de las fichas de casi todos los juegos (Catan, Carcassonne,
+ * Ticket to Ride), en el orden de los bocetos. `hex` es para dibujarlos.
+ */
+export const PIECE_COLORS: readonly { value: PieceColor; label: string; hex: string }[] = [
+  { value: "RED", label: "Rojo", hex: "#C8312B" },
+  { value: "BLUE", label: "Azul", hex: "#2F6DB5" },
+  { value: "WHITE", label: "Blanco", hex: "#F4F1EA" },
+  { value: "ORANGE", label: "Naranja", hex: "#E8812F" },
+  { value: "GREEN", label: "Verde", hex: "#3E8E4E" },
+  { value: "YELLOW", label: "Amarillo", hex: "#F2C230" },
+  { value: "BLACK", label: "Negro", hex: "#22252B" },
+  { value: "PURPLE", label: "Violeta", hex: "#7A4DB0" },
+];
+
+function isPieceColor(value: string): value is PieceColor {
+  return PIECE_COLORS.some((color) => color.value === value);
+}
+
+// ─── Cantidad de jugadores (HU-13) ────────────────────────────────────────────
+
+/** Lo que importa de un juego para armar una partida. BGG puede no saber el mínimo o el máximo. */
+export type GameLimits = {
+  name: string;
+  minPlayers: number | null;
+  maxPlayers: number | null;
+};
+
+/** Si esa cantidad de jugadores entra en el juego. Sin datos de BGG, cualquier cantidad desde 1. */
+export function fitsPlayerCount(game: GameLimits, count: number): boolean {
+  const min = Math.max(game.minPlayers ?? 1, 1);
+  if (count < min) return false;
+  return game.maxPlayers === null || count <= game.maxPlayers;
+}
+
+/**
+ * El error cuando la cantidad no entra, con cuántos jugadores permite el juego
+ * (criterio 3 de la HU-13): "Catan se juega de 3 a 4 jugadores, y eligieron 5."
+ */
+export function playerCountError(game: GameLimits, count: number): string {
+  const { name, minPlayers: min, maxPlayers: max } = game;
+  const allowed =
+    min !== null && max !== null
+      ? min === max
+        ? `con ${min} ${min === 1 ? "jugador" : "jugadores"}`
+        : `de ${min} a ${max} jugadores`
+      : min !== null
+        ? `con ${min} jugadores o más`
+        : `con hasta ${max} ${max === 1 ? "jugador" : "jugadores"}`;
+  return `${name} se juega ${allowed}, y eligieron ${count}.`;
+}
+
+// ─── Nadie en dos partidas en curso ───────────────────────────────────────────
+
+/**
+ * El aviso de un jugador que ya está en otra partida en curso (HU-13, decidido
+ * por Santi el 2026-12-14): se puede tener más de una en curso, pero sin
+ * jugadores repetidos.
+ */
+export function busyPlayerMessage(playerName: string, gameName: string): string {
+  return `${playerName} ya está jugando ${gameName}. Finalizala o cancelala antes.`;
+}
+
+/** En qué juego está cada jugador que tiene una partida en curso (por el id del jugador). */
+export type BusyPlayers = ReadonlyMap<string, { matchId: string; gameName: string }>;
+
+/**
+ * El aviso del primero de esos jugadores que ya está jugando otra partida, o null
+ * si están todos libres. `ownMatchId` es la partida que se está comenzando: no
+ * cuenta contra sí misma.
+ */
+export function findBusyPlayer(
+  players: readonly { id: string; name: string }[],
+  busy: BusyPlayers,
+  ownMatchId?: string,
+): string | null {
+  for (const player of players) {
+    const other = busy.get(player.id);
+    if (other && other.matchId !== ownMatchId)
+      return busyPlayerMessage(player.name, other.gameName);
+  }
+  return null;
+}
+
+// ─── Armar una partida (HU-13) ────────────────────────────────────────────────
+
+/** Lo que llega del formulario de "Nueva partida", tal cual. */
+export type MatchSetupInput = { gameId: string; mode: string; playerIds: readonly string[] };
+
+export type MatchSetup = { gameId: string; mode: MatchMode; playerIds: string[] };
+
+export type MatchSetupContext = {
+  /** El juego elegido, o null si no existe. */
+  game: GameLimits | null;
+  /** Todos los jugadores del grupo, también los desactivados. */
+  groupPlayers: readonly { id: string; name: string; active: boolean }[];
+  busy: BusyPlayers;
+};
+
+export type MatchSetupValidation = { ok: true; value: MatchSetup } | { ok: false; error: string };
+
+/**
+ * Valida una partida antes de guardarla, en el orden en que se ve la pantalla:
+ * primero quiénes juegan, después el juego, la cantidad y el modo.
+ */
+export function validateMatchSetup(
+  input: MatchSetupInput,
+  context: MatchSetupContext,
+): MatchSetupValidation {
+  const playerIds = [...new Set(input.playerIds)];
+  if (playerIds.length === 0) return { ok: false, error: "Elegí quiénes juegan." };
+
+  const byId = new Map(context.groupPlayers.map((player) => [player.id, player]));
+  const players = playerIds.map((id) => byId.get(id));
+  if (players.some((player) => !player?.active)) {
+    return { ok: false, error: "Solo pueden jugar los jugadores activos del grupo." };
+  }
+
+  const busy = findBusyPlayer(players as { id: string; name: string }[], context.busy);
+  if (busy) return { ok: false, error: busy };
+
+  if (!input.gameId || !context.game) return { ok: false, error: "Elegí a qué juegan." };
+  if (!fitsPlayerCount(context.game, playerIds.length)) {
+    return { ok: false, error: playerCountError(context.game, playerIds.length) };
+  }
+
+  if (!MATCH_MODES.includes(input.mode as MatchMode)) {
+    return { ok: false, error: "Elegí cómo la juegan." };
+  }
+
+  return { ok: true, value: { gameId: input.gameId, mode: input.mode as MatchMode, playerIds } };
+}
+
+// ─── Comenzar: la mesa (HU-14) ────────────────────────────────────────────────
+
+/** Si una partida se puede comenzar: solo desde "en preparación". */
+export function canStartMatch(status: MatchStatus): boolean {
+  return status === "SETUP";
+}
+
+/**
+ * Si se puede acomodar la mesa: al comenzar, y también ya en curso, para
+ * cambiar el orden desde el menú (criterio 4 de la HU-14).
+ */
+export function canArrangeTable(status: MatchStatus): boolean {
+  return status === "SETUP" || status === "IN_PROGRESS";
+}
+
+/** Lo que llega de "¿Quién arranca?": los jugadores en el orden de la mesa y el color de cada uno. */
+export type TableInput = {
+  order: readonly string[];
+  colors: Readonly<Record<string, string | null | undefined>>;
+};
+
+export type Seat = { playerId: string; seat: number; color: PieceColor | null };
+
+export type TableValidation = { ok: true; seats: Seat[] } | { ok: false; error: string };
+
+/**
+ * Valida la mesa y le da a cada jugador su lugar: 1 es el que arranca, y así en
+ * el orden en que juegan. El color es opcional, pero no se repite.
+ */
+export function arrangeTable(
+  participantIds: readonly string[],
+  input: TableInput,
+): TableValidation {
+  const order = input.order;
+  const samePlayers =
+    order.length === participantIds.length &&
+    new Set(order).size === order.length &&
+    order.every((id) => participantIds.includes(id));
+  if (!samePlayers) {
+    return {
+      ok: false,
+      error: "La mesa no coincide con los jugadores de la partida. Volvé a abrirla.",
+    };
+  }
+
+  const seats: Seat[] = [];
+  const taken = new Set<PieceColor>();
+  for (const [index, playerId] of order.entries()) {
+    const raw = input.colors[playerId];
+    let color: PieceColor | null = null;
+    if (raw) {
+      if (!isPieceColor(raw)) return { ok: false, error: "Ese color no existe." };
+      if (taken.has(raw)) return { ok: false, error: "Cada color puede tenerlo un solo jugador." };
+      taken.add(raw);
+      color = raw;
+    }
+    seats.push({ playerId, seat: index + 1, color });
+  }
+  return { ok: true, seats };
+}
+
+/**
+ * Los jugadores en el orden de la mesa: primero los que tienen lugar (1, 2, 3…)
+ * y después, por nombre, los que todavía no (una partida en preparación).
+ */
+export function bySeat<T extends { seat: number | null; name: string }>(
+  players: readonly T[],
+): T[] {
+  return [...players].sort((a, b) => {
+    if (a.seat !== null && b.seat !== null) return a.seat - b.seat;
+    if (a.seat !== null) return -1;
+    if (b.seat !== null) return 1;
+    return a.name.localeCompare(b.name, "es");
+  });
+}
+
+/**
+ * Los juegos para elegir al armar: primero los que el grupo más juega (criterio 1
+ * de la HU-13) y, con las mismas partidas, por nombre.
+ */
+export function byTimesPlayed<T extends { id: string; name: string }>(
+  games: readonly T[],
+  timesPlayed: ReadonlyMap<string, number>,
+): T[] {
+  return [...games].sort(
+    (a, b) =>
+      (timesPlayed.get(b.id) ?? 0) - (timesPlayed.get(a.id) ?? 0) ||
+      a.name.localeCompare(b.name, "es"),
+  );
+}
+
+// ─── El turno (pedido de Santi el 2026-12-15) ─────────────────────────────────
+
+/**
+ * A quién le toca después: el siguiente en el orden de la mesa, y después del
+ * último, de nuevo el primero. Si no hay turno todavía (o el jugador ya no está
+ * en la mesa), le toca al que arranca.
+ */
+export function nextTurn(seatOrder: readonly string[], current: string | null): string | null {
+  if (seatOrder.length === 0) return null;
+  const index = current === null ? -1 : seatOrder.indexOf(current);
+  if (index === -1) return seatOrder[0];
+  return seatOrder[(index + 1) % seatOrder.length];
+}
+
+// ─── Finalizar una partida competitiva (HU-15) ────────────────────────────────
+
+/** Si una partida se puede finalizar: solo una en curso. */
+export function canFinishMatch(status: MatchStatus): boolean {
+  return status === "IN_PROGRESS";
+}
+
+/**
+ * Las posiciones a partir del orden en que terminaron: el primero es 1.º, y cada
+ * uno es el siguiente puesto, salvo que esté empatado con el de arriba (comparten
+ * la posición y se saltean las siguientes). Con Tomi empatado con Santi:
+ * [Santi, Tomi, Juli, Fede] → [1, 1, 3, 4].
+ */
+export function positionsFromOrder(
+  order: readonly string[],
+  tiedWithPrevious: ReadonlySet<string>,
+): number[] {
+  const positions: number[] = [];
+  order.forEach((playerId, index) => {
+    const tied = index > 0 && tiedWithPrevious.has(playerId);
+    positions.push(tied ? positions[index - 1] : index + 1);
+  });
+  return positions;
+}
+
+/** Lo que llega de la pantalla de finalizar, tal cual. */
+export type ResultInput = {
+  /** Los jugadores en el orden en que terminaron. */
+  order: readonly string[];
+  /** Los que empataron con el de arriba. */
+  tiedWithPrevious: readonly string[];
+  /** El puntaje del juego de cada uno, como lo escribieron (vacío si no lo cargaron). */
+  scores: Readonly<Record<string, string | undefined>>;
+};
+
+export type ResultRow = { playerId: string; position: number; gameScore: number | null };
+
+export type ResultValidation = { ok: true; rows: ResultRow[] } | { ok: false; error: string };
+
+/** El puntaje del juego: un número entero, como los puntos de victoria. */
+const MAX_GAME_SCORE = 100_000;
+
+/**
+ * Valida el resultado: tienen que estar todos los que jugaron, una vez cada uno,
+ * y el puntaje del juego (opcional) tiene que ser un número entero.
+ */
+export function validateResult(
+  participants: readonly { id: string; name: string }[],
+  input: ResultInput,
+): ResultValidation {
+  const ids = participants.map((participant) => participant.id);
+  const { order } = input;
+  const complete =
+    order.length === ids.length &&
+    new Set(order).size === order.length &&
+    order.every((id) => ids.includes(id));
+  if (!complete) {
+    return { ok: false, error: "Falta cargar en qué posición terminó cada uno." };
+  }
+
+  const positions = positionsFromOrder(order, new Set(input.tiedWithPrevious));
+  const rows: ResultRow[] = [];
+  for (const [index, playerId] of order.entries()) {
+    const raw = (input.scores[playerId] ?? "").trim();
+    let gameScore: number | null = null;
+    if (raw !== "") {
+      const value = Number(raw);
+      if (!Number.isInteger(value) || Math.abs(value) > MAX_GAME_SCORE) {
+        const name = participants.find((participant) => participant.id === playerId)?.name;
+        return { ok: false, error: `El puntaje de ${name} tiene que ser un número entero.` };
+      }
+      gameScore = value;
+    }
+    rows.push({ playerId, position: positions[index], gameScore });
+  }
+  return { ok: true, rows };
+}
+
+// ─── Cancelar una partida (HU-18) ─────────────────────────────────────────────
+
+/**
+ * Si una partida se puede cancelar: una armada sin comenzar o una en curso. Una
+ * cancelada no cuenta para nada y no aparece en ningún lado (ni en el historial).
+ */
+export function canCancelMatch(status: MatchStatus): boolean {
+  return status === "SETUP" || status === "IN_PROGRESS";
+}

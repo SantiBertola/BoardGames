@@ -18,7 +18,9 @@ import {
 } from "../domain/player";
 import {
   type GroupDetail,
+  type GroupPlayer,
   type GroupSummary,
+  findAllPlayers,
   findGroupForMember,
   findGroupsOfUser,
   findPlayer,
@@ -30,7 +32,7 @@ import {
   updatePlayerName,
 } from "../infrastructure/group-repository";
 
-export type { GroupDetail, GroupSummary };
+export type { GroupDetail, GroupPlayer, GroupSummary };
 
 /** Resultado de crear un grupo: el id del grupo nuevo, o el error para mostrar. */
 export type CreateGroupResult =
@@ -178,4 +180,13 @@ export const getMyGroup = cache(async (groupId: string): Promise<GroupDetail | n
   const user = await getCurrentUser();
   if (!user) return null;
   return findGroupForMember(groupId, user.id);
+});
+
+/**
+ * Todos los jugadores de un grupo, también los desactivados: los necesitan las
+ * partidas, que siguen mostrando a quien ya no está. Vacío si no sos miembro.
+ */
+export const listGroupPlayers = cache(async (groupId: string): Promise<GroupPlayer[]> => {
+  if (!(await getMyGroup(groupId))) return [];
+  return findAllPlayers(groupId);
 });

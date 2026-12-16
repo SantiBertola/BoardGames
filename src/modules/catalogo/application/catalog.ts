@@ -22,6 +22,7 @@ import {
   findAllGames,
   findGameByBggId,
   findGameById,
+  findGamesByIds,
   saveGame,
 } from "../infrastructure/game-repository";
 
@@ -126,4 +127,23 @@ export async function addGameToCatalog(groupId: string, bggId: number): Promise<
 export async function getGame(groupId: string, gameId: string): Promise<CatalogGameDetail | null> {
   if (!(await getMyGroup(groupId))) return null;
   return findGameById(gameId);
+}
+
+/**
+ * Todo el catálogo, por nombre, para elegir el juego de una partida (HU-13).
+ * Hasta la HU-34 (los juegos de cada grupo), todos los grupos ven todos los juegos.
+ * Vacío si no hay sesión.
+ */
+export async function listGames(): Promise<CatalogGame[]> {
+  if (!(await getCurrentUser())) return [];
+  return findAllGames();
+}
+
+/**
+ * Los juegos con esos ids (los de las partidas de un grupo). Los juegos del
+ * catálogo se pueden ver con cualquier sesión, como en el buscador.
+ */
+export async function getGamesByIds(ids: readonly string[]): Promise<CatalogGame[]> {
+  if (!(await getCurrentUser())) return [];
+  return findGamesByIds([...new Set(ids)]);
 }

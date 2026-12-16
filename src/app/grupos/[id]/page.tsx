@@ -4,13 +4,16 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ChevronRight, Package, Users } from "lucide-react";
 import { getMyGroup } from "@/modules/grupos";
+import { listOpenMatches } from "@/modules/partidas";
+import { NewMatchLink, OpenMatchCards, anyInProgress } from "./partidas/match-cards";
 
 export const metadata: Metadata = { title: "Inicio del grupo" };
 
 /**
- * Inicio del grupo, hoy sin partidas (boceto 2b): qué hacer primero mientras
- * tanto. Cuando existan las partidas (Sprint 3), acá van la partida en curso,
- * "Nueva partida", la tabla corta y las últimas partidas (boceto 2a).
+ * Inicio del grupo (bocetos 2a y 2b del Sprint 2): arriba, las partidas en curso
+ * (la tarjeta azul) y las armadas sin comenzar, y "Nueva partida". Mientras el
+ * grupo no tenga partidas, qué hacer primero. La tabla corta y las últimas
+ * partidas llegan con la HU-24 y la HU-23.
  */
 export default function GroupHomePage({ params }: PageProps<"/grupos/[id]">) {
   return (
@@ -23,18 +26,29 @@ export default function GroupHomePage({ params }: PageProps<"/grupos/[id]">) {
 async function GroupHome({ params }: Pick<PageProps<"/grupos/[id]">, "params">) {
   const { id } = await params;
   // El layout ya chequeó que seas miembro; esta consulta se reusa (`cache`).
-  const group = await getMyGroup(id);
-  if (!group) notFound();
+  const [group, open] = await Promise.all([getMyGroup(id), listOpenMatches(id)]);
+  if (!group || !open) notFound();
   const players = group.players.length;
+  const noMatches = open.matches.length === 0 && !open.hasFinished;
 
   return (
     <>
-      <section className="flex flex-col gap-2.5 rounded-2xl border border-border bg-card px-4 py-5 text-center">
-        <h2 className="text-2xl font-bold">Todavía no hay partidas</h2>
-        <p className="text-muted-foreground">
-          Muy pronto vas a poder cargarlas. Mientras tanto, armá el grupo.
-        </p>
-      </section>
+      <OpenMatchCards groupId={group.id} matches={open.matches} />
+      {noMatches ? (
+        <section className="flex flex-col gap-2.5 rounded-2xl border border-border bg-card px-4 py-5 text-center">
+          <h2 className="text-2xl font-bold">Todavía no hay partidas</h2>
+          <p className="text-muted-foreground">
+            {open.canManage
+              ? "Armá la primera: elegí quiénes juegan y a qué."
+              : "Cuando un administrador arme la primera, la vas a ver acá."}
+          </p>
+          {open.canManage && <NewMatchLink groupId={group.id} />}
+        </section>
+      ) : (
+        open.canManage && (
+          <NewMatchLink groupId={group.id} secondary={anyInProgress(open.matches)} />
+        )
+      )}
       <ul className="flex flex-col divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card">
         <NextStep
           href={`/grupos/${group.id}/juegos`}

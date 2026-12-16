@@ -13,6 +13,8 @@ export {
   type GameSearch,
   addGameToCatalog,
   getGame,
+  getGamesByIds,
+  listGames,
   searchGames,
 } from "./application/catalog";
 export {

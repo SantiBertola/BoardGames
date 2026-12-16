@@ -5,4 +5,37 @@
  * solo pueden importar desde `@/modules/partidas`, nunca desde sus carpetas internas.
  * Ver docs/adr/0002-arquitectura-general.md.
  */
-export {};
+export {
+  type CancelResult,
+  type CreateMatchResult,
+  type FinishResult,
+  type MatchGame,
+  type MatchParticipant,
+  type MatchSetupOptions,
+  type MatchView,
+  type OpenMatches,
+  type SetupGame,
+  type SetupPlayer,
+  type TableResult,
+  type TurnResult,
+  arrangeMatchTable,
+  cancelMatch,
+  createMatch,
+  finishMatch,
+  getMatch,
+  getMatchSetupOptions,
+  listFinishedMatches,
+  listOpenMatches,
+  passTurn,
+  previewStandingPoints,
+} from "./application/matches";
+export {
+  MATCH_MODES,
+  type MatchMode,
+  type MatchStatus,
+  PIECE_COLORS,
+  type PieceColor,
+  canArrangeTable,
+  canFinishMatch,
+  canStartMatch,
+} from "./domain/match";
