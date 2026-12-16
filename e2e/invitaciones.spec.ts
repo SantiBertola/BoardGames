@@ -87,6 +87,15 @@ test("invito a un amigo con el link y se queda con su jugador invitado", async (
   ).toBeVisible();
   // Solo los invitados: Santi ya tiene cuenta.
   await expect(friend.getByRole("radio")).toHaveCount(3);
+  // "No, soy nuevo" pregunta siempre el nombre, con el de la cuenta ya escrito, y se puede volver.
+  await friend.getByRole("radio", { name: "No, soy nuevo" }).check();
+  await friend.getByRole("button", { name: "Seguir" }).click();
+  await expect(friend.getByRole("heading", { name: "¿Con qué nombre jugás?" })).toBeVisible();
+  await expect(friend.getByRole("textbox", { name: "Tu nombre en el grupo" })).toHaveValue(
+    "Tomás Prueba",
+  );
+  await friend.getByRole("button", { name: "Volver" }).click();
+
   await friend.getByRole("radio", { name: /Tomi/ }).check();
   await expect(friend.getByText("No se puede deshacer.")).toBeVisible();
   await friend.getByRole("button", { name: "Soy Tomi, unirme" }).click();

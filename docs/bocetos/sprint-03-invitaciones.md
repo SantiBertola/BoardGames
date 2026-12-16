@@ -26,6 +26,7 @@ Son las historias de "si sobra tiempo" del Sprint 3: HU-05 (issue #7, 3 pts) y H
 8. **En la lista van solo los invitados activos.** Hoy no hay desactivados (se desactivan con la HU-09), así que no cambia nada para el 22.
 9. **Al terminar, al inicio del grupo** (no a Partidas), con el aviso "¡Listo, Tomi! Ya estás en el grupo."
 10. **Los que entran con el link son miembros** y no arman partidas. Santi pidió sumar la **HU-07 · Gestionar administradores** (2 pts, #9) al sprint, última en "si sobra tiempo".
+11. **"No, soy nuevo" pregunta siempre el nombre** (pedido por Santi el 2026-12-16, al probarla): con "No, soy nuevo" el botón dice "Seguir" y lleva a "¿Con qué nombre jugás?", con el nombre de la cuenta ya escrito (el de Google suele ser el completo, y en el grupo te conocen por el apodo). Abajo hay un "Volver" a la lista, por si se tocó sin querer.
 
 ## Lo que ya está decidido
 Sale del backlog (HU-05 y HU-06), del alcance y del modelo de dominio ("Invitación" y "Jugador"):

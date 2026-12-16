@@ -24,17 +24,20 @@ type Props = {
 /**
  * "¿Sos alguno de estos jugadores?" (HU-06, boceto 3C, elegido por Santi el
  * 2026-12-16 al probar la lista): una tarjeta por invitado con lo que jugó
- * (partidas, victorias y la última), para reconocerse, y "No, soy nuevo" aparte. El botón dorado dice a quién
- * elegiste y, debajo, que no se deshace: es la única confirmación (decidido por
- * Santi el 2026-12-16).
+ * (partidas, victorias y la última), para reconocerse, y "No, soy nuevo" aparte.
+ * El botón dorado dice a quién elegiste y, debajo, que no se deshace: es la
+ * única confirmación (decidido por Santi el 2026-12-16).
  *
- * Si es nuevo, se usa el nombre de su cuenta. Si ya hay un jugador que se llama
- * así, o si el grupo no tiene invitados, pasa a "¿Con qué nombre jugás?" (boceto 4).
+ * "No, soy nuevo" lleva siempre a "¿Con qué nombre jugás?" (boceto 4), con el
+ * nombre de la cuenta ya escrito: el de Google suele ser "Santino Bertola" y en
+ * el grupo es "Santi" (pedido por Santi el 2026-12-16). Ahí hay un "Volver" a la
+ * lista, por si lo tocó sin querer. Si el grupo no tiene invitados, va directo ahí.
  */
 export function JoinForm({ groupName, guests, suggestedName, action }: Props) {
   const [state, formAction, pending] = useActionState(action, null);
   const [choice, setChoice] = useState<string | null>(null);
-  const askName = guests.length === 0 || state?.field === "name";
+  const [naming, setNaming] = useState(false);
+  const askName = guests.length === 0 || naming;
 
   if (askName) {
     return (
@@ -53,7 +56,19 @@ export function JoinForm({ groupName, guests, suggestedName, action }: Props) {
           error={state?.field === "name" ? state.error : undefined}
         />
         <FormError message={state && !state.field ? state.error : undefined} />
-        <JoinButton pending={pending} label="Unirme" className="mt-auto" />
+        <div className="mt-auto flex flex-col gap-2">
+          <JoinButton pending={pending} label="Unirme" />
+          {guests.length > 0 && (
+            <Button
+              type="button"
+              variant="ghost"
+              onClick={() => setNaming(false)}
+              className="h-10 text-base text-muted-foreground"
+            >
+              Volver
+            </Button>
+          )}
+        </div>
       </form>
     );
   }
@@ -61,7 +76,6 @@ export function JoinForm({ groupName, guests, suggestedName, action }: Props) {
   const chosen = guests.find((guest) => guest.id === choice);
   return (
     <form action={formAction} noValidate className="flex flex-1 flex-col gap-4">
-      <input type="hidden" name="name" value={suggestedName} />
       <p className="text-muted-foreground">Para unirte a {groupName}</p>
       <fieldset className="flex flex-col gap-3">
         <legend className="-mt-3 mb-3 font-heading text-2xl font-bold">
@@ -95,13 +109,24 @@ export function JoinForm({ groupName, guests, suggestedName, action }: Props) {
           No, soy nuevo
         </Option>
       </fieldset>
-      <FormError message={state?.error} />
+      <FormError message={state && !state.field ? state.error : undefined} />
       <div className="mt-auto flex flex-col gap-2">
-        <JoinButton
-          pending={pending}
-          disabled={choice === null}
-          label={chosen ? `Soy ${chosen.name}, unirme` : "Unirme"}
-        />
+        {choice === NEW_PLAYER ? (
+          // Todavía no se une: primero elige su nombre en el grupo.
+          <Button
+            type="button"
+            onClick={() => setNaming(true)}
+            className="h-12 w-full bg-gold text-base font-bold text-gold-foreground hover:bg-gold/90"
+          >
+            Seguir
+          </Button>
+        ) : (
+          <JoinButton
+            pending={pending}
+            disabled={choice === null}
+            label={chosen ? `Soy ${chosen.name}, unirme` : "Unirme"}
+          />
+        )}
         {chosen && (
           <p className="text-center text-sm text-muted-foreground">
             {chosen.record.matches === 1 && "Te quedás con su partida. "}
