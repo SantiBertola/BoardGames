@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bocetos · Tabla de posiciones (Sprint 3)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,700&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+<style>
+  :root { --azul: #25375E; --dorado: #FFD60A; --texto: #141C2E; --fondo: #F8F9FC; --suave: #E8ECF5; --gris: #5B6478; --borde: #D9DEEA; --rojo: #B42318; }
+  * { box-sizing: border-box; }
+  body { font-family: Figtree, system-ui, sans-serif; margin: 24px; color: var(--texto); background: #ECEEF3; }
+  h1 { font-family: Fraunces, serif; font-size: 26px; margin: 0 0 6px; }
+  h2.tit { font-family: Fraunces, serif; font-size: 22px; margin: 40px 0 4px; }
+  p.nota { color: var(--gris); font-size: 14px; max-width: 780px; margin: 4px 0 14px; line-height: 1.45; }
+  .fila { display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start; }
+  .op { display: flex; flex-direction: column; gap: 8px; width: 320px; }
+  .op h3 { margin: 0; font-size: 15px; }
+  .op p { margin: 0; font-size: 13px; color: var(--gris); line-height: 1.4; }
+  .ph { width: 320px; height: 640px; background: var(--fondo); border: 8px solid #1B2238; border-radius: 34px; overflow: hidden; box-shadow: 0 10px 24px rgba(20,28,46,.18); display: flex; flex-direction: column; }
+  .top { display: flex; align-items: center; gap: 6px; padding: 10px 12px; border-bottom: 1px solid var(--borde); font-family: Fraunces, serif; font-size: 17px; background: #fff; }
+  .top .av { margin-left: auto; width: 32px; height: 32px; border-radius: 50%; background: var(--azul); color: #fff; display: flex; align-items: center; justify-content: center; font: 700 12px Figtree, sans-serif; }
+  .top .x { margin-left: auto; color: var(--gris); }
+  .main { padding: 12px; display: flex; flex-direction: column; gap: 12px; flex: 1; overflow-y: auto; }
+  .pie { padding: 10px 12px 14px; border-top: 1px solid var(--borde); background: #fff; display: flex; flex-direction: column; gap: 8px; }
+  .barra { display: flex; justify-content: space-around; border-top: 1px solid var(--borde); background: #fff; padding: 8px 0 10px; font-size: 10px; color: var(--gris); }
+  .barra span.on { color: var(--azul); font-weight: 700; }
+  .lbl { font: 600 12px Figtree, sans-serif; color: var(--gris); text-transform: uppercase; letter-spacing: .04em; }
+  .sec { font-family: Fraunces, serif; font-size: 17px; }
+  .btn { height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 700; font-size: 15px; }
+  .btn.pri { background: var(--azul); color: #fff; }
+  .btn.oro { background: var(--dorado); color: var(--texto); }
+  .btn.sec2 { border: 1px solid var(--borde); background: #fff; color: var(--azul); }
+  .btn.txt { height: 36px; color: var(--gris); font-weight: 600; font-size: 14px; }
+  .btn.peligro { height: 36px; color: var(--rojo); font-weight: 600; font-size: 14px; }
+  .btn.off { opacity: .45; }
+  .det { font-size: 12px; color: var(--gris); }
+  svg.lucide { width: 18px; height: 18px; flex: none; }
+  .aviso { font-size: 12px; color: var(--gris); display: flex; gap: 6px; align-items: flex-start; line-height: 1.35; }
+  .aviso svg { width: 15px; height: 15px; margin-top: 1px; }
+  .lista { background: #fff; border: 1px solid var(--borde); border-radius: 12px; overflow: hidden; }
+  .lista .r { display: flex; align-items: center; gap: 10px; padding: 0 12px; min-height: 52px; border-top: 1px solid var(--suave); font-size: 14px; }
+  .lista .r:first-child { border-top: none; }
+  .lista .r .sp { flex: 1; }
+  .check { width: 24px; height: 24px; border-radius: 7px; border: 2px solid var(--borde); display: flex; align-items: center; justify-content: center; }
+  .check.on { background: var(--azul); border-color: var(--azul); color: #fff; }
+  .check.on svg { width: 15px; height: 15px; }
+  .pasos { display: flex; gap: 6px; }
+  .pasos i { flex: 1; height: 4px; border-radius: 4px; background: var(--suave); }
+  .pasos i.on { background: var(--azul); }
+  .grilla { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+  .grilla .j { font-size: 12px; font-weight: 600; text-align: center; }
+  .grilla .j.no { opacity: .4; }
+  .resumen { background: #fff; border: 1px solid var(--borde); border-radius: 12px; padding: 12px; display: flex; gap: 12px; align-items: center; }
+  .resumen img { width: 56px; height: 56px; object-fit: contain; }
+  .tarjeta { background: var(--azul); color: #fff; border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+  .punto { width: 10px; height: 10px; border-radius: 50%; background: var(--dorado); animation: late 1.6s infinite; }
+  @keyframes late { 0% { box-shadow: 0 0 0 0 rgba(255,214,10,.7); } 70% { box-shadow: 0 0 0 8px rgba(255,214,10,0); } 100% { box-shadow: 0 0 0 0 rgba(255,214,10,0); } }
+  .enc { font-weight: 700; font-size: 13px; color: var(--dorado); }
+  .reloj { font: 700 44px Fraunces, serif; text-align: center; color: var(--azul); }
+  .avs { display: flex; flex-wrap: wrap; gap: 6px; }
+  .avs span { height: 28px; padding: 0 10px; border-radius: 99px; background: rgba(255,255,255,.15); display: flex; align-items: center; font-size: 13px; font-weight: 600; }
+  .mesa { position: relative; width: 230px; height: 230px; margin: 4px auto; }
+  .mesa .c { position: absolute; inset: 40px; border-radius: 50%; background: var(--suave); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+  .mesa .c img { width: 64px; height: 64px; object-fit: contain; }
+  .mesa .p { position: absolute; width: 64px; text-align: center; font-size: 12px; font-weight: 700; }
+  .mesa .p b { display: flex; width: 40px; height: 40px; margin: 0 auto 2px; border-radius: 50%; background: var(--azul); color: #fff; align-items: center; justify-content: center; }
+  .pos { width: 30px; height: 30px; border-radius: 50%; background: var(--suave); color: var(--azul); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; flex: none; }
+  .pos.p1 { background: var(--dorado); color: var(--texto); }
+  .pos.vacia { background: #fff; border: 2px dashed var(--borde); }
+  .pts { font-weight: 700; color: var(--azul); font-size: 13px; }
+  .pj { width: 54px; height: 34px; border: 1px solid var(--borde); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 13px; color: var(--gris); }
+  .emp { display: flex; align-items: center; gap: 6px; padding: 0 12px; height: 28px; font-size: 12px; font-weight: 700; color: var(--azul); background: #FFF8D6; border-top: 1px solid var(--suave); }
+  .emp svg { width: 14px; height: 14px; }
+  .union { display: flex; justify-content: center; margin: -6px 0; position: relative; z-index: 1; }
+  .union span { font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 99px; background: #fff; border: 1px solid var(--borde); color: var(--gris); display: flex; gap: 4px; align-items: center; }
+  .union span.on { background: var(--dorado); border-color: var(--dorado); color: var(--texto); }
+  .union svg { width: 13px; height: 13px; }
+  .agarre { color: var(--borde); }
+  .gana { display: flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 600; }
+  .gana svg { width: 15px; height: 15px; color: #C9A400; }
+  .dia { font: 700 13px Figtree, sans-serif; color: var(--azul); display: flex; justify-content: space-between; margin-top: 4px; }
+  .elegida { display: inline-block; font: 700 11px Figtree, sans-serif; background: var(--dorado); color: var(--texto); border-radius: 6px; padding: 2px 7px; margin-right: 6px; }
+  .elegida { display: inline-block; font: 700 11px Figtree, sans-serif; background: var(--dorado); color: var(--texto); border-radius: 6px; padding: 2px 7px; margin-right: 6px; }
+  .reco { display: inline-block; font: 700 11px Figtree, sans-serif; background: var(--azul); color: #fff; border-radius: 6px; padding: 2px 7px; margin-right: 6px; }
+  .filtro { flex: none; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+  .filtro span { flex: none; height: 32px; padding: 0 12px; border-radius: 99px; border: 1px solid var(--borde); background: #fff; display: flex; align-items: center; font-size: 13px; font-weight: 600; color: var(--azul); }
+  .filtro span.on { background: var(--azul); color: #fff; border-color: var(--azul); }
+  .filtro span.pronto { opacity: .5; border-style: dashed; }
+  .tabla { flex: none; background: #fff; border: 1px solid var(--borde); border-radius: 12px; overflow: hidden; }
+  .tabla .cab, .tabla .f { display: grid; grid-template-columns: 26px 1fr 34px 34px 40px; align-items: center; gap: 6px; padding: 0 10px; }
+  .tabla .cab { height: 32px; font-size: 11px; font-weight: 700; color: var(--gris); text-transform: uppercase; letter-spacing: .03em; background: var(--fondo); border-bottom: 1px solid var(--borde); }
+  .tabla .f { height: 50px; border-top: 1px solid var(--borde); font-size: 14px; }
+  .tabla .cab + .f { border-top: 0; }
+  .tabla .n { display: flex; align-items: center; gap: 8px; font-weight: 700; min-width: 0; }
+  .tabla .c { text-align: center; color: var(--gris); font-size: 13px; }
+  .tabla .p { text-align: right; font: 700 17px Fraunces, serif; color: var(--azul); }
+  .tabla .f.yo { background: #FFF8D6; }
+  .pos { width: 26px; height: 26px; border-radius: 50%; background: var(--suave); color: var(--azul); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 12px; }
+  .pos.p1 { background: var(--dorado); color: var(--texto); }
+  .av { width: 30px; height: 30px; border-radius: 50%; background: var(--azul); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 12px; flex: none; }
+  .tj { flex: none; background: #fff; border: 1px solid var(--borde); border-radius: 14px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; }
+  .tj .l1 { display: flex; align-items: center; gap: 10px; }
+  .tj .pts { margin-left: auto; font: 700 22px Fraunces, serif; color: var(--azul); }
+  .tj .pts small { font: 600 11px Figtree, sans-serif; color: var(--gris); margin-left: 2px; }
+  .barrita { height: 6px; border-radius: 99px; background: var(--suave); overflow: hidden; }
+  .barrita i { display: block; height: 100%; background: var(--dorado); border-radius: 99px; }
+  .tj.uno { border: 2px solid var(--dorado); }
+  .vacia { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 12px; padding: 0 10px; }
+  .vacia .circ { width: 84px; height: 84px; border-radius: 50%; background: var(--suave); color: var(--azul); display: flex; align-items: center; justify-content: center; }
+</style>
+</head>
+<body>
+<h1>Tabla de posiciones</h1>
+<p class="nota">Bocetos de la HU-24 · Tabla de posiciones general, para elegir antes de programar (acuerdo de la retro del Sprint 2). Reemplaza al "Muy pronto" de la pestaña Tabla. Es una sola pantalla, con tres opciones: elegí una, o pedí una mezcla. El ejemplo es el grupo después de la juntada del martes 22, con nombres de prueba. Siguen <code>docs/identidad-visual.md</code>: azul pizarra y dorado, botones de 48 px y sin emojis. Las decisiones y las preguntas están en <code>sprint-03-tabla.md</code>.</p>
+<p class="nota"><b>Lo mismo en las tres:</b> solo cuentan las partidas competitivas (y, cuando existan, las por equipos) finalizadas; las cooperativas y las canceladas no. Se ordena por puntos de tabla; si dos empatan en puntos, va primero el que tiene más victorias, y si también empatan, el que jugó menos partidas (por eso Tomi va antes que Juli). Tu fila se marca en amarillo suave. El filtro por juego es la HU-25: se ve apagado, como lugar reservado.</p>
+
+<h2 class="tit">Lo que eligió Santi (aprobado el 2026-12-16)</h2>
+<div class="fila" id="elegida"></div>
+
+<h2 class="tit" style="margin-top:56px">Opciones que se mostraron</h2>
+<h2 class="tit">La tabla (HU-24)</h2>
+<div class="fila" id="tabla"></div>
+
+<h2 class="tit">Sin partidas terminadas</h2>
+<p class="nota">Igual en las tres opciones, como "Partidas, la primera vez".</p>
+<div class="fila" id="vacia"></div>
+
+<script>
+  const arriba = `<div class="top">Acá no hay amigos <i data-lucide="chevron-down"></i><span class="av" style="width:32px;height:32px;margin-left:auto">SB</span></div>`;
+  const barra = (on) => `<div class="barra">${["Inicio", "Partidas", "Tabla", "Juegos", "Grupo"].map(s => `<span class="${s === on ? "on" : ""}">${s}</span>`).join("")}</div>`;
+  const tel = (top, main, pie = "", abajo = "") => `<div class="ph">${top}<div class="main">${main}</div>${pie ? `<div class="pie">${pie}</div>` : ""}${abajo}</div>`;
+  const op = (t, p, html) => `<div class="op"><h3>${t}</h3><p>${p}</p>${html}</div>`;
+
+  // Nombre, puntos, victorias, partidas jugadas. Tomi y Juli empatan en puntos y en victorias: Tomi jugó menos.
+  const J = [["Santi", 18, 4, 6], ["Tomi", 15, 2, 6], ["Juli", 15, 2, 7], ["Fede", 11, 1, 5], ["Lu", 9, 1, 4], ["Caro", 6, 0, 3]];
+  const YO = "Santi";
+  const filtro = `<div class="filtro"><span class="on">Todos los juegos</span><span class="pronto">Catan</span><span class="pronto">Splendor</span><span class="pronto">Harmonies</span></div>`;
+  const pie = `<div class="det">Cuentan 12 partidas competitivas finalizadas. Empate en puntos: más victorias; después, menos partidas jugadas.</div>`;
+  const pos = (k) => `<span class="pos ${k === 0 ? "p1" : ""}">${k + 1}</span>`;
+  const av = (n) => `<span class="av">${n[0]}</span>`;
+  const corona = `<i data-lucide="crown" style="color:#C9A400;width:15px;height:15px;fill:#FFD60A"></i>`;
+
+  // A · Tabla clásica
+  const tablaA = (desde = 0) => `<div class="tabla"><div class="cab"><span>#</span><span>Jugador</span><span class="c">PJ</span><span class="c">G</span><span style="text-align:right">Pts</span></div>${J.slice(desde).map(([n, p, g, pj], i) => { const k = i + desde; return `<div class="f ${n === YO ? "yo" : ""}">${pos(k)}<span class="n">${n}${k === 0 ? corona : ""}</span><span class="c">${pj}</span><span class="c">${g}</span><span class="p">${p}</span></div>`; }).join("")}</div>`;
+  const opA = tel(arriba, `<div class="sec" style="font-size:22px">Tabla</div>${filtro}${tablaA()}<div class="det">PJ: partidas jugadas · G: ganadas · Pts: puntos de tabla.</div>${pie}`, "", barra("Tabla"));
+
+  // B · Podio de escalones + la tabla desde el 4.º
+  const ava = (l, t, anillo, borde) => `<span style="width:${t}px;height:${t}px;border-radius:50%;background:var(--azul);color:#fff;display:flex;align-items:center;justify-content:center;font:700 ${Math.round(t / 2.6)}px Figtree,sans-serif;box-shadow:0 0 0 3px #fff,0 0 0 ${borde}px ${anillo}">${l}</span>`;
+  const coronaG = `<i data-lucide="crown" style="color:var(--dorado);width:22px;height:22px;fill:var(--dorado)"></i>`;
+  const podio = `<div style="display:flex;gap:6px;align-items:flex-end;padding-top:4px">
+     ${[[J[1], 2, 52, 0], [J[0], 1, 80, 1], [J[2], 3, 38, 0]].map(([[n, p], k, h, g]) => `<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:5px">
+       ${g ? coronaG : ""}${ava(n[0], g ? 48 : 38, g ? "var(--dorado)" : "#C7CEDB", g ? 6 : 5)}<b style="font-size:13px">${n}</b><span class="det" style="margin-top:-4px">${p} pts</span>
+       <div style="width:100%;height:${h}px;border-radius:14px 14px 4px 4px;background:${g ? "linear-gradient(180deg,#FFE15C,#F2C230)" : "linear-gradient(180deg,#E9EDF5,#D6DCE8)"};display:flex;align-items:flex-start;justify-content:center;padding-top:6px;font:700 20px Fraunces,serif;color:${g ? "var(--texto)" : "var(--azul)"}">${k}</div></div>`).join("")}</div>`;
+  const opB = tel(arriba, `<div class="sec" style="font-size:22px">Tabla</div>${filtro}${podio}${tablaA(3)}${pie}`, "", barra("Tabla"));
+  const sinJugar = `<div class="det"><b>Todavía no jugaron:</b> Nico y Mati.</div>`;
+  const elegida = tel(arriba, `<div class="sec" style="font-size:22px">Tabla</div>${filtro}${podio}${tablaA(3)}${sinJugar}${pie}`, "", barra("Tabla"));
+
+  // C · Tarjetas con la barrita de victorias
+  const tarjeta = ([n, p, g, pj], k) => `<div class="tj ${k === 0 ? "uno" : ""}" style="${n === YO ? "background:#FFF8D6" : ""}"><div class="l1">${pos(k)}${av(n)}<b>${n}</b>${k === 0 ? corona : ""}<span class="pts">${p}<small>pts</small></span></div><div class="barrita"><i style="width:${Math.round((g / pj) * 100)}%"></i></div><div class="det">${g === 1 ? "1 victoria" : `${g} victorias`} de ${pj} partidas</div></div>`;
+  const opC = tel(arriba, `<div class="sec" style="font-size:22px">Tabla</div>${filtro}${J.map(tarjeta).join("")}${pie}`, "", barra("Tabla"));
+
+  document.getElementById("elegida").innerHTML = op(`<span class="elegida">Elegida</span>B · Con el podio`, "La que eligió Santi el 2026-12-16. Los que todavía no jugaron van en una línea al pie, sin fila. El filtro por juego (HU-25) se ve apagado hasta que exista.", elegida);
+  document.getElementById("tabla").innerHTML = [
+    op(`A · La tabla clásica`, "Como la de un torneo: puesto, jugador, partidas jugadas, ganadas y puntos. Entra todo el grupo en una pantalla sin bajar, aun con 8 o 10 jugadores. El primero, en dorado y con corona.", opA),
+    op(`<span class="reco">Recomendada</span>B · Con el podio`, "Arriba el podio de escalones, el mismo que eligió Santi para el detalle de una partida: los tres primeros con sus puntos. Abajo, la tabla desde el 4.º. Es la más festiva para mostrar en la juntada, y repite un dibujo que ya conocen.", opB),
+    op(`C · Tarjetas`, "Una tarjeta por jugador, con sus puntos grandes y una barrita de victorias sobre partidas jugadas. Se lee más fácil de un vistazo, pero con muchos jugadores hay que bajar.", opC),
+  ].join("");
+
+  document.getElementById("vacia").innerHTML = op("Sin partidas terminadas", "Mientras no haya ninguna partida competitiva finalizada. El botón lleva a armar una partida (solo para administradores, como en Partidas).", tel(arriba, `<div class="vacia"><span class="circ"><i data-lucide="trophy" style="width:40px;height:40px"></i></span><div class="sec" style="font-size:20px">Todavía no hay posiciones</div><div class="det" style="font-size:14px">La tabla se arma sola cuando terminen la primera partida.</div><div class="btn oro" style="width:100%"><i data-lucide="plus"></i>Nueva partida</div></div>`, "", barra("Tabla")));
+
+  lucide.createIcons();
+</script>
+</body>
+</html>
