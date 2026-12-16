@@ -5,10 +5,13 @@ import { E2E_EMAIL_DOMAIN } from "./test-users";
 config({ path: ".env.local", quiet: true });
 
 /**
- * Borra lo que crearon los tests E2E: primero los grupos de los usuarios de prueba
- * (sus membresías y jugadores se borran en cascada) y después los usuarios (sus
- * sesiones y cuentas, también en cascada). Va en ese orden porque la base no deja
- * borrar a un usuario que creó un grupo. También borra los juegos de mentira (HU-10).
+ * Borra lo que crearon los tests E2E, en este orden:
+ * 1. las partidas de los grupos de prueba (sus participaciones, en cascada): la
+ *    base no deja borrar a un jugador que está en una partida;
+ * 2. los grupos (sus membresías y jugadores, en cascada);
+ * 3. los juegos de mentira (HU-10): la base no deja borrar un juego con partidas;
+ * 4. los usuarios (sus sesiones y cuentas, en cascada): la base no deja borrar a
+ *    un usuario que creó un grupo o una partida.
  */
 export default async function globalTeardown() {
   const connectionString = process.env.DATABASE_URL;
@@ -16,6 +19,11 @@ export default async function globalTeardown() {
   const client = new Client({ connectionString });
   await client.connect();
   try {
+    const testGroups = `SELECT id FROM groups WHERE "createdById" IN (SELECT id FROM users WHERE email LIKE $1)`;
+    const matches = await client.query(`DELETE FROM matches WHERE "groupId" IN (${testGroups})`, [
+      `%@${E2E_EMAIL_DOMAIN}`,
+    ]);
+    console.log(`[e2e] Partidas de prueba borradas: ${matches.rowCount}`);
     const groups = await client.query(
       `DELETE FROM groups WHERE "createdById" IN (SELECT id FROM users WHERE email LIKE $1)`,
       [`%@${E2E_EMAIL_DOMAIN}`],
