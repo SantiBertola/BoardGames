@@ -105,12 +105,15 @@ export function TableView({
   const radius = size / 2 - 26;
   const inner = size - 84;
   const imageSize = Math.round(inner * 0.62);
+  // Con 2, 4 o 6 jugadores hay uno justo abajo: su nombre se pasa unos 14 px del
+  // cuadro y pisaba el texto que sigue ("Arrancó…"). Se le deja ese lugar.
+  const seatAtBottom = seats.length % 2 === 0;
   return (
     <div
       role="img"
       aria-label={`La mesa: ${seats.map((seat) => seat.name).join(", ")}`}
       className="relative mx-auto flex-none"
-      style={{ width: size, height: size }}
+      style={{ width: size, height: size, marginBottom: seatAtBottom ? 16 : undefined }}
     >
       <div
         className="absolute top-1/2 left-1/2 flex -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-secondary"
