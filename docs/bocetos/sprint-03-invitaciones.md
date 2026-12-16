@@ -10,7 +10,7 @@
 |---|---|---|---|---|
 | 1 | Invitar | `/grupos/[id]/integrantes` (una hoja) | HU-05 | A · hoja con el link, B · hoja con el link y un QR, C · un link para cada invitado |
 | 2 | Al abrir el link | `/i/[código]` | HU-06 | A · la tarjeta de la invitación, B · directo al registro |
-| 3 | ¿Sos alguno de estos jugadores? | `/i/[código]` | HU-06 | A · lista para elegir, B · cuadros grandes |
+| 3 | ¿Sos alguno de estos jugadores? | `/i/[código]` | HU-06 | A · lista para elegir, B · cuadros grandes; al probarla, A · con el botón pegado, B · cuadros grandes, C · tarjetas con más datos |
 | 4 | Casos de borde: el nombre ya está, el link venció y al terminar | `/i/[código]` | HU-06 | una sola |
 
 Son las historias de "si sobra tiempo" del Sprint 3: HU-05 (issue #7, 3 pts) y HU-06 (issue #8, 5 pts). La idea es que el martes 22 los amigos vean las partidas desde sus celulares.
@@ -18,7 +18,7 @@ Son las historias de "si sobra tiempo" del Sprint 3: HU-05 (issue #7, 3 pts) y H
 ## Lo que eligió Santi (2026-12-16)
 1. **Invitar: B · hoja con el link y un código QR.** En la juntada, cada uno lo escanea desde el celular de Santi.
 2. **Al abrir el link: A · la tarjeta de la invitación.**
-3. **¿Sos alguno?: A · lista para elegir**, con "No, soy nuevo" al final. Debajo del botón dorado va la aclaración "Te quedás con sus N partidas. No se puede deshacer." (como en la opción B): es la única confirmación, sin una ventana más.
+3. **¿Sos alguno?: C · tarjetas con más datos** (cambiado por Santi el 2026-12-16, al probar la A en la app: no lo convencía). Una tarjeta por invitado con "6 partidas · ganó 2 · última: Catan", para reconocerse, y "No, soy nuevo" aparte. Debajo del botón dorado va la aclaración "Te quedás con sus N partidas. No se puede deshacer.": es la única confirmación, sin una ventana más. Antes había elegido la A (lista para elegir).
 4. **Los casos de borde**, como están.
 5. **Un solo link por grupo:** mientras no venza, "Invitar amigos" muestra el mismo; cuando vence, se crea otro solo. Sirve para todos los que lo abran durante 7 días.
 6. **Sin "Anular el link".**

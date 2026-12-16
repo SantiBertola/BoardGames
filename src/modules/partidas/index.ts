@@ -14,6 +14,7 @@ export {
   type MatchSetupOptions,
   type MatchView,
   type OpenMatches,
+  type PlayerRecord,
   type SetupGame,
   type SetupPlayer,
   type TableResult,

@@ -1,6 +1,7 @@
 import "server-only";
 import { getDb } from "@/shared/db";
 import type { MatchMode, MatchStatus, PieceColor, ResultRow, Seat } from "../domain/match";
+import type { FinishedParticipation } from "../domain/player-summary";
 
 /**
  * Acceso a las tablas del módulo partidas (matches y participations). Solo este
@@ -238,24 +239,18 @@ export async function markCancelled(matchId: string): Promise<boolean> {
   return count > 0;
 }
 
-/**
- * Cuántas partidas finalizadas tiene el grupo y cuántas jugó cada jugador. Lo
- * usa la invitación (HU-06): "5 jugadores · 12 partidas" y "Tomi · 6 partidas".
- */
-export async function countFinishedMatches(
+/** Cuántas partidas finalizadas tiene el grupo ("5 jugadores · 12 partidas", HU-06). */
+export async function countFinishedMatches(groupId: string): Promise<number> {
+  return getDb().match.count({ where: { groupId, deleted: false, status: "FINISHED" } });
+}
+
+/** Todas las participaciones en partidas finalizadas del grupo, con el juego y la fecha. */
+export async function findFinishedParticipations(
   groupId: string,
-): Promise<{ total: number; byPlayer: Record<string, number> }> {
-  const finished = { groupId, deleted: false, status: "FINISHED" } as const;
-  const [total, perPlayer] = await Promise.all([
-    getDb().match.count({ where: finished }),
-    getDb().participation.groupBy({
-      by: ["playerId"],
-      where: { match: finished },
-      _count: { _all: true },
-    }),
-  ]);
-  return {
-    total,
-    byPlayer: Object.fromEntries(perPlayer.map((row) => [row.playerId, row._count._all])),
-  };
+): Promise<FinishedParticipation[]> {
+  const rows = await getDb().participation.findMany({
+    where: { match: { groupId, deleted: false, status: "FINISHED" } },
+    select: { playerId: true, position: true, match: { select: { gameId: true, playedAt: true } } },
+  });
+  return rows.map(({ playerId, position, match }) => ({ playerId, position, ...match }));
 }

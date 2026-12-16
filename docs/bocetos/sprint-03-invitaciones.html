@@ -148,6 +148,10 @@
 <p class="nota">Un solo link por grupo, que sirve 7 días para todos los que lo abran, sin "Anular". En "¿Sos alguno?" van solo los invitados activos. Al terminar, al inicio del grupo. Los que entran son miembros; la HU-07 (nombrar administradores) se sumó al final del sprint.</p>
 <div class="fila" id="elegida"></div>
 
+<h2 class="tit" style="margin-top:56px">Rehacer "¿Sos alguno?" (pedido de Santi el 2026-12-16, al probarla)</h2>
+<p class="nota">A Santi no lo convenció la lista al probarla. Tres opciones; eligió la C.</p>
+<div class="fila" id="rehacer"></div>
+
 <h2 class="tit" style="margin-top:56px">Opciones</h2>
 <h2 class="tit">1 · Invitar (HU-05, el administrador)</h2>
 <p class="nota">Dónde está "Invitar amigos" y qué aparece al tocarlo. En las tres, el botón está en la pestaña Grupo, debajo de los jugadores, y solo lo ven los administradores.</p>
@@ -233,10 +237,22 @@
 
   const sosElegida = tel(marca, `<div class="det" style="font-size:14px">Para unirte a Acá no hay amigos</div><div class="sec" style="font-size:22px;margin-top:-6px">¿Sos alguno de estos jugadores?</div><div class="det" style="font-size:13px">Si ya jugabas con ellos, elegite y te quedás con tus partidas.</div><div class="lista">${inv.map(([n, p], i) => `<div class="r ${i === 0 ? "on" : ""}"><span class="radio ${i === 0 ? "on" : ""}"></span>${av(n, 1)}<span class="sp"><b>${n}</b></span><span class="det">${p} partidas</span></div>`).join("")}<div class="r"><span class="radio"></span><span class="av" style="background:#fff;border:2px dashed var(--borde);color:var(--gris)"><i data-lucide="plus" style="width:14px;height:14px"></i></span><span class="sp">No, soy nuevo</span></div></div>`, `<div class="btn oro">Soy Tomi, unirme</div><div class="det" style="text-align:center">Te quedás con sus 6 partidas. No se puede deshacer.</div>`);
   const listoInicio = tel(arriba, `<div class="resumen" style="background:#FFF8D6;border-color:#F2D66B"><i data-lucide="party-popper" style="color:var(--azul)"></i><div><b style="font-size:14px">¡Listo, Tomi! Ya estás en el grupo.</b><div class="det">Tus 6 partidas siguen acá.</div></div></div><div class="lista"><div class="r"><i data-lucide="package"></i><span class="sp">Agregá los juegos que juegan</span></div><div class="r"><i data-lucide="users"></i><span class="sp">Sumá a los jugadores</span><span class="det">5 jugadores</span></div></div>`, "", barra("Inicio"));
+  // Rehacer "¿Sos alguno?"
+  const invR = [["Tomi", 6, 2, "Catan"], ["Juli", 7, 3, "Splendor"], ["Lu", 4, 1, "Catan"]];
+  const encab = `<div class="det" style="font-size:14px">Para unirte a Acá no hay amigos</div><div class="sec" style="font-size:22px;margin-top:-6px">¿Sos alguno de estos jugadores?</div>`;
+  const rA = tel(marca, `${encab}<div class="lista">${invR.map(([n, p], i) => `<div class="r ${i === 0 ? "on" : ""}"><span class="radio ${i === 0 ? "on" : ""}"></span>${av(n, 1)}<span class="sp"><b>${n}</b></span><span class="det">${p} partidas</span></div>`).join("")}<div class="r"><span class="radio"></span><span class="av" style="background:#fff;border:2px dashed var(--borde);color:var(--gris)"><i data-lucide="plus" style="width:14px;height:14px"></i></span><span class="sp">No, soy nuevo</span></div></div><div class="btn oro">Soy Tomi, unirme</div><div class="det" style="text-align:center;margin-top:-4px">Te quedás con sus 6 partidas. No se puede deshacer.</div>`);
+  const rB = tel(marca, `${encab}<div class="det" style="font-size:13px;margin-top:-4px">Tocá tu nombre.</div><div class="cuadros">${invR.map(([n, p], i) => `<div class="q ${i === 0 ? "on" : ""}"><b>${n[0]}</b>${n}<span class="det">${p} partidas</span></div>`).join("")}<div class="q" style="border-style:dashed"><b style="background:#fff;border:2px dashed var(--borde)"><i data-lucide="plus"></i></b>Soy nuevo<span class="det">&nbsp;</span></div></div><div class="btn oro">Soy Tomi, unirme</div><div class="det" style="text-align:center;margin-top:-4px">Te quedás con sus 6 partidas. No se puede deshacer.</div>`);
+  const rC = tel(marca, `${encab}${invR.map(([n, p, g, ult], i) => `<div class="resumen" style="${i === 0 ? "border:2px solid var(--azul);background:#FFF8D6" : ""};padding:10px 12px">${av(n, 1)}<div style="flex:1"><b>${n}</b><div class="det">${p} partidas · ganó ${g} · última: ${ult}</div></div>${i === 0 ? `<i data-lucide="check-circle-2" style="color:var(--azul)"></i>` : ""}</div>`).join("")}<div class="btn sec2"><i data-lucide="plus"></i>No, soy nuevo</div>`, `<div class="btn oro">Soy Tomi, unirme</div><div class="det" style="text-align:center">Te quedás con sus 6 partidas. No se puede deshacer.</div>`);
+  document.getElementById("rehacer").innerHTML = [
+    op("A · La misma lista, con el botón pegado", "Igual que ahora, pero el botón va justo debajo de la lista y no abajo de todo. Sin hueco en el medio. Es el cambio más chico.", rA),
+    op("B · Cuadros grandes", "Los invitados en cuadros de a tres, más fáciles de tocar, con \"Soy nuevo\" como un cuadro más. El botón, justo debajo. Es la B que se mostró al principio.", rB),
+    op("C · Tarjetas con más datos", "Una tarjeta por invitado con lo que jugó: partidas, victorias y la última. Así es más fácil reconocerse (\"ah, yo gané la de Catan\"). \"No, soy nuevo\" aparte; el botón queda abajo.", rC),
+  ].join("");
+
   document.getElementById("elegida").innerHTML = [
     op(`<span class="elegida">Elegida</span>1 · B · Hoja con el link y un QR`, "En la juntada, cada uno escanea el código desde el celular de Santi.", invB),
     op(`<span class="elegida">Elegida</span>2 · A · La tarjeta de la invitación`, "Quién invita, a qué grupo, los jugadores y cuántas partidas tienen.", tel(marca, `<div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:14px;text-align:center">${grupoav}<div class="det" style="font-size:14px">Santi te invitó a</div><div class="sec" style="font-size:26px;margin-top:-8px">Acá no hay amigos</div><div class="det" style="font-size:14px">5 jugadores · 12 partidas</div></div>`, `<div class="btn pri"><i data-lucide="user-plus"></i>Crear mi cuenta</div><div class="btn sec2">Ya tengo cuenta</div><div class="det" style="text-align:center">Después de entrar, volvés acá para unirte.</div>`)),
-    op(`<span class="elegida">Elegida</span>3 · A · Lista para elegir`, "Con la aclaración debajo del botón dorado como única confirmación.", sosElegida),
+    op(`<span class="elegida">Elegida</span>3 · C · Tarjetas con más datos`, "Elegida por Santi al probar la lista (la A) en la app. Con la aclaración debajo del botón dorado como única confirmación.", rC),
     op(`<span class="elegida">Elegida</span>Al terminar: el inicio del grupo`, "Con el aviso amarillo. Como es miembro, no ve \"Nueva partida\".", listoInicio),
   ].join("");
 

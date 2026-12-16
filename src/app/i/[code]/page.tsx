@@ -19,7 +19,7 @@ export const instant = false;
 /**
  * Lo que ve quien abre un link de invitación (HU-06, docs/bocetos/sprint-03-invitaciones.html):
  * - sin sesión, la tarjeta de la invitación (2A) con "Crear mi cuenta" y "Ya tengo cuenta";
- * - con sesión, "¿Sos alguno de estos jugadores?" (3A) o, si el grupo no tiene
+ * - con sesión, "¿Sos alguno de estos jugadores?" (3C) o, si el grupo no tiene
  *   invitados, "¿Con qué nombre jugás?";
  * - si venció, "Esta invitación venció";
  * - si ya es miembro, directo al grupo.
@@ -54,7 +54,10 @@ async function OpenInvitation({ invitation }: { invitation: Open }) {
   if (invitation.signedIn) {
     const guests = invitation.players
       .filter((player) => player.isGuest)
-      .map((player) => ({ ...player, matches: counts.byPlayer[player.id] ?? 0 }));
+      .map((player) => ({
+        ...player,
+        record: counts.byPlayer[player.id] ?? { matches: 0, wins: 0, lastGame: null },
+      }));
     return (
       <JoinForm
         groupName={invitation.groupName}

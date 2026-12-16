@@ -44,7 +44,7 @@ async function GroupHome({
       {welcome && me && (
         <WelcomeNotice
           name={me.name}
-          matches={(await countMatchesForInvitation(group.id)).byPlayer[me.id] ?? 0}
+          matches={(await countMatchesForInvitation(group.id)).byPlayer[me.id]?.matches ?? 0}
         />
       )}
       <OpenMatchCards groupId={group.id} matches={open.matches} />

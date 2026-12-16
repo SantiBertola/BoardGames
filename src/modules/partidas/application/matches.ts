@@ -24,11 +24,13 @@ import {
   validateMatchSetup,
   validateResult,
 } from "../domain/match";
+import { summarizeByPlayer } from "../domain/player-summary";
 import { calculateStandingPoints } from "../domain/standing-points";
 import {
   type MatchRecord,
   countFinishedByGame,
   countFinishedMatches,
+  findFinishedParticipations,
   findMatch,
   findOpenMatches,
   findPlayersInProgress,
@@ -184,16 +186,35 @@ export async function listFinishedMatches(groupId: string): Promise<MatchView[] 
   return viewsOf(groupId, finished, canManageMatches(group.role));
 }
 
+/** Lo que jugó un jugador: partidas, victorias y el nombre del juego de la última. */
+export type PlayerRecord = { matches: number; wins: number; lastGame: string | null };
+
 /**
- * Cuántas partidas finalizadas tiene un grupo, en total y por jugador, para la
- * pantalla de la invitación (HU-06). No chequea que seas miembro: quien abre el
- * link todavía no lo es. Por eso son solo números, y la pantalla la llama
+ * Las partidas finalizadas de un grupo, en total y por jugador, para la
+ * invitación (HU-06: "Tomi · 6 partidas · ganó 2 · última: Catan") y el aviso
+ * de bienvenida. No chequea que seas miembro: quien abre el link todavía no lo
+ * es. Por eso son solo números y nombres de juegos, y la pantalla la llama
  * después de validar el link.
  */
 export async function countMatchesForInvitation(
   groupId: string,
-): Promise<{ total: number; byPlayer: Record<string, number> }> {
-  return countFinishedMatches(groupId);
+): Promise<{ total: number; byPlayer: Record<string, PlayerRecord> }> {
+  const [total, rows] = await Promise.all([
+    countFinishedMatches(groupId),
+    findFinishedParticipations(groupId),
+  ]);
+  const summary = summarizeByPlayer(rows);
+  const games = await getGamesByIds(
+    Object.values(summary).flatMap((player) => (player.lastGameId ? [player.lastGameId] : [])),
+  );
+  const names = new Map(games.map((game) => [game.id, game.name]));
+  const byPlayer = Object.fromEntries(
+    Object.entries(summary).map(([id, { matches, wins, lastGameId }]) => [
+      id,
+      { matches, wins, lastGame: (lastGameId && names.get(lastGameId)) || null },
+    ]),
+  );
+  return { total, byPlayer };
 }
 
 /** En qué juego está cada jugador con una partida en curso, con el nombre del juego. */

@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { Plus } from "lucide-react";
+import { CircleCheck, Plus } from "lucide-react";
 import { Avatar } from "@/components/top-bar";
 import { Button } from "@/components/ui/button";
 import { FormError, FormField } from "@/components/form-field";
@@ -9,7 +9,8 @@ import { cn } from "@/lib/utils";
 import type { JoinState } from "../actions";
 import { NEW_PLAYER } from "../new-player";
 
-type Guest = { id: string; name: string; matches: number };
+type PlayerRecord = { matches: number; wins: number; lastGame: string | null };
+type Guest = { id: string; name: string; record: PlayerRecord };
 
 type Props = {
   groupName: string;
@@ -21,8 +22,9 @@ type Props = {
 };
 
 /**
- * "¿Sos alguno de estos jugadores?" (HU-06, boceto 3A): una fila por invitado,
- * con sus partidas, y "No, soy nuevo" al final. El botón dorado dice a quién
+ * "¿Sos alguno de estos jugadores?" (HU-06, boceto 3C, elegido por Santi el
+ * 2026-12-16 al probar la lista): una tarjeta por invitado con lo que jugó
+ * (partidas, victorias y la última), para reconocerse, y "No, soy nuevo" aparte. El botón dorado dice a quién
  * elegiste y, debajo, que no se deshace: es la única confirmación (decidido por
  * Santi el 2026-12-16).
  *
@@ -61,36 +63,37 @@ export function JoinForm({ groupName, guests, suggestedName, action }: Props) {
     <form action={formAction} noValidate className="flex flex-1 flex-col gap-4">
       <input type="hidden" name="name" value={suggestedName} />
       <p className="text-muted-foreground">Para unirte a {groupName}</p>
-      <fieldset className="flex flex-col gap-4">
-        <legend className="-mt-3 mb-4 font-heading text-2xl font-bold">
+      <fieldset className="flex flex-col gap-3">
+        <legend className="-mt-3 mb-3 font-heading text-2xl font-bold">
           ¿Sos alguno de estos jugadores?
         </legend>
-        <p className="-mt-2 text-sm text-muted-foreground">
-          Si ya jugabas con ellos, elegite y te quedás con tus partidas.
-        </p>
-        <div className="flex flex-col divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card">
-          {guests.map((guest) => (
-            <Option
-              key={guest.id}
-              value={guest.id}
-              checked={choice === guest.id}
-              onChange={setChoice}
-            >
-              <Avatar name={guest.name} tone="soft" className="size-9 text-xs" />
-              <span className="min-w-0 flex-1 truncate font-bold">{guest.name}</span>
-              <span className="text-sm text-muted-foreground">{matchesText(guest.matches)}</span>
-            </Option>
-          ))}
-          <Option value={NEW_PLAYER} checked={choice === NEW_PLAYER} onChange={setChoice}>
-            <span
-              aria-hidden
-              className="flex size-9 flex-none items-center justify-center rounded-full border-2 border-dashed border-border text-muted-foreground"
-            >
-              <Plus className="size-4" />
+        {guests.map((guest) => (
+          <Option
+            key={guest.id}
+            value={guest.id}
+            checked={choice === guest.id}
+            onChange={setChoice}
+            className="min-h-16 px-3 py-2.5"
+          >
+            <Avatar name={guest.name} tone="soft" className="size-9 text-xs" />
+            <span className="flex min-w-0 flex-1 flex-col">
+              <span className="truncate font-bold">{guest.name}</span>
+              <span className="text-sm text-muted-foreground">{recordText(guest.record)}</span>
             </span>
-            <span className="flex-1">No, soy nuevo</span>
+            {choice === guest.id && (
+              <CircleCheck aria-hidden className="size-6 flex-none text-primary" />
+            )}
           </Option>
-        </div>
+        ))}
+        <Option
+          value={NEW_PLAYER}
+          checked={choice === NEW_PLAYER}
+          onChange={setChoice}
+          className="h-12 justify-center gap-2 font-bold text-primary"
+        >
+          <Plus aria-hidden className="size-5" />
+          No, soy nuevo
+        </Option>
       </fieldset>
       <FormError message={state?.error} />
       <div className="mt-auto flex flex-col gap-2">
@@ -101,8 +104,8 @@ export function JoinForm({ groupName, guests, suggestedName, action }: Props) {
         />
         {chosen && (
           <p className="text-center text-sm text-muted-foreground">
-            {chosen.matches === 1 && "Te quedás con su partida. "}
-            {chosen.matches > 1 && `Te quedás con sus ${chosen.matches} partidas. `}
+            {chosen.record.matches === 1 && "Te quedás con su partida. "}
+            {chosen.record.matches > 1 && `Te quedás con sus ${chosen.record.matches} partidas. `}
             No se puede deshacer.
           </p>
         )}
@@ -111,23 +114,30 @@ export function JoinForm({ groupName, guests, suggestedName, action }: Props) {
   );
 }
 
-/** Una fila de la lista: un radio de verdad (anda con el teclado y el lector de pantalla). */
+/**
+ * Una tarjeta para elegir (boceto 3C): por dentro es un radio de verdad, invisible,
+ * así anda con el teclado y el lector de pantalla. La elegida va con borde azul
+ * y fondo amarillo suave.
+ */
 function Option({
   value,
   checked,
   onChange,
+  className,
   children,
 }: {
   value: string;
   checked: boolean;
   onChange: (value: string) => void;
+  className?: string;
   children: React.ReactNode;
 }) {
   return (
     <label
       className={cn(
-        "flex min-h-14 cursor-pointer items-center gap-3 px-4 py-1",
-        checked && "bg-gold/20",
+        "relative flex cursor-pointer items-center gap-3 rounded-2xl border border-border bg-card has-focus-visible:ring-3 has-focus-visible:ring-ring/50",
+        checked && "border-2 border-primary bg-gold/20",
+        className,
       )}
     >
       <input
@@ -136,7 +146,8 @@ function Option({
         value={value}
         checked={checked}
         onChange={() => onChange(value)}
-        className="size-5.5 flex-none accent-primary"
+        // Transparente y del tamaño de toda la tarjeta: el toque cae en el radio.
+        className="absolute inset-0 cursor-pointer appearance-none rounded-2xl outline-none"
       />
       {children}
     </label>
@@ -168,6 +179,11 @@ function JoinButton({
   );
 }
 
-function matchesText(matches: number): string {
-  return matches === 1 ? "1 partida" : `${matches} partidas`;
+/** "6 partidas · ganó 2 · última: Catan", para reconocerse (boceto 3C). */
+function recordText({ matches, wins, lastGame }: PlayerRecord): string {
+  if (matches === 0) return "Todavía no jugó";
+  const parts = [matches === 1 ? "1 partida" : `${matches} partidas`];
+  if (wins > 0) parts.push(`ganó ${wins}`);
+  if (lastGame) parts.push(`última: ${lastGame}`);
+  return parts.join(" · ");
 }
