@@ -174,7 +174,7 @@ function StandingsTable({
         <caption className="sr-only">Tabla de posiciones</caption>
         <thead>
           <tr className="h-8 bg-background text-[11px] font-bold tracking-wide text-muted-foreground uppercase">
-            <th scope="col" className="w-10 pl-3 text-left">
+            <th scope="col" className="w-12 pl-3 text-left">
               #
             </th>
             <th scope="col" className="text-left">
