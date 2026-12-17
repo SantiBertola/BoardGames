@@ -1,7 +1,12 @@
 import "server-only";
 import { canManageMatches, listFinishedMatches } from "@/modules/partidas";
 import { getMyGroup, listGroupPlayers } from "@/modules/grupos";
-import { buildStandings, countsForStandings } from "../domain/standings";
+import {
+  type StandingsOrder,
+  buildStandings,
+  countsForStandings,
+  winPercentage,
+} from "../domain/standings";
 
 /** Una fila de la tabla, con el nombre del jugador y si sos vos. */
 export type StandingView = {
@@ -12,11 +17,14 @@ export type StandingView = {
   points: number;
   wins: number;
   played: number;
+  /** Porcentaje de victorias, redondeado (2 de 3 = 67). */
+  winPercentage: number;
 };
 
 /** Lo que muestra la pestaña Tabla. */
 export type GroupStandings = {
   rows: StandingView[];
+  order: StandingsOrder;
   /** Los jugadores activos que todavía no jugaron ninguna partida que cuente. */
   notPlayed: string[];
   /** Cuántas partidas cuentan. */
@@ -31,7 +39,10 @@ export type GroupStandings = {
  * `partidas` por su API pública: este módulo no toca sus tablas (ADR-0002).
  * Null si no sos del grupo.
  */
-export async function getStandings(groupId: string): Promise<GroupStandings | null> {
+export async function getStandings(
+  groupId: string,
+  order: StandingsOrder = "points",
+): Promise<GroupStandings | null> {
   const group = await getMyGroup(groupId);
   if (!group) return null;
   const [finished, players] = await Promise.all([
@@ -43,8 +54,9 @@ export async function getStandings(groupId: string): Promise<GroupStandings | nu
   const counted = finished.filter(countsForStandings);
   const names = new Map(players.map((player) => [player.id, player.name]));
   const me = group.players.find((player) => player.isMe)?.id;
-  const rows = buildStandings(counted).map((row) => ({
+  const rows = buildStandings(counted, order).map((row) => ({
     ...row,
+    winPercentage: winPercentage(row),
     name: names.get(row.playerId) ?? "Jugador",
     isMe: row.playerId === me,
   }));
@@ -57,6 +69,7 @@ export async function getStandings(groupId: string): Promise<GroupStandings | nu
 
   return {
     rows,
+    order,
     // group.players son los activos: un desactivado sin partidas no aparece en ningún lado.
     notPlayed: group.players
       .filter((player) => !inTable.has(player.id))

@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bocetos · Cargando y porcentaje de victorias (Sprint 3)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,700&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+<style>
+  :root { --azul: #25375E; --dorado: #FFD60A; --texto: #141C2E; --fondo: #F8F9FC; --suave: #E8ECF5; --gris: #5B6478; --borde: #D9DEEA; }
+  * { box-sizing: border-box; }
+  body { font-family: Figtree, system-ui, sans-serif; margin: 24px; color: var(--texto); background: #ECEEF3; }
+  h1 { font-family: Fraunces, serif; font-size: 26px; margin: 0 0 6px; }
+  h2.tit { font-family: Fraunces, serif; font-size: 22px; margin: 40px 0 4px; }
+  p.nota { color: var(--gris); font-size: 14px; max-width: 780px; margin: 4px 0 14px; line-height: 1.45; }
+  .fila { display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start; }
+  .op { display: flex; flex-direction: column; gap: 8px; width: 320px; }
+  .op h3 { margin: 0; font-size: 15px; }
+  .op p { margin: 0; font-size: 13px; color: var(--gris); line-height: 1.4; }
+  .marca { display: inline-block; font: 700 11px Figtree, sans-serif; background: var(--dorado); color: var(--texto); border-radius: 6px; padding: 2px 7px; vertical-align: middle; }
+  svg.lucide { width: 18px; height: 18px; flex: none; }
+  /* El celular: barra de arriba, contenido y barra de abajo. */
+  .ph { width: 320px; height: 600px; background: var(--fondo); border: 8px solid #1B2238; border-radius: 34px; overflow: hidden; box-shadow: 0 10px 24px rgba(20,28,46,.18); display: flex; flex-direction: column; position: relative; }
+  .ph.alto { height: auto; }
+  .top { height: 48px; display: flex; align-items: center; justify-content: space-between; padding: 0 12px; border-bottom: 1px solid var(--borde); background: var(--fondo); flex: none; }
+  .top b { font: 700 18px Fraunces, serif; display: flex; align-items: center; gap: 4px; }
+  .top em { width: 32px; height: 32px; border-radius: 50%; background: var(--azul); color: #fff; display: flex; align-items: center; justify-content: center; font: 700 12px Figtree; font-style: normal; }
+  .cont { flex: 1; padding: 14px 12px; display: flex; flex-direction: column; gap: 12px; overflow: hidden; }
+  .nav { height: 56px; border-top: 1px solid var(--borde); display: flex; justify-content: space-around; align-items: center; background: #fff; flex: none; }
+  .nav span { display: flex; flex-direction: column; align-items: center; font-size: 10px; gap: 2px; color: var(--gris); }
+  .nav span.on { color: var(--azul); font-weight: 700; }
+  .nav span.on svg { background: var(--suave); border-radius: 99px; padding: 2px 10px; width: 38px; }
+  .h1 { font: 700 26px Fraunces, serif; }
+  /* Esqueleto: bloques grises que laten. */
+  .sk { background: #DDE2EC; border-radius: 12px; animation: late 1.2s ease-in-out infinite; }
+  @keyframes late { 50% { opacity: .45; } }
+  /* Circulito que gira. */
+  .gira { width: 36px; height: 36px; border-radius: 50%; border: 4px solid var(--suave); border-top-color: var(--azul); animation: gira .8s linear infinite; margin: 120px auto 0; }
+  @keyframes gira { to { transform: rotate(360deg); } }
+  /* Barra dorada que avanza debajo de la barra de arriba. */
+  .barra { position: absolute; top: 48px; left: 0; height: 3px; background: var(--dorado); animation: avanza 1.6s ease-out infinite; }
+  @keyframes avanza { from { width: 0; } to { width: 85%; } }
+  .viejo { opacity: .55; }
+  /* La tabla. */
+  .podio { display: flex; align-items: flex-end; justify-content: center; gap: 6px; margin-top: 4px; }
+  .pd { display: flex; flex-direction: column; align-items: center; width: 88px; gap: 3px; }
+  .pd i { width: 40px; height: 40px; border-radius: 50%; background: var(--azul); color: #fff; display: flex; align-items: center; justify-content: center; font: 700 15px Figtree; font-style: normal; }
+  .pd.p1 i { width: 48px; height: 48px; border: 3px solid var(--dorado); }
+  .pd b { font-size: 13px; }
+  .pd small { font-size: 11px; color: var(--gris); text-align: center; line-height: 1.25; }
+  .pd .esc { width: 100%; border-radius: 8px 8px 0 0; background: var(--suave); display: flex; align-items: center; justify-content: center; font: 700 22px Fraunces, serif; color: var(--azul); }
+  .pd.p1 .esc { background: var(--dorado); color: var(--texto); }
+  table { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid var(--borde); border-radius: 12px; overflow: hidden; font-size: 13px; }
+  th { font-size: 10px; color: var(--gris); text-transform: uppercase; letter-spacing: .04em; padding: 6px 4px; text-align: center; }
+  td { padding: 9px 4px; border-top: 1px solid var(--suave); text-align: center; }
+  td.n { text-align: left; font-weight: 700; }
+  td.n small { display: block; font-weight: 500; color: var(--gris); font-size: 11px; }
+  td.pts { font: 700 16px Fraunces, serif; text-align: right; padding-right: 10px; }
+  td.pc { font-weight: 700; color: var(--azul); }
+  .pos { width: 22px; height: 22px; border-radius: 50%; background: var(--suave); color: var(--azul); display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: 11px; }
+  .pills { display: flex; gap: 6px; }
+  .pill { padding: 6px 12px; border-radius: 99px; font-size: 12px; font-weight: 700; border: 1px solid var(--borde); background: #fff; color: var(--azul); }
+  .pill.on { background: var(--azul); color: #fff; border-color: var(--azul); }
+  .pie { font-size: 11px; color: var(--gris); line-height: 1.4; }
+</style>
+</head>
+<body>
+<h1>Cargando y porcentaje de victorias</h1>
+<p class="nota">Dos cosas que salieron de la prueba como usuario del 2026-12-17. Hay que elegir una opción en cada una.</p>
+
+<h2 class="tit">1 · Mientras carga una pestaña</h2>
+<p class="nota">Hoy, al tocar Inicio, Partidas o Tabla, la pantalla queda en blanco entre 0,6 y 0,9 segundos (más con un 4G flojo) y parece que no anduvo. Las barras de arriba y de abajo ya se ven; lo que falta es el medio. El ejemplo: tocaste "Tabla".</p>
+<div class="fila" id="cargas"></div>
+
+<h2 class="tit">2 · Porcentaje de victorias en la Tabla</h2>
+<p class="nota">Hoy la tabla se ordena por puntos, que se suman sin límite: el que juega más puede pasar al que gana más. El ejemplo: Santi jugó 5 y ganó 1; Fede jugó 2 y ganó las 2. El porcentaje es "ganadas ÷ jugadas" (ganar = terminar 1.º, también empatado, como hoy; las cooperativas no cuentan).</p>
+<div class="fila" id="tablas"></div>
+
+<script>
+  const barraArriba = '<div class="top"><b>Juntada <i data-lucide="chevron-down"></i></b><em>SA</em></div>';
+  const nav = (on) => '<div class="nav">' + [["house","Inicio"],["dices","Partidas"],["trophy","Tabla"],["box","Juegos"],["users","Grupo"]]
+    .map(([ic, t]) => `<span class="${t === on ? "on" : ""}"><i data-lucide="${ic}"></i>${t}</span>`).join("") + "</div>";
+  const ph = (cont, on, extra = "", clase = "") => `<div class="ph ${clase}">${barraArriba}${extra}<div class="cont">${cont}</div>${nav(on)}</div>`;
+  const op = (t, p, html) => `<div class="op"><h3>${t}</h3><p>${p}</p>${html}</div>`;
+
+  const esqueleto =
+    '<div class="sk" style="width:110px;height:30px"></div>' +
+    '<div class="sk" style="width:100%;height:32px;border-radius:99px"></div>' +
+    '<div style="display:flex;gap:8px;align-items:flex-end;justify-content:center">' +
+      '<div class="sk" style="width:80px;height:90px"></div><div class="sk" style="width:80px;height:120px"></div><div class="sk" style="width:80px;height:75px"></div></div>' +
+    '<div class="sk" style="width:100%;height:44px"></div><div class="sk" style="width:100%;height:44px"></div><div class="sk" style="width:100%;height:44px"></div>';
+  const inicioViejo =
+    '<div class="viejo"><div style="background:var(--azul);color:#fff;border-radius:16px;padding:14px"><small style="color:var(--dorado);font-weight:700">EN CURSO</small><div style="font:700 22px Fraunces">Catan</div><small>Le toca a Lu</small></div></div>';
+
+  document.getElementById("cargas").innerHTML =
+    op("A · Esqueleto <span class=\"marca\">Recomendada</span>", "Bloques grises con la forma de la pantalla que viene, que laten suave. Se nota enseguida que tocaste y que algo está llegando, y cuando llega no salta nada de lugar. Es lo que usan Instagram o Mercado Libre.", ph(esqueleto, "Tabla")) +
+    op("B · Circulito que gira", "Un circulito azul en el medio. Simple y conocido, pero la pantalla se ve vacía y, cuando llega, todo aparece de golpe.", ph('<div class="gira"></div>', "Tabla")) +
+    op("C · Barra dorada arriba", "Se queda la pantalla anterior (un poco más clara) y una barrita dorada avanza debajo de la barra de arriba hasta que llega la nueva. Lo que se ve es lo que tocaste antes, y eso puede confundir.", ph(inicioViejo, "Tabla", '<div class="barra"></div>'));
+
+  const filas = [
+    ["Tomi", 3, 2, 8], ["Lu", 4, 1, 7], ["Fede", 2, 2, 6], ["Caro", 3, 0, 3], ["Juli", 2, 0, 2],
+  ];
+  const pct = (g, pj) => Math.round((100 * g) / pj) + " %";
+  const podio = (sub) => '<div class="podio">' +
+    [["Tomi", 2, 3, 8, 2, 92], ["Santi", 1, 5, 9, 1, 120], ["Lu", 1, 4, 7, 3, 74]]
+      .map(([n, g, pj, pts, p, h]) => `<div class="pd ${p === 1 ? "p1" : ""}"><i>${n[0]}</i><b>${n}</b><small>${sub(g, pj, pts)}</small><div class="esc" style="height:${h - 50}px">${p}</div></div>`).join("") + "</div>";
+
+  const tablaA = (rows) => `<table><tr><th>#</th><th style="text-align:left">Jugador</th><th>PJ</th><th>G</th><th>%</th><th style="text-align:right;padding-right:10px">Pts</th></tr>${
+    rows.map(([n, pj, g, pts], i) => `<tr><td><span class="pos">${i + 4}</span></td><td class="n">${n}</td><td>${pj}</td><td>${g}</td><td class="pc">${pct(g, pj)}</td><td class="pts">${pts}</td></tr>`).join("")}</table>`;
+  const pills = (on) => `<div class="pills"><span class="pill ${on === "pts" ? "on" : ""}">Por puntos</span><span class="pill ${on === "pc" ? "on" : ""}">Por % de victorias</span></div>`;
+
+  const a = '<div class="h1">Tabla</div>' + podio((g, pj, pts) => `${pts} pts · ${pct(g, pj)}`) + tablaA(filas.slice(2)) +
+    '<div class="pie">PJ: partidas jugadas · G: ganadas · %: de victorias · Pts: puntos de tabla.</div>';
+
+  // B: dos formas de ordenar; por %, Fede (2 de 2) sube al podio.
+  const porPc = [["Fede", 2, 2, 6], ["Tomi", 3, 2, 8], ["Lu", 4, 1, 7], ["Santi", 5, 1, 9], ["Caro", 3, 0, 3], ["Juli", 2, 0, 2]];
+  const podioB = '<div class="podio">' +
+    [[porPc[1], 2, 92], [porPc[0], 1, 120], [porPc[2], 3, 74]]
+      .map(([[n, pj, g], p, h]) => `<div class="pd ${p === 1 ? "p1" : ""}"><i>${n[0]}</i><b>${n}</b><small>${pct(g, pj)} · ${g} de ${pj}</small><div class="esc" style="height:${h - 50}px">${p}</div></div>`).join("") + "</div>";
+  const tablaB = `<table><tr><th>#</th><th style="text-align:left">Jugador</th><th>PJ</th><th>G</th><th style="text-align:right;padding-right:10px">%</th></tr>${
+    porPc.slice(3).map(([n, pj, g], i) => `<tr><td><span class="pos">${i + 4}</span></td><td class="n">${n}</td><td>${pj}</td><td>${g}</td><td class="pts">${pct(g, pj)}</td></tr>`).join("")}</table>`;
+  const b = '<div class="h1">Tabla</div>' + pills("pc") + podioB + tablaB +
+    '<div class="pie">Ordenada por % de victorias; si empatan, va primero el que ganó más.</div>';
+
+  const tablaC = `<table><tr><th>#</th><th style="text-align:left">Jugador</th><th style="text-align:right;padding-right:10px">Pts</th></tr>${
+    filas.slice(2).map(([n, pj, g, pts], i) => `<tr><td style="width:32px"><span class="pos">${i + 4}</span></td><td class="n">${n}<small>Ganó ${g} de ${pj} · ${pct(g, pj)}</small></td><td class="pts">${pts}</td></tr>`).join("")}</table>`;
+  const c = '<div class="h1">Tabla</div>' + podio((g, pj, pts) => `${pts} pts<br>ganó ${g} de ${pj}`) + tablaC;
+
+  document.getElementById("tablas").innerHTML =
+    op("A · Columna \"%\" <span class=\"marca\">Recomendada</span>", "Se suma una columna \"%\" entre G y Pts, y en el podio va debajo de los puntos. La tabla se sigue ordenando por puntos, como hoy: solo se agrega el dato, no cambia quién va primero.", ph(a, "Tabla", "", "alto")) +
+    op("B · Elegir cómo ordenar", "Dos botones arriba: \"Por puntos\" (como hoy) y \"Por % de victorias\". Por porcentaje, Fede (2 de 2) sube al 1.º y Santi (1 de 5) baja. Ojo: con una sola partida ganada se queda con el 100 %. Es más trabajo y el filtro por juego (HU-25) va en el mismo lugar.", ph(b, "Tabla", "", "alto")) +
+    op("C · \"Ganó 2 de 3\" debajo del nombre", "Se sacan las columnas PJ y G, y debajo de cada nombre dice \"Ganó 2 de 3 · 67 %\". Se lee como una frase y deja más lugar para los nombres largos. Ordena por puntos, como hoy.", ph(c, "Tabla", "", "alto"));
+  if (window.lucide) lucide.createIcons();
+</script>
+</body>
+</html>

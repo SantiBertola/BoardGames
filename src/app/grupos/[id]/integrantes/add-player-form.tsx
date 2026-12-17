@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import type { AddPlayerState } from "../../actions";
+import { CONNECTION_ERROR, withConnectionError } from "@/app/connection";
 
 type Props = {
   action: (previous: AddPlayerState, formData: FormData) => Promise<AddPlayerState>;
@@ -55,7 +56,10 @@ function AddForm({ action, maxLength }: Props) {
   const [state, formAction, pending] = useActionState(
     async (previous: AddPlayerState, formData: FormData) => {
       const sent = String(formData.get("name") ?? "");
-      const next = await action(previous, formData);
+      const next = await withConnectionError(action, {
+        formError: CONNECTION_ERROR,
+        values: { name: sent },
+      })(previous, formData);
       if (next?.saved) setValue((current) => (current === sent ? "" : current));
       setAdded(next?.saved ? sent.trim().replace(/\s+/g, " ") : null);
       return next;

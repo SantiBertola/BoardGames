@@ -4,6 +4,7 @@ import { useActionState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { ChevronsRight } from "lucide-react";
 import type { MatchFormState } from "../actions";
+import { CONNECTION_ERROR, withConnectionError } from "@/app/connection";
 
 /**
  * "Le toca a Juli" y "Pasar turno" (pedido de Santi el 2026-12-15). El turno se
@@ -16,7 +17,10 @@ export function TurnControls({
   name: string;
   action: () => Promise<MatchFormState>;
 }) {
-  const [state, formAction, pending] = useActionState(action, null);
+  const [state, formAction, pending] = useActionState(
+    withConnectionError(action, { error: CONNECTION_ERROR }),
+    null,
+  );
   return (
     <form
       action={formAction}
@@ -51,14 +55,33 @@ export function TurnControls({
 /**
  * Vuelve a pedir la partida cada tanto, mientras la pantalla está a la vista: así
  * el turno que pasó otro celular aparece solo.
+ *
+ * Solo si hay conexión: si `refresh()` falla, Next recarga la página entera, y sin
+ * red el celular quedaba en blanco (prueba de usuario del 2026-12-17). Por eso
+ * antes pide un archivo chiquito de la app; si no llega, espera a la próxima vuelta
+ * y la pantalla sigue como estaba.
  */
 export function LiveRefresh({ seconds = 8 }: { seconds?: number }) {
   const router = useRouter();
   useEffect(() => {
-    const timer = setInterval(() => {
-      if (document.visibilityState === "visible") router.refresh();
+    const timer = setInterval(async () => {
+      if (document.visibilityState !== "visible" || !navigator.onLine) return;
+      if (await isOnline()) router.refresh();
     }, seconds * 1000);
     return () => clearInterval(timer);
   }, [router, seconds]);
   return null;
+}
+
+async function isOnline(): Promise<boolean> {
+  try {
+    const response = await fetch("/manifest.webmanifest", {
+      method: "HEAD",
+      cache: "no-store",
+      signal: AbortSignal.timeout(4000),
+    });
+    return response.ok;
+  } catch {
+    return false;
+  }
 }

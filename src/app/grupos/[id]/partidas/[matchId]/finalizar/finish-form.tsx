@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 import type { MatchFormState } from "../../actions";
 import { useDragReorder } from "../../use-drag-reorder";
 import { moveTo } from "../orden/seating";
+import { CONNECTION_ERROR, withConnectionError } from "@/app/connection";
 
 export type FinishPlayer = { playerId: string; name: string };
 
@@ -36,7 +37,10 @@ export function FinishForm({
   submitLabel?: string;
   children?: React.ReactNode;
 }) {
-  const [state, formAction, pending] = useActionState(action, null);
+  const [state, formAction, pending] = useActionState(
+    withConnectionError(action, { error: CONNECTION_ERROR }),
+    null,
+  );
   const [order, setOrder] = useState<string[]>([]);
   const [tied, setTied] = useState<string[]>([]);
   const [scores, setScores] = useState<Record<string, string>>({});
@@ -56,9 +60,14 @@ export function FinishForm({
   useEffect(() => {
     if (!complete) return;
     let current = true;
-    preview(positionsKey.split(",").map(Number)).then((values) => {
-      if (current) setPoints({ key: positionsKey, values });
-    });
+    preview(positionsKey.split(",").map(Number))
+      .then((values) => {
+        if (current) setPoints({ key: positionsKey, values });
+      })
+      // Sin conexión no se ven los puntos, pero la pantalla sigue andando.
+      .catch(() => {
+        if (current) setPoints({ key: positionsKey, values: null });
+      });
     return () => {
       current = false;
     };

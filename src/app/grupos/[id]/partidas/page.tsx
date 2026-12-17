@@ -6,6 +6,7 @@ import { listFinishedMatches, listOpenMatches } from "@/modules/partidas";
 import { NewMatchLink, OpenMatchCards, PlayedMatchLink, anyInProgress } from "./match-cards";
 import { type HistoryItem, MatchHistory } from "./match-history";
 import { durationMinutes, formatDuration, joinNames, winnersOf } from "./match-result";
+import { MatchesSkeleton } from "../skeletons";
 
 export const metadata: Metadata = { title: "Partidas" };
 
@@ -18,7 +19,7 @@ export const metadata: Metadata = { title: "Partidas" };
  */
 export default function MatchesPage({ params }: PageProps<"/grupos/[id]/partidas">) {
   return (
-    <Suspense fallback={null}>
+    <Suspense fallback={<MatchesSkeleton />}>
       <Matches params={params} />
     </Suspense>
   );

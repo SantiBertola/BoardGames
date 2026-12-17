@@ -12,6 +12,7 @@ import {
   anyInProgress,
 } from "./partidas/match-cards";
 import { WelcomeNotice } from "./welcome-notice";
+import { HomeSkeleton } from "./skeletons";
 
 export const metadata: Metadata = { title: "Inicio del grupo" };
 
@@ -24,7 +25,7 @@ export const metadata: Metadata = { title: "Inicio del grupo" };
  */
 export default function GroupHomePage({ params, searchParams }: PageProps<"/grupos/[id]">) {
   return (
-    <Suspense fallback={null}>
+    <Suspense fallback={<HomeSkeleton />}>
       <GroupHome params={params} searchParams={searchParams} />
     </Suspense>
   );

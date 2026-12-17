@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
 import { FormError } from "@/components/form-field";
 import type { InvitationLinkState } from "../../actions";
+import { CONNECTION_ERROR, withConnectionError } from "@/app/connection";
 
 type Props = {
   /** La Server Action que trae el link del grupo (con el id ya atado). */
@@ -31,7 +32,9 @@ export function InviteSheet({ getLink, days }: Props) {
 
   function openSheet() {
     setOpen(true);
-    startLoading(async () => setLink(await getLink()));
+    startLoading(async () =>
+      setLink(await withConnectionError(getLink, { error: CONNECTION_ERROR })()),
+    );
   }
 
   const url = link && "code" in link ? `${window.location.origin}/i/${link.code}` : null;

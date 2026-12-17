@@ -1,31 +1,40 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
-import { Crown, Trophy } from "lucide-react";
+import Link from "next/link";
+import { ArrowDown, Crown, Trophy } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { type StandingView, getStandings } from "@/modules/estadisticas";
+import { type StandingView, type StandingsOrder, getStandings } from "@/modules/estadisticas";
 import { NewMatchLink } from "../partidas/match-cards";
 import { joinNames, Podium } from "../partidas/match-result";
+import { StandingsSkeleton } from "../skeletons";
 
 export const metadata: Metadata = { title: "Tabla" };
 
 /**
  * La tabla de posiciones (HU-24, boceto B "con el podio", elegido por Santi el
  * 2026-12-16, docs/bocetos/sprint-03-tabla.md): arriba el podio de escalones con
- * los tres primeros, abajo la tabla desde el 4.º, y al pie los que todavía no
+ * los tres primeros, abajo la tabla completa (desde el 1.º, pedido por Santi el
+ * 2026-12-17: con el podio solo se perdía; antes arrancaba en el 4.º), y al pie los que todavía no
  * jugaron. El filtro por juego (HU-25) se ve apagado, como lugar reservado.
+ *
+ * Porcentaje de victorias (pedido por Santi el 2026-12-17, boceto A de
+ * docs/bocetos/sprint-03-cargando-y-porcentaje.md): una columna "%" y, debajo de
+ * los puntos del podio, el porcentaje. Tocando "%" se ordena por porcentaje
+ * (`?orden=porcentaje`, el podio también); tocando "Pts", por puntos, como siempre.
  */
-export default function StandingsPage({ params }: PageProps<"/grupos/[id]/tabla">) {
+export default function StandingsPage({ params, searchParams }: PageProps<"/grupos/[id]/tabla">) {
   return (
-    <Suspense fallback={null}>
-      <Standings params={params} />
+    <Suspense fallback={<StandingsSkeleton />}>
+      <Standings params={params} searchParams={searchParams} />
     </Suspense>
   );
 }
 
-async function Standings({ params }: Pick<PageProps<"/grupos/[id]/tabla">, "params">) {
-  const { id } = await params;
-  const standings = await getStandings(id);
+async function Standings({ params, searchParams }: PageProps<"/grupos/[id]/tabla">) {
+  const [{ id }, { orden }] = await Promise.all([params, searchParams]);
+  const order: StandingsOrder = orden === "porcentaje" ? "winRate" : "points";
+  const standings = await getStandings(id, order);
   if (!standings) notFound();
   const { rows, notPlayed, matchesCounted, games, canManage } = standings;
 
@@ -49,7 +58,6 @@ async function Standings({ params }: Pick<PageProps<"/grupos/[id]/tabla">, "para
   }
 
   const podium = rows.slice(0, 3);
-  const rest = rows.slice(3);
 
   return (
     <div className="flex flex-col gap-4">
@@ -60,10 +68,10 @@ async function Standings({ params }: Pick<PageProps<"/grupos/[id]/tabla">, "para
           playerId: row.playerId,
           name: row.name,
           position: row.position,
-          caption: row.points === 1 ? "1 pt" : `${row.points} pts`,
+          caption: `${row.points === 1 ? "1 pt" : `${row.points} pts`} · ${row.winPercentage} %`,
         }))}
       />
-      {rest.length > 0 && <StandingsTable rows={rest} />}
+      <StandingsTable rows={rows} order={order} groupId={id} />
       {notPlayed.length > 0 && (
         <p className="text-sm text-muted-foreground">
           <span className="font-semibold text-foreground">Todavía no jugaron:</span>{" "}
@@ -74,8 +82,10 @@ async function Standings({ params }: Pick<PageProps<"/grupos/[id]/tabla">, "para
         {matchesCounted === 1
           ? "Cuenta 1 partida finalizada"
           : `Cuentan ${matchesCounted} partidas finalizadas`}{" "}
-        (las cooperativas no suman). Empate en puntos: más victorias; después, menos partidas
-        jugadas.
+        (las cooperativas no suman).{" "}
+        {order === "winRate"
+          ? "Ordenada por % de victorias; con el mismo %, va primero el que ganó más."
+          : "Empate en puntos: más victorias; después, menos partidas jugadas."}
       </p>
     </div>
   );
@@ -108,15 +118,63 @@ function GameFilter({ games }: { games: string[] }) {
   );
 }
 
-/** La tabla desde el 4.º: puesto, jugador, partidas jugadas, ganadas y puntos. */
-function StandingsTable({ rows }: { rows: StandingView[] }) {
+/**
+ * El encabezado de una columna que ordena ("%" o "Pts"): un link a la misma
+ * pantalla con el orden en la dirección. El que está ordenando lleva la flechita.
+ */
+function SortHeader({
+  groupId,
+  active,
+  target,
+  title,
+  children,
+  className,
+}: {
+  groupId: string;
+  active: boolean;
+  target: StandingsOrder;
+  title: string;
+  children: React.ReactNode;
+  className?: string;
+}) {
+  const href =
+    target === "winRate" ? `/grupos/${groupId}/tabla?orden=porcentaje` : `/grupos/${groupId}/tabla`;
+  return (
+    <th scope="col" aria-sort={active ? "descending" : undefined} className={className}>
+      <Link
+        href={href}
+        replace
+        scroll={false}
+        aria-label={`Ordenar por ${title.toLowerCase()}`}
+        className={cn(
+          "inline-flex h-8 items-center gap-0.5",
+          active ? "text-primary" : "underline decoration-dotted underline-offset-2",
+        )}
+      >
+        {children}
+        {active && <ArrowDown aria-hidden className="size-3" />}
+      </Link>
+    </th>
+  );
+}
+
+/** La tabla completa: puesto, jugador, partidas jugadas, ganadas, % y puntos. */
+function StandingsTable({
+  rows,
+  order,
+  groupId,
+}: {
+  rows: StandingView[];
+  order: StandingsOrder;
+  groupId: string;
+}) {
   return (
     <div className="flex flex-col gap-1.5">
       <table className="w-full overflow-hidden rounded-2xl border border-border bg-card text-sm">
-        <caption className="sr-only">Tabla de posiciones, desde el 4.º puesto</caption>
+        <caption className="sr-only">Tabla de posiciones</caption>
         <thead>
           <tr className="h-8 bg-background text-[11px] font-bold tracking-wide text-muted-foreground uppercase">
-            <th scope="col" className="w-10 pl-3 text-left">
+            <th scope="col" className="w-12 pl-3 text-left">
               #
             </th>
             <th scope="col" className="text-left">
@@ -132,11 +190,24 @@ function StandingsTable({ rows }: { rows: StandingView[] }) {
                 G
               </abbr>
             </th>
-            <th scope="col" className="w-14 pr-3 text-right">
-              <abbr title="Puntos de tabla" className="no-underline">
-                Pts
-              </abbr>
-            </th>
+            <SortHeader
+              groupId={groupId}
+              active={order === "winRate"}
+              target="winRate"
+              title="Porcentaje de victorias"
+              className="w-14 text-center"
+            >
+              %
+            </SortHeader>
+            <SortHeader
+              groupId={groupId}
+              active={order === "points"}
+              target="points"
+              title="Puntos de tabla"
+              className="w-14 pr-3 text-right"
+            >
+              Pts
+            </SortHeader>
           </tr>
         </thead>
         <tbody>
@@ -168,7 +239,22 @@ function StandingsTable({ rows }: { rows: StandingView[] }) {
               </th>
               <td className="text-center text-muted-foreground">{row.played}</td>
               <td className="text-center text-muted-foreground">{row.wins}</td>
-              <td className="pr-3 text-right font-heading text-lg font-bold text-primary">
+              <td
+                className={cn(
+                  "text-center",
+                  order === "winRate"
+                    ? "font-heading text-lg font-bold text-primary"
+                    : "font-semibold text-primary",
+                )}
+              >
+                {row.winPercentage}&nbsp;%
+              </td>
+              <td
+                className={cn(
+                  "pr-3 text-right text-primary",
+                  order === "points" ? "font-heading text-lg font-bold" : "font-semibold",
+                )}
+              >
                 {row.points}
               </td>
             </tr>
@@ -176,7 +262,8 @@ function StandingsTable({ rows }: { rows: StandingView[] }) {
         </tbody>
       </table>
       <p className="text-xs text-muted-foreground">
-        PJ: partidas jugadas · G: ganadas · Pts: puntos de tabla.
+        PJ: partidas jugadas · G: ganadas · %: de victorias · Pts: puntos de tabla. Tocá % o Pts
+        para ordenar.
       </p>
     </div>
   );

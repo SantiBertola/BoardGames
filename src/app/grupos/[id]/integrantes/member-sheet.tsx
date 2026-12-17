@@ -6,6 +6,7 @@ import { Avatar } from "@/components/top-bar";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import type { Role } from "@/modules/grupos";
 import type { RoleFormState } from "../../actions";
+import { CONNECTION_ERROR, withConnectionError } from "@/app/connection";
 
 type Props = {
   name: string;
@@ -65,7 +66,7 @@ function RoleForm({
 }: Omit<Props, "children"> & { onSaved: () => void }) {
   const [confirming, setConfirming] = useState(false);
   const [state, formAction, pending] = useActionState(async () => {
-    const next = await action();
+    const next = await withConnectionError(action, { error: CONNECTION_ERROR })();
     if (next?.saved) onSaved();
     return next;
   }, null);

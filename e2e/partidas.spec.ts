@@ -129,6 +129,17 @@ test("armo una partida, elijo quién arranca, el orden y los colores, y queda en
   await turn.getByRole("button", { name: "Pasar turno" }).click();
   await expect(turn).toContainText("Le toca a Santi Prueba");
 
+  // Sin conexión, "Pasar turno" avisa y la pantalla sigue ahí (antes quedaba trabada
+  // en el error de Next, en inglés). Cuando vuelve la red, anda de nuevo.
+  await page.context().setOffline(true);
+  await turn.getByRole("button", { name: "Pasar turno" }).click();
+  await expect(turn.getByRole("alert")).toHaveText("No hay conexión. Probá de nuevo.");
+  await expect(turn).toContainText("Le toca a Santi Prueba");
+  await page.context().setOffline(false);
+  await turn.getByRole("button", { name: "Pasar turno" }).click();
+  await expect(turn).toContainText("Le toca a Juli");
+  await expect(turn.getByRole("alert")).toHaveCount(0);
+
   // Desde los tres puntos se cambia el orden; los colores siguen como estaban.
   await page.getByRole("button", { name: "Más opciones de la partida" }).click();
   await page.getByRole("link", { name: "Cambiar el orden" }).click();
@@ -139,13 +150,13 @@ test("armo una partida, elijo quién arranca, el orden y los colores, y queda en
   await expect(page).toHaveURL(matchUrl);
   await expect(page.getByRole("img", { name: "La mesa: Juli, Tomi, Santi Prueba" })).toBeVisible();
   // Cambiar el orden no le saca el turno a nadie.
-  await expect(turn).toContainText("Le toca a Santi Prueba");
+  await expect(turn).toContainText("Le toca a Juli");
 
   // En el inicio del grupo aparece la tarjeta azul, con a quién le toca y "Finalizar".
   await page.goto(groupUrl);
   const card = page.getByRole("article").filter({ hasText: gameName });
   await expect(card).toContainText("En curso");
-  await expect(card).toContainText("Le toca a Santi Prueba");
+  await expect(card).toContainText("Le toca a Juli");
   await card.getByRole("link", { name: "Finalizar y cargar posiciones" }).click();
 
   // Finalizar (HU-15): sin la barra de abajo; se toca en el orden en que terminaron.
@@ -329,17 +340,56 @@ test("la tabla de posiciones: el podio, la tabla desde el 4.º y los que todaví
   // La tabla: el podio con los tres primeros (el 1.º en el medio) y sus puntos.
   await page.goto(`${groupUrl}/tabla`);
   await expect(page.getByRole("heading", { name: "Tabla" })).toBeVisible();
-  await expect(page.getByRole("list", { name: "Podio" }).getByRole("listitem")).toHaveText([
-    /Juli3 ptsPosición 2/,
-    /Fede4 ptsPosición 1/,
-    /Ana Prueba2 ptsPosición 3/,
+  const podium = page.getByRole("list", { name: "Podio" }).getByRole("listitem");
+  await expect(podium).toHaveText([
+    /Juli3 pts · 0 %Posición 2/,
+    /Fede4 pts · 100 %Posición 1/,
+    /Ana Prueba2 pts · 0 %Posición 3/,
   ]);
-  // Desde el 4.º, la tabla con partidas jugadas, ganadas y puntos.
+  // Debajo, la tabla completa con partidas jugadas, ganadas, % de victorias y puntos.
   const rows = page.getByRole("table").getByRole("row");
-  await expect(rows).toHaveText([/#JugadorPJGPts/, /4Tomi101/]);
+  await expect(rows).toHaveText([
+    /#JugadorPJG%Pts/,
+    /1Fede11100\u00a0%4/,
+    /2Juli100\u00a0%3/,
+    /3Ana Prueba\(vos\)100\u00a0%2/,
+    /4Tomi100\u00a0%1/,
+  ]);
   // Lu no jugó: va al pie, sin fila. El filtro por juego se ve apagado (HU-25).
   await expect(page.getByText("Todavía no jugaron: Lu.")).toBeVisible();
   await expect(page.getByRole("group", { name: /Filtrar por juego/ })).toContainText(gameName);
+
+  // Otra partida, de 2: gana Lu. Por puntos, Lu (2 pts y una victoria) queda 3.ª.
+  await page.goto(`${groupUrl}/partidas/nueva`);
+  for (const name of ["Lu", "Tomi"]) await player(page, name).click();
+  await game(page, gameName).click();
+  await page.getByRole("button", { name: "Comenzar", exact: true }).click();
+  await page.getByRole("button", { name: "Empezar a jugar" }).click();
+  await page.getByRole("link", { name: "Finalizar y cargar posiciones" }).click();
+  for (const name of ["Lu", "Tomi"]) await faltan.getByRole("button", { name }).click();
+  await page.getByRole("button", { name: "Confirmar resultado" }).click();
+  await expect(page.getByRole("region", { name: "Partida finalizada" })).toBeVisible();
+  await page.goto(`${groupUrl}/tabla`);
+  await expect(podium).toHaveText([/^JJuli/, /^FFede/, /^LLu/]);
+
+  // Tocando "%" se ordena por porcentaje: Lu (1 de 1) sube al 2.º, detrás de Fede
+  // (también 100 %, pero con más puntos). Tocando "Pts", vuelve.
+  await page.getByRole("link", { name: "Ordenar por porcentaje de victorias" }).click();
+  await expect(page).toHaveURL(/\?orden=porcentaje$/);
+  await expect(podium).toHaveText([/^LLu2 pts · 100 %Posición 2/, /^FFede/, /^JJuli/]);
+  await expect(rows).toHaveText([
+    /#JugadorPJG%Pts/,
+    /1Fede/,
+    /2Lu/,
+    /3Juli/,
+    /4Ana/,
+    /5Tomi200\u00a0%2/,
+  ]);
+  await expect(
+    page.getByRole("columnheader", { name: "Ordenar por porcentaje de victorias" }),
+  ).toHaveAttribute("aria-sort", "descending");
+  await page.getByRole("link", { name: "Ordenar por puntos de tabla" }).click();
+  await expect(podium).toHaveText([/^JJuli/, /^FFede/, /^LLu/]);
 });
 
 test("cargo una partida ya jugada, de ayer, y queda finalizada en su día (HU-20)", async ({
