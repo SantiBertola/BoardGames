@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type MatchResult, buildStandings, countsForStandings } from "./standings";
+import { type MatchResult, buildStandings, countsForStandings, winPercentage } from "./standings";
 
 /** Una partida competitiva: [jugador, posición, puntos de tabla]. */
 const match = (rows: [string, number, number | null][], mode = "COMPETITIVE"): MatchResult => ({
@@ -126,5 +126,72 @@ describe("buildStandings", () => {
 
   it("sin partidas, la tabla está vacía", () => {
     expect(buildStandings([])).toEqual([]);
+  });
+});
+
+describe("buildStandings por porcentaje de victorias", () => {
+  // Santi jugó 3 y ganó 1 (33 %), pero suma más puntos; Fede jugó 1 y la ganó (100 %).
+  const matches = [
+    match([
+      ["santi", 1, 3],
+      ["tomi", 2, 2],
+      ["lu", 3, 1],
+    ]),
+    match([
+      ["tomi", 1, 3],
+      ["santi", 2, 2],
+      ["lu", 3, 1],
+    ]),
+    match([
+      ["fede", 1, 2],
+      ["santi", 2, 1],
+    ]),
+  ];
+
+  it("por puntos, como siempre", () => {
+    expect(buildStandings(matches).map((row) => row.playerId)).toEqual([
+      "santi",
+      "tomi",
+      "fede",
+      "lu",
+    ]);
+  });
+
+  it("por porcentaje, el que gana más seguido va primero", () => {
+    expect(buildStandings(matches, "winRate").map((row) => [row.playerId, row.position])).toEqual([
+      ["fede", 1],
+      ["tomi", 2],
+      ["santi", 3],
+      ["lu", 4],
+    ]);
+  });
+
+  it("con el mismo porcentaje va primero el que ganó más (2 de 2 antes que 1 de 1)", () => {
+    const rows = buildStandings(
+      [match([["lu", 1, 2]]), match([["juli", 1, 2]]), match([["juli", 1, 2]])],
+      "winRate",
+    );
+    expect(rows.map((row) => [row.playerId, row.position])).toEqual([
+      ["juli", 1],
+      ["lu", 2],
+    ]);
+  });
+
+  it("no redondea al comparar: 2 de 3 va antes que 66 de 100", () => {
+    const wins = (id: string, won: number, lost: number) => [
+      ...Array.from({ length: won }, () => match([[id, 1, 1]])),
+      ...Array.from({ length: lost }, () => match([[id, 2, 0]])),
+    ];
+    const rows = buildStandings([...wins("a", 66, 34), ...wins("b", 2, 1)], "winRate");
+    expect(rows.map((row) => row.playerId)).toEqual(["b", "a"]);
+  });
+});
+
+describe("winPercentage", () => {
+  it("redondea al entero", () => {
+    expect(winPercentage({ wins: 2, played: 3 })).toBe(67);
+    expect(winPercentage({ wins: 1, played: 3 })).toBe(33);
+    expect(winPercentage({ wins: 0, played: 2 })).toBe(0);
+    expect(winPercentage({ wins: 0, played: 0 })).toBe(0);
   });
 });

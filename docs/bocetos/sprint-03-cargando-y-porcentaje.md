@@ -16,5 +16,10 @@ El porcentaje es ganadas ÷ jugadas. Ganar es terminar 1.º, también empatado, 
 - **B · Elegir cómo ordenar:** "Por puntos" o "Por % de victorias". Por porcentaje, el que ganó 2 de 2 pasa al que ganó 1 de 5. Con una sola partida ganada se queda con el 100 %, y el filtro por juego (HU-25) va en el mismo lugar.
 - **C · "Ganó 2 de 3 · 67 %" debajo del nombre:** se sacan las columnas PJ y G. Se lee como una frase y deja más lugar a los nombres largos.
 
-## Lo que eligió Santi
-(❓ Falta que elija una opción en cada una.)
+## Lo que eligió Santi (2026-12-17)
+- **Cargando: A, el esqueleto.** En Inicio, Partidas y Tabla (`src/app/grupos/[id]/skeletons.tsx`).
+- **Porcentaje: la pantalla de la A, pero tocando "%" se ordena por porcentaje** (una mezcla de A y B, sin el selector de arriba). Santi preguntó si el selector estaba de más; Claude opinó que sí: tocar el encabezado de la columna es el gesto de cualquier tabla, no suma nada a la pantalla y deja libre el lugar del filtro por juego (HU-25). Así quedó:
+  - El encabezado que ordena lleva una flechita; el otro va subrayado con puntitos, para que se note que se toca. Al pie: "Tocá % o Pts para ordenar".
+  - Por porcentaje se reordena también el podio. Con el mismo porcentaje va primero el que ganó más (2 de 2 antes que 1 de 1); si también empatan, por puntos.
+  - El orden queda en la dirección (`?orden=porcentaje`).
+  - Con 3 jugadores o menos no hay tabla debajo del podio y no hay dónde tocar: se ordena por puntos.

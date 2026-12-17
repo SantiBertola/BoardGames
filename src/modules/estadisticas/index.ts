@@ -6,4 +6,4 @@
  * Ver docs/adr/0002-arquitectura-general.md.
  */
 export { type GroupStandings, type StandingView, getStandings } from "./application/standings";
-export { COUNTED_MODES } from "./domain/standings";
+export { COUNTED_MODES, type StandingsOrder } from "./domain/standings";

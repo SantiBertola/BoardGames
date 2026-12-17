@@ -340,17 +340,43 @@ test("la tabla de posiciones: el podio, la tabla desde el 4.º y los que todaví
   // La tabla: el podio con los tres primeros (el 1.º en el medio) y sus puntos.
   await page.goto(`${groupUrl}/tabla`);
   await expect(page.getByRole("heading", { name: "Tabla" })).toBeVisible();
-  await expect(page.getByRole("list", { name: "Podio" }).getByRole("listitem")).toHaveText([
-    /Juli3 ptsPosición 2/,
-    /Fede4 ptsPosición 1/,
-    /Ana Prueba2 ptsPosición 3/,
+  const podium = page.getByRole("list", { name: "Podio" }).getByRole("listitem");
+  await expect(podium).toHaveText([
+    /Juli3 pts · 0 %Posición 2/,
+    /Fede4 pts · 100 %Posición 1/,
+    /Ana Prueba2 pts · 0 %Posición 3/,
   ]);
-  // Desde el 4.º, la tabla con partidas jugadas, ganadas y puntos.
+  // Desde el 4.º, la tabla con partidas jugadas, ganadas, % de victorias y puntos.
   const rows = page.getByRole("table").getByRole("row");
-  await expect(rows).toHaveText([/#JugadorPJGPts/, /4Tomi101/]);
+  await expect(rows).toHaveText([/#JugadorPJG%Pts/, /4Tomi100\u00a0%1/]);
   // Lu no jugó: va al pie, sin fila. El filtro por juego se ve apagado (HU-25).
   await expect(page.getByText("Todavía no jugaron: Lu.")).toBeVisible();
   await expect(page.getByRole("group", { name: /Filtrar por juego/ })).toContainText(gameName);
+
+  // Otra partida, de 2: gana Lu. Por puntos, Lu (2 pts y una victoria) queda 3.ª.
+  await page.goto(`${groupUrl}/partidas/nueva`);
+  for (const name of ["Lu", "Tomi"]) await player(page, name).click();
+  await game(page, gameName).click();
+  await page.getByRole("button", { name: "Comenzar", exact: true }).click();
+  await page.getByRole("button", { name: "Empezar a jugar" }).click();
+  await page.getByRole("link", { name: "Finalizar y cargar posiciones" }).click();
+  for (const name of ["Lu", "Tomi"]) await faltan.getByRole("button", { name }).click();
+  await page.getByRole("button", { name: "Confirmar resultado" }).click();
+  await expect(page.getByRole("region", { name: "Partida finalizada" })).toBeVisible();
+  await page.goto(`${groupUrl}/tabla`);
+  await expect(podium).toHaveText([/^JJuli/, /^FFede/, /^LLu/]);
+
+  // Tocando "%" se ordena por porcentaje: Lu (1 de 1) sube al 2.º, detrás de Fede
+  // (también 100 %, pero con más puntos). Tocando "Pts", vuelve.
+  await page.getByRole("link", { name: "Ordenar por porcentaje de victorias" }).click();
+  await expect(page).toHaveURL(/\?orden=porcentaje$/);
+  await expect(podium).toHaveText([/^LLu2 pts · 100 %Posición 2/, /^FFede/, /^JJuli/]);
+  await expect(rows).toHaveText([/#JugadorPJG%Pts/, /4Ana/, /5Tomi200\u00a0%2/]);
+  await expect(
+    page.getByRole("columnheader", { name: "Ordenar por porcentaje de victorias" }),
+  ).toHaveAttribute("aria-sort", "descending");
+  await page.getByRole("link", { name: "Ordenar por puntos de tabla" }).click();
+  await expect(podium).toHaveText([/^JJuli/, /^FFede/, /^LLu/]);
 });
 
 test("cargo una partida ya jugada, de ayer, y queda finalizada en su día (HU-20)", async ({

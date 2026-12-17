@@ -34,11 +34,34 @@ export function countsForStandings(match: Pick<MatchResult, "mode">): boolean {
 }
 
 /**
- * Orden de la tabla: más puntos primero; con los mismos puntos, más victorias; y
- * si también empatan, el que jugó menos partidas (decidido en la HU-24).
+ * Cómo se ordena la tabla: por puntos (el de siempre) o por porcentaje de
+ * victorias (pedido por Santi el 2026-12-17: se elige tocando la columna).
  */
-function compare(a: Omit<StandingRow, "position">, b: Omit<StandingRow, "position">) {
+export type StandingsOrder = "points" | "winRate";
+
+type Totals = Omit<StandingRow, "position">;
+
+/**
+ * Por puntos: más puntos primero; con los mismos puntos, más victorias; y si
+ * también empatan, el que jugó menos partidas (decidido en la HU-24).
+ */
+function byPoints(a: Totals, b: Totals) {
   return b.points - a.points || b.wins - a.wins || a.played - b.played;
+}
+
+/**
+ * Por porcentaje de victorias: el más alto primero. Con el mismo porcentaje, el
+ * que ganó más (2 de 2 va antes que 1 de 1); si también empatan, por puntos.
+ * Se compara con productos cruzados (a.wins / a.played contra b.wins / b.played)
+ * para no redondear: 2 de 3 y 67 de 100 no son lo mismo.
+ */
+function byWinRate(a: Totals, b: Totals) {
+  return b.wins * a.played - a.wins * b.played || b.wins - a.wins || byPoints(a, b);
+}
+
+/** El porcentaje de victorias, redondeado: 2 de 3 = 67. */
+export function winPercentage(row: Pick<StandingRow, "wins" | "played">): number {
+  return row.played === 0 ? 0 : Math.round((100 * row.wins) / row.played);
 }
 
 /**
@@ -49,8 +72,12 @@ function compare(a: Omit<StandingRow, "position">, b: Omit<StandingRow, "positio
  *   cuenta como jugada, con 0 puntos.
  * - Solo aparecen los que jugaron alguna partida que cuenta.
  */
-export function buildStandings(matches: readonly MatchResult[]): StandingRow[] {
-  const totals = new Map<string, Omit<StandingRow, "position">>();
+export function buildStandings(
+  matches: readonly MatchResult[],
+  order: StandingsOrder = "points",
+): StandingRow[] {
+  const compare = order === "winRate" ? byWinRate : byPoints;
+  const totals = new Map<string, Totals>();
   for (const match of matches) {
     if (!countsForStandings(match)) continue;
     for (const participant of match.participants) {
