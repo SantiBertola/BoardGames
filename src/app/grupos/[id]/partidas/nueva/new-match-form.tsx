@@ -62,6 +62,11 @@ export function NewMatchForm({
   const [gameId, setGameId] = useState<string | null>(null);
   const [mode, setMode] = useState<GameCategory | null>(null);
   const [query, setQuery] = useState("");
+  // Lo que estaba elegido al tocar "Comenzar". El aviso de error es de esa elección:
+  // si cambian el juego, los jugadores o el modo, se va (antes quedaba "Catan se juega
+  // de 3 a 4" aunque ya hubieran elegido otro juego; lo vio una prueba del 2026-12-17).
+  const choice = `${chosen.join(",")}|${gameId}|${mode}`;
+  const [errorFor, setErrorFor] = useState<string | null>(null);
 
   const count = chosen.length;
   const game = games.find((candidate) => candidate.id === gameId) ?? null;
@@ -104,13 +109,14 @@ export function NewMatchForm({
               ? "Cargar partidas por equipos o cooperativas llega más adelante."
               : null;
     setPlayedError(error);
+    setErrorFor(choice);
     if (!error && game && mode) played.onContinue({ playerIds: chosen, gameId: game.id, mode });
   }
 
   return (
     <form
       action={played ? undefined : formAction}
-      onSubmit={played ? continueToResult : undefined}
+      onSubmit={played ? continueToResult : () => setErrorFor(choice)}
       className="flex flex-1 flex-col gap-5"
     >
       {played?.top}
@@ -273,7 +279,7 @@ export function NewMatchForm({
       </fieldset>
 
       <div className="sticky bottom-0 -mx-4 mt-auto flex flex-col gap-1 border-t border-border bg-card px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-        {(played ? playedError : state?.error) && (
+        {errorFor === choice && (played ? playedError : state?.error) && (
           <p role="alert" className="pb-1 text-sm font-medium text-destructive">
             {played ? playedError : state?.error}
           </p>

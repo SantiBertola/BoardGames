@@ -78,8 +78,11 @@ test("armo una partida, elijo quién arranca, el orden y los colores, y queda en
     `${gameName} se juega de 2 a 5 jugadores, y eligieron 1.`,
   );
 
-  // Con tres, sí. El modo viene marcado con la categoría del juego.
+  // Al cambiar la elección, el aviso se va: era de lo que estaba elegido antes.
   await player(page, "Tomi").click();
+  await expect(page.getByRole("main").getByRole("alert")).toHaveCount(0);
+
+  // Con tres, sí. El modo viene marcado con la categoría del juego.
   await player(page, "Juli").click();
   await expect(game(page, gameName)).not.toContainText("No entra");
   await expect(page.getByRole("radio", { name: "Competitivo" })).toBeChecked();
