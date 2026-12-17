@@ -1,6 +1,6 @@
 # Bocetos · Sprint 3: nombres largos
 
-> Estado: **para que elija Santi.** Siguen `docs/identidad-visual.md`. No hay nada construido: se programa la opción que elija.
+> Estado: **aprobados por Santi el 2026-12-17.** Siguen `docs/identidad-visual.md`.
 
 **Ver los bocetos:** abrir [`sprint-03-nombres.html`](sprint-03-nombres.html) en el navegador. El ejemplo: una partida de Catan con Maximiliano, Santi Bertola, Tomi y Lu.
 
@@ -19,4 +19,5 @@ En la recorrida del ensayo (2026-12-16) se vio que los nombres largos se cortan 
 - **C · "Empató con el de arriba" debajo del nombre** (la que recomienda Claude): el nombre tiene todo el ancho y el texto dice exactamente qué hace. Las filas quedan un poco más altas.
 
 ## Lo que eligió Santi
-(❓ Pendiente: una opción para la mesa y una para la fila de finalizar.)
+1. **La mesa: B**, hasta dos renglones en 80 px. El de abajo (con 2, 4 o 6 jugadores) deja lugar para los dos renglones si su nombre no entra en uno.
+2. **La fila de finalizar: C**, pero el texto dice **"Empató con" y el nombre del que quedó arriba** ("Empató con Lu"), no "Empató con el de arriba" (pedido de Santi al elegir). Cuando ya empató, se ve como antes: "Empate con Lu" arriba de la fila, con "Quitar".
