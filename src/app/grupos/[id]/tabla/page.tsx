@@ -14,7 +14,8 @@ export const metadata: Metadata = { title: "Tabla" };
 /**
  * La tabla de posiciones (HU-24, boceto B "con el podio", elegido por Santi el
  * 2026-12-16, docs/bocetos/sprint-03-tabla.md): arriba el podio de escalones con
- * los tres primeros, abajo la tabla desde el 4.º, y al pie los que todavía no
+ * los tres primeros, abajo la tabla completa (desde el 1.º, pedido por Santi el
+ * 2026-12-17: con el podio solo se perdía; antes arrancaba en el 4.º), y al pie los que todavía no
  * jugaron. El filtro por juego (HU-25) se ve apagado, como lugar reservado.
  *
  * Porcentaje de victorias (pedido por Santi el 2026-12-17, boceto A de
@@ -57,7 +58,6 @@ async function Standings({ params, searchParams }: PageProps<"/grupos/[id]/tabla
   }
 
   const podium = rows.slice(0, 3);
-  const rest = rows.slice(3);
 
   return (
     <div className="flex flex-col gap-4">
@@ -71,7 +71,7 @@ async function Standings({ params, searchParams }: PageProps<"/grupos/[id]/tabla
           caption: `${row.points === 1 ? "1 pt" : `${row.points} pts`} · ${row.winPercentage} %`,
         }))}
       />
-      {rest.length > 0 && <StandingsTable rows={rest} order={order} groupId={id} />}
+      <StandingsTable rows={rows} order={order} groupId={id} />
       {notPlayed.length > 0 && (
         <p className="text-sm text-muted-foreground">
           <span className="font-semibold text-foreground">Todavía no jugaron:</span>{" "}
@@ -158,7 +158,7 @@ function SortHeader({
   );
 }
 
-/** La tabla desde el 4.º: puesto, jugador, partidas jugadas, ganadas, % y puntos. */
+/** La tabla completa: puesto, jugador, partidas jugadas, ganadas, % y puntos. */
 function StandingsTable({
   rows,
   order,
@@ -171,7 +171,7 @@ function StandingsTable({
   return (
     <div className="flex flex-col gap-1.5">
       <table className="w-full overflow-hidden rounded-2xl border border-border bg-card text-sm">
-        <caption className="sr-only">Tabla de posiciones, desde el 4.º puesto</caption>
+        <caption className="sr-only">Tabla de posiciones</caption>
         <thead>
           <tr className="h-8 bg-background text-[11px] font-bold tracking-wide text-muted-foreground uppercase">
             <th scope="col" className="w-10 pl-3 text-left">

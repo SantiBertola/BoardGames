@@ -22,4 +22,4 @@ El porcentaje es ganadas ÷ jugadas. Ganar es terminar 1.º, también empatado, 
   - El encabezado que ordena lleva una flechita; el otro va subrayado con puntitos, para que se note que se toca. Al pie: "Tocá % o Pts para ordenar".
   - Por porcentaje se reordena también el podio. Con el mismo porcentaje va primero el que ganó más (2 de 2 antes que 1 de 1); si también empatan, por puntos.
   - El orden queda en la dirección (`?orden=porcentaje`).
-  - Con 3 jugadores o menos no hay tabla debajo del podio y no hay dónde tocar: se ordena por puntos.
+- **Tabla completa debajo del podio** (pedido por Santi el 2026-12-17, al probarla: "me pierde un poco solo los podios"; no estaba en ningún boceto): la tabla arranca en el 1.º, no en el 4.º, así todos tienen los mismos datos (PJ, G, %, Pts) y siempre hay dónde tocar para ordenar, también con 3 jugadores o menos. Los tres primeros aparecen dos veces: el podio es el festejo y la tabla, el detalle.

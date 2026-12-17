@@ -346,9 +346,15 @@ test("la tabla de posiciones: el podio, la tabla desde el 4.º y los que todaví
     /Fede4 pts · 100 %Posición 1/,
     /Ana Prueba2 pts · 0 %Posición 3/,
   ]);
-  // Desde el 4.º, la tabla con partidas jugadas, ganadas, % de victorias y puntos.
+  // Debajo, la tabla completa con partidas jugadas, ganadas, % de victorias y puntos.
   const rows = page.getByRole("table").getByRole("row");
-  await expect(rows).toHaveText([/#JugadorPJG%Pts/, /4Tomi100\u00a0%1/]);
+  await expect(rows).toHaveText([
+    /#JugadorPJG%Pts/,
+    /1Fede11100\u00a0%4/,
+    /2Juli100\u00a0%3/,
+    /3Ana Prueba\(vos\)100\u00a0%2/,
+    /4Tomi100\u00a0%1/,
+  ]);
   // Lu no jugó: va al pie, sin fila. El filtro por juego se ve apagado (HU-25).
   await expect(page.getByText("Todavía no jugaron: Lu.")).toBeVisible();
   await expect(page.getByRole("group", { name: /Filtrar por juego/ })).toContainText(gameName);
@@ -371,7 +377,14 @@ test("la tabla de posiciones: el podio, la tabla desde el 4.º y los que todaví
   await page.getByRole("link", { name: "Ordenar por porcentaje de victorias" }).click();
   await expect(page).toHaveURL(/\?orden=porcentaje$/);
   await expect(podium).toHaveText([/^LLu2 pts · 100 %Posición 2/, /^FFede/, /^JJuli/]);
-  await expect(rows).toHaveText([/#JugadorPJG%Pts/, /4Ana/, /5Tomi200\u00a0%2/]);
+  await expect(rows).toHaveText([
+    /#JugadorPJG%Pts/,
+    /1Fede/,
+    /2Lu/,
+    /3Juli/,
+    /4Ana/,
+    /5Tomi200\u00a0%2/,
+  ]);
   await expect(
     page.getByRole("columnheader", { name: "Ordenar por porcentaje de victorias" }),
   ).toHaveAttribute("aria-sort", "descending");
