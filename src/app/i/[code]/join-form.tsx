@@ -8,6 +8,7 @@ import { FormError, FormField } from "@/components/form-field";
 import { cn } from "@/lib/utils";
 import type { JoinState } from "../actions";
 import { NEW_PLAYER } from "../new-player";
+import { CONNECTION_ERROR, withConnectionError } from "@/app/connection";
 
 type PlayerRecord = { matches: number; wins: number; lastGame: string | null };
 type Guest = { id: string; name: string; record: PlayerRecord };
@@ -34,7 +35,13 @@ type Props = {
  * lista, por si lo tocó sin querer. Si el grupo no tiene invitados, va directo ahí.
  */
 export function JoinForm({ groupName, guests, suggestedName, action }: Props) {
-  const [state, formAction, pending] = useActionState(action, null);
+  const [state, formAction, pending] = useActionState(
+    withConnectionError(action, (_previous, formData: FormData) => ({
+      error: CONNECTION_ERROR,
+      name: String(formData.get("name") ?? "") || undefined,
+    })),
+    null,
+  );
   const [choice, setChoice] = useState<string | null>(null);
   const [naming, setNaming] = useState(false);
   const askName = guests.length === 0 || naming;

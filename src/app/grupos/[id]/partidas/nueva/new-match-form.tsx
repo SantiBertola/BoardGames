@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 import type { GameCategory } from "@/modules/catalogo";
 import type { MatchFormState } from "../actions";
 import { CategoryIcon } from "../../juegos/game-ui";
+import { CONNECTION_ERROR, withConnectionError } from "@/app/connection";
 
 export type FormPlayer = { id: string; name: string; busy: string | null };
 export type FormGame = {
@@ -52,7 +53,10 @@ export function NewMatchForm({
   action?: (state: MatchFormState, formData: FormData) => Promise<MatchFormState>;
   played?: { top: React.ReactNode; onContinue: (choice: MatchChoice) => void };
 }) {
-  const [state, formAction, pending] = useActionState(action ?? noAction, null);
+  const [state, formAction, pending] = useActionState(
+    withConnectionError(action ?? noAction, { error: CONNECTION_ERROR }),
+    null,
+  );
   const [playedError, setPlayedError] = useState<string | null>(null);
   const [chosen, setChosen] = useState<string[]>([]);
   const [gameId, setGameId] = useState<string | null>(null);

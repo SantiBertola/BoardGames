@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import type { NameFormState } from "./actions";
+import { CONNECTION_ERROR, withConnectionError } from "@/app/connection";
 
 type Props = {
   /** El nombre de hoy: es lo que aparece escrito al abrir la ventana. */
@@ -67,7 +68,10 @@ function EditForm({
 }: Omit<Props, "editLabel" | "children"> & { onSaved: () => void }) {
   const [state, formAction, pending] = useActionState(
     async (previous: NameFormState, formData: FormData) => {
-      const next = await action(previous, formData);
+      const next = await withConnectionError(action, (_previous, data: FormData) => ({
+        formError: CONNECTION_ERROR,
+        values: { name: String(data.get("name") ?? "") },
+      }))(previous, formData);
       if (next?.saved) onSaved();
       return next;
     },

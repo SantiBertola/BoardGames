@@ -129,6 +129,17 @@ test("armo una partida, elijo quién arranca, el orden y los colores, y queda en
   await turn.getByRole("button", { name: "Pasar turno" }).click();
   await expect(turn).toContainText("Le toca a Santi Prueba");
 
+  // Sin conexión, "Pasar turno" avisa y la pantalla sigue ahí (antes quedaba trabada
+  // en el error de Next, en inglés). Cuando vuelve la red, anda de nuevo.
+  await page.context().setOffline(true);
+  await turn.getByRole("button", { name: "Pasar turno" }).click();
+  await expect(turn.getByRole("alert")).toHaveText("No hay conexión. Probá de nuevo.");
+  await expect(turn).toContainText("Le toca a Santi Prueba");
+  await page.context().setOffline(false);
+  await turn.getByRole("button", { name: "Pasar turno" }).click();
+  await expect(turn).toContainText("Le toca a Juli");
+  await expect(turn.getByRole("alert")).toHaveCount(0);
+
   // Desde los tres puntos se cambia el orden; los colores siguen como estaban.
   await page.getByRole("button", { name: "Más opciones de la partida" }).click();
   await page.getByRole("link", { name: "Cambiar el orden" }).click();
@@ -139,13 +150,13 @@ test("armo una partida, elijo quién arranca, el orden y los colores, y queda en
   await expect(page).toHaveURL(matchUrl);
   await expect(page.getByRole("img", { name: "La mesa: Juli, Tomi, Santi Prueba" })).toBeVisible();
   // Cambiar el orden no le saca el turno a nadie.
-  await expect(turn).toContainText("Le toca a Santi Prueba");
+  await expect(turn).toContainText("Le toca a Juli");
 
   // En el inicio del grupo aparece la tarjeta azul, con a quién le toca y "Finalizar".
   await page.goto(groupUrl);
   const card = page.getByRole("article").filter({ hasText: gameName });
   await expect(card).toContainText("En curso");
-  await expect(card).toContainText("Le toca a Santi Prueba");
+  await expect(card).toContainText("Le toca a Juli");
   await card.getByRole("link", { name: "Finalizar y cargar posiciones" }).click();
 
   // Finalizar (HU-15): sin la barra de abajo; se toca en el orden en que terminaron.

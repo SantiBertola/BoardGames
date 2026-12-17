@@ -5,6 +5,7 @@ import { useActionState, useState } from "react";
 import { Ban, Ellipsis, ListOrdered } from "lucide-react";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import type { MatchFormState } from "../actions";
+import { CONNECTION_ERROR, withConnectionError } from "@/app/connection";
 
 /**
  * Los tres puntos de la partida (boceto "En curso · B"): una hoja que sube desde
@@ -24,7 +25,10 @@ export function MatchMenu({
 }) {
   const [open, setOpen] = useState(false);
   const [confirming, setConfirming] = useState(false);
-  const [state, formAction, pending] = useActionState(cancelAction, null);
+  const [state, formAction, pending] = useActionState(
+    withConnectionError(cancelAction, { error: CONNECTION_ERROR }),
+    null,
+  );
 
   return (
     <Sheet

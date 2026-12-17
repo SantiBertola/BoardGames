@@ -4,6 +4,7 @@ import { useActionState } from "react";
 import { Button } from "@/components/ui/button";
 import { FormError, FormField } from "@/components/form-field";
 import type { GroupNameState } from "./actions";
+import { CONNECTION_ERROR, withConnectionError } from "@/app/connection";
 
 type Props = {
   action: (previous: GroupNameState, formData: FormData) => Promise<GroupNameState>;
@@ -30,7 +31,13 @@ export function GroupNameForm({
   submitLabel,
   pendingLabel,
 }: Props) {
-  const [state, formAction, pending] = useActionState(action, null);
+  const [state, formAction, pending] = useActionState(
+    withConnectionError(action, (_previous, formData: FormData) => ({
+      formError: CONNECTION_ERROR,
+      values: { name: String(formData.get("name") ?? "") },
+    })),
+    null,
+  );
 
   return (
     // noValidate: los errores los muestra la app, en español y con el mismo estilo.

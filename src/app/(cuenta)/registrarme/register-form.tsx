@@ -5,9 +5,20 @@ import { useActionState } from "react";
 import { Button } from "@/components/ui/button";
 import { registerAction } from "../actions";
 import { FormError, FormField } from "@/components/form-field";
+import { CONNECTION_ERROR, withConnectionError } from "@/app/connection";
 
 export function RegisterForm({ minPasswordLength }: { minPasswordLength: number }) {
-  const [state, formAction, pending] = useActionState(registerAction, null);
+  const [state, formAction, pending] = useActionState(
+    withConnectionError(registerAction, (_previous, formData: FormData) => ({
+      ok: false as const,
+      formError: CONNECTION_ERROR,
+      values: {
+        name: String(formData.get("name") ?? ""),
+        email: String(formData.get("email") ?? ""),
+      },
+    })),
+    null,
+  );
   const errors = state && !state.ok ? state.fieldErrors : undefined;
 
   return (

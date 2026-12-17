@@ -5,9 +5,17 @@ import { useActionState } from "react";
 import { Button } from "@/components/ui/button";
 import { signInAction } from "../actions";
 import { FormError, FormField } from "@/components/form-field";
+import { CONNECTION_ERROR, withConnectionError } from "@/app/connection";
 
 export function SignInForm() {
-  const [state, formAction, pending] = useActionState(signInAction, null);
+  const [state, formAction, pending] = useActionState(
+    withConnectionError(signInAction, (_previous, formData: FormData) => ({
+      ok: false as const,
+      formError: CONNECTION_ERROR,
+      values: { email: String(formData.get("email") ?? "") },
+    })),
+    null,
+  );
   const errors = state && !state.ok ? state.fieldErrors : undefined;
 
   return (

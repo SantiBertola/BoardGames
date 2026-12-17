@@ -8,6 +8,7 @@ import type { MatchFormState } from "../../actions";
 import { type ColorSwatch, ColorDot, TableView } from "../../match-ui";
 import { useDragReorder } from "../../use-drag-reorder";
 import { moveTo, rotateToFirst } from "./seating";
+import { CONNECTION_ERROR, withConnectionError } from "@/app/connection";
 
 export type OrderPlayer = { playerId: string; name: string; color: string | null };
 export type PaletteColor = ColorSwatch & { value: string };
@@ -39,7 +40,10 @@ export function TableOrderForm({
   starting: boolean;
   action: (state: MatchFormState, formData: FormData) => Promise<MatchFormState>;
 }) {
-  const [state, formAction, pending] = useActionState(action, null);
+  const [state, formAction, pending] = useActionState(
+    withConnectionError(action, { error: CONNECTION_ERROR }),
+    null,
+  );
   const [order, setOrder] = useState(() => players.map((player) => player.playerId));
   const [colors, setColors] = useState<Record<string, string | null>>(() =>
     Object.fromEntries(players.map((player) => [player.playerId, player.color])),

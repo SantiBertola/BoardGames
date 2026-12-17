@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import { Button } from "@/components/ui/button";
 import type { AddGameState } from "./actions";
+import { CONNECTION_ERROR, withConnectionError } from "@/app/connection";
 
 /**
  * Una fila de "En BoardGameGeek" con su botón "Agregar" (boceto 4b). Si algo
@@ -20,7 +21,10 @@ export function BggResultRow({
   thumbnail: React.ReactNode;
   action: () => Promise<AddGameState>;
 }) {
-  const [state, formAction, pending] = useActionState(action, null);
+  const [state, formAction, pending] = useActionState(
+    withConnectionError(action, { error: CONNECTION_ERROR }),
+    null,
+  );
 
   return (
     <form action={formAction} className="flex min-h-16 flex-col justify-center gap-1 px-3 py-2">
