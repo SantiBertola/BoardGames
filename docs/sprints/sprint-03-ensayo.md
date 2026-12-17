@@ -66,7 +66,7 @@ Tiempo estimado: 30 a 40 minutos.
     - **Se ve:** "Finalizar · Catan", sin la barra de abajo, con "Confirmar resultado" apagado.
 21. Tocar a los jugadores **en el orden en que terminaron**: Lu, vos, Tomi.
     - **Se ve:** la lista de posiciones 1, 2 y 3.
-22. Arrastrar a **Tomi** arriba de vos (desde las rayitas) y tocar **"Empate"** en su fila para que empate con Lu.
+22. Arrastrar a **Tomi** arriba de vos (desde las rayitas) y tocar **"Empató con Lu"**, debajo de su nombre, para que empate con Lu.
     - **Se ve:** Lu 1.º, Tomi 1.º con "Empate con Lu", vos 3.º. Los puntos de tabla se ven antes de confirmar: +2, +2 y +1.
 23. Cargar **puntos de victoria** a Lu y a Tomi (por ejemplo, 10 y 10) y tocar **"Confirmar resultado"**.
     - **Se ve:** el detalle de la partida: foto del juego, fecha y modo, el podio de escalones con Lu y Tomi en el 1, la duración y el horario, y el resultado con los PV y los puntos de tabla.

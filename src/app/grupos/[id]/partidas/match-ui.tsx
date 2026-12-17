@@ -105,15 +105,17 @@ export function TableView({
   const radius = size / 2 - 26;
   const inner = size - 84;
   const imageSize = Math.round(inner * 0.62);
-  // Con 2, 4 o 6 jugadores hay uno justo abajo: su nombre se pasa unos 14 px del
-  // cuadro y pisaba el texto que sigue ("Arrancó…"). Se le deja ese lugar.
-  const seatAtBottom = seats.length % 2 === 0;
+  // Con 2, 4 o 6 jugadores hay uno justo abajo: su nombre se pasa del cuadro y
+  // pisaba el texto que sigue ("Arrancó…"). Se le deja ese lugar: un renglón, o
+  // dos si el nombre no entra en 80 px (unas 11 letras).
+  const bottomSeat = seats.length % 2 === 0 ? seats[seats.length / 2] : null;
+  const bottomSpace = !bottomSeat ? undefined : bottomSeat.name.length > 11 ? 32 : 16;
   return (
     <div
       role="img"
       aria-label={`La mesa: ${seats.map((seat) => seat.name).join(", ")}`}
       className="relative mx-auto flex-none"
-      style={{ width: size, height: size, marginBottom: seatAtBottom ? 16 : undefined }}
+      style={{ width: size, height: size, marginBottom: bottomSpace }}
     >
       <div
         className="absolute top-1/2 left-1/2 flex -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-secondary"
@@ -143,13 +145,15 @@ export function TableView({
         return (
           <span
             key={seat.playerId}
-            className="absolute flex w-16 -translate-x-1/2 -translate-y-5 flex-col items-center gap-1"
+            className="absolute flex w-20 -translate-x-1/2 -translate-y-5 flex-col items-center gap-1"
             style={{ left: x, top: y }}
           >
             <PlayerCircle name={seat.name} first={seat.playerId === gold} color={seat.color} />
             <span
               className={cn(
-                "max-w-16 truncate text-xs font-bold",
+                // Hasta dos renglones en 80 px; si ni así entra, recién ahí corta
+                // (bocetos de los nombres largos, opción B, Santi 2026-12-17).
+                "line-clamp-2 max-w-20 text-center text-xs leading-4 font-bold break-words",
                 seat.playerId === gold && "rounded-md bg-gold px-1 text-gold-foreground",
               )}
             >

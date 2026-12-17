@@ -142,18 +142,22 @@ export function FinishForm({
                     <span className="sr-only">Posición </span>
                     {positions[index]}
                   </span>
-                  <span className="min-w-0 flex-1 truncate font-bold">{name}</span>
-                  {index > 0 && !isTied && (
-                    <button
-                      type="button"
-                      onClick={() => toggleTie(playerId)}
-                      aria-label={`${name} empató con ${previous}`}
-                      className="flex h-9 items-center gap-1 rounded-full border border-border px-2.5 text-xs font-bold text-primary"
-                    >
-                      <Equal aria-hidden className="size-3.5" />
-                      Empate
-                    </button>
-                  )}
+                  {/* El empate va debajo del nombre, para que el nombre tenga todo el
+                      ancho (bocetos de los nombres largos, opción C, Santi 2026-12-17). */}
+                  <span className="flex min-w-0 flex-1 flex-col items-start">
+                    <span className="max-w-full truncate font-bold">{name}</span>
+                    {index > 0 && !isTied && (
+                      <button
+                        type="button"
+                        onClick={() => toggleTie(playerId)}
+                        aria-label={`${name} empató con ${previous}`}
+                        className="-my-1 flex max-w-full min-h-8 items-center gap-1 text-xs font-bold text-primary"
+                      >
+                        <Equal aria-hidden className="size-3.5 flex-none" />
+                        <span className="truncate">Empató con {previous}</span>
+                      </button>
+                    )}
+                  </span>
                   <input
                     name={`score-${playerId}`}
                     value={scores[playerId] ?? ""}
@@ -211,7 +215,7 @@ export function FinishForm({
             ))}
           </ul>
           <p className="text-sm text-muted-foreground">
-            Si dos empataron, tocá &quot;Empate&quot; en la fila del segundo después de sumarlo.
+            Si dos empataron, tocá &quot;Empató con…&quot; debajo del segundo después de sumarlo.
           </p>
         </section>
       ) : (
