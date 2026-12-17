@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bocetos · Nombres largos (Sprint 3)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,700&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+<style>
+  :root { --azul: #25375E; --dorado: #FFD60A; --texto: #141C2E; --fondo: #F8F9FC; --suave: #E8ECF5; --gris: #5B6478; --borde: #D9DEEA; }
+  * { box-sizing: border-box; }
+  body { font-family: Figtree, system-ui, sans-serif; margin: 24px; color: var(--texto); background: #ECEEF3; }
+  h1 { font-family: Fraunces, serif; font-size: 26px; margin: 0 0 6px; }
+  h2.tit { font-family: Fraunces, serif; font-size: 22px; margin: 40px 0 4px; }
+  p.nota { color: var(--gris); font-size: 14px; max-width: 780px; margin: 4px 0 14px; line-height: 1.45; }
+  .fila { display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start; }
+  .op { display: flex; flex-direction: column; gap: 8px; width: 320px; }
+  .op h3 { margin: 0; font-size: 15px; }
+  .op p { margin: 0; font-size: 13px; color: var(--gris); line-height: 1.4; }
+  .ph { width: 320px; background: var(--fondo); border: 8px solid #1B2238; border-radius: 34px; overflow: hidden; box-shadow: 0 10px 24px rgba(20,28,46,.18); padding: 16px 12px; display: flex; flex-direction: column; gap: 12px; }
+  .sec { font-family: Fraunces, serif; font-size: 20px; text-align: center; }
+  .reloj { font: 700 44px Fraunces, serif; text-align: center; color: var(--azul); line-height: 1; }
+  .det { font-size: 12px; color: var(--gris); text-align: center; }
+  svg.lucide { width: 18px; height: 18px; flex: none; }
+  /* La mesa, como en la app: 260 px, jugadores en círculo. */
+  .mesa { position: relative; width: 260px; height: 260px; margin: 0 auto 16px; }
+  .mesa .c { position: absolute; inset: 42px; border-radius: 50%; background: var(--suave); display: flex; align-items: center; justify-content: center; }
+  .mesa .c b { font: 700 18px Fraunces, serif; color: var(--azul); }
+  .mesa .p { position: absolute; display: flex; flex-direction: column; align-items: center; gap: 4px; transform: translate(-50%, -20px); }
+  .mesa .p i { display: flex; width: 40px; height: 40px; border-radius: 50%; background: var(--azul); color: #fff; align-items: center; justify-content: center; font: 700 14px Figtree, sans-serif; font-style: normal; }
+  .mesa .p.oro i { background: var(--dorado); color: var(--texto); }
+  .mesa .p span { font-size: 12px; font-weight: 700; text-align: center; line-height: 16px; }
+  .mesa .p.oro span { background: var(--dorado); border-radius: 6px; padding: 0 4px; }
+  .mesa.a .p span { max-width: 64px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mesa.b .p span { width: 80px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .mesa.b .p.oro span { width: auto; max-width: 80px; }
+  .mesa.c2 .p span { max-width: 96px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  /* La lista de finalizar. */
+  .lista { background: #fff; border: 1px solid var(--borde); border-radius: 12px; overflow: hidden; }
+  .r { display: flex; align-items: center; gap: 8px; padding: 0 10px; min-height: 52px; border-top: 1px solid var(--suave); font-size: 15px; font-weight: 600; }
+  .r:first-child { border-top: none; }
+  .r .nom { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .r .nom2 { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; padding: 6px 0; }
+  .r .nom2 b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pos { width: 28px; height: 28px; border-radius: 50%; background: var(--suave); color: var(--azul); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; flex: none; }
+  .pos.p1 { background: var(--dorado); color: var(--texto); }
+  .emp { height: 30px; padding: 0 9px; border-radius: 99px; border: 1px solid var(--borde); display: flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 700; color: var(--azul); flex: none; }
+  .emp svg { width: 14px; height: 14px; }
+  .emp.ico { width: 30px; padding: 0; justify-content: center; }
+  .link { font-size: 12px; font-weight: 700; color: var(--azul); display: flex; align-items: center; gap: 3px; }
+  .link svg { width: 13px; height: 13px; }
+  .pj { width: 48px; height: 34px; border: 1px solid var(--borde); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 13px; color: var(--gris); flex: none; }
+  .pts { font-weight: 700; color: var(--azul); font-size: 13px; width: 22px; text-align: right; flex: none; }
+  .grip { color: var(--gris); opacity: .6; }
+  .marca { display: inline-block; font: 700 11px Figtree, sans-serif; background: var(--dorado); color: var(--texto); border-radius: 6px; padding: 2px 7px; vertical-align: middle; }
+</style>
+</head>
+<body>
+<h1>Nombres largos</h1>
+<p class="nota">El ejemplo: una partida de Catan con <b>Maximiliano</b>, <b>Santi Bertola</b>, Tomi y Lu. Hoy los nombres largos se cortan con "…" en dos lugares. Con nombres cortos (Santi, Tomi, Lu) nada de esto cambia. Hay que elegir una opción para cada lugar.</p>
+
+<h2 class="tit">1 · La mesa (partida en curso y "¿Quién arranca?")</h2>
+<p class="nota">Cada jugador tiene un lugar de 64 px de ancho debajo de su círculo.</p>
+<div class="fila" id="mesas"></div>
+
+<h2 class="tit">2 · La fila de finalizar, con el botón "Empate"</h2>
+<p class="nota">Desde el 2.º, cada fila tiene el botón "Empate", el casillero de puntos de victoria, los puntos de tabla y las rayitas para arrastrar. Al nombre le queda poco lugar.</p>
+<div class="fila" id="filas"></div>
+
+<script>
+  const jugadores = ["Maximiliano", "Santi Bertola", "Tomi", "Lu"];
+  const iniciales = ["MA", "SB", "TO", "LU"];
+  const mesa = (clase) => {
+    const size = 260, radius = size / 2 - 26;
+    const ps = jugadores.map((n, i) => {
+      const a = -Math.PI / 2 + (2 * Math.PI * i) / jugadores.length;
+      const x = size / 2 + radius * Math.cos(a), y = size / 2 + radius * Math.sin(a);
+      return `<div class="p ${i === 0 ? "oro" : ""}" style="left:${x}px;top:${y}px"><i>${iniciales[i]}</i><span>${n}</span></div>`;
+    }).join("");
+    return `<div class="ph"><div class="sec">Catan</div><div class="reloj">0:42</div><div class="mesa ${clase}"><div class="c"><b>CATAN</b></div>${ps}</div><div class="det">Arrancó Maximiliano y se juega hacia la derecha</div></div>`;
+  };
+  const op = (t, p, html) => `<div class="op"><h3>${t}</h3><p>${p}</p>${html}</div>`;
+  document.getElementById("mesas").innerHTML =
+    op("A · Como hoy", "Un renglón de 64 px: se corta con \"…\" (\"Maximili…\", \"Santi Ber…\").", mesa("a")) +
+    op("B · Hasta dos renglones <span class=\"marca\">Recomendada</span>", "El nombre baja a un segundo renglón si no entra, en 80 px. Se lee entero casi siempre y la mesa no cambia de tamaño. Si ni así entra, recién ahí corta.", mesa("b")) +
+    op("C · Un renglón más ancho", "Un renglón de 96 px. Entran más letras, pero con 5 o 6 jugadores los nombres de al lado se pueden tocar.", mesa("c2"));
+
+  const fila = (pos, nombre, emp, tipo) => {
+    const grip = '<i data-lucide="grip-vertical" class="grip"></i>';
+    const empate = !emp ? "" :
+      tipo === "b" ? '<span class="emp ico" title="Empate"><i data-lucide="equal"></i></span>' :
+      tipo === "c" ? "" : '<span class="emp"><i data-lucide="equal"></i>Empate</span>';
+    const nom = tipo === "c" && emp
+      ? `<span class="nom2"><b>${nombre}</b><span class="link"><i data-lucide="equal"></i>Empató con el de arriba</span></span>`
+      : `<span class="nom">${nombre}</span>`;
+    return `<div class="r"><span class="pos ${pos === 1 ? "p1" : ""}">${pos}</span>${nom}${empate}<span class="pj">PV</span><span class="pts">+${5 - pos}</span>${grip}</div>`;
+  };
+  const lista = (tipo) => `<div class="ph"><div class="sec">Finalizar · Catan</div><div class="lista">${
+    fila(1, "Lu", false, tipo) + fila(2, "Maximiliano", true, tipo) + fila(3, "Santi Bertola", true, tipo) + fila(4, "Tomi", true, tipo)
+  }</div></div>`;
+  document.getElementById("filas").innerHTML =
+    op("A · Como hoy", "El botón dice \"Empate\": el nombre se corta (\"Maximil…\", \"Santi B…\").", lista("a")) +
+    op("B · El botón solo con el ícono", "Un botón redondo con el signo \"=\". El nombre gana unos 50 px y entra casi siempre. Lo malo: el \"=\" solo no dice qué hace la primera vez.", lista("b")) +
+    op("C · \"Empató con el de arriba\" debajo del nombre <span class=\"marca\">Recomendada</span>", "El nombre tiene todo el ancho y el empate pasa a un texto tocable debajo, que dice exactamente qué hace. Las filas quedan un poco más altas.", lista("c"));
+  if (window.lucide) lucide.createIcons();
+</script>
+</body>
+</html>

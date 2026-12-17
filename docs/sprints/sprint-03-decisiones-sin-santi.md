@@ -30,6 +30,6 @@ Se recorrió el guion del ensayo entero con Playwright en el proyecto mobile (Pi
   - **Otra opción:** achicar el radio del círculo para que el de abajo entre. Se descartó porque cambia cómo se ve la mesa en todas las partidas.
 
 ## 6. Anotado para Santi, sin tocar (son de diseño o de datos)
-- **Splendor no está en el catálogo** (la rama `dev` es copia de producción, así que tampoco debería estar allá). Catan y Harmonies sí. El guion del ensayo pide agregarlo antes de arrancar, desde Juegos.
-- **Los nombres largos se cortan** con "…" en la mesa ("Santi Pru…") y en la fila de finalizar cuando aparece el botón "Empate". Con nombres cortos como los del grupo (Santi, Tomi, Lu) no pasa. Agrandar esos lugares cambia el diseño aprobado: si molesta, se ve con bocetos.
-- **El Word del Sprint 3** (`word/Sprints/Sprint 3.docx`) no se regeneró desde el `.md` desde el PR #80: los PR #81 a #85 y este cambiaron el `.md` sin tocarlo. Conviene regenerarlo de una vez al cerrar el sprint, en la review del 22.
+- **Splendor no está en el catálogo** (la rama `dev` es copia de producción, así que tampoco debería estar allá). Catan y Harmonies sí. El guion del ensayo pide agregarlo antes de arrancar, desde Juegos. *Actualización del 2026-12-17:* Santi lo agregó en la app local, así que quedó en la rama `dev`; en producción falta agregarlo.
+- **Los nombres largos se cortan** con "…" en la mesa ("Santi Pru…") y en la fila de finalizar cuando aparece el botón "Empate". Con nombres cortos como los del grupo (Santi, Tomi, Lu) no pasa. Agrandar esos lugares cambia el diseño aprobado: si molesta, se ve con bocetos. *Actualización del 2026-12-17:* Santi pidió verlo; los bocetos con tres opciones para cada lugar están en `docs/bocetos/sprint-03-nombres.*`, para que elija.
+- **El Word del Sprint 3** (`word/Sprints/Sprint 3.docx`) estaba atrasado desde el PR #80. *Actualización del 2026-12-17:* se regeneró desde el `.md`, con el formato de los anteriores.
