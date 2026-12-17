@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bocetos · Borrar y recuperar una partida (HU-22)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,700&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+<style>
+  :root { --azul: #25375E; --dorado: #FFD60A; --texto: #141C2E; --fondo: #F8F9FC; --suave: #E8ECF5; --gris: #5B6478; --borde: #D9DEEA; --rojo: #D4373A; }
+  * { box-sizing: border-box; }
+  body { font-family: Figtree, system-ui, sans-serif; margin: 24px; color: var(--texto); background: #ECEEF3; }
+  h1 { font-family: Fraunces, serif; font-size: 26px; margin: 0 0 6px; }
+  h2.tit { font-family: Fraunces, serif; font-size: 22px; margin: 40px 0 4px; }
+  p.nota { color: var(--gris); font-size: 14px; max-width: 780px; margin: 4px 0 14px; line-height: 1.45; }
+  .fila { display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start; }
+  .op { display: flex; flex-direction: column; gap: 8px; width: 320px; }
+  .op h3 { margin: 0; font-size: 15px; }
+  .op p { margin: 0; font-size: 13px; color: var(--gris); line-height: 1.4; }
+  .marca { display: inline-block; font: 700 11px Figtree, sans-serif; background: var(--dorado); color: var(--texto); border-radius: 6px; padding: 2px 7px; vertical-align: middle; }
+  svg.lucide { width: 18px; height: 18px; flex: none; }
+  .ph { width: 320px; height: 620px; background: var(--fondo); border: 8px solid #1B2238; border-radius: 34px; overflow: hidden; box-shadow: 0 10px 24px rgba(20,28,46,.18); display: flex; flex-direction: column; position: relative; }
+  .top { height: 48px; display: flex; align-items: center; justify-content: space-between; padding: 0 12px; border-bottom: 1px solid var(--borde); flex: none; }
+  .top b { font: 700 18px Fraunces, serif; }
+  .top em { width: 32px; height: 32px; border-radius: 50%; background: var(--azul); color: #fff; display: flex; align-items: center; justify-content: center; font: 700 12px Figtree; font-style: normal; }
+  .cont { flex: 1; padding: 12px; display: flex; flex-direction: column; gap: 10px; overflow: hidden; }
+  .nav { height: 52px; border-top: 1px solid var(--borde); display: flex; justify-content: space-around; align-items: center; background: #fff; flex: none; font-size: 10px; color: var(--gris); }
+  .nav span.on { color: var(--azul); font-weight: 700; }
+  .back { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--azul); font-weight: 600; }
+  .head { display: flex; gap: 10px; align-items: center; }
+  .head i { width: 52px; height: 52px; border-radius: 8px; background: linear-gradient(#e0a23b, #a65a2a); flex: none; }
+  .head b { font: 700 22px Fraunces, serif; display: block; }
+  .head small { font-size: 12px; color: var(--gris); }
+  .podio { display: flex; align-items: flex-end; justify-content: center; gap: 6px; }
+  .podio div { width: 70px; border-radius: 8px 8px 0 0; background: var(--suave); display: flex; align-items: center; justify-content: center; font: 700 18px Fraunces; color: var(--azul); }
+  .podio div.p1 { background: var(--dorado); color: var(--texto); }
+  .lista { background: #fff; border: 1px solid var(--borde); border-radius: 12px; overflow: hidden; }
+  .r { display: flex; align-items: center; gap: 8px; padding: 0 12px; min-height: 42px; border-top: 1px solid var(--suave); font-size: 14px; font-weight: 600; }
+  .r:first-child { border-top: none; }
+  .r small { margin-left: auto; color: var(--gris); font-weight: 600; }
+  .pos { width: 24px; height: 24px; border-radius: 50%; background: var(--suave); color: var(--azul); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 12px; }
+  .pos.p1 { background: var(--dorado); color: var(--texto); }
+  .velo { position: absolute; inset: 0; background: rgba(20,28,46,.45); }
+  .hoja { position: absolute; left: 0; right: 0; bottom: 0; background: var(--fondo); border-radius: 24px 24px 0 0; padding: 8px 14px 18px; display: flex; flex-direction: column; gap: 10px; }
+  .hoja .tir { width: 40px; height: 5px; border-radius: 9px; background: var(--borde); margin: 2px auto 4px; }
+  .hoja h4 { margin: 0; font-size: 17px; }
+  .hoja p { margin: 0; font-size: 13px; color: var(--gris); line-height: 1.4; }
+  .item { display: flex; align-items: center; gap: 10px; height: 48px; padding: 0 12px; border-radius: 12px; background: #fff; border: 1px solid var(--borde); font-weight: 700; font-size: 15px; }
+  .item.rojo { color: var(--rojo); }
+  .btn { height: 46px; border-radius: 12px; display: flex; align-items: center; justify-content: center; gap: 6px; font-weight: 700; font-size: 15px; }
+  .btn.rojo { background: var(--rojo); color: #fff; }
+  .btn.borde { border: 1px solid var(--borde); background: #fff; color: var(--azul); }
+  .btn.texto { color: var(--gris); font-weight: 600; height: 34px; }
+  .btn.texto.rojo2 { color: var(--rojo); }
+  .dia { display: flex; justify-content: space-between; padding: 10px 12px; border: 1px solid var(--borde); border-radius: 12px; background: #fff; font-size: 13px; font-weight: 700; }
+  .card { display: flex; gap: 10px; align-items: center; padding: 10px; border: 1px solid var(--borde); border-radius: 12px; background: #fff; }
+  .card i { width: 40px; height: 40px; border-radius: 6px; background: linear-gradient(#e0a23b, #a65a2a); flex: none; }
+  .card i.sp { background: linear-gradient(#3d5aa8, #1e2d5a); }
+  .card b { font-size: 14px; display: block; }
+  .card small { font-size: 11px; color: var(--gris); }
+  .card .rec { margin-left: auto; height: 34px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--borde); color: var(--azul); font-weight: 700; font-size: 13px; display: flex; align-items: center; gap: 4px; }
+  .linkpie { display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 13px; color: var(--gris); font-weight: 600; padding: 6px; }
+  .toast { position: absolute; left: 12px; right: 12px; bottom: 64px; background: var(--texto); color: #fff; border-radius: 12px; padding: 12px 14px; display: flex; align-items: center; gap: 8px; font-size: 13px; box-shadow: 0 6px 16px rgba(0,0,0,.25); }
+  .toast b { margin-left: auto; color: var(--dorado); font-size: 14px; }
+  .h2 { font: 700 24px Fraunces, serif; }
+  .gris { color: var(--gris); font-size: 12px; }
+  .ok { background: #E7F5EA; color: #1F6B33; border-radius: 12px; padding: 10px 12px; font-size: 13px; font-weight: 600; }
+</style>
+</head>
+<body>
+<h1>Borrar y recuperar una partida (HU-22)</h1>
+<p class="nota">Para el martes: si alguien toca "Confirmar resultado" con las posiciones mal, la partida se borra y se vuelve a cargar con "Cargar una partida ya jugada". Borrar no la hace desaparecer: deja de contar para la tabla y el historial, y se puede recuperar. Solo los administradores, como cancelar. El ejemplo: un Catan del jueves 17 que ganó Lu, pero en realidad ganó Tomi.</p>
+
+<h2 class="tit">1 · Dónde se borra</h2>
+<p class="nota">En el detalle de la partida finalizada, que hoy no tiene tres puntos.</p>
+<div class="fila" id="borrar"></div>
+
+<h2 class="tit">2 · Después de borrar</h2>
+<p class="nota">Volvés a Partidas. La partida ya no está en el historial y la tabla se recalcula sola.</p>
+<div class="fila" id="despues"></div>
+
+<h2 class="tit">3 · Dónde se recuperan</h2>
+<p class="nota">Las borradas, por si se borró la que no era.</p>
+<div class="fila" id="recuperar"></div>
+
+<script>
+  const barraArriba = '<div class="top"><b>Juntada ⌄</b><em>SA</em></div>';
+  const nav = (on) => '<div class="nav">' + ["Inicio","Partidas","Tabla","Juegos","Grupo"].map(t => `<span class="${t===on?"on":""}">${t}</span>`).join("") + "</div>";
+  const ph = (c, on, extra = "") => `<div class="ph">${barraArriba}<div class="cont">${c}</div>${nav(on)}${extra}</div>`;
+  const op = (t, p, html) => `<div class="op"><h3>${t}</h3><p>${p}</p>${html}</div>`;
+
+  const detalle = (tres, pie = "") =>
+    `<div class="back"><span>‹ Partidas</span>${tres ? '<span style="font-size:20px;color:var(--gris)">⋯</span>' : ""}</div>
+     <div class="head"><i></i><div><b>Catan</b><small>Jueves 17 de diciembre · Competitivo</small></div></div>
+     <div class="podio"><div style="height:60px">2</div><div class="p1" style="height:84px">1</div><div style="height:46px">3</div></div>
+     <div class="lista"><div class="r"><span class="pos p1">1</span>Lu<small>+3</small></div><div class="r"><span class="pos">2</span>Tomi<small>+2</small></div><div class="r"><span class="pos">3</span>Santi<small>+1</small></div></div>${pie}`;
+
+  const hojaMenu = `<div class="velo"></div><div class="hoja"><div class="tir"></div>
+     <div class="item rojo"><i data-lucide="trash-2"></i>Borrar partida</div>
+     <p>¿Se cargó mal? Borrala y cargala de nuevo con "Cargar una partida ya jugada".</p></div>`;
+  const hojaConfirma = `<div class="velo"></div><div class="hoja"><div class="tir"></div>
+     <h4>¿Borrar la partida de Catan?</h4>
+     <p>Deja de contar para la tabla y no aparece en el historial. Si te equivocaste, la recuperás en "Partidas borradas".</p>
+     <div class="btn rojo">Sí, borrar</div><div class="btn texto">No, dejarla</div></div>`;
+
+  document.getElementById("borrar").innerHTML =
+    op("A · Tres puntos, como en la partida en curso <span class=\"marca\">Recomendada</span>", "Los mismos tres puntos de arriba a la derecha abren la hoja con \"Borrar partida\", en rojo, y debajo cómo corregirla. Igual que \"Cancelar\": es un patrón que ya conocen y no ensucia el detalle.", ph(detalle(true), "Partidas", hojaMenu)) +
+    op("A · La confirmación", "Al tocar \"Borrar partida\", la misma hoja pregunta. Dice qué pasa y que se puede recuperar, para que no dé miedo.", ph(detalle(true), "Partidas", hojaConfirma)) +
+    op("B · Un botón al pie del detalle", "\"Borrar partida\" en texto rojo, debajo del resultado. Se encuentra sin buscar, pero queda siempre a la vista en el detalle de cada partida, y un botón rojo suelto invita a tocarlo sin querer.", ph(detalle(false, '<div class="btn texto rojo2" style="margin-top:6px"><i data-lucide="trash-2"></i>Borrar partida</div>'), "Partidas"));
+
+  const historial = (extraArriba = "", pie = "") =>
+    `<div class="btn" style="background:var(--dorado)">＋ Nueva partida</div>
+     <div class="linkpie" style="color:var(--azul);font-weight:700">Cargar una partida ya jugada</div>${extraArriba}
+     <div class="dia"><span>⌄ Jueves 17 de diciembre</span><span class="gris">2 partidas</span></div>
+     <div class="card"><i class="sp"></i><div><b>Splendor</b><small><span style=\"color:#C9A400\">♛</span> Fede · 30 min</small></div></div>
+     <div class="card"><i></i><div><b>Carcassonne</b><small><span style=\"color:#C9A400\">♛</span> Caro · 45 min</small></div></div>${pie}`;
+
+  document.getElementById("despues").innerHTML =
+    op("A · Aviso con \"Deshacer\" <span class=\"marca\">Recomendada</span>", "Abajo aparece unos segundos \"Borraste la partida de Catan · Deshacer\". Si fue sin querer, un toque y vuelve. Es lo que hacen Gmail o WhatsApp.", ph(historial(), "Partidas", '<div class="toast"><i data-lucide="trash-2"></i>Borraste la partida de Catan<b>Deshacer</b></div>')) +
+    op("B · Un aviso arriba, sin deshacer", "Un cartel verde arriba: \"Listo, la partida de Catan se borró\". Para recuperarla hay que ir a \"Partidas borradas\".", ph(historial('<div class="ok">Listo, la partida de Catan se borró.</div>'), "Partidas"));
+
+  const borradas =
+    `<div class="back"><span>‹ Partidas</span></div><div class="h2">Partidas borradas</div>
+     <p class="gris" style="margin:0">No cuentan para la tabla. Si recuperás una, vuelve a contar como antes.</p>
+     <div class="card"><i></i><div><b>Catan</b><small>Jueves 17 · ganó Lu · borrada por Santi</small></div><span class="rec"><i data-lucide="undo-2"></i>Recuperar</span></div>`;
+
+  document.getElementById("recuperar").innerHTML =
+    op("A · Al pie del historial <span class=\"marca\">Recomendada</span>", "Abajo de todo en Partidas, un link gris \"Partidas borradas · 1\" (solo si hay alguna y solo para administradores). Está donde la buscás, pero no molesta.", ph(historial("", '<div class="linkpie"><i data-lucide="trash-2"></i>Partidas borradas · 1 ›</div>'), "Partidas")) +
+    op("A · La lista de borradas", "Cada una con qué juego era, el día, quién ganó y quién la borró, y \"Recuperar\".", ph(borradas, "Partidas")) +
+    op("B · En Grupo", "\"Partidas borradas\" como una fila más en la sección Grupo, junto a lo de administrar. Más escondido: queda lejos de las partidas.", ph('<div class="h2">Grupo</div><div class="lista"><div class="r">Agregar jugador</div><div class="r">Invitar amigos</div><div class="r"><i data-lucide="trash-2"></i>Partidas borradas<small>1 ›</small></div></div>', "Grupo"));
+  if (window.lucide) lucide.createIcons();
+</script>
+</body>
+</html>
