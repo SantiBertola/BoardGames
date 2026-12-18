@@ -58,6 +58,31 @@ Entregable: `docs/bocetos/sprint-03.html` (para ver en el celular) y `docs/bocet
 
 **Hechas: 17 puntos comprometidos y 16 de "si sobra tiempo"** (HU-24, HU-05, HU-06, HU-20 y HU-07), 33 en total. Solo quedó la HU-34, que pasó a después del 22 por decisión de Santi. El ensayo del lunes 21 sigue el guion de [`sprint-03-ensayo.md`](sprint-03-ensayo.md).
 
+### Lo que se suma hasta el lunes 21, en este orden (decidido por Santi el 2026-12-17)
+Salió de la prueba como usuario del 2026-12-17 ([`sprint-03-prueba-de-usuario.md`](sprint-03-prueba-de-usuario.md)). Ese día ya entraron, fuera de las historias, el aviso de "No hay conexión", el porcentaje de victorias y la tabla completa, y los esqueletos mientras cargan (PR #89), y el arreglo del aviso de "no entra" al cambiar el juego (PR #90). Cada una lleva bocetos antes. Ninguna cambia datos que ya existen. El lunes a la noche no entra nada nuevo.
+
+| Historia | Puntos | Issue | Estado |
+|---|---|---|---|
+| HU-22 · Borrar y recuperar una partida | 2 | — | Hecha, en revisión en el PR #91 (Santi eligió A, A y A el 2026-12-18) |
+| Inicio nuevo, con el campeón de la noche | 3 | — | Por hacer |
+| HU-25 · Tabla de posiciones por juego | 2 | — | Por hacer |
+| HU-28 · Perfil de un jugador (si sobra tiempo) | 3 | — | Por hacer |
+
+- **HU-22 (2):** la red de seguridad para el 22. Si alguien confirma mal, se borra y se vuelve a cargar con "Cargar una partida ya jugada". Un botón con confirmación y una lista de borradas; la migración solo agrega una columna.
+- **Inicio nuevo (3, pedido por Santi: "quedó muy vacío"):** el boceto del Sprint 2 ya decía que el inicio iba a tener la tabla corta y las últimas partidas. Se suma el campeón de la noche, una idea de "Futuro" con prioridad alta. Lee datos que ya existen.
+- **HU-25 (2):** el filtro por juego ya está dibujado y apagado. Los datos están; es filtrar.
+- **HU-28 (3):** tocar un nombre en la Tabla y ver sus números. Solo lee datos.
+
+### Después del 22 (para el planning del Sprint 4), en este orden
+1. HU-03 · Recuperar mi contraseña y HU-31 · Verificar mi email. Hoy la app no manda mails: para mandarle a cualquiera hace falta un dominio propio (Resend sin dominio solo le manda al dueño de la cuenta). (❓ Santi decide si compra un dominio.)
+2. HU-21 · Corregir una partida.
+3. HU-34 · Los juegos de mi grupo (incluye sacar juegos de la lista) y, después, **ordenar los juegos del grupo** (pedido por Santi el 2026-12-17): Claude propone favoritos arriba y el resto por los más jugados, en lugar de ordenar a mano; se resuelve con bocetos.
+4. Pulido de la cuenta y el inicio: cambiar el nombre propio, un "Crear cuenta" que se vea en la portada.
+5. HU-09 · Ver y gestionar los integrantes del grupo.
+6. HU-19 · Aviso de partida sin terminar.
+7. Equipos y cooperativos: HU-35, HU-16, HU-17 y HU-26.
+8. Borrar un grupo ("Futuro", prioridad alta).
+
 ### Quedan afuera
 - **Por equipos y cooperativos** (HU-16, HU-17 y la nueva **HU-35 · Repartir en equipos**, 3 pts, [#77](https://github.com/SantiBertola/BoardGames/issues/77)): el 22 se juegan Catan, Splendor y Harmonies, los tres competitivos. Al armar una partida se puede elegir el modo, pero el reparto en equipos y su forma de finalizar llegan más adelante.
 

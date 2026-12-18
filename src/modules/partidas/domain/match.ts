@@ -354,6 +354,16 @@ export function canCancelMatch(status: MatchStatus): boolean {
   return status === "SETUP" || status === "IN_PROGRESS";
 }
 
+// ─── Borrar y recuperar (HU-22) ───────────────────────────────────────────────
+
+/**
+ * Se borran las partidas finalizadas: las que se están armando o jugando se
+ * cancelan (HU-18). Borrar no la elimina: deja de contar y se puede recuperar.
+ */
+export function canDeleteMatch(status: MatchStatus): boolean {
+  return status === "FINISHED";
+}
+
 // ─── Cargar una partida ya jugada (HU-20) ─────────────────────────────────────
 
 /**

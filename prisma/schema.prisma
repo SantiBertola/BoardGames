@@ -245,30 +245,35 @@ enum PieceColor {
 /// Una partida de un grupo. Las tablas y estadísticas se calculan solo con las
 /// finalizadas y no eliminadas.
 model Match {
-  id             String          @id @default(cuid())
-  groupId        String
-  group          Group           @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  id                String          @id @default(cuid())
+  groupId           String
+  group             Group           @relation(fields: [groupId], references: [id], onDelete: Cascade)
   /// Un juego del catálogo no se borra nunca: por eso no hay `onDelete`.
-  gameId         String
-  game           Game            @relation(fields: [gameId], references: [id])
-  mode           MatchMode
-  status         MatchStatus     @default(SETUP)
+  gameId            String
+  game              Game            @relation(fields: [gameId], references: [id])
+  mode              MatchMode
+  status            MatchStatus     @default(SETUP)
   /// La fecha de la partida. En las partidas en vivo, el momento en que se armó;
   /// en las ya jugadas (HU-20), la que se elige.
-  playedAt       DateTime        @default(now())
+  playedAt          DateTime        @default(now())
   /// Cuándo se tocó "Empezar a jugar" (HU-14).
-  startedAt      DateTime?
+  startedAt         DateTime?
   /// A quién le toca jugar, en una partida en curso (pedido de Santi el 2026-12-15).
   /// Es el jugador de una de sus participaciones; al comenzar, el que arranca.
-  turnPlayerId   String?
+  turnPlayerId      String?
   /// Cuándo se finalizó (HU-15).
-  finishedAt     DateTime?
-  createdById    String
-  createdBy      User            @relation(fields: [createdById], references: [id])
+  finishedAt        DateTime?
+  createdById       String
+  createdBy         User            @relation(fields: [createdById], references: [id])
   /// "Borrar" una partida la marca como eliminada: se puede recuperar (HU-22).
-  deleted        Boolean         @default(false)
-  createdAt      DateTime        @default(now())
-  participations Participation[]
+  deleted           Boolean         @default(false)
+  /// Cuándo se borró y quién (su jugador en el grupo), para "Partidas borradas"
+  /// (HU-22). Al recuperarla vuelven a quedar vacíos. Como `turnPlayerId`, sin
+  /// relación: los jugadores no se borran, se desactivan.
+  deletedAt         DateTime?
+  deletedByPlayerId String?
+  createdAt         DateTime        @default(now())
+  participations    Participation[]
 
   @@index([groupId, status])
   @@index([gameId])
