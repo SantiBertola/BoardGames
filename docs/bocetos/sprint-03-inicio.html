@@ -130,7 +130,7 @@
 </style>
 <h1>El inicio nuevo, con el campeón de la juntada</h1>
 <p class="nota">Santi dijo que el inicio "quedó muy vacío": con partidas jugadas sigue mostrando "Agregá los juegos que juegan" y "Sumá a los jugadores". Acá va lo que ya decía el boceto del Sprint 2 (la tabla corta y las últimas partidas) y lo nuevo: el <b>campeón de la juntada</b>. El inicio se dibuja en tres momentos: un grupo sin partidas, un grupo que ya jugó pero hoy no, y el día de la juntada. El ejemplo es el martes 22: ya terminaron un Catan (ganó Lu), un Splendor (ganó Tomi) y un Harmonies (ganó Lu), y hay un Catan en curso. Lo que se ve dentro del marco es lo que entra sin bajar; los marcos "al bajar" muestran el resto.</p>
-<p class="nota"><b>Segunda vuelta (2026-12-18):</b> Santi eligió la A para el día de la juntada y respondió las dudas. Pidió no atarlo a "la noche" (un grupo se puede juntar a la tarde) y otro boceto para el grupo sin partidas, que es lo que falta elegir (sección 1).</p>
+<p class="nota"><b>Segunda vuelta (2026-12-18):</b> Santi eligió la A para el día de la juntada y respondió las dudas. Pidió no atarlo a "la noche" (un grupo se puede juntar a la tarde) y otro boceto para el grupo sin partidas; después eligió la A y aprobó todo lo propuesto.</p>
 
 <h2 class="tit">Qué es el campeón de la juntada</h2>
 <table class="def">
@@ -144,7 +144,7 @@
   <tr><td>Al día siguiente</td><td>Una línea "La última juntada: martes 22 · Campeón: Lu", con la última juntada (el último día con dos o más partidas).</td></tr>
 </table>
 
-<h2 class="tit">1 · Un grupo sin partidas (nuevo: falta elegir)</h2>
+<h2 class="tit">1 · Un grupo sin partidas (Santi eligió la A el 2026-12-18)</h2>
 <p class="nota">Santi no quiere el "Todavía no hay partidas" con los dos pasos sueltos. Tres opciones, para el administrador; el miembro ve la misma opción sin botones (abajo de cada una). En las tres, los pasos desaparecen cuando el grupo termina su primera partida.</p>
 <div class="fila" id="vacio"></div>
 <div class="fila" id="vacioMiembro" style="margin-top:28px"></div>
@@ -220,7 +220,7 @@
       ${fantasma("history", "Últimas partidas", admin ? "Cada partida que terminen aparece acá." : "Cuando un administrador arme la primera, la vas a ver acá.")}`;
 
   document.getElementById("vacio").innerHTML =
-    op("A · Los pasos para la primera juntada <span class=\"marca\">Recomendada</span>",
+    op("A · Los pasos para la primera juntada <span class=\"marca ok\">Elegida</span>",
       "Arriba \"Nueva partida\" en dorado. Debajo, una tarjeta \"Preparen la primera juntada\" con tres pasos que se tildan solos cuando se hacen, y una barrita de avance. Guía al que recién arma el grupo y no queda nada suelto.",
       ph(`${nueva(true)}${listaPasos}`)) +
     op("B · La bienvenida",
