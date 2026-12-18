@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bocetos · El inicio nuevo, con el campeón de la noche</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,700&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+<style>
+  :root { --azul: #25375E; --dorado: #FFD60A; --dorado-osc: #C9A400; --dorado-suave: #FFF7CF; --texto: #141C2E; --fondo: #F8F9FC; --suave: #E8ECF5; --gris: #5B6478; --borde: #D9DEEA; }
+  * { box-sizing: border-box; }
+  body { font-family: Figtree, system-ui, sans-serif; margin: 24px; color: var(--texto); background: #ECEEF3; }
+  h1 { font-family: Fraunces, serif; font-size: 26px; margin: 0 0 6px; }
+  h2.tit { font-family: Fraunces, serif; font-size: 22px; margin: 40px 0 4px; }
+  p.nota { color: var(--gris); font-size: 14px; max-width: 820px; margin: 4px 0 14px; line-height: 1.45; }
+  .fila { display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start; }
+  .op { display: flex; flex-direction: column; gap: 8px; width: 320px; }
+  .op h3 { margin: 0; font-size: 15px; }
+  .op p { margin: 0; font-size: 13px; color: var(--gris); line-height: 1.4; }
+  .marca { display: inline-block; font: 700 11px Figtree, sans-serif; background: var(--dorado); color: var(--texto); border-radius: 6px; padding: 2px 7px; vertical-align: middle; }
+  svg.lucide { width: 18px; height: 18px; flex: none; }
+  .ph { width: 320px; height: 620px; background: var(--fondo); border: 8px solid #1B2238; border-radius: 34px; overflow: hidden; box-shadow: 0 10px 24px rgba(20,28,46,.18); display: flex; flex-direction: column; position: relative; }
+  .top { height: 48px; display: flex; align-items: center; justify-content: space-between; padding: 0 12px; border-bottom: 1px solid var(--borde); flex: none; background: var(--fondo); }
+  .top b { font: 700 18px Fraunces, serif; }
+  .top em { width: 32px; height: 32px; border-radius: 50%; background: var(--azul); color: #fff; display: flex; align-items: center; justify-content: center; font: 700 12px Figtree; font-style: normal; }
+  .cont { flex: 1; padding: 12px; display: flex; flex-direction: column; gap: 10px; overflow: hidden; }
+  .cont.bajado { justify-content: flex-end; }
+  .nav { height: 52px; border-top: 1px solid var(--borde); display: flex; justify-content: space-around; align-items: center; background: #fff; flex: none; font-size: 10px; color: var(--gris); }
+  .nav span.on { color: var(--azul); font-weight: 700; }
+  .gris { color: var(--gris); font-size: 12px; }
+  .h2 { font: 700 22px Fraunces, serif; }
+
+  /* Tarjeta azul de la partida en curso (la de hoy, match-cards.tsx) */
+  .curso { background: var(--azul); color: #fff; border-radius: 16px; padding: 12px 14px; display: flex; flex-direction: column; gap: 7px; flex: none; }
+  .curso .eti { display: flex; align-items: center; gap: 6px; font-size: 10px; font-weight: 700; letter-spacing: .08em; color: var(--dorado); }
+  .curso .eti i { width: 8px; height: 8px; border-radius: 50%; background: var(--dorado); }
+  .curso .eti span { margin-left: auto; color: #fff; opacity: .85; letter-spacing: 0; font-weight: 500; font-size: 12px; }
+  .curso b { font: 700 22px Fraunces, serif; }
+  .curso .fin { height: 42px; border-radius: 11px; background: var(--dorado); color: var(--texto); font-weight: 700; font-size: 14px; display: flex; align-items: center; justify-content: center; gap: 6px; }
+  .avs { display: flex; gap: 4px; align-items: center; font-size: 12px; }
+  .av { width: 24px; height: 24px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; color: #fff; flex: none; }
+
+  .btn { height: 46px; border-radius: 12px; display: flex; align-items: center; justify-content: center; gap: 6px; font-weight: 700; font-size: 15px; flex: none; }
+  .btn.oro { background: var(--dorado); color: var(--texto); }
+  .btn.borde { border: 1px solid #C7CEDF; background: #fff; color: var(--azul); }
+  .btn.texto { color: var(--azul); height: 34px; margin-top: -6px; font-size: 14px; }
+
+  .caja { background: #fff; border: 1px solid var(--borde); border-radius: 14px; overflow: hidden; flex: none; }
+  .caja .cab { display: flex; justify-content: space-between; align-items: baseline; padding: 10px 12px 4px; }
+  .caja .cab b { font: 700 16px Fraunces, serif; }
+  .caja .cab a { font-size: 12px; font-weight: 700; color: var(--azul); text-decoration: none; }
+  .r { display: flex; align-items: center; gap: 8px; padding: 0 12px; min-height: 38px; border-top: 1px solid var(--suave); font-size: 14px; font-weight: 600; }
+  .caja .cab + .r { border-top: none; }
+  .r small { margin-left: auto; color: var(--gris); font-weight: 600; font-size: 12px; }
+  .r.yo { background: var(--dorado-suave); }
+  .pos { width: 22px; height: 22px; border-radius: 50%; background: var(--suave); color: var(--azul); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 11px; flex: none; }
+  .pos.p1 { background: var(--dorado); color: var(--texto); }
+  .mini { width: 30px; height: 30px; border-radius: 6px; flex: none; }
+  .cat { background: linear-gradient(#e0a23b, #a65a2a); }
+  .spl { background: linear-gradient(#3d5aa8, #1e2d5a); }
+  .har { background: linear-gradient(#6fb07a, #2f6b4a); }
+  .car { background: linear-gradient(#9fb3c8, #4d6a86); }
+  .gan { display: inline-flex; align-items: center; gap: 3px; color: var(--gris); font-weight: 600; font-size: 12px; }
+  .gan svg.lucide { width: 13px; height: 13px; color: var(--dorado-osc); }
+
+  /* Campeón */
+  .campeon { background: var(--dorado-suave); border: 1.5px solid var(--dorado); border-radius: 16px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; flex: none; }
+  .campeon .eti { font-size: 10px; font-weight: 700; letter-spacing: .08em; color: #7A6400; display: flex; align-items: center; gap: 5px; }
+  .campeon .eti svg.lucide { width: 14px; height: 14px; color: var(--dorado-osc); }
+  .campeon .quien { display: flex; align-items: center; gap: 10px; }
+  .campeon .quien .av { width: 44px; height: 44px; font-size: 16px; box-shadow: 0 0 0 3px var(--dorado); }
+  .campeon .quien b { font: 700 26px Fraunces, serif; line-height: 1.05; display: block; }
+  .campeon .quien small { font-size: 13px; color: var(--gris); }
+  .campeon .resto { display: flex; gap: 12px; font-size: 12px; color: var(--gris); border-top: 1px solid #F1E39A; padding-top: 7px; }
+  .campeon .resto b { color: var(--texto); }
+  .franja { background: var(--dorado); border-radius: 12px; padding: 0 12px; height: 46px; display: flex; align-items: center; gap: 8px; font-size: 14px; flex: none; }
+  .franja b { font-weight: 700; }
+  .franja span { margin-left: auto; font-size: 12px; font-weight: 600; }
+  .ultima { display: flex; align-items: center; gap: 10px; background: #fff; border: 1px solid var(--borde); border-radius: 14px; padding: 10px 12px; flex: none; }
+  .ultima svg.lucide { color: var(--dorado-osc); }
+  .ultima b { font-size: 14px; display: block; }
+  .ultima small { font-size: 12px; color: var(--gris); }
+
+  .vacio { background: #fff; border: 1px solid var(--borde); border-radius: 16px; padding: 18px 14px; text-align: center; display: flex; flex-direction: column; gap: 9px; flex: none; }
+  .vacio b { font: 700 22px Fraunces, serif; }
+  .vacio p { margin: 0; color: var(--gris); font-size: 14px; }
+  .paso { display: flex; align-items: center; gap: 10px; padding: 0 12px; min-height: 54px; border-top: 1px solid var(--suave); font-weight: 600; font-size: 14px; }
+  .paso:first-child { border-top: none; }
+  .paso svg.lucide:first-child { color: var(--azul); }
+  .paso span { display: flex; flex-direction: column; }
+  .paso span small { font-weight: 500; color: var(--gris); font-size: 12px; }
+  .paso .flecha { margin-left: auto; color: var(--gris); }
+
+  .linea { border-top: 2px dashed #E05A5A; position: relative; margin: 0 -12px; flex: none; }
+  .linea span { position: absolute; right: 6px; top: -9px; background: #E05A5A; color: #fff; font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 5px; }
+  table.def { border-collapse: collapse; font-size: 13px; background: #fff; border-radius: 10px; overflow: hidden; }
+  table.def th { background: #DCE6F1; text-align: left; padding: 6px 10px; }
+  table.def td { padding: 6px 10px; border-top: 1px solid var(--suave); }
+</style>
+</head>
+<body>
+<h1>El inicio nuevo, con el campeón de la noche</h1>
+<p class="nota">Santi dijo que el inicio "quedó muy vacío": con partidas jugadas sigue mostrando "Agregá los juegos que juegan" y "Sumá a los jugadores". Acá va lo que ya decía el boceto del Sprint 2 (la tabla corta y las últimas partidas) y lo nuevo: el <b>campeón de la noche</b>. El inicio se dibuja en tres momentos: un grupo sin partidas, un grupo que ya jugó pero hoy no, y la noche de la juntada. El ejemplo es el martes 22: ya terminaron un Catan (ganó Lu), un Splendor (ganó Tomi) y un Harmonies (ganó Lu), y hay un Catan en curso. Lo que se ve dentro del marco es lo que entra sin bajar; los marcos "al bajar" muestran el resto.</p>
+
+<h2 class="tit">Qué es el campeón de la noche</h2>
+<p class="nota">La propuesta, igual en las tres opciones:</p>
+<table class="def">
+  <tr><th>Qué</th><th>Propuesta</th></tr>
+  <tr><td>La noche</td><td>Las partidas finalizadas de hoy. El día corta a las 6 de la mañana: un Catan que termina a la 1:30 cuenta para la noche del martes.</td></tr>
+  <tr><td>Campeón</td><td>El que más partidas ganó esa noche (terminar 1.º, también empatado, como en la tabla).</td></tr>
+  <tr><td>Empate en victorias</td><td>Gana el que sumó más puntos de tabla esa noche. Si también empatan, comparten el título: "Lu y Tomi".</td></tr>
+  <tr><td>Desde cuándo</td><td>Desde la primera partida terminada de la noche. Con una sola: "1 victoria en 1 partida".</td></tr>
+  <tr><td>Qué cuenta</td><td>Las competitivas finalizadas y no borradas, también las cargadas después con fecha de hoy. Las cooperativas y las canceladas no.</td></tr>
+  <tr><td>Al día siguiente</td><td>El inicio muestra una línea "La última noche", con el día y el campeón, hasta la próxima juntada.</td></tr>
+</table>
+
+<h2 class="tit">1 · Un grupo sin partidas</h2>
+<p class="nota">Igual en las tres opciones. Los pasos "Agregá los juegos" y "Sumá a los jugadores" quedan solo acá y solo para los administradores, que son los que pueden hacerlos. Cuando el grupo termina su primera partida, desaparecen.</p>
+<div class="fila" id="vacio"></div>
+
+<h2 class="tit">2 · Un grupo que ya jugó, pero hoy no</h2>
+<p class="nota">Igual en las tres opciones. Arriba "Nueva partida" (dorado, porque no hay ninguna en curso), la última noche, la tabla corta con los tres primeros y tu puesto si no estás entre ellos, y las tres últimas partidas.</p>
+<div class="fila" id="sinhoy"></div>
+
+<h2 class="tit">3 · La noche de la juntada (acá cambian las opciones)</h2>
+<p class="nota">Martes 22, 23:10. Hay un Catan en curso y tres partidas terminadas. La tarjeta azul de la partida en curso sigue arriba de todo en A y C, como se aprobó en el Sprint 2.</p>
+<div class="fila" id="noche"></div>
+
+<h2 class="tit">4 · Empate y miembros</h2>
+<p class="nota">Cómo se ve un empate y qué ve un miembro (sin "Nueva partida"), con la opción recomendada.</p>
+<div class="fila" id="extra"></div>
+
+<script>
+  const barraArriba = '<div class="top"><b>Juntada ⌄</b><em>SA</em></div>';
+  const nav = (on) => '<div class="nav">' + ["Inicio","Partidas","Tabla","Juegos","Grupo"].map(t => `<span class="${t===on?"on":""}">${t}</span>`).join("") + "</div>";
+  const ph = (c, extraCls = "") => `<div class="ph">${barraArriba}<div class="cont ${extraCls}">${c}</div>${nav("Inicio")}</div>`;
+  const op = (t, p, html) => `<div class="op"><h3>${t}</h3><p>${p}</p>${html}</div>`;
+  const ico = (n) => `<i data-lucide="${n}"></i>`;
+  const colores = { L: "#DC2626", T: "#2563EB", S: "#B45309", J: "#7C3AED", F: "#0F766E", C: "#BE185D" };
+  const av = (n) => `<span class="av" style="background:${colores[n[0]]}">${n[0]}</span>`;
+  const corona = ico("crown");
+
+  const enCurso = `<div class="curso"><div class="eti"><i></i>EN CURSO<span>hace 25 min</span></div><b>Catan</b>
+    <div class="avs">${av("Santi")}${av("Juli")}${av("Fede")}${av("Caro")}<span style="opacity:.85;margin-left:4px">Le toca a Juli</span></div>
+    <div class="fin">${ico("flag")}Finalizar y cargar posiciones</div></div>`;
+  const nueva = (oro) => `<div class="btn ${oro ? "oro" : "borde"}">${ico("plus")}Nueva partida</div><div class="btn texto">${ico("history")}Cargar una partida ya jugada</div>`;
+
+  const tablaCorta = (yo = true) => `<div class="caja"><div class="cab"><b>Tabla</b><a>Ver completa ›</a></div>
+    <div class="r"><span class="pos p1">1</span>Lu<small>14 pts</small></div>
+    <div class="r"><span class="pos">2</span>Tomi<small>11 pts</small></div>
+    <div class="r"><span class="pos">3</span>Juli<small>11 pts</small></div>
+    ${yo ? '<div class="r yo"><span class="pos">5</span>Vos (Santi)<small>8 pts</small></div>' : ""}</div>`;
+  const partida = (cls, juego, quien, cuando) => `<div class="r"><span class="mini ${cls}"></span><span style="display:flex;flex-direction:column;line-height:1.2">${juego}<span class="gan">${corona}${quien}${cuando ? " · " + cuando : ""}</span></span><small>›</small></div>`;
+  const ultimas = `<div class="caja"><div class="cab"><b>Últimas partidas</b><a>Ver todas ›</a></div>
+    ${partida("car","Carcassonne","Caro","jueves 17")}${partida("spl","Splendor","Fede","jueves 17")}${partida("cat","Catan","Tomi","jueves 17")}</div>`;
+  const ultimaNoche = `<div class="ultima">${corona}<div><b>La última noche: jueves 17</b><small>Campeón: Fede · 2 victorias en 4 partidas</small></div><small style="margin-left:auto">›</small></div>`;
+
+  const hoy = `<div class="caja"><div class="cab"><b>Hoy</b><a>Ver todas ›</a></div>
+    ${partida("har","Harmonies","Lu","")}${partida("spl","Splendor","Tomi","")}${partida("cat","Catan","Lu","")}</div>`;
+
+  const campeonCard = (nombre = "Lu", detalle = "2 victorias en 3 partidas", resto = '<span><b>Tomi</b> 1 victoria</span><span><b>Santi</b> 0 de 2</span>') =>
+    `<div class="campeon"><div class="eti">${corona}CAMPEÓN DE LA NOCHE</div>
+      <div class="quien">${nombre.includes(" y ") ? `<span style="display:flex">${av("Lu")}<span style="margin-left:-12px">${av("Tomi")}</span></span>` : av(nombre)}<div><b>${nombre}</b><small>${detalle}</small></div></div>
+      <div class="resto">${resto}</div></div>`;
+
+  // 1 · Sin partidas
+  const pasos = `<div class="caja"><div class="paso">${ico("package")}<span>Agregá los juegos que juegan</span><span class="flecha">›</span></div>
+    <div class="paso">${ico("users")}<span>Sumá a los jugadores<small>1 jugador</small></span><span class="flecha">›</span></div></div>`;
+  document.getElementById("vacio").innerHTML =
+    op("Administrador", "Como hoy: \"Todavía no hay partidas\", \"Nueva partida\" en dorado, \"Cargar una partida ya jugada\" y los dos pasos.",
+      ph(`<div class="vacio"><b>Todavía no hay partidas</b><p>Armá la primera: elegí quiénes juegan y a qué.</p>${nueva(true)}</div>${pasos}`)) +
+    op("Miembro", "Sin botones ni pasos, porque no puede hacerlos. Hoy ve los dos pasos y \"Sumá a los jugadores\" no lo deja hacer nada.",
+      ph(`<div class="vacio"><b>Todavía no hay partidas</b><p>Cuando un administrador arme la primera, la vas a ver acá.</p></div>`));
+
+  // 2 · Sin jugar hoy
+  document.getElementById("sinhoy").innerHTML =
+    op("Lo que entra sin bajar", "\"Nueva partida\", la última noche y la tabla corta. Tu fila en amarillo suave, como en la Tabla, si no estás entre los tres primeros.",
+      ph(`${nueva(true)}${ultimaNoche}${tablaCorta()}${ultimas}`)) +
+    op("Al bajar", "Las tres últimas partidas, con el ganador y el día. Cada una abre su detalle; \"Ver todas\" lleva a Partidas.",
+      ph(`${tablaCorta()}${ultimas}`, "bajado"));
+
+  // 3 · La noche
+  document.getElementById("noche").innerHTML =
+    op("A · La tarjeta del campeón <span class=\"marca\">Recomendada</span>",
+      "Respeta el orden del Sprint 2: la partida en curso, \"Nueva partida\" (con borde, porque hay una en curso) y enseguida una tarjeta dorada con el campeón: su inicial, el nombre grande, cuántas ganó y debajo los que lo siguen. Entra sin bajar aun con una partida en curso.",
+      ph(`${enCurso}${nueva(false)}${campeonCard()}${hoy}`)) +
+    op("A · Al bajar",
+      "Las partidas de hoy (cada una con su ganador) y después la tabla general corta. Las \"Últimas partidas\" se reemplazan por \"Hoy\" esa noche.",
+      ph(`${campeonCard()}${hoy}${tablaCorta()}`, "bajado")) +
+    op("B · Una franja arriba de todo",
+      "Un renglón dorado, \"Campeón de la noche: Lu · 2 victorias\", arriba incluso de la partida en curso. Es lo primero que se ve, pero cambia lo aprobado en el Sprint 2 (la partida en curso primero) y compite en dorado con \"Finalizar\".",
+      ph(`<div class="franja">${corona}<span style="margin:0">Campeón de la noche: <b>Lu</b></span><span>2 victorias ›</span></div>${enCurso}${nueva(false)}${hoy}${tablaCorta(false)}`)) +
+    op("C · El marcador de la noche",
+      "En lugar de una tarjeta para el campeón, una tabla de la noche con todos los que jugaron hoy y sus victorias; el primero en dorado, con corona. Cada uno se encuentra a sí mismo, pero el campeón se luce menos y queda casi igual a la tabla general.",
+      ph(`${enCurso}${nueva(false)}<div class="caja"><div class="cab"><b>La noche</b><span class="gris">3 partidas</span></div>
+        <div class="r"><span class="pos p1">${corona}</span>Lu<small>2 victorias · 6 pts</small></div>
+        <div class="r"><span class="pos">2</span>Tomi<small>1 victoria · 5 pts</small></div>
+        <div class="r yo"><span class="pos">3</span>Vos (Santi)<small>0 victorias · 4 pts</small></div>
+        <div class="r"><span class="pos">4</span>Juli<small>0 victorias · 2 pts</small></div></div>`));
+
+  // 4 · Empate y miembro
+  document.getElementById("extra").innerHTML =
+    op("Empate", "Lu y Tomi ganaron dos cada uno y sumaron los mismos puntos de tabla: comparten el título.",
+      ph(`${enCurso}${nueva(false)}${campeonCard("Lu y Tomi", "2 victorias cada uno en 4 partidas", '<span><b>Santi</b> 0 de 3</span><span><b>Juli</b> 0 de 2</span>')}${hoy}`)) +
+    op("Miembro, en la noche", "Sin \"Nueva partida\" ni \"Cargar una partida ya jugada\" (como hoy). El campeón sube y entran también las partidas de hoy.",
+      ph(`${enCurso}${campeonCard()}${hoy}${tablaCorta()}`));
+
+  if (window.lucide) lucide.createIcons();
+</script>
+</body>
+</html>
