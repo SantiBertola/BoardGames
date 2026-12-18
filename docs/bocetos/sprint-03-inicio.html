@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bocetos · El inicio nuevo, con el campeón de la noche</title>
+<title>Bocetos · El inicio nuevo, con el campeón de la juntada</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,700&display=swap" rel="stylesheet">
@@ -100,40 +100,73 @@
   table.def td { padding: 6px 10px; border-top: 1px solid var(--suave); }
 </style>
 </head>
-<body>
-<h1>El inicio nuevo, con el campeón de la noche</h1>
-<p class="nota">Santi dijo que el inicio "quedó muy vacío": con partidas jugadas sigue mostrando "Agregá los juegos que juegan" y "Sumá a los jugadores". Acá va lo que ya decía el boceto del Sprint 2 (la tabla corta y las últimas partidas) y lo nuevo: el <b>campeón de la noche</b>. El inicio se dibuja en tres momentos: un grupo sin partidas, un grupo que ya jugó pero hoy no, y la noche de la juntada. El ejemplo es el martes 22: ya terminaron un Catan (ganó Lu), un Splendor (ganó Tomi) y un Harmonies (ganó Lu), y hay un Catan en curso. Lo que se ve dentro del marco es lo que entra sin bajar; los marcos "al bajar" muestran el resto.</p>
+<style>
+  /* Sin partidas: opciones nuevas (2026-12-18) */
+  .pasos { background: #fff; border: 1px solid var(--borde); border-radius: 16px; overflow: hidden; flex: none; }
+  .pasos .cab { padding: 12px 14px 6px; }
+  .pasos .cab b { font: 700 20px Fraunces, serif; display: block; }
+  .pasos .cab small { font-size: 12px; color: var(--gris); }
+  .barra { height: 6px; border-radius: 9px; background: var(--suave); margin: 8px 0 2px; overflow: hidden; }
+  .barra i { display: block; height: 100%; background: var(--dorado); border-radius: 9px; }
+  .chk { display: flex; align-items: center; gap: 10px; padding: 0 14px; min-height: 52px; border-top: 1px solid var(--suave); font-size: 14px; font-weight: 600; }
+  .chk .tilde { width: 24px; height: 24px; border-radius: 50%; border: 2px solid #C7CEDF; flex: none; display: flex; align-items: center; justify-content: center; font-size: 13px; color: #fff; }
+  .chk.hecho .tilde { background: #2F8A4B; border-color: #2F8A4B; }
+  .chk.hecho > span:nth-child(2) { color: var(--gris); text-decoration: line-through; font-weight: 500; }
+  .chk span small { display: block; font-weight: 500; color: var(--gris); font-size: 12px; text-decoration: none; }
+  .chk .flecha { margin-left: auto; color: var(--gris); }
+  .hero { background: var(--azul); color: #fff; border-radius: 18px; padding: 20px 16px; display: flex; flex-direction: column; gap: 10px; text-align: center; flex: none; }
+  .hero .dado { width: 56px; height: 56px; border-radius: 14px; background: var(--dorado); margin: 0 auto; display: flex; align-items: center; justify-content: center; font: 700 26px Fraunces, serif; color: var(--azul); }
+  .hero b { font: 700 24px Fraunces, serif; }
+  .op .hero p { margin: 0; font-size: 14px; color: #fff; opacity: .85; line-height: 1.4; }
+  .op .hero .lema { font: 700 15px Fraunces, serif; color: var(--dorado); opacity: 1; }
+  .chips { display: flex; gap: 8px; flex: none; }
+  .chips div { flex: 1; background: #fff; border: 1px solid var(--borde); border-radius: 12px; padding: 10px; font-size: 12px; font-weight: 700; color: var(--azul); display: flex; flex-direction: column; gap: 3px; align-items: center; text-align: center; }
+  .chips div small { color: var(--gris); font-weight: 500; }
+  .fantasma { border: 1.5px dashed #C7CEDF; border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 6px; flex: none; background: rgba(255,255,255,.5); }
+  .fantasma b { font: 700 15px Fraunces, serif; color: var(--gris); display: flex; align-items: center; gap: 6px; }
+  .fantasma p { margin: 0; font-size: 12px; color: var(--gris); }
+  .fantasma .bloq { height: 12px; border-radius: 6px; background: var(--suave); }
+  .marca.ok { background: #DDF1E3; color: #1F6B33; }
+</style>
+<h1>El inicio nuevo, con el campeón de la juntada</h1>
+<p class="nota">Santi dijo que el inicio "quedó muy vacío": con partidas jugadas sigue mostrando "Agregá los juegos que juegan" y "Sumá a los jugadores". Acá va lo que ya decía el boceto del Sprint 2 (la tabla corta y las últimas partidas) y lo nuevo: el <b>campeón de la juntada</b>. El inicio se dibuja en tres momentos: un grupo sin partidas, un grupo que ya jugó pero hoy no, y el día de la juntada. El ejemplo es el martes 22: ya terminaron un Catan (ganó Lu), un Splendor (ganó Tomi) y un Harmonies (ganó Lu), y hay un Catan en curso. Lo que se ve dentro del marco es lo que entra sin bajar; los marcos "al bajar" muestran el resto.</p>
+<p class="nota"><b>Segunda vuelta (2026-12-18):</b> Santi eligió la A para el día de la juntada y respondió las dudas. Pidió no atarlo a "la noche" (un grupo se puede juntar a la tarde) y otro boceto para el grupo sin partidas, que es lo que falta elegir (sección 1).</p>
 
-<h2 class="tit">Qué es el campeón de la noche</h2>
-<p class="nota">La propuesta, igual en las tres opciones:</p>
+<h2 class="tit">Qué es el campeón de la juntada</h2>
 <table class="def">
-  <tr><th>Qué</th><th>Propuesta</th></tr>
-  <tr><td>La noche</td><td>Las partidas finalizadas de hoy. El día corta a las 6 de la mañana: un Catan que termina a la 1:30 cuenta para la noche del martes.</td></tr>
-  <tr><td>Campeón</td><td>El que más partidas ganó esa noche (terminar 1.º, también empatado, como en la tabla).</td></tr>
-  <tr><td>Empate en victorias</td><td>Gana el que sumó más puntos de tabla esa noche. Si también empatan, comparten el título: "Lu y Tomi".</td></tr>
-  <tr><td>Desde cuándo</td><td>Desde la primera partida terminada de la noche. Con una sola: "1 victoria en 1 partida".</td></tr>
-  <tr><td>Qué cuenta</td><td>Las competitivas finalizadas y no borradas, también las cargadas después con fecha de hoy. Las cooperativas y las canceladas no.</td></tr>
-  <tr><td>Al día siguiente</td><td>El inicio muestra una línea "La última noche", con el día y el campeón, hasta la próxima juntada.</td></tr>
+  <tr><th>Qué</th><th>Cómo queda</th></tr>
+  <tr><td>Nombre</td><td><b>"Campeón de la juntada"</b>, y no "de la noche": sirve igual si se juntan a la tarde. Es como habla el grupo ("la juntada del jueves").</td></tr>
+  <tr><td>La juntada</td><td>Un día con <b>dos o más partidas terminadas</b>. El día corta a las 6 de la mañana: un Catan que termina a la 1:30 cuenta para el martes. Con una sola partida en el día no hay juntada: esa partida aparece en "Hoy" con su ganador, y nada más.</td></tr>
+  <tr><td>Campeón</td><td>El que más partidas ganó ese día (terminar 1.º, también empatado, como en la tabla).</td></tr>
+  <tr><td>Empate en victorias</td><td>Gana el que sumó más puntos de tabla ese día. Si también empatan, comparten el título: "Lu y Tomi".</td></tr>
+  <tr><td>"Va ganando" o "Campeón"</td><td>Mientras haya una partida en curso o armada sin terminar, la tarjeta dice <b>"Va ganando la juntada"</b>. Cuando no queda ninguna abierta, dice <b>"Campeón de la juntada"</b>. Si arman otra, vuelve a "Va ganando".</td></tr>
+  <tr><td>Qué cuenta</td><td>Las competitivas finalizadas y no borradas, también las cargadas después con fecha de ese día. Las cooperativas y las canceladas no.</td></tr>
+  <tr><td>Al día siguiente</td><td>Una línea "La última juntada: martes 22 · Campeón: Lu", con la última juntada (el último día con dos o más partidas).</td></tr>
 </table>
 
-<h2 class="tit">1 · Un grupo sin partidas</h2>
-<p class="nota">Igual en las tres opciones. Los pasos "Agregá los juegos" y "Sumá a los jugadores" quedan solo acá y solo para los administradores, que son los que pueden hacerlos. Cuando el grupo termina su primera partida, desaparecen.</p>
+<h2 class="tit">1 · Un grupo sin partidas (nuevo: falta elegir)</h2>
+<p class="nota">Santi no quiere el "Todavía no hay partidas" con los dos pasos sueltos. Tres opciones, para el administrador; el miembro ve la misma opción sin botones (abajo de cada una). En las tres, los pasos desaparecen cuando el grupo termina su primera partida.</p>
 <div class="fila" id="vacio"></div>
+<div class="fila" id="vacioMiembro" style="margin-top:28px"></div>
 
 <h2 class="tit">2 · Un grupo que ya jugó, pero hoy no</h2>
-<p class="nota">Igual en las tres opciones. Arriba "Nueva partida" (dorado, porque no hay ninguna en curso), la última noche, la tabla corta con los tres primeros y tu puesto si no estás entre ellos, y las tres últimas partidas.</p>
+<p class="nota">Arriba "Nueva partida" (dorado, porque no hay ninguna en curso), la última juntada, la tabla corta con los tres primeros y tu puesto si no estás entre ellos, y las tres últimas partidas.</p>
 <div class="fila" id="sinhoy"></div>
 
-<h2 class="tit">3 · La noche de la juntada (acá cambian las opciones)</h2>
-<p class="nota">Martes 22, 23:10. Hay un Catan en curso y tres partidas terminadas. La tarjeta azul de la partida en curso sigue arriba de todo en A y C, como se aprobó en el Sprint 2.</p>
+<h2 class="tit">3 · El día de la juntada</h2>
+<p class="nota">Martes 22, 23:10. Hay un Catan en curso y tres partidas terminadas. La tarjeta azul de la partida en curso sigue arriba de todo, como se aprobó en el Sprint 2.</p>
 <div class="fila" id="noche"></div>
 
 <h2 class="tit">4 · Empate y miembros</h2>
-<p class="nota">Cómo se ve un empate y qué ve un miembro (sin "Nueva partida"), con la opción recomendada.</p>
+<p class="nota">Cómo se ve un empate y qué ve un miembro (sin "Nueva partida").</p>
 <div class="fila" id="extra"></div>
 
+<h2 class="tit">Las opciones que no se eligieron para el día de la juntada</h2>
+<p class="nota">Quedan como registro.</p>
+<div class="fila" id="descartadas"></div>
+
 <script>
-  const barraArriba = '<div class="top"><b>Juntada ⌄</b><em>SA</em></div>';
+  const barraArriba = '<div class="top"><b>Los del jueves ⌄</b><em>SA</em></div>';
   const nav = (on) => '<div class="nav">' + ["Inicio","Partidas","Tabla","Juegos","Grupo"].map(t => `<span class="${t===on?"on":""}">${t}</span>`).join("") + "</div>";
   const ph = (c, extraCls = "") => `<div class="ph">${barraArriba}<div class="cont ${extraCls}">${c}</div>${nav("Inicio")}</div>`;
   const op = (t, p, html) => `<div class="op"><h3>${t}</h3><p>${p}</p>${html}</div>`;
@@ -155,57 +188,89 @@
   const partida = (cls, juego, quien, cuando) => `<div class="r"><span class="mini ${cls}"></span><span style="display:flex;flex-direction:column;line-height:1.2">${juego}<span class="gan">${corona}${quien}${cuando ? " · " + cuando : ""}</span></span><small>›</small></div>`;
   const ultimas = `<div class="caja"><div class="cab"><b>Últimas partidas</b><a>Ver todas ›</a></div>
     ${partida("car","Carcassonne","Caro","jueves 17")}${partida("spl","Splendor","Fede","jueves 17")}${partida("cat","Catan","Tomi","jueves 17")}</div>`;
-  const ultimaNoche = `<div class="ultima">${corona}<div><b>La última noche: jueves 17</b><small>Campeón: Fede · 2 victorias en 4 partidas</small></div><small style="margin-left:auto">›</small></div>`;
+  const ultimaJuntada = `<div class="ultima">${corona}<div><b>La última juntada: jueves 17</b><small>Campeón: Fede · 2 victorias en 4 partidas</small></div><small style="margin-left:auto">›</small></div>`;
 
   const hoy = `<div class="caja"><div class="cab"><b>Hoy</b><a>Ver todas ›</a></div>
     ${partida("har","Harmonies","Lu","")}${partida("spl","Splendor","Tomi","")}${partida("cat","Catan","Lu","")}</div>`;
 
-  const campeonCard = (nombre = "Lu", detalle = "2 victorias en 3 partidas", resto = '<span><b>Tomi</b> 1 victoria</span><span><b>Santi</b> 0 de 2</span>') =>
-    `<div class="campeon"><div class="eti">${corona}CAMPEÓN DE LA NOCHE</div>
+  const hoy4 = `<div class="caja"><div class="cab"><b>Hoy</b><a>Ver todas ›</a></div>
+    ${partida("cat","Catan","Santi","")}${partida("har","Harmonies","Lu","")}${partida("spl","Splendor","Tomi","")}${partida("cat","Catan","Lu","")}</div>`;
+
+  const campeonCard = (titulo, nombre = "Lu", detalle = "2 victorias en 3 partidas", resto = '<span><b>Tomi</b> 1 victoria</span><span><b>Santi</b> 0 de 2</span>') =>
+    `<div class="campeon"><div class="eti">${corona}${titulo}</div>
       <div class="quien">${nombre.includes(" y ") ? `<span style="display:flex">${av("Lu")}<span style="margin-left:-12px">${av("Tomi")}</span></span>` : av(nombre)}<div><b>${nombre}</b><small>${detalle}</small></div></div>
       <div class="resto">${resto}</div></div>`;
+  const vaGanando = (...a) => campeonCard("VA GANANDO LA JUNTADA", ...a);
+  const campeon = (...a) => campeonCard("CAMPEÓN DE LA JUNTADA", ...a);
 
-  // 1 · Sin partidas
-  const pasos = `<div class="caja"><div class="paso">${ico("package")}<span>Agregá los juegos que juegan</span><span class="flecha">›</span></div>
-    <div class="paso">${ico("users")}<span>Sumá a los jugadores<small>1 jugador</small></span><span class="flecha">›</span></div></div>`;
+  // 1 · Sin partidas: tres opciones nuevas
+  const chk = (hecho, icono, texto, detalle) => `<div class="chk ${hecho ? "hecho" : ""}"><span class="tilde">${hecho ? "✓" : ""}</span><span>${texto}${detalle ? `<small>${detalle}</small>` : ""}</span><span class="flecha">›</span></div>`;
+  const listaPasos = `<div class="pasos"><div class="cab"><b>Preparen la primera juntada</b><small>1 de 3 listo</small><div class="barra"><i style="width:33%"></i></div></div>
+      ${chk(true, "users", "Sumá a los jugadores", "4 jugadores")}
+      ${chk(false, "qr-code", "Invitá a tus amigos", "Para que vean las partidas desde su celu")}
+      ${chk(false, "package", "Agregá los juegos que juegan", "")}</div>`;
+  const hero = (admin) => `<div class="hero"><div class="dado">C</div><b>Todavía no jugaron ninguna partida</b>
+      <p class="lema">Acá no hay amigos.</p>
+      <p>Acá van a aparecer el campeón de cada juntada, la tabla y las últimas partidas.</p>
+      ${admin ? `<div class="btn oro">${ico("plus")}Nueva partida</div>` : "<p>Cuando un administrador arme la primera, la vas a ver acá.</p>"}</div>`;
+  const fantasma = (icono, titulo, texto) => `<div class="fantasma"><b>${ico(icono)}${titulo}</b><p>${texto}</p><div class="bloq" style="width:80%"></div><div class="bloq" style="width:55%"></div></div>`;
+  const vistaPrevia = (admin) => `${admin ? nueva(true) : ""}
+      ${fantasma("crown", "Campeón de la juntada", "El día que jueguen dos partidas o más, acá va el que más ganó.")}
+      ${fantasma("trophy", "Tabla", "Se arma sola cuando terminen la primera partida.")}
+      ${fantasma("history", "Últimas partidas", admin ? "Cada partida que terminen aparece acá." : "Cuando un administrador arme la primera, la vas a ver acá.")}`;
+
   document.getElementById("vacio").innerHTML =
-    op("Administrador", "Como hoy: \"Todavía no hay partidas\", \"Nueva partida\" en dorado, \"Cargar una partida ya jugada\" y los dos pasos.",
-      ph(`<div class="vacio"><b>Todavía no hay partidas</b><p>Armá la primera: elegí quiénes juegan y a qué.</p>${nueva(true)}</div>${pasos}`)) +
-    op("Miembro", "Sin botones ni pasos, porque no puede hacerlos. Hoy ve los dos pasos y \"Sumá a los jugadores\" no lo deja hacer nada.",
-      ph(`<div class="vacio"><b>Todavía no hay partidas</b><p>Cuando un administrador arme la primera, la vas a ver acá.</p></div>`));
+    op("A · Los pasos para la primera juntada <span class=\"marca\">Recomendada</span>",
+      "Arriba \"Nueva partida\" en dorado. Debajo, una tarjeta \"Preparen la primera juntada\" con tres pasos que se tildan solos cuando se hacen, y una barrita de avance. Guía al que recién arma el grupo y no queda nada suelto.",
+      ph(`${nueva(true)}${listaPasos}`)) +
+    op("B · La bienvenida",
+      "Una tarjeta azul grande con el ícono, \"Todavía no jugaron ninguna partida\", el lema y qué va a aparecer, y \"Nueva partida\" adentro. Debajo, los pasos en dos botoncitos. Lindo de ver, pero lo de preparar el grupo queda chico.",
+      ph(`${hero(true)}<div class="chips"><div>${ico("users")}Jugadores<small>4 en el grupo</small></div><div>${ico("qr-code")}Invitar<small>con un link</small></div><div>${ico("package")}Juegos<small>agregalos</small></div></div>`)) +
+    op("C · La vista previa",
+      "El inicio con sus secciones, pero vacías y punteadas: el campeón, la tabla y las últimas partidas, cada una diciendo cuándo se llena. Se entiende qué va a haber, pero no dice qué hacer para preparar el grupo.",
+      ph(vistaPrevia(true)));
+  document.getElementById("vacioMiembro").innerHTML =
+    op("A · El miembro", "Los pasos que no puede hacer (sumar jugadores e invitar) no aparecen: ve \"Todavía no hay partidas\" con el aviso de siempre y los juegos del grupo.",
+      ph(`<div class="vacio"><b>Todavía no hay partidas</b><p>Cuando un administrador arme la primera, la vas a ver acá.</p></div><div class="caja"><div class="paso">${ico("package")}<span>Mirá los juegos del grupo</span><span class="flecha">›</span></div></div>`)) +
+    op("B · El miembro", "La misma bienvenida, sin \"Nueva partida\" ni los botoncitos.", ph(hero(false))) +
+    op("C · El miembro", "La misma vista previa, sin \"Nueva partida\".", ph(vistaPrevia(false)));
 
   // 2 · Sin jugar hoy
   document.getElementById("sinhoy").innerHTML =
-    op("Lo que entra sin bajar", "\"Nueva partida\", la última noche y la tabla corta. Tu fila en amarillo suave, como en la Tabla, si no estás entre los tres primeros.",
-      ph(`${nueva(true)}${ultimaNoche}${tablaCorta()}${ultimas}`)) +
+    op("Lo que entra sin bajar", "\"Nueva partida\", la última juntada y la tabla corta. Tu fila en amarillo suave, como en la Tabla, si no estás entre los tres primeros.",
+      ph(`${nueva(true)}${ultimaJuntada}${tablaCorta()}${ultimas}`)) +
     op("Al bajar", "Las tres últimas partidas, con el ganador y el día. Cada una abre su detalle; \"Ver todas\" lleva a Partidas.",
       ph(`${tablaCorta()}${ultimas}`, "bajado"));
 
-  // 3 · La noche
+  // 3 · El día de la juntada (A, elegida)
   document.getElementById("noche").innerHTML =
-    op("A · La tarjeta del campeón <span class=\"marca\">Recomendada</span>",
-      "Respeta el orden del Sprint 2: la partida en curso, \"Nueva partida\" (con borde, porque hay una en curso) y enseguida una tarjeta dorada con el campeón: su inicial, el nombre grande, cuántas ganó y debajo los que lo siguen. Entra sin bajar aun con una partida en curso.",
-      ph(`${enCurso}${nueva(false)}${campeonCard()}${hoy}`)) +
-    op("A · Al bajar",
-      "Las partidas de hoy (cada una con su ganador) y después la tabla general corta. Las \"Últimas partidas\" se reemplazan por \"Hoy\" esa noche.",
-      ph(`${campeonCard()}${hoy}${tablaCorta()}`, "bajado")) +
-    op("B · Una franja arriba de todo",
-      "Un renglón dorado, \"Campeón de la noche: Lu · 2 victorias\", arriba incluso de la partida en curso. Es lo primero que se ve, pero cambia lo aprobado en el Sprint 2 (la partida en curso primero) y compite en dorado con \"Finalizar\".",
-      ph(`<div class="franja">${corona}<span style="margin:0">Campeón de la noche: <b>Lu</b></span><span>2 victorias ›</span></div>${enCurso}${nueva(false)}${hoy}${tablaCorta(false)}`)) +
-    op("C · El marcador de la noche",
-      "En lugar de una tarjeta para el campeón, una tabla de la noche con todos los que jugaron hoy y sus victorias; el primero en dorado, con corona. Cada uno se encuentra a sí mismo, pero el campeón se luce menos y queda casi igual a la tabla general.",
-      ph(`${enCurso}${nueva(false)}<div class="caja"><div class="cab"><b>La noche</b><span class="gris">3 partidas</span></div>
-        <div class="r"><span class="pos p1">${corona}</span>Lu<small>2 victorias · 6 pts</small></div>
-        <div class="r"><span class="pos">2</span>Tomi<small>1 victoria · 5 pts</small></div>
-        <div class="r yo"><span class="pos">3</span>Vos (Santi)<small>0 victorias · 4 pts</small></div>
-        <div class="r"><span class="pos">4</span>Juli<small>0 victorias · 2 pts</small></div></div>`));
+    op("Mientras se juega <span class=\"marca ok\">Elegida (A)</span>",
+      "Con el Catan en curso, la tarjeta dice \"Va ganando la juntada\". La partida en curso sigue primero.",
+      ph(`${enCurso}${nueva(false)}${vaGanando()}${hoy}`)) +
+    op("Al bajar",
+      "Las partidas de hoy (cada una con su ganador) y después la tabla general corta. Ese día, \"Hoy\" reemplaza a \"Últimas partidas\".",
+      ph(`${vaGanando()}${hoy}${tablaCorta()}`, "bajado")) +
+    op("Cuando terminan todas",
+      "Sin partidas abiertas, la tarjeta pasa a \"Campeón de la juntada\" y \"Nueva partida\" vuelve a ser dorado.",
+      ph(`${nueva(true)}${campeon("Lu", "2 victorias en 4 partidas", '<span><b>Santi</b> 1 victoria</span><span><b>Tomi</b> 1 victoria</span>')}${hoy4}`));
 
   // 4 · Empate y miembro
   document.getElementById("extra").innerHTML =
     op("Empate", "Lu y Tomi ganaron dos cada uno y sumaron los mismos puntos de tabla: comparten el título.",
-      ph(`${enCurso}${nueva(false)}${campeonCard("Lu y Tomi", "2 victorias cada uno en 4 partidas", '<span><b>Santi</b> 0 de 3</span><span><b>Juli</b> 0 de 2</span>')}${hoy}`)) +
-    op("Miembro, en la noche", "Sin \"Nueva partida\" ni \"Cargar una partida ya jugada\" (como hoy). El campeón sube y entran también las partidas de hoy.",
-      ph(`${enCurso}${campeonCard()}${hoy}${tablaCorta()}`));
+      ph(`${nueva(true)}${campeon("Lu y Tomi", "2 victorias cada uno en 4 partidas", '<span><b>Santi</b> 0 de 3</span><span><b>Juli</b> 0 de 2</span>')}${hoy}`)) +
+    op("Miembro, mientras se juega", "Sin \"Nueva partida\" ni \"Cargar una partida ya jugada\" (como hoy). La tarjeta sube y entran también las partidas de hoy.",
+      ph(`${enCurso}${vaGanando()}${hoy}${tablaCorta()}`));
+
+  // Descartadas
+  document.getElementById("descartadas").innerHTML =
+    op("B · Una franja arriba de todo", "Un renglón dorado arriba incluso de la partida en curso.",
+      ph(`<div class="franja">${corona}<span style="margin:0">Va ganando: <b>Lu</b></span><span>2 victorias ›</span></div>${enCurso}${nueva(false)}${hoy}${tablaCorta(false)}`)) +
+    op("C · El marcador del día", "Una tabla del día con todos los que jugaron y sus victorias.",
+      ph(`${enCurso}${nueva(false)}<div class="caja"><div class="cab"><b>La juntada</b><span class="gris">3 partidas</span></div>
+        <div class="r"><span class="pos p1">${corona}</span>Lu<small>2 victorias · 6 pts</small></div>
+        <div class="r"><span class="pos">2</span>Tomi<small>1 victoria · 5 pts</small></div>
+        <div class="r yo"><span class="pos">3</span>Vos (Santi)<small>0 victorias · 4 pts</small></div>
+        <div class="r"><span class="pos">4</span>Juli<small>0 victorias · 2 pts</small></div></div>`));
 
   if (window.lucide) lucide.createIcons();
 </script>
