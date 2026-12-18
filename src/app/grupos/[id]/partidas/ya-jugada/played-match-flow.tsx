@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { CalendarDays, ChevronLeft } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { gameDay } from "@/modules/estadisticas/browser";
 import type { MatchFormState } from "../actions";
 import { formatDay, useInBrowser } from "../match-clock";
 import { FinishForm } from "../[matchId]/finalizar/finish-form";
@@ -13,7 +14,7 @@ import {
   type MatchChoice,
   NewMatchForm,
 } from "../nueva/new-match-form";
-import { dayText, shiftDays, shortDay } from "./played-day";
+import { shiftDays, shortDay } from "./played-day";
 
 /**
  * Los dos pasos de una partida ya jugada (HU-20): primero armar con la fecha
@@ -25,6 +26,10 @@ import { dayText, shiftDays, shortDay } from "./played-day";
  *
  * Es de cliente porque "hoy" es el del celular (a las 22:00 en Argentina, en el
  * servidor ya es mañana).
+ *
+ * "Hoy" es el día de juego, que corta a las 6 de la mañana como la juntada
+ * (2026-12-18): a la 1, una partida de la juntada del martes se carga con "Hoy" y
+ * queda el martes, no el miércoles. Igual "Ayer" y el máximo del calendario.
  */
 export function PlayedMatchFlow({
   back,
@@ -47,7 +52,7 @@ export function PlayedMatchFlow({
   const [choice, setChoice] = useState<MatchChoice | null>(null);
   if (!inBrowser) return back;
 
-  const today = dayText(new Date());
+  const today = gameDay(new Date());
   const chosenDay = day ?? today;
   const game = choice ? games.find((candidate) => candidate.id === choice.gameId) : null;
   const names = new Map(players.map((player) => [player.id, player.name]));

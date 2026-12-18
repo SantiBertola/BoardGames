@@ -104,6 +104,18 @@ test("sin partidas, los pasos se tachan solos; con dos partidas hoy, aparece el 
   await expect(champion).toContainText("Juli 0 de 2");
   await expect(page.getByRole("region", { name: "Hoy" }).getByRole("listitem")).toHaveCount(2);
 
+  // A la 1:30 la juntada sigue: una partida cargada con "Hoy" queda en el mismo día.
+  const lateNight = new Date(evening);
+  lateNight.setDate(lateNight.getDate() + 1);
+  lateNight.setHours(1, 30);
+  await page.clock.setFixedTime(lateNight);
+  await recordToday(page, groupUrl, gameName, ["Juli", "Tomi", "Santi Prueba"]);
+  await page.goto(groupUrl);
+  await expect(page.getByRole("region", { name: "Hoy" }).getByRole("listitem")).toHaveCount(3);
+  await expect(page.getByRole("region", { name: "Campeón de la juntada" })).toContainText(
+    "2 victorias en 3 partidas",
+  );
+
   // Con una partida armada, todavía se está jugando: "Va ganando la juntada".
   await page.getByRole("link", { name: "Nueva partida" }).click();
   for (const name of ["Tomi", "Juli"]) {
