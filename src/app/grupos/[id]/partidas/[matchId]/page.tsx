@@ -85,7 +85,8 @@ async function Match({ params }: Pick<PageProps<"/grupos/[id]/partidas/[matchId]
 
 /**
  * En curso: el reloj grande arriba, la mesa en el orden en que se juega (en dorado,
- * a quién le toca), "Pasar turno" y el botón dorado para finalizar.
+ * a quién le toca), "Pasar turno" y el botón dorado para finalizar. Si la partida
+ * no lleva los turnos, sin el dorado ni la caja del turno (`turnPlayerId` vacío).
  */
 function InProgress({
   match,

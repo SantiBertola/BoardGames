@@ -16,6 +16,8 @@ import {
   findBusyPlayer,
   fitsPlayerCount,
   nextTurn,
+  turnAfterArranging,
+  canPassTurn,
   playerCountError,
   positionsFromOrder,
   validateMatchSetup,
@@ -191,7 +193,17 @@ describe("arrangeTable", () => {
         { playerId: "juli", seat: 2, color: null },
         { playerId: "santi", seat: 3, color: "ORANGE" },
       ],
+      tracksTurns: true,
     });
+  });
+
+  it("guarda si la partida lleva los turnos: prendido por defecto", () => {
+    const table = (tracksTurns?: string) =>
+      arrangeTable(participants, { order: ["tomi", "juli", "santi"], colors: {}, tracksTurns });
+    expect(table("on")).toMatchObject({ ok: true, tracksTurns: true });
+    expect(table("off")).toMatchObject({ ok: true, tracksTurns: false });
+    expect(table(undefined)).toMatchObject({ ok: true, tracksTurns: true });
+    expect(table("quizás")).toEqual({ ok: false, error: "No entendimos si llevan los turnos." });
   });
 
   it("un color no se repite", () => {
@@ -271,6 +283,50 @@ describe("nextTurn", () => {
     expect(nextTurn(seats, null)).toBe("tomi");
     expect(nextTurn(seats, "lu")).toBe("tomi");
     expect(nextTurn([], null)).toBeNull();
+  });
+});
+
+describe("turnAfterArranging", () => {
+  const seats = [
+    { playerId: "tomi", seat: 1, color: null },
+    { playerId: "juli", seat: 2, color: null },
+    { playerId: "santi", seat: 3, color: null },
+  ];
+
+  it("al comenzar con turnos, le toca al que arranca", () => {
+    expect(turnAfterArranging(seats, { start: true, tracksTurns: true, current: null })).toBe(
+      "tomi",
+    );
+  });
+
+  it("sin turnos, no le toca a nadie", () => {
+    expect(turnAfterArranging(seats, { start: true, tracksTurns: false, current: null })).toBe(
+      null,
+    );
+    expect(turnAfterArranging(seats, { start: false, tracksTurns: false, current: "juli" })).toBe(
+      null,
+    );
+  });
+
+  it("al cambiar el orden con turnos, el turno sigue siendo del mismo", () => {
+    expect(turnAfterArranging(seats, { start: false, tracksTurns: true, current: "juli" })).toBe(
+      "juli",
+    );
+  });
+
+  it("si recién se prenden los turnos con la partida en curso, le toca al que arranca", () => {
+    expect(turnAfterArranging(seats, { start: false, tracksTurns: true, current: null })).toBe(
+      "tomi",
+    );
+  });
+});
+
+describe("canPassTurn", () => {
+  it("solo en una partida en curso que lleva los turnos", () => {
+    expect(canPassTurn({ status: "IN_PROGRESS", tracksTurns: true })).toBe(true);
+    expect(canPassTurn({ status: "IN_PROGRESS", tracksTurns: false })).toBe(false);
+    expect(canPassTurn({ status: "SETUP", tracksTurns: true })).toBe(false);
+    expect(canPassTurn({ status: "FINISHED", tracksTurns: true })).toBe(false);
   });
 });
 

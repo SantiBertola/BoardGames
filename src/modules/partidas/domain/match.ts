@@ -176,15 +176,20 @@ export function canArrangeTable(status: MatchStatus): boolean {
   return status === "SETUP" || status === "IN_PROGRESS";
 }
 
-/** Lo que llega de "¿Quién arranca?": los jugadores en el orden de la mesa y el color de cada uno. */
+/**
+ * Lo que llega de "¿Quién arranca?": los jugadores en el orden de la mesa, el
+ * color de cada uno y si la partida lleva los turnos ("on" u "off").
+ */
 export type TableInput = {
   order: readonly string[];
   colors: Readonly<Record<string, string | null | undefined>>;
+  tracksTurns?: string | null;
 };
 
 export type Seat = { playerId: string; seat: number; color: PieceColor | null };
 
-export type TableValidation = { ok: true; seats: Seat[] } | { ok: false; error: string };
+export type TableValidation =
+  { ok: true; seats: Seat[]; tracksTurns: boolean } | { ok: false; error: string };
 
 /**
  * Valida la mesa y le da a cada jugador su lugar: 1 es el que arranca, y así en
@@ -206,6 +211,9 @@ export function arrangeTable(
     };
   }
 
+  const tracksTurns = parseTracksTurns(input.tracksTurns);
+  if (tracksTurns === null) return { ok: false, error: "No entendimos si llevan los turnos." };
+
   const seats: Seat[] = [];
   const taken = new Set<PieceColor>();
   for (const [index, playerId] of order.entries()) {
@@ -219,7 +227,18 @@ export function arrangeTable(
     }
     seats.push({ playerId, seat: index + 1, color });
   }
-  return { ok: true, seats };
+  return { ok: true, seats, tracksTurns };
+}
+
+/**
+ * "Llevar los turnos" (pedido de Santi el 2026-12-18): "on" u "off". Si no llega
+ * (una pantalla abierta desde antes de que existiera el interruptor), los lleva,
+ * como siempre. Cualquier otra cosa es un error (null).
+ */
+export function parseTracksTurns(raw: string | null | undefined): boolean | null {
+  if (raw === undefined || raw === null || raw === "" || raw === "on") return true;
+  if (raw === "off") return false;
+  return null;
 }
 
 /**
@@ -264,6 +283,28 @@ export function nextTurn(seatOrder: readonly string[], current: string | null): 
   const index = current === null ? -1 : seatOrder.indexOf(current);
   if (index === -1) return seatOrder[0];
   return seatOrder[(index + 1) % seatOrder.length];
+}
+
+/**
+ * A quién le toca después de guardar la mesa en "¿Quién arranca?":
+ * - sin turnos, a nadie;
+ * - al comenzar, o si antes no se llevaban (o es una partida de antes del turno),
+ *   al que arranca;
+ * - si ya se llevaban, al mismo de antes (cambiar el orden no cambia el turno).
+ */
+export function turnAfterArranging(
+  seats: readonly Seat[],
+  options: { start: boolean; tracksTurns: boolean; current: string | null },
+): string | null {
+  if (!options.tracksTurns) return null;
+  const first = seats.find((seat) => seat.seat === 1)?.playerId ?? null;
+  if (options.start || options.current === null) return first;
+  return seats.some((seat) => seat.playerId === options.current) ? options.current : first;
+}
+
+/** "Pasar turno": solo en una partida en curso que lleva los turnos. */
+export function canPassTurn(match: { status: MatchStatus; tracksTurns: boolean }): boolean {
+  return match.status === "IN_PROGRESS" && match.tracksTurns;
 }
 
 // ─── Finalizar una partida competitiva (HU-15) ────────────────────────────────

@@ -315,6 +315,59 @@ test("una partida armada sin comenzar se puede cancelar", async ({ page }, testI
   await expect(page.getByRole("main").getByRole("link", { name: gameName })).toHaveCount(0);
 });
 
+test("una partida sin turnos no muestra a quién le toca, y se pueden prender con la partida en curso", async ({
+  page,
+}, testInfo) => {
+  await registerTestUser(page, testInfo, "Fede Prueba");
+  const groupUrl = await groupWithGuests(page, ["Tomi", "Juli"]);
+  const gameName = await addGame(page, testInfo);
+
+  await page.goto(`${groupUrl}/partidas/nueva`);
+  await player(page, "Fede Prueba").click();
+  await player(page, "Tomi").click();
+  await player(page, "Juli").click();
+  await game(page, gameName).click();
+  await page.getByRole("button", { name: "Comenzar", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "¿Quién arranca?" })).toBeVisible();
+
+  // "Llevar los turnos" viene prendido; apagado, el texto explica qué pasa.
+  const turns = page.getByRole("switch", { name: "Llevar los turnos" });
+  await expect(turns).toBeChecked();
+  await expect(turns).toContainText("La app muestra a quién le toca y cualquiera lo pasa.");
+  await turns.click();
+  await expect(turns).not.toBeChecked();
+  await expect(turns).toContainText(
+    "Apagado: nadie pasa el turno. Para juegos en los que todos juegan a la vez.",
+  );
+  await page.getByRole("button", { name: "Empezar a jugar" }).click();
+
+  // En curso, sin la caja del turno; el resto como siempre.
+  const inProgress = page.getByRole("region", { name: "Partida en curso" });
+  await expect(inProgress).toBeVisible();
+  await expect(inProgress).toContainText("Arrancó Fede Prueba y se juega hacia la derecha");
+  await expect(page.getByRole("form", { name: "Turno" })).toHaveCount(0);
+  await expect(page.getByText(/Le toca a/)).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Finalizar y cargar posiciones" })).toBeVisible();
+  const matchUrl = page.url();
+
+  // En la tarjeta azul del inicio, "3 jugadores" en lugar de a quién le toca.
+  await page.goto(groupUrl);
+  const card = page.getByRole("article").filter({ hasText: gameName });
+  await expect(card).toContainText("3 jugadores");
+  await expect(card).not.toContainText("Le toca a");
+
+  // Desde "Cambiar el orden" se prenden: le toca al que arranca.
+  await page.goto(matchUrl);
+  await page.getByRole("button", { name: "Más opciones de la partida" }).click();
+  await page.getByRole("link", { name: "Cambiar el orden" }).click();
+  await expect(page.getByRole("heading", { name: "Cambiar el orden" })).toBeVisible();
+  await expect(turns).not.toBeChecked();
+  await turns.click();
+  await page.getByRole("button", { name: "Guardar el orden" }).click();
+  await expect(page).toHaveURL(matchUrl);
+  await expect(page.getByRole("form", { name: "Turno" })).toContainText("Le toca a Fede Prueba");
+});
+
 test("la tabla de posiciones: el podio, la tabla desde el 4.º y los que todavía no jugaron (HU-24)", async ({
   page,
 }, testInfo) => {

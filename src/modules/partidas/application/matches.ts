@@ -19,10 +19,12 @@ import {
   canDeleteMatch,
   canFinishMatch,
   canManageMatches,
+  canPassTurn,
   canStartMatch,
   findBusyPlayer,
   nextTurn,
   parsePlayedDate,
+  turnAfterArranging,
   validateMatchSetup,
   validateResult,
 } from "../domain/match";
@@ -82,7 +84,9 @@ export type MatchView = {
   playedAt: Date;
   startedAt: Date | null;
   finishedAt: Date | null;
-  /** A quién le toca, en una partida en curso. */
+  /** Si la partida lleva los turnos (se elige en "¿Quién arranca?"). */
+  tracksTurns: boolean;
+  /** A quién le toca, en una partida en curso que lleva los turnos. */
   turnPlayerId: string | null;
   /**
    * En el orden de la mesa (los que todavía no tienen lugar, por nombre). En una
@@ -130,11 +134,11 @@ function toView(
     playedAt: match.playedAt,
     startedAt: match.startedAt,
     finishedAt: match.finishedAt,
+    tracksTurns: match.tracksTurns,
     // Las partidas que empezaron antes de que existiera el turno: le toca al que arrancó.
-    turnPlayerId:
-      match.status === "IN_PROGRESS"
-        ? (match.turnPlayerId ?? bySeatOrPosition[0]?.playerId ?? null)
-        : null,
+    turnPlayerId: canPassTurn(match)
+      ? (match.turnPlayerId ?? bySeatOrPosition[0]?.playerId ?? null)
+      : null,
     participants: bySeatOrPosition,
     canManage,
   };
@@ -319,8 +323,8 @@ export async function createMatch(
 export type TableResult = { ok: true } | { ok: false; error: string };
 
 /**
- * "Empezar a jugar" (HU-14): guarda quién arranca, el orden de la mesa y los
- * colores, y pasa la partida a "en curso" con la hora de inicio. Si la partida
+ * "Empezar a jugar" (HU-14): guarda quién arranca, el orden de la mesa, los
+ * colores y si lleva los turnos (pedido de Santi el 2026-12-18), y pasa la partida a "en curso" con la hora de inicio. Si la partida
  * ya está en curso, solo cambia el orden (desde su menú). Solo los administradores.
  */
 export async function arrangeMatchTable(
@@ -358,7 +362,18 @@ export async function arrangeMatchTable(
       if (busy) return { ok: false, error: busy };
     }
 
-    if (!(await saveTable(matchId, table.seats, { start }))) {
+    const turn = turnAfterArranging(table.seats, {
+      start,
+      tracksTurns: table.tracksTurns,
+      current: match.tracksTurns ? match.turnPlayerId : null,
+    });
+    const saved = await saveTable(matchId, table.seats, {
+      start,
+      tracksTurns: table.tracksTurns,
+      // Si el turno sigue siendo del mismo, no se toca (otro celular puede estar pasándolo).
+      turnPlayerId: !start && turn === match.turnPlayerId ? undefined : turn,
+    });
+    if (!saved) {
       return { ok: false, error: "La partida cambió mientras tanto. Volvé a abrirla." };
     }
     return { ok: true };
@@ -384,6 +399,7 @@ export async function passTurn(
   // findMatch no alcanza para saber si sos del grupo: getMyGroup sí.
   if (!match || !(await getMyGroup(groupId))) return { ok: false, error: SESSION_CLOSED };
   if (match.status !== "IN_PROGRESS") return { ok: false, error: "Esta partida no está en curso." };
+  if (!canPassTurn(match)) return { ok: false, error: "Esta partida no lleva los turnos." };
 
   const seatOrder = bySeat(
     match.participations.map((participation) => ({ ...participation, name: "" })),

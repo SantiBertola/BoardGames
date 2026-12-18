@@ -37,7 +37,7 @@ const playersText = (match: MatchView) =>
 
 /**
  * La tarjeta azul (boceto 2a del Sprint 2): "En curso", hace cuánto, el juego,
- * quiénes juegan y a quién le toca. Para los administradores, el botón dorado
+ * quiénes juegan y a quién le toca (sin turnos, "N jugadores"). Para los administradores, el botón dorado
  * "Finalizar y cargar posiciones". El nombre del juego es el link a la partida, y
  * cubre toda la tarjeta (`after:absolute`) salvo el botón, que va por encima.
  */
