@@ -40,6 +40,11 @@ export async function findGamesByIds(ids: readonly string[]): Promise<CatalogGam
   return getDb().game.findMany({ where: { id: { in: [...ids] } }, select: catalogFields });
 }
 
+/** Cuántos juegos trajo de BGG un grupo (el paso "Agregá los juegos" del inicio). */
+export async function countGamesAddedBy(groupId: string): Promise<number> {
+  return getDb().game.count({ where: { addedByGroupId: groupId } });
+}
+
 export async function findGameByBggId(bggId: number): Promise<CatalogGame | null> {
   return getDb().game.findUnique({ where: { bggId }, select: catalogFields });
 }
@@ -49,11 +54,11 @@ export async function findGameByBggId(bggId: number): Promise<CatalogGame | null
  * agregan el mismo juego en el mismo instante, la base (por el `@unique` de
  * `bggId`) se queda con uno solo y los dos reciben ese.
  */
-export async function saveGame(details: BggGameDetails): Promise<CatalogGame> {
+export async function saveGame(details: BggGameDetails, groupId: string): Promise<CatalogGame> {
   try {
     return await getDb().game.upsert({
       where: { bggId: details.bggId },
-      create: details,
+      create: { ...details, addedByGroupId: groupId },
       update: {},
       select: catalogFields,
     });

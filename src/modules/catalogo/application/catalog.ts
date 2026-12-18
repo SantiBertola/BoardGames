@@ -19,6 +19,7 @@ import {
   searchBggGames,
 } from "../infrastructure/bgg-client";
 import {
+  countGamesAddedBy,
   findAllGames,
   findGameByBggId,
   findGameById,
@@ -106,7 +107,8 @@ export async function addGameToCatalog(groupId: string, bggId: number): Promise<
     const result = await addGameFromBgg(bggId, {
       findByBggId: findGameByBggId,
       fetchDetails: fetchBggGame,
-      save: saveGame,
+      // Se anota qué grupo lo trajo: el inicio lo usa para tachar "Agregá los juegos".
+      save: (details) => saveGame(details, groupId),
     });
     if (result.status === "not-found") return { ok: false, error: "Ese juego no existe en BGG." };
     return { ok: true, game: result.game };
@@ -118,6 +120,16 @@ export async function addGameToCatalog(groupId: string, bggId: number): Promise<
     console.error("[catalogo] Error al agregar un juego", error);
     return { ok: false, error: "Algo salió mal. Probá de nuevo en un rato." };
   }
+}
+
+/**
+ * Cuántos juegos agregó desde BGG un grupo (para el paso "Agregá los juegos que
+ * juegan" del inicio sin partidas). Los que ya estaban en CasiGano no cuentan:
+ * hasta la HU-34 el catálogo es uno solo. 0 si no sos del grupo.
+ */
+export async function countGamesAddedByGroup(groupId: string): Promise<number> {
+  if (!(await getMyGroup(groupId))) return 0;
+  return countGamesAddedBy(groupId);
 }
 
 /**

@@ -64,12 +64,12 @@ Salió de la prueba como usuario del 2026-12-17 ([`sprint-03-prueba-de-usuario.m
 | Historia | Puntos | Issue | Estado |
 |---|---|---|---|
 | HU-22 · Borrar y recuperar una partida | 2 | — | Hecha, en revisión en el PR #91 (Santi eligió A, A y A el 2026-12-18) |
-| Inicio nuevo, con el campeón de la noche | 3 | — | Por hacer |
+| Inicio nuevo, con el campeón de la juntada | 3 | — | Hecho, en la rama `claude/bocetos-inicio-campeon` (bocetos aprobados por Santi el 2026-12-18) |
 | HU-25 · Tabla de posiciones por juego | 2 | — | Por hacer |
 | HU-28 · Perfil de un jugador (si sobra tiempo) | 3 | — | Por hacer |
 
 - **HU-22 (2):** la red de seguridad para el 22. Si alguien confirma mal, se borra y se vuelve a cargar con "Cargar una partida ya jugada". Un botón con confirmación y una lista de borradas; la migración solo agrega una columna.
-- **Inicio nuevo (3, pedido por Santi: "quedó muy vacío"):** el boceto del Sprint 2 ya decía que el inicio iba a tener la tabla corta y las últimas partidas. Se suma el campeón de la noche, una idea de "Futuro" con prioridad alta. Lee datos que ya existen.
+- **Inicio nuevo (3, pedido por Santi: "quedó muy vacío"):** el boceto del Sprint 2 ya decía que el inicio iba a tener la tabla corta y las últimas partidas. Se suma el campeón de la juntada (era "de la noche": Santi lo cambió el 2026-12-18, porque un grupo se puede juntar a la tarde), una idea de "Futuro" con prioridad alta. Lee datos que ya existen, salvo el paso "Agregá los juegos" del grupo sin partidas, que suma la columna `games.addedByGroupId`.
 - **HU-25 (2):** el filtro por juego ya está dibujado y apagado. Los datos están; es filtrar.
 - **HU-28 (3):** tocar un nombre en la Tabla y ver sus números. Solo lee datos.
 
