@@ -69,3 +69,5 @@ Respeta el orden aprobado en el Sprint 2 (la partida en curso primero). Debajo d
 
 8. **El grupo sin partidas: opción A**, los pasos para la primera juntada. "Agregá los juegos" se tilda con el primer juego que agrega el grupo (lleva una columna nueva en `games`).
 9. **Tu fila en la tabla corta**, si no estás entre los tres primeros.
+
+**2026-12-18, al probarlo:** con una sola partida no aparecía nada y a Santi no le cerró ("¿tengo que esperar a mañana?"). Claude propuso tres caminos: A · automático, pero desde la primera partida; B · un botón "Terminar la juntada" con festejo; C · abrir y cerrar la juntada a mano. **Santi eligió A:** la tarjeta aparece con la primera partida del día ("1 victoria en 1 partida") y la línea "La última juntada" muestra el último día con partidas. Esto reemplaza el punto 6. B queda para después, si extrañan el festejo.

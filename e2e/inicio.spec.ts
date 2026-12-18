@@ -4,7 +4,7 @@ import { addGuestPlayers, registerTestUser } from "./test-users";
 /**
  * El inicio nuevo (bocetos `docs/bocetos/sprint-03-inicio.*`, aprobados por Santi
  * el 2026-12-18): sin partidas, "Preparen la primera juntada" con los pasos que se
- * tachan solos; con dos partidas hoy, la tarjeta del campeón de la juntada.
+ * tachan solos; desde la primera partida de hoy, la tarjeta del campeón de la juntada.
  *
  * El reloj del navegador se fija a las 20 h de ayer: "hoy" (el día de juego corta
  * a las 6 de la mañana) no depende de la hora a la que corra el test, y "Cargar
@@ -34,7 +34,7 @@ async function recordToday(page: Page, groupUrl: string, gameName: string, order
   await expect(page.getByRole("region", { name: "Partida finalizada" })).toBeVisible();
 }
 
-test("sin partidas, los pasos se tachan solos; con dos partidas hoy, aparece el campeón de la juntada", async ({
+test("sin partidas, los pasos se tachan solos; con partidas hoy, aparece el campeón de la juntada", async ({
   page,
 }, testInfo) => {
   await registerTestUser(page, testInfo, "Santi Prueba");
@@ -83,19 +83,21 @@ test("sin partidas, los pasos se tachan solos; con dos partidas hoy, aparece el 
   evening.setHours(20, 0, 0, 0);
   await page.clock.setFixedTime(evening);
 
-  // Una sola partida hoy: todavía no es juntada. Los pasos ya no están.
+  // Con la primera partida de hoy ya hay campeón. Los pasos ya no están.
   await recordToday(page, groupUrl, gameName, ["Tomi", "Santi Prueba", "Juli"]);
   await page.goto(groupUrl);
   await expect(steps(page)).toHaveCount(0);
   await expect(page.getByRole("region", { name: "Hoy" }).getByRole("listitem")).toHaveCount(1);
-  await expect(page.getByRole("region", { name: "Campeón de la juntada" })).toHaveCount(0);
+  await expect(page.getByRole("region", { name: "Campeón de la juntada" })).toContainText(
+    "1 victoria en 1 partida",
+  );
   await expect(page.getByRole("region", { name: "Tabla" }).getByRole("listitem")).toHaveText([
     /^1Tomi3 pts$/,
     /^2Santi Prueba \(vos\)2 pts$/,
     /^3Juli1 pts$/,
   ]);
 
-  // La segunda: Tomi ganó las dos y es el campeón.
+  // La segunda: Tomi ganó las dos y sigue siendo el campeón.
   await recordToday(page, groupUrl, gameName, ["Tomi", "Juli", "Santi Prueba"]);
   await page.goto(groupUrl);
   const champion = page.getByRole("region", { name: "Campeón de la juntada" });

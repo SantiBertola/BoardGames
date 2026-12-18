@@ -2,8 +2,9 @@
  * La juntada y su campeón (bocetos `docs/bocetos/sprint-03-inicio.*`, aprobados
  * por Santi el 2026-12-18).
  *
- * - Una juntada es un día con dos o más partidas terminadas que cuentan para la
- *   tabla. El día corta a las 6 de la mañana: un Catan que termina a la 1:30
+ * - Una juntada es un día con alguna partida terminada que cuenta para la tabla
+ *   (desde la primera: decidido por Santi el 2026-12-18, para no esperar a la
+ *   segunda). El día corta a las 6 de la mañana: un Catan que termina a la 1:30
  *   cuenta para el día anterior.
  * - El campeón es el que más partidas ganó (terminar 1.º, también empatado). Si
  *   empatan en victorias, el que sumó más puntos de tabla ese día; si también
@@ -31,7 +32,7 @@ export type GatheringStanding = {
 export type Gathering = {
   /** El día de juego, "2026-12-22". */
   day: string;
-  /** Cuántas partidas que cuentan se jugaron. */
+  /** Cuántas partidas que cuentan se jugaron (una o más). */
   matches: number;
   /** Los campeones: uno, o varios si empatan en victorias y en puntos. */
   champions: GatheringStanding[];
@@ -57,10 +58,10 @@ export function middayOf(day: string): Date {
 const byWinsThenPoints = (a: GatheringStanding, b: GatheringStanding) =>
   b.wins - a.wins || b.points - a.points;
 
-/** La juntada de un día, o null si ese día no hubo dos partidas que cuenten. */
+/** La juntada de un día, o null si ese día no terminó ninguna partida que cuente. */
 export function gatheringOn(matches: readonly GatheringMatch[], day: string): Gathering | null {
   const counted = matches.filter((match) => countsForStandings(match) && gameDay(match.at) === day);
-  if (counted.length < 2) return null;
+  if (counted.length === 0) return null;
 
   const totals = new Map<string, GatheringStanding>();
   for (const match of counted) {
@@ -90,7 +91,7 @@ export function gatheringOn(matches: readonly GatheringMatch[], day: string): Ga
   };
 }
 
-/** La última juntada antes de un día (el último día con dos o más partidas), o null. */
+/** La última juntada antes de un día (el último día con partidas que cuentan), o null. */
 export function lastGatheringBefore(
   matches: readonly GatheringMatch[],
   day: string,

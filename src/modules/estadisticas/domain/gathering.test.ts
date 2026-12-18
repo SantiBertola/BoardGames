@@ -47,8 +47,14 @@ describe("gameDay", () => {
 });
 
 describe("gatheringOn", () => {
-  it("con una sola partida no hay juntada", () => {
-    expect(gatheringOn([match(martes(21), ["lu", "tomi"])], "2026-12-22")).toBeNull();
+  it("con una sola partida ya hay juntada: el campeón es su ganador", () => {
+    const gathering = gatheringOn([match(martes(21), ["lu", "tomi"])], "2026-12-22");
+    expect(gathering?.matches).toBe(1);
+    expect(gathering?.champions).toEqual([{ playerId: "lu", wins: 1, played: 1, points: 2 }]);
+  });
+
+  it("sin partidas ese día no hay juntada", () => {
+    expect(gatheringOn([match(miercoles(21), ["lu", "tomi"])], "2026-12-22")).toBeNull();
   });
 
   it("el campeón es el que más ganó", () => {
@@ -102,11 +108,14 @@ describe("gatheringOn", () => {
 
   it("las cooperativas no cuentan", () => {
     expect(
-      gatheringOn(
-        [match(martes(20), ["lu", "tomi"]), match(martes(21), ["lu", "tomi"], "COOPERATIVE")],
-        "2026-12-22",
-      ),
+      gatheringOn([match(martes(21), ["lu", "tomi"], "COOPERATIVE")], "2026-12-22"),
     ).toBeNull();
+    expect(
+      gatheringOn(
+        [match(martes(20), ["lu", "tomi"]), match(martes(21), ["tomi", "lu"], "COOPERATIVE")],
+        "2026-12-22",
+      )?.matches,
+    ).toBe(1);
   });
 
   it("no mezcla otros días", () => {
@@ -114,8 +123,8 @@ describe("gatheringOn", () => {
       gatheringOn(
         [match(martes(20), ["lu", "tomi"]), match(miercoles(20), ["lu", "tomi"])],
         "2026-12-22",
-      ),
-    ).toBeNull();
+      )?.matches,
+    ).toBe(1);
   });
 });
 
@@ -123,21 +132,27 @@ describe("lastGatheringBefore", () => {
   const jueves17 = (hour: number) => new Date(2026, 11, 17, hour);
   const sabado19 = (hour: number) => new Date(2026, 11, 19, hour);
 
-  it("es el último día con dos o más partidas, antes del día pedido", () => {
+  it("es el último día con partidas que cuentan, antes del día pedido", () => {
     const matches = [
       match(martes(20), ["lu", "tomi"]),
-      match(martes(21), ["lu", "tomi"]),
       match(sabado19(20), ["santi", "lu"]),
+      match(sabado19(21), ["tomi", "lu"], "COOPERATIVE"),
       match(jueves17(20), ["fede", "lu"]),
-      match(jueves17(21), ["fede", "lu"]),
     ];
     const gathering = lastGatheringBefore(matches, "2026-12-22");
-    // El sábado hubo una sola: no fue juntada.
-    expect(gathering?.day).toBe("2026-12-17");
-    expect(gathering?.champions.map((row) => row.playerId)).toEqual(["fede"]);
+    expect(gathering?.day).toBe("2026-12-19");
+    expect(gathering?.champions.map((row) => row.playerId)).toEqual(["santi"]);
   });
 
-  it("null si nunca hubo una juntada", () => {
-    expect(lastGatheringBefore([match(sabado19(20), ["lu", "tomi"])], "2026-12-22")).toBeNull();
+  it("se saltea los días que solo tuvieron cooperativas", () => {
+    const matches = [
+      match(sabado19(21), ["tomi", "lu"], "COOPERATIVE"),
+      match(jueves17(20), ["fede", "lu"]),
+    ];
+    expect(lastGatheringBefore(matches, "2026-12-22")?.day).toBe("2026-12-17");
+  });
+
+  it("null si antes no hubo ninguna", () => {
+    expect(lastGatheringBefore([match(martes(20), ["lu", "tomi"])], "2026-12-22")).toBeNull();
   });
 });
