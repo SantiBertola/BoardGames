@@ -63,7 +63,7 @@ Salió de la prueba como usuario del 2026-12-17 ([`sprint-03-prueba-de-usuario.m
 
 | Historia | Puntos | Issue | Estado |
 |---|---|---|---|
-| HU-22 · Borrar y recuperar una partida | 2 | — | Hecha, en revisión (Santi eligió A, A y A el 2026-12-18) |
+| HU-22 · Borrar y recuperar una partida | 2 | — | Hecha, en revisión en el PR #91 (Santi eligió A, A y A el 2026-12-18) |
 | Inicio nuevo, con el campeón de la noche | 3 | — | Por hacer |
 | HU-25 · Tabla de posiciones por juego | 2 | — | Por hacer |
 | HU-28 · Perfil de un jugador (si sobra tiempo) | 3 | — | Por hacer |
