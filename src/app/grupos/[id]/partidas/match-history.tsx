@@ -71,7 +71,7 @@ export function MatchHistory({ groupId, items }: { groupId: string; items: Histo
               <span className="ml-auto font-medium text-muted-foreground">{count}</span>
             </button>
             {open && (
-              <ul className="flex flex-col gap-2 border-l-[3px] border-secondary pl-1.5">
+              <ul className="flex flex-col gap-2">
                 {[
                   ...day.items.filter((item) => item.withTime),
                   ...day.items.filter((item) => !item.withTime),
