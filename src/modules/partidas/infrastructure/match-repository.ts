@@ -291,3 +291,48 @@ export async function findFinishedParticipations(
   });
   return rows.map(({ playerId, position, match }) => ({ playerId, position, ...match }));
 }
+
+/**
+ * Borra una partida (HU-22): la marca como eliminada, con quién y cuándo. Solo
+ * si sigue finalizada y sin borrar; devuelve false si no (por ejemplo, otro
+ * administrador la borró un segundo antes).
+ */
+export async function markDeleted(
+  groupId: string,
+  matchId: string,
+  byPlayerId: string | null,
+): Promise<boolean> {
+  const { count } = await getDb().match.updateMany({
+    where: { id: matchId, groupId, status: "FINISHED", deleted: false },
+    data: { deleted: true, deletedAt: new Date(), deletedByPlayerId: byPlayerId },
+  });
+  return count > 0;
+}
+
+/** Recupera una partida borrada (HU-22): vuelve a contar como antes. */
+export async function markRestored(groupId: string, matchId: string): Promise<boolean> {
+  const { count } = await getDb().match.updateMany({
+    where: { id: matchId, groupId, deleted: true },
+    data: { deleted: false, deletedAt: null, deletedByPlayerId: null },
+  });
+  return count > 0;
+}
+
+export type DeletedMatchRecord = MatchRecord & {
+  deletedAt: Date | null;
+  deletedByPlayerId: string | null;
+};
+
+/** Las partidas borradas del grupo ("Partidas borradas", HU-22), la última borrada primero. */
+export async function findDeletedMatches(groupId: string): Promise<DeletedMatchRecord[]> {
+  return getDb().match.findMany({
+    where: { groupId, deleted: true, status: "FINISHED" },
+    orderBy: [{ deletedAt: "desc" }, { createdAt: "desc" }],
+    select: { ...matchFields, deletedAt: true, deletedByPlayerId: true },
+  });
+}
+
+/** Cuántas partidas borradas tiene el grupo (el link "Partidas borradas · 1"). */
+export async function countDeletedMatches(groupId: string): Promise<number> {
+  return getDb().match.count({ where: { groupId, deleted: true, status: "FINISHED" } });
+}

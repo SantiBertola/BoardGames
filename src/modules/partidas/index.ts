@@ -8,6 +8,8 @@
 export {
   type CancelResult,
   type CreateMatchResult,
+  type DeleteResult,
+  type DeletedMatchView,
   type FinishResult,
   type MatchGame,
   type MatchParticipant,
@@ -23,15 +25,19 @@ export {
   arrangeMatchTable,
   cancelMatch,
   countMatchesForInvitation,
+  countMyDeletedMatches,
   createMatch,
+  deleteMatch,
   finishMatch,
   getMatch,
   getMatchSetupOptions,
+  listDeletedMatches,
   listFinishedMatches,
   listOpenMatches,
   passTurn,
   previewStandingPoints,
   recordPlayedMatch,
+  restoreMatch,
 } from "./application/matches";
 export {
   MATCH_MODES,

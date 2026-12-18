@@ -6,10 +6,11 @@ import { notFound } from "next/navigation";
 import { Flag, History, Play } from "lucide-react";
 import { CATEGORY_LABELS } from "@/modules/catalogo";
 import { type MatchView, PIECE_COLORS, getMatch } from "@/modules/partidas";
-import { cancelMatchAction, passTurnAction } from "../actions";
+import { cancelMatchAction, deleteMatchAction, passTurnAction } from "../actions";
 import { LocalDay, LocalTime, MatchClock, StartTime } from "../match-clock";
 import { Podium, ResultList, durationMinutes, formatDuration } from "../match-result";
 import { BackLink, type ColorSwatch, PlayerCircle, TableView } from "../match-ui";
+import { DeleteMatchMenu } from "./delete-match-menu";
 import { MatchMenu } from "./match-menu";
 import { LiveRefresh, TurnControls } from "./turn-controls";
 
@@ -22,7 +23,8 @@ export const metadata: Metadata = { title: "Partida" };
  * - en curso: la mesa con el reloj grande (boceto "En curso · B"), el turno, el
  *   botón dorado "Finalizar y cargar posiciones" (HU-15) y los tres puntos, con
  *   "Cambiar el orden" y "Cancelar partida" (HU-18, también sin comenzar);
- * - finalizada: el detalle con el podio (HU-23).
+ * - finalizada: el detalle con el podio (HU-23) y, para los administradores, los
+ *   tres puntos con "Borrar partida" (HU-22).
  */
 export default function MatchPage({ params }: PageProps<"/grupos/[id]/partidas/[matchId]">) {
   return (
@@ -51,6 +53,12 @@ async function Match({ params }: Pick<PageProps<"/grupos/[id]/partidas/[matchId]
             orderHref={match.status === "IN_PROGRESS" ? `${matchUrl}/orden` : undefined}
             started={match.status === "IN_PROGRESS"}
             cancelAction={cancelMatchAction.bind(null, id, matchId)}
+          />
+        )}
+        {match.canManage && match.status === "FINISHED" && (
+          <DeleteMatchMenu
+            gameName={match.game.name}
+            deleteAction={deleteMatchAction.bind(null, id, matchId)}
           />
         )}
       </div>

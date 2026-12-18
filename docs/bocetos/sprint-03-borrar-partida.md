@@ -16,4 +16,9 @@ Se vuelve a Partidas; la partida ya no está y la tabla se recalcula sola.
 - **B · En Grupo:** una fila "Partidas borradas" en la sección Grupo. Queda más lejos de las partidas.
 
 ## Lo que eligió Santi
-(❓ Falta que elija una opción en cada parte.)
+El 2026-12-18 eligió **A, A y A** (las recomendadas):
+1. **Dónde se borra:** los tres puntos del detalle de una partida finalizada, con "Borrar partida" en rojo y debajo "¿Se cargó mal? Borrala y cargala de nuevo con "Cargar una partida ya jugada"". La confirmación va en la misma hoja: "¿Borrar la partida de Catan?", "Sí, borrar" y "No, dejarla".
+2. **Después de borrar:** se vuelve a Partidas y abajo, unos segundos, "Borraste la partida de Catan · Deshacer".
+3. **Dónde se recuperan:** "Partidas borradas · 1" en gris al pie de Partidas (solo si hay alguna y solo para administradores). La lista tiene el juego, "Jueves 17 · ganó Lu · borrada por Santi" y "Recuperar".
+
+Detalles que no estaban en el boceto (decididos al construirla): solo se borran las partidas finalizadas (las que se están armando o jugando se cancelan); si la lista de borradas queda vacía, dice "No hay partidas borradas."; el día de cada borrada lleva el mes si no es de este mes, y el año si no es de este año; un miembro que entra a "Partidas borradas" por la dirección ve "no encontrado".

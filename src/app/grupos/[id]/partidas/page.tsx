@@ -1,8 +1,16 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Dices } from "lucide-react";
-import { listFinishedMatches, listOpenMatches } from "@/modules/partidas";
+import { ChevronRight, Dices, Trash2 } from "lucide-react";
+import {
+  countMyDeletedMatches,
+  listDeletedMatches,
+  listFinishedMatches,
+  listOpenMatches,
+} from "@/modules/partidas";
+import { restoreMatchAction } from "./actions";
+import { DeletedToast } from "./deleted-toast";
 import { NewMatchLink, OpenMatchCards, PlayedMatchLink, anyInProgress } from "./match-cards";
 import { type HistoryItem, MatchHistory } from "./match-history";
 import { durationMinutes, formatDuration, joinNames, winnersOf } from "./match-result";
@@ -16,20 +24,46 @@ export const metadata: Metadata = { title: "Partidas" };
  *   "Todavía no jugaron ninguna partida" con "Nueva partida".
  * - Con historial (HU-23): "Nueva partida" arriba de todo, las partidas en curso
  *   y armadas, y el historial agrupado por día.
+ * - Para los administradores (HU-22): al pie, "Partidas borradas · N" si hay
+ *   alguna, y con `?borrada=<partida>` (después de borrar), el aviso con "Deshacer".
  */
-export default function MatchesPage({ params }: PageProps<"/grupos/[id]/partidas">) {
+export default function MatchesPage({ params, searchParams }: PageProps<"/grupos/[id]/partidas">) {
   return (
     <Suspense fallback={<MatchesSkeleton />}>
-      <Matches params={params} />
+      <Matches params={params} searchParams={searchParams} />
     </Suspense>
   );
 }
 
-async function Matches({ params }: Pick<PageProps<"/grupos/[id]/partidas">, "params">) {
+async function Matches({
+  params,
+  searchParams,
+}: Pick<PageProps<"/grupos/[id]/partidas">, "params" | "searchParams">) {
   const { id } = await params;
-  const [open, finished] = await Promise.all([listOpenMatches(id), listFinishedMatches(id)]);
+  const { borrada } = await searchParams;
+  const [open, finished, deletedCount] = await Promise.all([
+    listOpenMatches(id),
+    listFinishedMatches(id),
+    countMyDeletedMatches(id),
+  ]);
   if (!open || !finished) notFound();
   const secondary = anyInProgress(open.matches);
+  const justDeleted =
+    typeof borrada === "string"
+      ? (await listDeletedMatches(id))?.find((match) => match.id === borrada)
+      : undefined;
+  const deletedFooter = (
+    <>
+      {deletedCount > 0 && <DeletedMatchesLink groupId={id} count={deletedCount} />}
+      {justDeleted && (
+        <DeletedToast
+          key={justDeleted.id}
+          gameName={justDeleted.game.name}
+          restoreAction={restoreMatchAction.bind(null, id, justDeleted.id)}
+        />
+      )}
+    </>
+  );
 
   if (finished.length === 0) {
     return (
@@ -47,6 +81,7 @@ async function Matches({ params }: Pick<PageProps<"/grupos/[id]/partidas">, "par
             </div>
           )}
         </section>
+        {deletedFooter}
       </>
     );
   }
@@ -76,6 +111,21 @@ async function Matches({ params }: Pick<PageProps<"/grupos/[id]/partidas">, "par
       )}
       <OpenMatchCards groupId={id} matches={open.matches} />
       <MatchHistory groupId={id} items={history} />
+      {deletedFooter}
     </>
+  );
+}
+
+/** "Partidas borradas · 1" (HU-22, boceto "Dónde se recuperan · A"): un link gris al pie. */
+function DeletedMatchesLink({ groupId, count }: { groupId: string; count: number }) {
+  return (
+    <Link
+      href={`/grupos/${groupId}/partidas/borradas`}
+      className="mt-auto flex h-11 items-center justify-center gap-1.5 rounded-xl text-sm font-semibold text-muted-foreground hover:bg-muted"
+    >
+      <Trash2 aria-hidden className="size-4" />
+      Partidas borradas · {count}
+      <ChevronRight aria-hidden className="size-4" />
+    </Link>
   );
 }

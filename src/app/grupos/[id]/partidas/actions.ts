@@ -6,10 +6,12 @@ import {
   arrangeMatchTable,
   cancelMatch,
   createMatch,
+  deleteMatch,
   finishMatch,
   passTurn,
   previewStandingPoints,
   recordPlayedMatch,
+  restoreMatch,
 } from "@/modules/partidas";
 
 /** El error del formulario, si hubo. Lo que eligió la persona queda en la pantalla. */
@@ -129,4 +131,28 @@ export async function cancelMatchAction(groupId: string, matchId: string): Promi
   const result = await cancelMatch(groupId, matchId);
   if (!result.ok) return { error: result.error };
   redirect(`/grupos/${groupId}/partidas`);
+}
+
+/**
+ * "Sí, borrar" (HU-22): se vuelve a Partidas con `?borrada=<partida>`, para el
+ * aviso con "Deshacer".
+ */
+export async function deleteMatchAction(groupId: string, matchId: string): Promise<MatchFormState> {
+  const result = await deleteMatch(groupId, matchId);
+  if (!result.ok) return { error: result.error };
+  redirect(`/grupos/${groupId}/partidas?borrada=${matchId}`);
+}
+
+/**
+ * "Deshacer" o "Recuperar" (HU-22): la partida vuelve al historial. `refresh()`
+ * vuelve a pedir la pantalla en la que estás (Partidas o "Partidas borradas").
+ */
+export async function restoreMatchAction(
+  groupId: string,
+  matchId: string,
+): Promise<MatchFormState> {
+  const result = await restoreMatch(groupId, matchId);
+  if (!result.ok) return { error: result.error };
+  refresh();
+  return null;
 }

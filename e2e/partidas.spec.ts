@@ -476,3 +476,76 @@ test("cargo una partida ya jugada, de ayer, y queda finalizada en su día (HU-20
   await expect(card).toContainText("Tomi, Santi Prueba y Juli");
   await expect(card).not.toContainText(/\d{1,2}:\d{2}/);
 });
+
+test("borro una partida finalizada, la deshago, la vuelvo a borrar y la recupero (HU-22)", async ({
+  page,
+}, testInfo) => {
+  await registerTestUser(page, testInfo, "Ana Prueba");
+  const groupUrl = await groupWithGuests(page, ["Tomi", "Lu"]);
+  const gameName = await addGame(page, testInfo);
+
+  // Una partida finalizada: gana Lu, después Tomi y Ana.
+  await page.goto(`${groupUrl}/partidas/nueva`);
+  for (const name of ["Ana Prueba", "Tomi", "Lu"]) await player(page, name).click();
+  await game(page, gameName).click();
+  await page.getByRole("button", { name: "Comenzar", exact: true }).click();
+  await page.getByRole("button", { name: "Empezar a jugar" }).click();
+  await page.getByRole("link", { name: "Finalizar y cargar posiciones" }).click();
+  const faltan = page.getByRole("region", { name: "Faltan" });
+  for (const name of ["Lu", "Tomi", "Ana Prueba"])
+    await faltan.getByRole("button", { name }).click();
+  await page.getByRole("button", { name: "Confirmar resultado" }).click();
+  await expect(page.getByRole("region", { name: "Partida finalizada" })).toBeVisible();
+  const matchUrl = page.url();
+
+  /** Los tres puntos del detalle → "Borrar partida" → "Sí, borrar". */
+  async function deleteIt() {
+    await page.getByRole("button", { name: "Más opciones de la partida" }).click();
+    await expect(page.getByText("¿Se cargó mal? Borrala y cargala de nuevo")).toBeVisible();
+    await page.getByRole("button", { name: "Borrar partida" }).click();
+    await expect(
+      page.getByRole("heading", { name: `¿Borrar la partida de ${gameName}?` }),
+    ).toBeVisible();
+    await page.getByRole("button", { name: "Sí, borrar" }).click();
+    await expect(page).toHaveURL(/\/partidas\?borrada=/);
+  }
+
+  // Borrada: vuelve a Partidas, con el aviso y sin la partida en el historial.
+  await deleteIt();
+  const toast = page.getByRole("status").filter({ hasText: "Borraste la partida" });
+  await expect(toast).toContainText(`Borraste la partida de ${gameName}`);
+  await expect(
+    page.getByRole("heading", { name: "Todavía no jugaron ninguna partida" }),
+  ).toBeVisible();
+  await expect(page.getByRole("link", { name: "Partidas borradas · 1" })).toBeVisible();
+
+  // "Deshacer": vuelve al historial y el link de las borradas se va.
+  await toast.getByRole("button", { name: "Deshacer" }).click();
+  await expect(toast).toBeHidden();
+  await expect(page).not.toHaveURL(/borrada/);
+  await expect(page.getByRole("main")).toContainText(gameName);
+  await expect(page.getByRole("link", { name: /Partidas borradas/ })).toBeHidden();
+
+  // Se borra de nuevo, y la tabla ya no la cuenta.
+  await page.goto(matchUrl);
+  await deleteIt();
+  await page.goto(`${groupUrl}/tabla`);
+  await expect(page.getByRole("heading", { name: "Todavía no hay posiciones" })).toBeVisible();
+
+  // En "Partidas borradas": el juego, quién ganó, quién la borró y "Recuperar".
+  await nav(page).getByRole("link", { name: "Partidas" }).click();
+  await page.getByRole("link", { name: "Partidas borradas · 1" }).click();
+  await expect(page.getByRole("heading", { name: "Partidas borradas" })).toBeVisible();
+  await expect(page.getByRole("main")).toContainText(gameName);
+  await expect(page.getByText(/ · ganó Lu · borrada por Ana Prueba$/)).toBeVisible();
+  await page.getByRole("button", { name: `Recuperar la partida de ${gameName}` }).click();
+  await expect(page.getByText("No hay partidas borradas.")).toBeVisible();
+
+  // Vuelve a contar como antes: en el historial y en la tabla, con Lu primera.
+  await nav(page).getByRole("link", { name: "Tabla" }).click();
+  await expect(page.getByRole("list", { name: "Podio" }).getByRole("listitem")).toHaveText([
+    /^TTomi/,
+    /^LLu/,
+    /^AAna Prueba/,
+  ]);
+});

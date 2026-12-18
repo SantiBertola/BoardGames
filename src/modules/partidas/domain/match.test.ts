@@ -9,6 +9,7 @@ import {
   byTimesPlayed,
   canArrangeTable,
   canCancelMatch,
+  canDeleteMatch,
   canFinishMatch,
   canManageMatches,
   canStartMatch,
@@ -351,6 +352,15 @@ describe("canCancelMatch", () => {
     expect(canCancelMatch("IN_PROGRESS")).toBe(true);
     expect(canCancelMatch("FINISHED")).toBe(false);
     expect(canCancelMatch("CANCELLED")).toBe(false);
+  });
+});
+
+describe("canDeleteMatch", () => {
+  it("se borra solo una partida finalizada: las otras se cancelan", () => {
+    expect(canDeleteMatch("FINISHED")).toBe(true);
+    expect(canDeleteMatch("SETUP")).toBe(false);
+    expect(canDeleteMatch("IN_PROGRESS")).toBe(false);
+    expect(canDeleteMatch("CANCELLED")).toBe(false);
   });
 });
 

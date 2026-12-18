@@ -16,6 +16,7 @@ import {
   byTimesPlayed,
   canArrangeTable,
   canCancelMatch,
+  canDeleteMatch,
   canFinishMatch,
   canManageMatches,
   canStartMatch,
@@ -29,6 +30,7 @@ import { summarizeByPlayer } from "../domain/player-summary";
 import { calculateStandingPoints } from "../domain/standing-points";
 import {
   type MatchRecord,
+  countDeletedMatches,
   countFinishedByGame,
   countFinishedMatches,
   findFinishedParticipations,
@@ -37,9 +39,12 @@ import {
   findPlayersInProgress,
   hasFinishedMatches,
   findFinishedMatches,
+  findDeletedMatches,
   insertMatch,
   insertPlayedMatch,
   markCancelled,
+  markDeleted,
+  markRestored,
   saveResult,
   saveTable,
   updateTurn,
@@ -564,4 +569,93 @@ export async function cancelMatch(groupId: string, matchId: string): Promise<Can
     console.error("[partidas] Error al cancelar una partida", error);
     return { ok: false, error: SOMETHING_WENT_WRONG };
   }
+}
+
+export type DeleteResult = { ok: true } | { ok: false; error: string };
+
+/**
+ * "Sí, borrar" (HU-22): la partida finalizada deja de contar para la tabla y el
+ * historial, pero no se elimina: queda en "Partidas borradas", con quién la borró
+ * y cuándo, y se puede recuperar. Solo los administradores.
+ */
+export async function deleteMatch(groupId: string, matchId: string): Promise<DeleteResult> {
+  const user = await getCurrentUser();
+  if (!user) return { ok: false, error: SESSION_CLOSED };
+  const group = await getMyGroup(groupId);
+  if (!group || !canManageMatches(group.role)) {
+    return { ok: false, error: "Solo los administradores pueden borrar partidas." };
+  }
+  try {
+    const match = await findMatch(groupId, matchId);
+    const me = group.players.find((player) => player.isMe);
+    if (
+      !match ||
+      !canDeleteMatch(match.status) ||
+      !(await markDeleted(groupId, matchId, me?.id ?? null))
+    ) {
+      return { ok: false, error: "Esta partida ya se borró." };
+    }
+    return { ok: true };
+  } catch (error) {
+    console.error("[partidas] Error al borrar una partida", error);
+    return { ok: false, error: SOMETHING_WENT_WRONG };
+  }
+}
+
+/**
+ * "Recuperar" o "Deshacer" (HU-22): la partida vuelve a contar como antes, con
+ * sus posiciones y sus puntos. Solo los administradores.
+ */
+export async function restoreMatch(groupId: string, matchId: string): Promise<DeleteResult> {
+  const user = await getCurrentUser();
+  if (!user) return { ok: false, error: SESSION_CLOSED };
+  const group = await getMyGroup(groupId);
+  if (!group || !canManageMatches(group.role)) {
+    return { ok: false, error: "Solo los administradores pueden recuperar partidas." };
+  }
+  try {
+    if (!(await markRestored(groupId, matchId))) {
+      return { ok: false, error: "Esta partida ya se recuperó." };
+    }
+    return { ok: true };
+  } catch (error) {
+    console.error("[partidas] Error al recuperar una partida", error);
+    return { ok: false, error: SOMETHING_WENT_WRONG };
+  }
+}
+
+/** Una partida borrada: cuándo y quién la borró (el nombre de su jugador). */
+export type DeletedMatchView = MatchView & { deletedAt: Date | null; deletedBy: string | null };
+
+/**
+ * "Partidas borradas" (HU-22), la última borrada primero. Solo para los
+ * administradores: null si no sos administrador del grupo.
+ */
+export async function listDeletedMatches(groupId: string): Promise<DeletedMatchView[] | null> {
+  const group = await getMyGroup(groupId);
+  if (!group || !canManageMatches(group.role)) return null;
+  const deleted = await findDeletedMatches(groupId);
+  const [views, players] = await Promise.all([
+    viewsOf(groupId, deleted, true),
+    listGroupPlayers(groupId),
+  ]);
+  const names = new Map(players.map((player) => [player.id, player.name]));
+  return views.map((view, index) => {
+    const { deletedAt, deletedByPlayerId } = deleted[index];
+    return {
+      ...view,
+      deletedAt,
+      deletedBy: deletedByPlayerId ? (names.get(deletedByPlayerId) ?? null) : null,
+    };
+  });
+}
+
+/**
+ * Cuántas partidas borradas tiene el grupo, para el link al pie de Partidas.
+ * Cero si no sos administrador: los miembros no lo ven.
+ */
+export async function countMyDeletedMatches(groupId: string): Promise<number> {
+  const group = await getMyGroup(groupId);
+  if (!group || !canManageMatches(group.role)) return 0;
+  return countDeletedMatches(groupId);
 }
