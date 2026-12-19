@@ -27,6 +27,6 @@ Pedido de Santi el 2026-12-19, al elegir el perfil (HU-28): que tocar tu inicial
 - **C · Una pantalla "Vos":** tocar tu inicial abre "Tu cuenta" más grande, con tus números del grupo arriba, "Ver todo mi perfil" (abre el perfil de la HU-28), "Mi cuenta" y "Cerrar sesión". No eligió la A que recomendaba Claude.
 - No se construyó ese día: Santi cerró la jornada al elegirla y se arranca en una sesión nueva.
 
-## Preguntas para Santi (siguen abiertas)
+## Preguntas para Santi (para cuando se retome)
 - (❓ ¿Cuáles de las ideas te gustan, si alguna? ¿Se te ocurre otra?)
 - (❓ ¿Va antes del 22 o después? "Mi perfil" en el menú es chico; las ideas son historias nuevas.)
