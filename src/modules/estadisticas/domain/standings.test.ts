@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { type MatchResult, buildStandings, countsForStandings, winPercentage } from "./standings";
+import {
+  type MatchResult,
+  buildStandings,
+  countMatchesByGame,
+  countsForStandings,
+  pickGame,
+  winPercentage,
+} from "./standings";
 
 /** Una partida competitiva: [jugador, posición, puntos de tabla]. */
 const match = (rows: [string, number, number | null][], mode = "COMPETITIVE"): MatchResult => ({
@@ -193,5 +200,56 @@ describe("winPercentage", () => {
     expect(winPercentage({ wins: 1, played: 3 })).toBe(33);
     expect(winPercentage({ wins: 0, played: 2 })).toBe(0);
     expect(winPercentage({ wins: 0, played: 0 })).toBe(0);
+  });
+});
+
+describe("countMatchesByGame (HU-25)", () => {
+  const played = (gameId: string, mode = "COMPETITIVE") => ({ gameId, mode });
+
+  it("cuenta las partidas de cada juego, el más jugado primero", () => {
+    expect(
+      countMatchesByGame([
+        played("splendor"),
+        played("catan"),
+        played("catan"),
+        played("harmonies"),
+        played("catan"),
+        played("splendor"),
+      ]),
+    ).toEqual([
+      { gameId: "catan", matches: 3 },
+      { gameId: "splendor", matches: 2 },
+      { gameId: "harmonies", matches: 1 },
+    ]);
+  });
+
+  it("con las mismas partidas, primero el que llegó antes (el jugado más recién)", () => {
+    expect(countMatchesByGame([played("splendor"), played("catan")])).toEqual([
+      { gameId: "splendor", matches: 1 },
+      { gameId: "catan", matches: 1 },
+    ]);
+  });
+
+  it("las cooperativas no cuentan: un juego solo cooperativo no aparece", () => {
+    expect(
+      countMatchesByGame([played("catan"), played("pandemic", "COOPERATIVE"), played("catan")]),
+    ).toEqual([{ gameId: "catan", matches: 2 }]);
+  });
+});
+
+describe("pickGame (HU-25)", () => {
+  const games = [
+    { gameId: "catan", matches: 3 },
+    { gameId: "splendor", matches: 1 },
+  ];
+
+  it("devuelve el juego elegido si está en la tabla", () => {
+    expect(pickGame(games, "splendor")).toBe("splendor");
+  });
+
+  it("sin juego, o con uno que no está en la tabla, es Todos los juegos", () => {
+    expect(pickGame(games, undefined)).toBeNull();
+    expect(pickGame(games, "pandemic")).toBeNull();
+    expect(pickGame(games, ["catan", "splendor"])).toBeNull();
   });
 });

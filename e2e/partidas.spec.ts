@@ -411,9 +411,11 @@ test("la tabla de posiciones: el podio, la tabla desde el 4.º y los que todaví
     /3Ana Prueba\(vos\)100\u00a0%2/,
     /4Tomi100\u00a0%1/,
   ]);
-  // Lu no jugó: va al pie, sin fila. El filtro por juego se ve apagado (HU-25).
+  // Lu no jugó: va al pie, sin fila. Arriba, la de todos los juegos (HU-25).
   await expect(page.getByText("Todavía no jugaron: Lu.")).toBeVisible();
-  await expect(page.getByRole("group", { name: /Filtrar por juego/ })).toContainText(gameName);
+  await expect(
+    page.getByRole("button", { name: "Ver la tabla de: Todos los juegos" }),
+  ).toBeVisible();
 
   // Otra partida, de 2: gana Lu. Por puntos, Lu (2 pts y una victoria) queda 3.ª.
   await page.goto(`${groupUrl}/partidas/nueva`);
@@ -446,6 +448,80 @@ test("la tabla de posiciones: el podio, la tabla desde el 4.º y los que todaví
   ).toHaveAttribute("aria-sort", "descending");
   await page.getByRole("link", { name: "Ordenar por puntos de tabla" }).click();
   await expect(podium).toHaveText([/^JJuli/, /^FFede/, /^LLu/]);
+});
+
+test("la tabla de un juego: se elige en la hoja y cuenta solo sus partidas (HU-25)", async ({
+  page,
+}, testInfo) => {
+  await registerTestUser(page, testInfo, "Ana Prueba");
+  const groupUrl = await groupWithGuests(page, ["Tomi", "Lu"]);
+  const firstGame = await addGame(page, testInfo);
+  const secondGame = await addGame(page, testInfo);
+
+  /** Juega una partida de ese juego, con los jugadores en el orden en que terminan. */
+  async function play(gameName: string, finishOrder: string[]) {
+    await page.goto(`${groupUrl}/partidas/nueva`);
+    for (const name of finishOrder) await player(page, name).click();
+    await game(page, gameName).click();
+    await page.getByRole("button", { name: "Comenzar", exact: true }).click();
+    await page.getByRole("button", { name: "Empezar a jugar" }).click();
+    await page.getByRole("link", { name: "Finalizar y cargar posiciones" }).click();
+    const faltan = page.getByRole("region", { name: "Faltan" });
+    for (const name of finishOrder) await faltan.getByRole("button", { name }).click();
+    await page.getByRole("button", { name: "Confirmar resultado" }).click();
+    await expect(page.getByRole("region", { name: "Partida finalizada" })).toBeVisible();
+  }
+
+  // Dos del primero (gana Tomi las dos) y una del segundo, sin Tomi (gana Lu).
+  await play(firstGame, ["Tomi", "Ana Prueba"]);
+  await play(firstGame, ["Tomi", "Ana Prueba"]);
+  await play(secondGame, ["Lu", "Ana Prueba"]);
+
+  // La de todos los juegos, como siempre, con el botón para elegir.
+  await page.goto(`${groupUrl}/tabla`);
+  const rows = page.getByRole("table").getByRole("row");
+  await expect(rows).toHaveText([/#Jugador/, /1Tomi/, /2Ana Prueba/, /3Lu/]);
+  await page.getByRole("button", { name: "Ver la tabla de: Todos los juegos" }).click();
+
+  // La hoja: todos los juegos con el tilde y cada juego con sus partidas, el más jugado primero.
+  const sheet = page.getByRole("dialog", { name: "Ver la tabla de" });
+  await expect(sheet.getByRole("link")).toHaveText([
+    /Todos los juegos3 partidas/,
+    new RegExp(`${firstGame}2 partidas`),
+    new RegExp(`${secondGame}1 partida`),
+  ]);
+  await expect(sheet.getByRole("link", { name: /Todos los juegos/ })).toHaveAttribute(
+    "aria-current",
+    "true",
+  );
+
+  // Elijo el segundo: la hoja se cierra y la tabla cuenta solo esa partida.
+  await sheet.getByRole("link", { name: new RegExp(secondGame) }).click();
+  await expect(sheet).toBeHidden();
+  await expect(page).toHaveURL(/\?juego=/);
+  await expect(page.getByRole("button", { name: `Ver la tabla de: ${secondGame}` })).toBeVisible();
+  await expect(page.getByText(`${secondGame} · cuenta 1 partida`)).toBeVisible();
+  await expect(rows).toHaveText([/#Jugador/, /1Lu11100\u00a0%/, /2Ana Prueba\(vos\)100\u00a0%/]);
+  await expect(page.getByText(`No jugaron ${secondGame}: Tomi.`)).toBeVisible();
+
+  // Al ordenar por %, sigue elegido el mismo juego.
+  await page.getByRole("link", { name: "Ordenar por porcentaje de victorias" }).click();
+  await expect(page).toHaveURL(/orden=porcentaje/);
+  await expect(page).toHaveURL(/juego=/);
+  await expect(page.getByRole("button", { name: `Ver la tabla de: ${secondGame}` })).toBeVisible();
+
+  // "Todos los juegos" vuelve a la tabla general, con el mismo orden.
+  await page.getByRole("button", { name: `Ver la tabla de: ${secondGame}` }).click();
+  await sheet.getByRole("link", { name: /Todos los juegos/ }).click();
+  await expect(page).toHaveURL(/\/tabla\?orden=porcentaje$/);
+  await expect(rows).toHaveText([/#Jugador/, /1Tomi/, /2Lu/, /3Ana Prueba/]);
+
+  // No se recuerda: al volver a la pestaña desde la barra de abajo, se ve la general.
+  await nav(page).getByRole("link", { name: "Inicio" }).click();
+  await nav(page).getByRole("link", { name: "Tabla" }).click();
+  await expect(
+    page.getByRole("button", { name: "Ver la tabla de: Todos los juegos" }),
+  ).toBeVisible();
 });
 
 test("cargo una partida ya jugada, de ayer, y queda finalizada en su día (HU-20)", async ({

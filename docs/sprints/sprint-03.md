@@ -66,13 +66,13 @@ Salió de la prueba como usuario del 2026-12-17 ([`sprint-03-prueba-de-usuario.m
 | HU-22 · Borrar y recuperar una partida | 2 | — | Hecha, en revisión en el PR #91 (Santi eligió A, A y A el 2026-12-18) |
 | Inicio nuevo, con el campeón de la juntada | 3 | — | Hecho, en la rama `claude/bocetos-inicio-campeon` (bocetos aprobados por Santi el 2026-12-18) |
 | Turnos opcionales ("Llevar los turnos") | 2 | — | Hecho, en la rama `claude/turnos-opcionales-652874` (bocetos aprobados por Santi el 2026-12-18, opción A) |
-| HU-25 · Tabla de posiciones por juego | 2 | — | Por hacer |
+| HU-25 · Tabla de posiciones por juego | 2 | — | Hecho (rama `claude/hu-25-tabla-por-juego`, 2026-12-19) |
 | HU-28 · Perfil de un jugador (si sobra tiempo) | 3 | — | Por hacer |
 
 - **HU-22 (2):** la red de seguridad para el 22. Si alguien confirma mal, se borra y se vuelve a cargar con "Cargar una partida ya jugada". Un botón con confirmación y una lista de borradas; la migración solo agrega una columna.
 - **Inicio nuevo (3, pedido por Santi: "quedó muy vacío"):** el boceto del Sprint 2 ya decía que el inicio iba a tener la tabla corta y las últimas partidas. Se suma el campeón de la juntada (era "de la noche": Santi lo cambió el 2026-12-18, porque un grupo se puede juntar a la tarde), una idea de "Futuro" con prioridad alta. Lee datos que ya existen, salvo el paso "Agregá los juegos" del grupo sin partidas, que suma la columna `games.addedByGroupId`.
 - **Turnos opcionales (2, pedido por Santi el 2026-12-18 al probar):** hay juegos en los que todos juegan a la vez y ahí "Le toca a…" y "Pasar turno" molestan. Un interruptor "Llevar los turnos" en "¿Quién arranca?" (y en "Cambiar el orden"), prendido por defecto. La migración solo agrega la columna `matches.tracksTurns`, con `true` por defecto: las partidas de antes siguen con turnos. Bocetos en `docs/bocetos/sprint-03-turnos.*`.
-- **HU-25 (2):** el filtro por juego ya está dibujado y apagado. Los datos están; es filtrar.
+- **HU-25 (2):** el filtro por juego ya está dibujado y apagado. Los datos están; es filtrar. **Hecha el 2026-12-19:** Santi eligió la B de `docs/bocetos/sprint-03-tabla-por-juego.*` (el botón "Todos los juegos" con una hoja), siempre arranca en "Todos los juegos" y los que no jugaron ese juego van al pie.
 - **HU-28 (3):** tocar un nombre en la Tabla y ver sus números. Solo lee datos.
 
 ### Después del 22 (para el planning del Sprint 4), en este orden
