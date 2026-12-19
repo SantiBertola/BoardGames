@@ -33,6 +33,25 @@ const uniqueName = (testInfo: { project: { name: string } }) =>
 /** "En CasiGano" o "En BoardGameGeek": cada parte de los resultados es una región con nombre. */
 const section = (page: Page, name: string) => page.getByRole("region", { name });
 
+test("lo que sigo escribiendo mientras BGG tarda no se borra", async ({ page }, testInfo) => {
+  await goToGames(page, testInfo);
+  const box = page.getByRole("searchbox", { name: "Buscar un juego" });
+  const rest = uniqueName(testInfo);
+
+  // Escribo "lento" (el BGG de mentira tarda 2,5 s) y paro un momento: sale la
+  // búsqueda (espera 450 ms después de la última letra).
+  await box.pressSequentially("lento");
+  await page.waitForTimeout(800);
+  // Sigo escribiendo mientras esa búsqueda todavía no volvió. Antes, al volver,
+  // la caja se pisaba con "lento" y se perdía lo de después.
+  await box.pressSequentially(rest, { delay: 80 });
+  await expect(page.getByRole("region", { name: "En BoardGameGeek" })).toContainText(
+    `Juego lento${rest}`,
+    { timeout: 15_000 },
+  );
+  await expect(box).toHaveValue(`lento${rest}`);
+});
+
 test("busco un juego, lo agrego desde BGG y pasa a estar en CasiGano", async ({
   page,
 }, testInfo) => {
