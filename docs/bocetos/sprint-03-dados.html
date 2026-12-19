@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bocetos · Tirar los dados en la partida</title>
+<title>Bocetos · Anotar los dados en la partida</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,700&display=swap" rel="stylesheet">
@@ -84,16 +84,20 @@
 </style>
 </head>
 <body>
-<h1>Tirar los dados en la partida</h1>
-<p class="nota">Pedido de Santi el 2026-12-19, para jugar al Catan el 22 sin dados de verdad. Como los turnos: cada partida elige si tira dados. Viene prendido solo si el juego usa dados (BGG lo marca con la mecánica "Dice Rolling": Catan la tiene), y se puede cambiar. El ejemplo: un Catan con Santi, Juli y Fede, con turnos.</p>
-<p class="nota"><b>Lo mismo en las tres:</b> cualquiera del grupo tira, la tirada la ven todos los celus (como el turno, se actualiza sola) y se ve la suma en grande. Debajo, las últimas tiradas.</p>
+<h1>Anotar los dados en la partida</h1>
+<p class="nota"><b>Segunda versión (2026-12-19).</b> Santi aclaró que los dados se tiran de verdad, en la mesa: la app no tira, <b>anota lo que salió</b> (si salió un 8, se marca el 8) y así se ve cuánto salió cada número. Como los turnos, cada partida elige si anota los dados: viene prendido si el juego usa dados (BGG lo marca con la mecánica "Dice Rolling": Catan la tiene), y se puede cambiar. El ejemplo: un Catan con Santi, Juli y Fede, con turnos.</p>
+<p class="nota"><b>Lo mismo en las tres:</b> lo anota cualquiera del grupo, queda a nombre del que tiene el turno (sin turnos, de nadie), lo ven todos los celus y se puede deshacer la última. Con 2 dados se anota del 2 al 12; con 1, del 1 al 6; con 3, del 3 al 18.</p>
 
 <h2 class="tit">1 · Dónde se elige (igual en las tres)</h2>
-<p class="nota">En "¿Quién arranca?", debajo de "Llevar los turnos", el interruptor "Tirar dados". Prendido, aparece cuántos dados (Catan: 2). También está en "Cambiar el orden", para prenderlo con la partida empezada.</p>
+<p class="nota">En "¿Quién arranca?", debajo de "Llevar los turnos", el interruptor "Anotar los dados". Prendido, se elige cuántos dados se tiran juntos: viene con los de la última partida de ese juego en el grupo (la primera vez, 2). También está en "Cambiar el orden", para prenderlo con la partida empezada.</p>
 <div class="fila" id="donde"></div>
 
-<h2 class="tit">2 · Dónde se tiran, en la partida en curso</h2>
+<h2 class="tit">2 · Cómo se anota lo que salió, en la partida en curso</h2>
 <div class="fila" id="tirar"></div>
+
+<h2 class="tit">3 · Cuánto salió cada número (igual en las tres)</h2>
+<p class="nota">Tocando "Ver cuánto salió" se abre una hoja con una barra por número. Queda también en el detalle de la partida finalizada.</p>
+<div class="fila" id="cuanto"></div>
 
 <script>
   const ico = (n) => `<i data-lucide="${n}"></i>`;
@@ -113,7 +117,7 @@
   const quienArranca = (dadosOn) => `<div class="back"><span>‹ Volver</span></div><div class="h2">¿Quién arranca?</div>
       ${orden}<div class="btn borde">${ico("shuffle")}Sortear quién arranca</div>
       ${sw(true, "Llevar los turnos", "La app muestra a quién le toca y cualquiera lo pasa.")}
-      ${dadosOn ? sw(true, "Tirar dados", "Catan usa dados: en la partida hay un botón para tirarlos.", cuantos) : sw(false, "Tirar dados", "Apagado: la partida no muestra dados.")}
+      ${dadosOn ? sw(true, "Anotar los dados", "Catan usa dados: en la partida anotan lo que sale en cada tirada.", cuantos) : sw(false, "Anotar los dados", "Apagado: la partida no muestra dados.")}
       <div class="pie"><div class="btn oro">${ico("play")}Empezar a jugar</div></div>`;
   const cabeza = `<div class="back"><span>‹ Partidas</span><span style="font-size:20px;color:var(--gris)">⋯</span></div>
       <div class="h2" style="margin-top:-4px">Catan</div>`;
@@ -122,29 +126,45 @@
   const fin = `<div class="btn oro">${ico("flag")}Finalizar y cargar posiciones</div>`;
 
   document.getElementById("donde").innerHTML =
-    op("Prendido (el juego usa dados)", "Catan tiene \"Dice Rolling\" en BGG, así que viene prendido con 2 dados. Con − y + se elige de 1 a 3.", ph(quienArranca(true))) +
+    op("Prendido (el juego usa dados)", "Catan tiene \"Dice Rolling\" en BGG, así que viene prendido. \"Cuántos dados\": cuántos se tiran juntos, de 1 a 3.", ph(quienArranca(true))) +
     op("Apagado (el juego no usa dados)", "Splendor no usa dados: viene apagado, pero se puede prender igual (BGG a veces se equivoca).", ph(quienArranca(false)));
 
+  const NUM = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+  const VECES = { 2: 1, 3: 2, 4: 3, 5: 4, 6: 5, 7: 7, 8: 5, 9: 3, 10: 2, 11: 1, 12: 0 };
+  const btnNum = (n, on = false, g = false) => `<span style="height:${g ? 52 : 38}px;border-radius:10px;border:1px solid ${on ? "var(--azul)" : "var(--borde)"};background:${on ? "var(--azul)" : "#fff"};color:${on ? "#fff" : "var(--azul)"};display:flex;align-items:center;justify-content:center;font:700 ${g ? 22 : 16}px Fraunces,serif">${n}</span>`;
+  const grilla = (g = false, ultimo = 8) => `<div style="display:grid;grid-template-columns:repeat(6,1fr);gap:${g ? 8 : 5}px">${NUM.map(n => btnNum(n, n === ultimo, g)).join("")}</div>`;
+  const caja = (cuerpo) => `<div class="dados" style="flex-direction:column;align-items:stretch;gap:8px">${cuerpo}</div>`;
+  const ultimo = `<div style="display:flex;align-items:center;gap:6px;font-size:13px"><span class="gris">Último:</span><b style="font:700 18px Fraunces,serif;color:var(--azul)">8</b><span class="gris">· Juli</span><span style="margin-left:auto;color:var(--azul);font-weight:700">Deshacer</span></div>`;
+  const barras = (alto = 90) => { const max = Math.max(...Object.values(VECES)); return `<div style="display:flex;align-items:flex-end;gap:4px;height:${alto}px">${NUM.map(n => `<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:2px"><span style="font-size:10px;color:var(--gris)">${VECES[n]}</span><span style="width:100%;height:${Math.max(3, (VECES[n] / max) * (alto - 30))}px;border-radius:4px 4px 0 0;background:${n === 7 ? "var(--dorado)" : "var(--azul)"}"></span><span style="font-size:11px;font-weight:700">${n}</span></div>`).join("")}</div>`; };
+  const caraBtn = (n, on) => `<span style="flex:1;height:40px;border-radius:9px;border:1px solid ${on ? "var(--azul)" : "var(--borde)"};background:${on ? "var(--suave)" : "#fff"};display:flex;align-items:center;justify-content:center">${dado(n).replace('class="dado ', 'style="width:28px;height:28px;padding:3px;border-width:1.5px" class="dado ')}</span>`;
+
   document.getElementById("tirar").innerHTML =
-    op("A · Una caja \"Dados\" arriba del turno <span class=\"marca\">Recomendada</span>",
-      "Como la caja del turno: los dados, la suma grande y el botón \"Tirar\". La mesa se achica un poco para que todo entre sin bajar. Se tira y se pasa el turno sin moverse de lugar.",
+    op("A · Los números a la vista, en una caja <span class=\"marca\">Recomendada</span>",
+      "Una caja \"Dados\" arriba del turno con los números del 2 al 12: salió un 8, se toca el 8 y listo. Un toque por tirada, sin abrir nada. Para que entre sin bajar, la mesa se achica y el reloj pasa a la línea \"En curso\".",
       ph(`${cabeza}<div class="encurso">● En curso · 0:42:10</div>${mesa("Juli", true)}
-        <div class="dados"><div><small>DADOS · TIRÓ JULI</small><div style="display:flex;align-items:center;gap:8px;margin-top:4px">${dado(3)}${dado(5)}<span class="suma">8</span></div></div><span class="btn azul" style="margin-left:auto">${ico("dices")}Tirar</span></div>
-        ${ultimas}${turno}${fin}`)) +
-    op("B · Los dados dentro del turno",
-      "Una sola caja: \"Le toca a Juli\", los dados con la suma y dos botones, \"Tirar\" y \"Pasar turno\". Más compacta, pero sin turnos queda una caja solo de dados igual.",
+        ${caja(`<div style="display:flex;align-items:center"><small>¿QUÉ SALIÓ?</small><span style="margin-left:auto;font-size:12px;color:var(--azul);font-weight:700">Ver cuánto salió</span></div>${grilla()}${ultimo}`)}
+        ${turno}${fin}`)) +
+    op("B · Un botón \"Anotar tirada\" que abre los números",
+      "La partida casi como hoy, con una caja chica: el último número y \"Anotar tirada\". Abre una hoja con los números grandes; al tocar uno se cierra. Son dos toques, pero la pantalla queda más limpia.",
       ph(`${cabeza}<div class="encurso">● En curso · desde las 21:40</div><div class="reloj">0:42:10</div>${mesa("Juli", true)}
-        <div class="turno" style="flex-direction:column;align-items:stretch;gap:8px"><div style="display:flex;align-items:center;gap:8px"><div><small>TURNO</small><b>Le toca a Juli</b></div><div style="margin-left:auto;display:flex;align-items:center;gap:6px">${dado(3)}${dado(5)}<span class="suma">8</span></div></div>
-        <div style="display:flex;gap:8px"><span class="btn borde" style="flex:1;height:44px">${ico("dices")}Tirar</span><span class="btn azul" style="flex:1">Pasar turno ${ico("chevrons-right")}</span></div></div>
-        ${fin}`)) +
-    op("C · Un botón redondo que abre los dados en grande",
-      "La partida queda como hoy, con un botón redondo de dados abajo a la derecha. Al tocarlo se abre una hoja con los dados enormes y \"Tirar\": se ven desde toda la mesa. Son dos toques por tirada.",
-      ph(`${cabeza}<div class="encurso">● En curso · desde las 21:40</div><div class="reloj">0:42:10</div>${mesa("Juli")}${turno}${fin}`, `<span class="fab">${ico("dices")}</span>`)) +
-    op("C · La hoja abierta",
-      "Los dados en grande, quién tiró y la suma. \"Tirar de nuevo\" o se cierra deslizando.",
-      ph(`${cabeza}<div class="reloj">0:42:10</div>${mesa("Juli")}`, `<div class="velo"></div><div class="hoja" style="align-items:center;gap:14px;padding-bottom:22px"><div class="tir"></div>
-        <span class="gris" style="font-weight:700">Tiró Juli</span><div style="display:flex;gap:14px">${dado(3, true)}${dado(5, true)}</div><span class="suma g">8</span>${ultimas}
-        <div class="btn oro" style="width:100%">${ico("dices")}Tirar de nuevo</div></div>`));
+        <div class="dados"><div><small>DADOS</small><div style="display:flex;align-items:baseline;gap:6px"><span class="suma">8</span><span class="gris">Juli</span></div></div><span class="btn azul" style="margin-left:auto">${ico("dices")}Anotar tirada</span></div>
+        ${turno}${fin}`)) +
+    op("B · La hoja abierta",
+      "Los números grandes, fáciles de tocar en la mesa. Abajo, \"Ver cuánto salió\".",
+      ph(`${cabeza}<div class="reloj">0:42:10</div>${mesa("Juli")}`, `<div class="velo"></div><div class="hoja" style="gap:12px;padding-bottom:20px"><div class="tir"></div>
+        <b style="font:700 18px Fraunces,serif">¿Qué salió? <span class="gris" style="font:600 13px Figtree">· le toca a Juli</span></b>${grilla(true, null)}
+        <span style="text-align:center;color:var(--azul);font-weight:700;font-size:14px">Ver cuánto salió</span></div>`)) +
+    op("C · Cada dado por separado",
+      "Se marca la cara de cada dado (3 y 5) y la app suma: \"Anotar 8\". Sirve para los juegos en los que importa cada dado, pero son tres toques por tirada.",
+      ph(`${cabeza}<div class="encurso">● En curso · 0:42:10</div>${mesa("Juli", true)}
+        ${caja(`<small>¿QUÉ SALIÓ?</small><div style="display:flex;gap:4px">${[1,2,3,4,5,6].map(n => caraBtn(n, n === 3)).join("")}</div><div style="display:flex;gap:4px">${[1,2,3,4,5,6].map(n => caraBtn(n, n === 5)).join("")}</div><span class="btn azul" style="height:40px">Anotar 8</span>`)}
+        ${fin}`));
+
+  document.getElementById("cuanto").innerHTML =
+    op("Cuánto salió cada número", "Una barra por número, con las veces arriba. El 7 en dorado, porque en el Catan es el del ladrón (en otros juegos va en azul como el resto). Arriba, cuántas tiradas van.",
+      ph(`${cabeza}<div class="reloj">0:42:10</div>${mesa("Juli")}`, `<div class="velo"></div><div class="hoja" style="gap:12px;padding-bottom:20px"><div class="tir"></div>
+        <b style="font:700 18px Fraunces,serif">Cuánto salió cada número</b><span class="gris">33 tiradas · el que más salió: 7 (7 veces)</span>${barras(130)}
+        <div class="btn" style="color:var(--azul)">Cerrar</div></div>`));
 
   if (window.lucide) lucide.createIcons();
 </script>

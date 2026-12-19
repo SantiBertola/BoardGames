@@ -1,6 +1,6 @@
 # Bocetos · Sprint 3: los juegos del grupo, ordenar y sacar (HU-34)
 
-> Estado: **para que elija Santi** (2026-12-19). Siguen `docs/identidad-visual.md`: azul pizarra y dorado, Fraunces y Figtree, sin emojis y botones de 48 px.
+> Estado: **elegido por Santi** el 2026-12-19 (ver al final). Siguen `docs/identidad-visual.md`: azul pizarra y dorado, Fraunces y Figtree, sin emojis y botones de 48 px.
 
 **Ver los bocetos:** abrir [`sprint-03-juegos-del-grupo.html`](sprint-03-juegos-del-grupo.html) en el navegador.
 
@@ -21,9 +21,8 @@ Pedido de Santi el 2026-12-19: ordenar los juegos arrastrándolos, para que cada
 - **1 · En la ficha del juego:** "Sacar del grupo" en rojo, con una hoja de confirmación que explica que no se pierde nada (es lo que dice la HU-34).
 - **2 · En "Ordenar", con el − rojo** de cada fila: sin confirmación, y al tocar "Listo" aparece "Sacaste Codenames · Deshacer".
 
-## Preguntas
-- (❓ La sección se llama hoy "En CasiGano". Con la lista por grupo, Claude propone "Del grupo". ¿Otro nombre?)
-- (❓ Un juego recién agregado, ¿va al final de la lista o al principio?)
-
 ## Lo que eligió Santi
-(Pendiente.)
+- **2026-12-19: ordenar con la A y con la B** (le gustaron las dos). Hasta el lunes 21 entra la **A** ("Ordenar" con la lista de rayitas), que reusa el arrastre de "¿Quién arranca?". La **B** (mantener apretado y arrastrar en el mosaico) necesita un arrastre nuevo, en dos columnas con cajas de distinto tamaño: Claude propuso hacerla después del 22, para no arriesgar la juntada.
+- **Sacar un juego: las dos**, en la ficha (con confirmación) y con el − de "Ordenar" (con "Deshacer").
+- **La sección se llama "Del grupo"**: Santi le pidió opinión a Claude. Por qué: con la lista por grupo, "En CasiGano" pasa a ser lo que aparece al buscar ("Ya está en CasiGano"), y llamar igual a las dos cosas confunde.
+- **Un juego recién agregado va al principio**: lo propuso Santi y Claude coincidió, porque si lo agregaron es que lo van a jugar, y así queda primero también en "Nueva partida".
