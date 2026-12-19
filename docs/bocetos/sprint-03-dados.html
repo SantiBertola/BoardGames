@@ -88,16 +88,22 @@
 <p class="nota"><b>Segunda versión (2026-12-19).</b> Santi aclaró que los dados se tiran de verdad, en la mesa: la app no tira, <b>anota lo que salió</b> (si salió un 8, se marca el 8) y así se ve cuánto salió cada número. Como los turnos, cada partida elige si anota los dados: viene prendido si el juego usa dados (BGG lo marca con la mecánica "Dice Rolling": Catan la tiene), y se puede cambiar. El ejemplo: un Catan con Santi, Juli y Fede, con turnos.</p>
 <p class="nota"><b>Lo mismo en las tres:</b> lo anota cualquiera del grupo, queda a nombre del que tiene el turno (sin turnos, de nadie), lo ven todos los celus y se puede deshacer la última. Con 2 dados se anota del 2 al 12; con 1, del 1 al 6; con 3, del 3 al 18.</p>
 
-<h2 class="tit">1 · Dónde se elige (igual en las tres)</h2>
+<p class="nota" style="background:#FFF8D6;border-radius:12px;padding:10px 14px"><b>Lo que eligió Santi (2026-12-19):</b> ninguna de las tres de la sección 2, sino una idea suya: con turnos y dados, el botón "Pasar turno" pasa a ser <b>"Anotar tirada"</b> y antes de pasar pregunta qué salió. Sin dados, queda "Pasar turno" como hoy. Lo que salió queda guardado en la partida, y en "Cuánto salió" el dorado va en el número que más salió. Está dibujado en la sección 4.</p>
+
+<h2 class="tit">1 · Dónde se elige (igual en todas)</h2>
 <p class="nota">En "¿Quién arranca?", debajo de "Llevar los turnos", el interruptor "Anotar los dados". Prendido, se elige cuántos dados se tiran juntos: viene con los de la última partida de ese juego en el grupo (la primera vez, 2). También está en "Cambiar el orden", para prenderlo con la partida empezada.</p>
 <div class="fila" id="donde"></div>
 
 <h2 class="tit">2 · Cómo se anota lo que salió, en la partida en curso</h2>
 <div class="fila" id="tirar"></div>
 
-<h2 class="tit">3 · Cuánto salió cada número (igual en las tres)</h2>
+<h2 class="tit">3 · Cuánto salió cada número (primera versión)</h2>
 <p class="nota">Tocando "Ver cuánto salió" se abre una hoja con una barra por número. Queda también en el detalle de la partida finalizada.</p>
 <div class="fila" id="cuanto"></div>
+
+<h2 class="tit">4 · La idea de Santi: "Anotar tirada" en lugar de "Pasar turno" (elegida)</h2>
+<p class="nota">En el Catan se tira al empezar el turno y se pasa al terminar: el número que se anota al pasar es el que sacó el que estaba jugando. Un solo botón para las dos cosas, y la pantalla de la partida queda como hoy.</p>
+<div class="fila" id="santi"></div>
 
 <script>
   const ico = (n) => `<i data-lucide="${n}"></i>`;
@@ -165,6 +171,36 @@
       ph(`${cabeza}<div class="reloj">0:42:10</div>${mesa("Juli")}`, `<div class="velo"></div><div class="hoja" style="gap:12px;padding-bottom:20px"><div class="tir"></div>
         <b style="font:700 18px Fraunces,serif">Cuánto salió cada número</b><span class="gris">33 tiradas · el que más salió: 7 (7 veces)</span>${barras(130)}
         <div class="btn" style="color:var(--azul)">Cerrar</div></div>`));
+
+  const VECES2 = { ...VECES };
+  const masSalio = Math.max(...Object.values(VECES2));
+  const barras2 = (alto = 90) => `<div style="display:flex;align-items:flex-end;gap:4px;height:${alto}px">${NUM.map(n => `<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:2px"><span style="font-size:10px;color:var(--gris)">${VECES2[n]}</span><span style="width:100%;height:${Math.max(3, (VECES2[n] / masSalio) * (alto - 30))}px;border-radius:4px 4px 0 0;background:${VECES2[n] === masSalio ? "var(--dorado)" : "var(--azul)"}"></span><span style="font-size:11px;font-weight:700">${n}</span></div>`).join("")}</div>`;
+  const turnoDados = `<div class="turno" style="flex-direction:column;align-items:stretch;gap:6px"><div style="display:flex;align-items:center"><div><small>TURNO</small><b>Le toca a Juli</b></div><span class="btn azul" style="margin-left:auto">${ico("dices")}Anotar tirada</span></div>
+      <div style="display:flex;align-items:center;gap:6px;font-size:12px;border-top:1px solid var(--suave);padding-top:6px"><span class="gris">Último:</span><b style="font:700 16px Fraunces,serif;color:var(--azul)">8</b><span class="gris">· Santi</span><span style="margin-left:auto;color:var(--azul);font-weight:700">Ver cuánto salió</span></div></div>`;
+  const enCursoDados = `${cabeza}<div class="encurso">● En curso · desde las 21:40</div><div class="reloj">0:42:10</div>${mesa("Juli")}
+      <p class="gris" style="text-align:center;margin:0">Arrancó Santi y se juega hacia la derecha · Competitivo</p>${turnoDados}${fin}`;
+  const hojaQueSalio = (titulo, sub, pie) => `<div class="velo"></div><div class="hoja" style="gap:12px;padding-bottom:20px"><div class="tir"></div>
+      <b style="font:700 20px Fraunces,serif">${titulo}</b><span class="gris" style="margin-top:-8px">${sub}</span>${grilla(true, null)}${pie}</div>`;
+  const sinTurnos = `${cabeza}<div class="encurso">● En curso · desde las 21:40</div><div class="reloj">0:42:10</div>${mesa(null)}
+      <div class="dados" style="flex-direction:column;align-items:stretch;gap:6px"><div style="display:flex;align-items:center"><div><small>DADOS</small><div style="display:flex;align-items:baseline;gap:6px"><span class="suma">8</span><span class="gris">último</span></div></div><span class="btn azul" style="margin-left:auto">${ico("dices")}Anotar tirada</span></div>
+      <span style="font-size:12px;color:var(--azul);font-weight:700;text-align:right">Ver cuánto salió</span></div>${fin}`;
+  const detalle = `<div class="back"><span>‹ Partidas</span><span style="font-size:20px;color:var(--gris)">⋯</span></div><div class="h2 izq" style="font-size:22px">Catan</div><p class="gris" style="margin:-6px 0 0">Jueves 22 · Competitivo · 1 h 12 min</p>
+      <div class="lista">${[["1", "Juli", "10 PV"], ["2", "Santi", "8 PV"], ["3", "Fede", "6 PV"]].map(([p, n, pv]) => `<div class="r"><span class="gris">${p}.º</span>${n}<small>${pv}</small></div>`).join("")}</div>
+      <div class="dados" style="flex-direction:column;align-items:stretch;gap:8px"><div style="display:flex;align-items:baseline"><small>DADOS</small><span class="gris" style="margin-left:auto">33 tiradas</span></div>${barras2(110)}<span class="gris">El que más salió: el 7, 7 veces.</span></div>`;
+
+  document.getElementById("santi").innerHTML =
+    op("Con turnos y dados: \"Anotar tirada\"",
+      "En la caja del turno, \"Pasar turno\" pasa a ser \"Anotar tirada\". Debajo, el último número y quién lo sacó, y \"Ver cuánto salió\". Sin dados, el botón sigue siendo \"Pasar turno\".",
+      ph(enCursoDados)) +
+    op("Al tocarlo: ¿qué salió?",
+      "Una hoja con los números grandes. Al tocar el 8 se anota a nombre de Juli, se cierra y le toca a Fede. Si en ese turno no se tiró, \"Pasar sin anotar\".",
+      ph(enCursoDados, hojaQueSalio("¿Qué sacó Juli?", "Después le toca a Fede.", `<span style="text-align:center;color:var(--azul);font-weight:700;font-size:14px">Pasar sin anotar</span>`))) +
+    op("Sin turnos, con dados",
+      "No hay a quién pasarle el turno: queda una caja \"Dados\" con \"Anotar tirada\", que abre la misma hoja (sin \"Pasar sin anotar\"). Lo anotado no queda a nombre de nadie.",
+      ph(sinTurnos)) +
+    op("En la partida finalizada",
+      "En el detalle, debajo del resultado, \"Dados\" con las barras. El dorado va en el que más salió (si empatan, en todos los que empatan).",
+      ph(detalle));
 
   if (window.lucide) lucide.createIcons();
 </script>

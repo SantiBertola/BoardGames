@@ -1,6 +1,6 @@
 # Bocetos · Sprint 3: anotar los dados en la partida
 
-> Estado: **para que elija Santi** (2026-12-19). Siguen `docs/identidad-visual.md`: azul pizarra y dorado, Fraunces y Figtree, sin emojis y botones de 48 px.
+> Estado: **elegido por Santi** el 2026-12-19 (ver al final). Siguen `docs/identidad-visual.md`: azul pizarra y dorado, Fraunces y Figtree, sin emojis y botones de 48 px.
 
 **Ver los bocetos:** abrir [`sprint-03-dados.html`](sprint-03-dados.html) en el navegador. El ejemplo es un Catan con Santi, Juli y Fede, con turnos.
 
@@ -23,8 +23,12 @@ Pedido de Santi el 2026-12-19, para el Catan del 22. Va hasta el lunes 21, despu
 
 **Por qué A:** en el Catan se anota en cada turno, así que tiene que estar a un toque.
 
-## Preguntas
-- (❓ En "Cuánto salió", el 7 va en dorado porque en el Catan es el del ladrón. ¿Lo dejamos así para todos los juegos con 2 dados, o en dorado va el que más salió?)
-
 ## Lo que eligió Santi
-(Pendiente.)
+- **2026-12-19: ninguna de las tres de la sección 2, sino una idea suya** (sección 4 del HTML): con turnos y dados, el botón "Pasar turno" se llama **"Anotar tirada"** y, antes de pasar, una hoja pregunta "¿Qué sacó Juli?" con los números grandes. Al tocar uno, se anota a nombre del que estaba jugando, se cierra y le toca al siguiente. Si en ese turno no se tiró, "Pasar sin anotar". Claude coincidió: en el Catan se tira al empezar el turno y se pasa al terminar, así que el número que se anota al pasar es el del que estaba jugando, y la pantalla de la partida queda como hoy.
+  - Debajo, en la caja del turno: "Último: 8 · Santi" y "Ver cuánto salió".
+  - **Sin dados**, el botón sigue siendo "Pasar turno", como hoy.
+  - **Sin turnos y con dados**, una caja "Dados" con "Anotar tirada", que abre la misma hoja (sin "Pasar sin anotar"); lo anotado no queda a nombre de nadie.
+- **Cuánto salió cada número queda guardado en la partida** y se ve en el detalle de la finalizada, debajo del resultado (pedido por Santi).
+- **El dorado va en el número que más salió** (si empatan, en todos los que empatan), no en el 7.
+- **Cuántos dados:** se elige en cada partida (de 1 a 3), y viene con los de la última partida de ese juego en el grupo; la primera vez, 2.
+- Falta definir (se decide al programarlo, sin cambiar lo de arriba): si "Deshacer" la última anotación va en "Ver cuánto salió" o en la caja del turno. (❓ Claude propone en "Ver cuánto salió", para que la caja no se llene.)
