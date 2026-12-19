@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ChevronRight } from "lucide-react";
 import { Avatar } from "@/components/top-bar";
 import {
   INVITATION_DAYS,
@@ -33,6 +35,10 @@ export const metadata: Metadata = { title: "Grupo" };
  * Debajo del nombre de cada uno con cuenta va su rol, y un administrador toca
  * su fila para nombrarlo administrador o sacarle el rol (HU-07, boceto 1A de
  * docs/bocetos/sprint-03-administradores.html).
+ *
+ * Cada jugador abre su perfil (HU-28, pedido por Santi el 2026-12-19): la fila
+ * entera, o "Ver su perfil" en la hoja del administrador, o el nombre del
+ * invitado (al lado de "Editar").
  */
 export default function MembersPage({ params }: PageProps<"/grupos/[id]/integrantes">) {
   return (
@@ -78,6 +84,8 @@ async function Members({ params }: Pick<PageProps<"/grupos/[id]/integrantes">, "
                 {player.isGuest && <span className={tagText}>Invitado</span>}
               </>
             );
+            // Su perfil (HU-28, pedido por Santi el 2026-12-19: también desde Grupo).
+            const profileHref = `/grupos/${group.id}/integrantes/${player.id}`;
             return (
               <li key={player.id}>
                 {player.role && isAdmin ? (
@@ -87,6 +95,7 @@ async function Members({ params }: Pick<PageProps<"/grupos/[id]/integrantes">, "
                     isMe={player.isMe}
                     canStopBeingAdmin={canStopBeingAdmin(group.adminCount)}
                     onlyAdminText={ONLY_ADMIN_ERROR}
+                    profileHref={profileHref}
                     action={changeRoleAction.bind(
                       null,
                       group.id,
@@ -105,10 +114,24 @@ async function Members({ params }: Pick<PageProps<"/grupos/[id]/integrantes">, "
                     fieldLabel={`Nombre de ${player.name}`}
                     editLabel={`Editar a ${player.name}`}
                   >
-                    {row}
+                    <Link
+                      href={profileHref}
+                      className="flex min-h-12 min-w-0 flex-1 items-center gap-3"
+                    >
+                      {row}
+                    </Link>
                   </NameEditor>
                 ) : (
-                  <div className="flex min-h-14 items-center gap-3 px-4 py-1">{row}</div>
+                  <Link
+                    href={profileHref}
+                    className="flex min-h-14 items-center gap-3 px-4 py-1 hover:bg-muted"
+                  >
+                    {row}
+                    <ChevronRight
+                      aria-hidden
+                      className="size-5 flex-none text-muted-foreground/60"
+                    />
+                  </Link>
                 )}
               </li>
             );

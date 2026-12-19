@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { ArrowDown, Crown, Trophy } from "lucide-react";
+import { ArrowDown, ChevronRight, Crown, Trophy } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { type StandingView, type StandingsOrder, getStandings } from "@/modules/estadisticas";
 import { GameThumbnail } from "../juegos/game-ui";
@@ -100,12 +100,14 @@ async function Standings({ params, searchParams }: PageProps<"/grupos/[id]/tabla
           name: row.name,
           position: row.position,
           caption: `${row.points === 1 ? "1 pt" : `${row.points} pts`} · ${row.winPercentage} %`,
+          href: `/grupos/${id}/tabla/${row.playerId}`,
         }))}
       />
       <StandingsTable
         rows={rows}
         order={order}
         sortHref={(target) => href(target, game?.id ?? null)}
+        profileBase={`/grupos/${id}/tabla`}
       />
       {notPlayed.length > 0 && (
         <p className="text-sm text-muted-foreground">
@@ -181,9 +183,12 @@ function StandingsTable({
   rows,
   order,
   sortHref,
+  profileBase,
 }: {
   rows: StandingView[];
   order: StandingsOrder;
+  /** Adónde lleva tocar un nombre: el perfil es `${profileBase}/<jugador>` (HU-28). */
+  profileBase: string;
   /** La dirección de la tabla ordenada de otra forma (con el mismo juego). */
   sortHref: (order: StandingsOrder) => string;
 }) {
@@ -246,13 +251,21 @@ function StandingsTable({
                 </span>
               </td>
               <th scope="row" className="max-w-0 text-left font-bold">
-                <span className="flex items-center gap-1.5">
+                {/* Tocar el nombre abre su perfil (HU-28): la flechita gris lo avisa. */}
+                <Link
+                  href={`${profileBase}/${row.playerId}`}
+                  className="flex h-12 items-center gap-1.5 pr-1"
+                >
                   <span className="truncate">{row.name}</span>
                   {row.position === 1 && (
                     <Crown aria-hidden className="size-4 flex-none fill-gold text-[#C9A400]" />
                   )}
                   {row.isMe && <span className="sr-only">(vos)</span>}
-                </span>
+                  <ChevronRight
+                    aria-hidden
+                    className="ml-auto size-4 flex-none text-muted-foreground/50"
+                  />
+                </Link>
               </th>
               <td className="text-center text-muted-foreground">{row.played}</td>
               <td className="text-center text-muted-foreground">{row.wins}</td>
