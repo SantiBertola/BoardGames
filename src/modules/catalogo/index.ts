@@ -11,12 +11,18 @@ export {
   type CatalogGame,
   type CatalogGameDetail,
   type GameSearch,
+  type GroupGameDetail,
+  type GroupGameResult,
+  addCatalogGameToGroup,
   addGameToCatalog,
-  countGamesAddedByGroup,
+  countGamesOfGroup,
   getGame,
   getGamesByIds,
-  listGames,
+  listGroupGames,
+  removeGameFromGroup,
+  reorderGroupGames,
   resolveUsesDice,
+  restoreGamesToGroup,
   searchGames,
 } from "./application/catalog";
 export {
@@ -30,3 +36,4 @@ export {
   describePlayingTime,
   splitDescription,
 } from "./domain/game";
+export { describeRemoved } from "./domain/group-games";

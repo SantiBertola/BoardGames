@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { Globe, LayoutGrid, Package } from "lucide-react";
+import { ArrowUpDown, Globe, LayoutGrid, MinusCircle, Package } from "lucide-react";
 import { AppLogo } from "@/components/app-logo";
 import { cn } from "@/lib/utils";
 import {
@@ -13,9 +13,12 @@ import {
   describeGame,
   describePlayers,
   describePlayingTime,
+  describeRemoved,
+  getGamesByIds,
   searchGames,
 } from "@/modules/catalogo";
-import { addGameAction } from "./actions";
+import { UndoToast } from "../undo-toast";
+import { addCatalogGameAction, addGameAction, restoreGamesAction } from "./actions";
 import { BggResultRow } from "./bgg-result-row";
 import { CategoryIcon, GameCover, GameThumbnail } from "./game-ui";
 import { GameSearchInput, GameSearchInputFallback } from "./game-search-input";
@@ -24,10 +27,11 @@ import { RetryButton } from "./retry-button";
 export const metadata: Metadata = { title: "Juegos" };
 
 /**
- * Juegos (HU-10, bocetos 4a, 4b y 4c): el catálogo, que es compartido entre todos
- * los grupos, y un solo buscador. Lo que buscás aparece en dos partes: primero
- * "En CasiGano" (lo que ya está en el catálogo) y debajo "En BoardGameGeek", con
- * "Agregar". Cualquier miembro puede agregar (decidido por Santi el 2026-12-14).
+ * Juegos (HU-10, bocetos 4a, 4b y 4c, y HU-34): los juegos del grupo ("Del
+ * grupo", en su orden, con "Ordenar") y un solo buscador. Lo que buscás aparece
+ * en tres partes: "Del grupo", "Ya está en CasiGano" (del catálogo compartido,
+ * lo trajo otro grupo) y "En BoardGameGeek", con "Agregar". Cualquier miembro
+ * puede agregar, ordenar y sacar (decidido por Santi el 2026-12-14).
  *
  * Las dos partes se distinguen a simple vista: lo de CasiGano es una grilla de
  * tapas, como una estantería (decidido por Santi el 2026-12-14), y cada tapa abre
@@ -57,30 +61,50 @@ async function Results({
   params,
   searchParams,
 }: Pick<PageProps<"/grupos/[id]/juegos">, "params" | "searchParams">) {
-  const [{ id }, { q, categoria }] = await Promise.all([params, searchParams]);
+  const [{ id }, { q, categoria, sacados }] = await Promise.all([params, searchParams]);
   const query = typeof q === "string" ? q.trim() : "";
   const category = categoryFromSlug(categoria);
-  const search = await searchGames(query);
+  const search = await searchGames(id, query);
+  const toast = typeof sacados === "string" && <RemovedToast groupId={id} ids={sacados} />;
 
-  if (search.catalogIsEmpty && !query) return <EmptyCatalog groupId={id} />;
+  if (search.groupIsEmpty && !query) {
+    return (
+      <>
+        <EmptyCatalog groupId={id} />
+        {toast}
+      </>
+    );
+  }
 
-  const catalog = category
-    ? search.catalog.filter((game) => game.category === category)
-    : search.catalog;
+  const byCategory = <T extends CatalogGame>(games: T[]) =>
+    category ? games.filter((game) => game.category === category) : games;
+  const catalog = byCategory(search.group);
+  const elsewhere = byCategory(search.catalog);
 
   return (
     <>
-      <section aria-labelledby="en-casigano" className="flex flex-col gap-2">
+      <section aria-labelledby="del-grupo" className="flex flex-col gap-2">
         <SectionTitle
-          id="en-casigano"
-          icon={<AppLogo size={22} className="size-5.5" />}
-          title="En CasiGano"
+          id="del-grupo"
+          title="Del grupo"
           count={catalog.length}
+          end={
+            !query &&
+            !search.groupIsEmpty && (
+              <Link
+                href={`/grupos/${id}/juegos/ordenar`}
+                className="flex min-h-10 items-center gap-1.5 text-sm font-bold text-primary"
+              >
+                <ArrowUpDown aria-hidden className="size-4.5" />
+                Ordenar
+              </Link>
+            )
+          }
         />
-        {!search.catalogIsEmpty && <CategoryFilter groupId={id} query={query} current={category} />}
+        {!search.groupIsEmpty && <CategoryFilter groupId={id} query={query} current={category} />}
         {catalog.length > 0 ? (
           // Mosaico: dos columnas, cada tapa con su forma. Los juegos se reparten de a
-          // uno por columna (izquierda, derecha…), así el orden alfabético se lee de
+          // uno por columna (izquierda, derecha…), así el orden del grupo se lee de
           // izquierda a derecha y de arriba abajo.
           <div className="grid grid-cols-2 items-start gap-3">
             {[0, 1].map((column) => (
@@ -97,16 +121,65 @@ async function Results({
           </div>
         ) : (
           <p className="text-sm text-muted-foreground">
-            {search.catalogIsEmpty
-              ? "Todavía no hay juegos en CasiGano. Agregá el primero desde BGG."
-              : category && search.catalog.length > 0
+            {search.groupIsEmpty
+              ? "Todavía no hay juegos en el grupo. Agregá el primero."
+              : category && search.group.length > 0
                 ? `Ningún juego ${CATEGORY_LABELS[category].toLowerCase()}${query ? " se llama así" : " todavía"}.`
-                : "Ningún juego del catálogo se llama así."}
+                : "Ningún juego del grupo se llama así."}
           </p>
         )}
       </section>
+      {elsewhere.length > 0 && <InCasiGano groupId={id} games={elsewhere} />}
       {search.bgg.status !== "skipped" && <BggResults groupId={id} bgg={search.bgg} />}
+      {toast}
     </>
+  );
+}
+
+/**
+ * "Ya está en CasiGano" (HU-34): al buscar, los juegos del catálogo compartido
+ * que el grupo no tiene (los trajo otro grupo, o este los sacó). "Agregar" lo
+ * suma a la lista del grupo, primero, sin preguntarle a BGG.
+ */
+function InCasiGano({ groupId, games }: { groupId: string; games: CatalogGame[] }) {
+  return (
+    <section aria-labelledby="en-casigano" className="flex flex-col gap-2">
+      <SectionTitle
+        id="en-casigano"
+        icon={<AppLogo size={22} className="size-5.5" />}
+        title="Ya está en CasiGano"
+      />
+      <ul className="flex flex-col divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card">
+        {games.map((game) => (
+          <li key={game.id}>
+            <BggResultRow
+              name={game.name}
+              detail={describeGame(game)}
+              thumbnail={
+                <GameThumbnail name={game.name} url={game.thumbnailUrl ?? game.imageUrl} />
+              }
+              action={addCatalogGameAction.bind(null, groupId, game.id)}
+            />
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/** "Sacaste Codenames · Deshacer" (HU-34), al volver de "Ordenar" después de sacar con el −. */
+async function RemovedToast({ groupId, ids }: { groupId: string; ids: string }) {
+  const gameIds = ids.split(",").filter(Boolean).slice(0, 50);
+  const games = await getGamesByIds(gameIds);
+  if (games.length === 0) return null;
+  const names = gameIds.flatMap((gameId) => games.find((game) => game.id === gameId)?.name ?? []);
+  return (
+    <UndoToast
+      key={ids}
+      message={describeRemoved(names)}
+      icon={<MinusCircle aria-hidden className="size-4.5 flex-none" />}
+      undoAction={restoreGamesAction.bind(null, groupId, gameIds)}
+    />
   );
 }
 
@@ -196,7 +269,7 @@ function SectionTitle({
   end,
 }: {
   id: string;
-  icon: React.ReactNode;
+  icon?: React.ReactNode;
   title: string;
   count?: number;
   end?: React.ReactNode;

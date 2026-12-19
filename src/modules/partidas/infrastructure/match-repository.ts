@@ -177,16 +177,6 @@ export async function findPlayersInProgress(
   }));
 }
 
-/** Cuántas partidas terminó el grupo con cada juego (para mostrar primero los que más juega). */
-export async function countFinishedByGame(groupId: string): Promise<Map<string, number>> {
-  const counts = await getDb().match.groupBy({
-    by: ["gameId"],
-    where: { groupId, deleted: false, status: "FINISHED" },
-    _count: { _all: true },
-  });
-  return new Map(counts.map((row) => [row.gameId, row._count._all]));
-}
-
 /**
  * Guarda la mesa (lugar y color de cada uno) y, si `start`, pasa la partida a
  * "en curso" con la hora de inicio. También guarda si lleva los turnos y a quién

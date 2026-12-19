@@ -110,6 +110,7 @@ model Group {
   matches     Match[]
   invitations Invitation[]
   gamesAdded  Game[]
+  games       GroupGame[]
 
   @@map("groups")
 }
@@ -214,8 +215,29 @@ model Game {
   addedByGroupId String?
   addedByGroup   Group?       @relation(fields: [addedByGroupId], references: [id], onDelete: SetNull)
   matches        Match[]
+  groups         GroupGame[]
 
   @@map("games")
+}
+
+/// Que un juego está en la lista de un grupo, y en qué lugar (HU-34). El catálogo
+/// es uno solo, pero cada grupo ve sus juegos en su orden, también en "Nueva
+/// partida". "Sacar del grupo" no borra la fila: le pone `removedAt` (así
+/// "Deshacer" lo devuelve a su lugar); volver a sumarlo lo pone primero.
+model GroupGame {
+  groupId   String
+  group     Group     @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  gameId    String
+  game      Game      @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  /// El lugar en la lista, de menor a mayor. Un juego nuevo va primero (menor que todos).
+  position  Int
+  addedAt   DateTime  @default(now())
+  /// Cuándo lo sacaron del grupo. Vacío: está en la lista.
+  removedAt DateTime?
+
+  @@id([groupId, gameId])
+  @@index([gameId])
+  @@map("group_games")
 }
 
 // ─── Módulo partidas (HU-13 y HU-14) ─────────────────────────────────────────

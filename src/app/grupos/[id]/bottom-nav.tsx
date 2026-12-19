@@ -20,13 +20,17 @@ const SECTIONS = [
 /**
  * Las pantallas de un solo paso, con sus botones abajo, van sin la barra (como en
  * los bocetos del Sprint 3): armar una partida, "¿Quién arranca?", finalizar y
- * cargar una partida ya jugada (HU-20).
+ * cargar una partida ya jugada (HU-20), y "Ordenar los juegos" (HU-34).
  */
 function isFocusedTask(segments: string[]): boolean {
   const [section, page, subpage] = segments;
   return (
-    section === "partidas" &&
-    (page === "nueva" || page === "ya-jugada" || subpage === "orden" || subpage === "finalizar")
+    (section === "partidas" &&
+      (page === "nueva" ||
+        page === "ya-jugada" ||
+        subpage === "orden" ||
+        subpage === "finalizar")) ||
+    (section === "juegos" && page === "ordenar")
   );
 }
 

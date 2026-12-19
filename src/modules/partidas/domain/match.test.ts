@@ -6,7 +6,6 @@ import {
   arrangeTable,
   busyPlayerMessage,
   bySeat,
-  byTimesPlayed,
   canArrangeTable,
   canCancelMatch,
   canDeleteMatch,
@@ -264,28 +263,6 @@ describe("bySeat", () => {
       { name: "Juli", seat: 1 },
     ];
     expect(bySeat(players).map((player) => player.name)).toEqual(["Juli", "Tomi", "Ana", "Santi"]);
-  });
-});
-
-describe("byTimesPlayed", () => {
-  it("primero los que el grupo más juega y, empatados, por nombre", () => {
-    const games = [
-      { id: "a", name: "Azul" },
-      { id: "c", name: "Catan" },
-      { id: "h", name: "Harmonies" },
-      { id: "b", name: "Brass" },
-    ];
-    const played = new Map([
-      ["h", 3],
-      ["c", 3],
-      ["b", 1],
-    ]);
-    expect(byTimesPlayed(games, played).map((game) => game.name)).toEqual([
-      "Catan",
-      "Harmonies",
-      "Brass",
-      "Azul",
-    ]);
   });
 });
 
