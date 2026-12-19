@@ -43,5 +43,6 @@
 					<link type="boardgamecategory" id="1021" value="Economic" />
 					<link type="boardgamecategory" id="1026" value="Negotiation" />
 					<link type="boardgamemechanic" id="2956" value="Chaining" />
+					<link type="boardgamemechanic" id="2072" value="Dice Rolling" />
 </item>
 </items>

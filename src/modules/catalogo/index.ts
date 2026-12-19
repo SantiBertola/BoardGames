@@ -16,6 +16,7 @@ export {
   getGame,
   getGamesByIds,
   listGames,
+  resolveUsesDice,
   searchGames,
 } from "./application/catalog";
 export {

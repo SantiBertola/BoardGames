@@ -19,6 +19,7 @@ const catalogFields = {
   maxPlayers: true,
   playingTime: true,
   category: true,
+  usesDice: true,
 } as const;
 
 /** Todo el catálogo, por nombre. Mientras sea chico, se muestra entero (decidido el 2026-12-14). */
@@ -38,6 +39,11 @@ export async function findGameById(id: string): Promise<CatalogGameDetail | null
 export async function findGamesByIds(ids: readonly string[]): Promise<CatalogGame[]> {
   if (ids.length === 0) return [];
   return getDb().game.findMany({ where: { id: { in: [...ids] } }, select: catalogFields });
+}
+
+/** Guarda si un juego usa dados (lo que dijo BGG la primera vez que hizo falta). */
+export async function saveUsesDice(id: string, usesDice: boolean): Promise<void> {
+  await getDb().game.update({ where: { id }, data: { usesDice } });
 }
 
 /** Cuántos juegos trajo de BGG un grupo (el paso "Agregá los juegos" del inicio). */

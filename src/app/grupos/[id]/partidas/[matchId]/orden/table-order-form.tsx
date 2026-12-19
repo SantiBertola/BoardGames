@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { GripVertical, Hand, Play, Shuffle } from "lucide-react";
+import { GripVertical, Hand, Minus, Play, Plus, Shuffle } from "lucide-react";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
 import type { MatchFormState } from "../../actions";
@@ -26,6 +26,10 @@ export type PaletteColor = ColorSwatch & { value: string };
  * (pedido de Santi el 2026-12-18, bocetos `sprint-03-turnos`, opción A):
  * prendido por defecto; apagado, la partida no muestra "Le toca a…" ni "Pasar turno".
  *
+ * Debajo, "Anotar los dados" (pedido de Santi el 2026-12-19, bocetos
+ * `sprint-03-dados`, sección 1): viene prendido si el juego usa dados, y
+ * prendido se elige "Cuántos dados" se tiran juntos (de 1 a 3).
+ *
  * `starting`: si la partida todavía no empezó ("Empezar a jugar") o ya está en
  * curso y se cambia el orden desde su menú ("Guardar el orden").
  */
@@ -36,6 +40,7 @@ export function TableOrderForm({
   imageUrl,
   starting,
   tracksTurns: initialTracksTurns,
+  dice,
   action,
 }: {
   players: OrderPlayer[];
@@ -44,6 +49,7 @@ export function TableOrderForm({
   imageUrl: string | null;
   starting: boolean;
   tracksTurns: boolean;
+  dice: { tracksDice: boolean; diceCount: number; gameUsesDice: boolean; min: number; max: number };
   action: (state: MatchFormState, formData: FormData) => Promise<MatchFormState>;
 }) {
   const [state, formAction, pending] = useActionState(
@@ -56,6 +62,8 @@ export function TableOrderForm({
   );
   const [picking, setPicking] = useState<string | null>(null);
   const [tracksTurns, setTracksTurns] = useState(initialTracksTurns);
+  const [tracksDice, setTracksDice] = useState(dice.tracksDice);
+  const [diceCount, setDiceCount] = useState(dice.diceCount);
 
   const names = new Map(players.map((player) => [player.playerId, player.name]));
   const swatch = (playerId: string) => palette.find((c) => c.value === colors[playerId]) ?? null;
@@ -81,6 +89,8 @@ export function TableOrderForm({
         </span>
       ))}
       <input type="hidden" name="tracksTurns" value={tracksTurns ? "on" : "off"} />
+      <input type="hidden" name="tracksDice" value={tracksDice ? "on" : "off"} />
+      <input type="hidden" name="diceCount" value={diceCount} />
 
       <p className="flex gap-2 text-sm text-muted-foreground">
         <Hand aria-hidden className="mt-0.5 size-4 flex-none" />
@@ -184,21 +194,71 @@ export function TableOrderForm({
               : "Apagado: nadie pasa el turno. Para juegos en los que todos juegan a la vez."}
           </span>
         </span>
-        <span
-          aria-hidden
-          className={cn(
-            "relative h-6.5 w-11 flex-none rounded-full transition-colors",
-            tracksTurns ? "bg-primary" : "bg-[#c7cedf]",
-          )}
-        >
-          <span
-            className={cn(
-              "absolute top-0.75 left-0.75 size-5 rounded-full bg-white shadow transition-transform",
-              tracksTurns && "translate-x-4.5",
-            )}
-          />
-        </span>
+        <SwitchTrack on={tracksTurns} />
       </button>
+
+      <div className="flex flex-col rounded-xl border border-border bg-card px-3 py-2.5">
+        <button
+          type="button"
+          role="switch"
+          aria-checked={tracksDice}
+          aria-labelledby="dados-titulo"
+          aria-describedby="dados-detalle"
+          onClick={() => setTracksDice((on) => !on)}
+          className="flex min-h-12 items-center gap-3 text-left"
+        >
+          <span className="flex min-w-0 flex-1 flex-col">
+            <span id="dados-titulo" className="text-sm font-bold">
+              Anotar los dados
+            </span>
+            <span id="dados-detalle" className="text-xs leading-snug text-muted-foreground">
+              {!tracksDice
+                ? "Apagado: la partida no muestra dados."
+                : dice.gameUsesDice
+                  ? `${gameName} usa dados: en la partida anotan lo que sale en cada tirada.`
+                  : "En la partida anotan lo que sale en cada tirada."}
+            </span>
+          </span>
+          <SwitchTrack on={tracksDice} />
+        </button>
+        {tracksDice && (
+          <div className="mt-1 flex items-center border-t border-secondary pt-2">
+            <span id="cuantos-dados" className="flex-1 text-sm font-semibold">
+              Cuántos dados
+            </span>
+            <span
+              role="group"
+              aria-labelledby="cuantos-dados"
+              className="flex items-center gap-1 rounded-xl border border-border"
+            >
+              <button
+                type="button"
+                aria-label="Un dado menos"
+                disabled={diceCount <= dice.min}
+                onClick={() => setDiceCount((count) => Math.max(dice.min, count - 1))}
+                className="flex size-10 items-center justify-center text-primary disabled:opacity-30"
+              >
+                <Minus aria-hidden className="size-4.5" />
+              </button>
+              <output
+                aria-live="polite"
+                className="w-5 text-center font-heading text-lg font-bold text-primary"
+              >
+                {diceCount}
+              </output>
+              <button
+                type="button"
+                aria-label="Un dado más"
+                disabled={diceCount >= dice.max}
+                onClick={() => setDiceCount((count) => Math.min(dice.max, count + 1))}
+                className="flex size-10 items-center justify-center text-primary disabled:opacity-30"
+              >
+                <Plus aria-hidden className="size-4.5" />
+              </button>
+            </span>
+          </div>
+        )}
+      </div>
 
       <TableView
         seats={order.map((playerId) => ({
@@ -281,5 +341,25 @@ export function TableOrderForm({
         </SheetContent>
       </Sheet>
     </form>
+  );
+}
+
+/** El interruptor dibujado (prendido en azul, apagado en gris). */
+function SwitchTrack({ on }: { on: boolean }) {
+  return (
+    <span
+      aria-hidden
+      className={cn(
+        "relative h-6.5 w-11 flex-none rounded-full transition-colors",
+        on ? "bg-primary" : "bg-[#c7cedf]",
+      )}
+    >
+      <span
+        className={cn(
+          "absolute top-0.75 left-0.75 size-5 rounded-full bg-white shadow transition-transform",
+          on && "translate-x-4.5",
+        )}
+      />
+    </span>
   );
 }

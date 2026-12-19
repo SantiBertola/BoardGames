@@ -5,12 +5,28 @@ import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { Flag, History, Play } from "lucide-react";
 import { CATEGORY_LABELS } from "@/modules/catalogo";
-import { type MatchView, PIECE_COLORS, getMatch } from "@/modules/partidas";
-import { cancelMatchAction, deleteMatchAction, passTurnAction } from "../actions";
+import {
+  type MatchView,
+  PIECE_COLORS,
+  describeRollCount,
+  describeRollsShort,
+  describeTop,
+  diceTotals,
+  getMatch,
+} from "@/modules/partidas";
+import {
+  cancelMatchAction,
+  deleteMatchAction,
+  passTurnAction,
+  recordRollAction,
+  undoRollAction,
+} from "../actions";
+import { DiceBars } from "../dice-bars";
 import { LocalDay, LocalTime, MatchClock, StartTime } from "../match-clock";
 import { Podium, ResultList, durationMinutes, formatDuration } from "../match-result";
 import { BackLink, type ColorSwatch, PlayerCircle, TableView } from "../match-ui";
 import { DeleteMatchMenu } from "./delete-match-menu";
+import { type DiceControlsProps, DiceBox, DiceTurnControls } from "./dice-controls";
 import { MatchMenu } from "./match-menu";
 import { LiveRefresh, TurnControls } from "./turn-controls";
 
@@ -87,6 +103,9 @@ async function Match({ params }: Pick<PageProps<"/grupos/[id]/partidas/[matchId]
  * En curso: el reloj grande arriba, la mesa en el orden en que se juega (en dorado,
  * a quién le toca), "Pasar turno" y el botón dorado para finalizar. Si la partida
  * no lleva los turnos, sin el dorado ni la caja del turno (`turnPlayerId` vacío).
+ *
+ * Si anota los dados (2026-12-19): con turnos, "Pasar turno" pasa a ser "Anotar
+ * tirada"; sin turnos, una caja "Dados" con "Anotar tirada".
  */
 function InProgress({
   match,
@@ -100,7 +119,19 @@ function InProgress({
   matchUrl: string;
 }) {
   const first = match.participants[0];
-  const turn = match.participants.find((p) => p.playerId === match.turnPlayerId);
+  const turnIndex = match.participants.findIndex((p) => p.playerId === match.turnPlayerId);
+  const turn = match.participants[turnIndex];
+  const next = match.participants[(turnIndex + 1) % match.participants.length];
+  const dice: DiceControlsProps | null = match.dice && {
+    totals: diceTotals(match.diceCount),
+    last: match.dice.last,
+    bars: match.dice.summary.bars,
+    summaryText: describeRollsShort(match.dice.summary),
+    recordAction: recordRollAction.bind(null, groupId, match.id, turn?.playerId ?? null),
+    undoAction: match.dice.last
+      ? undoRollAction.bind(null, groupId, match.id, match.dice.last.id)
+      : null,
+  };
   return (
     <section aria-label="Partida en curso" className="flex flex-col items-center gap-3">
       <p className="flex items-center gap-2 text-sm font-bold text-primary">
@@ -128,11 +159,20 @@ function InProgress({
           Arrancó {first.name} y se juega hacia la derecha · {CATEGORY_LABELS[match.mode]}
         </p>
       )}
-      {turn && (
+      {turn && dice ? (
+        <DiceTurnControls
+          {...dice}
+          name={turn.name}
+          nextName={next?.name ?? turn.name}
+          skipAction={passTurnAction.bind(null, groupId, match.id, turn.playerId)}
+        />
+      ) : turn ? (
         <TurnControls
           name={turn.name}
           action={passTurnAction.bind(null, groupId, match.id, turn.playerId)}
         />
+      ) : (
+        dice && <DiceBox {...dice} />
       )}
       {match.canManage && (
         <Link
@@ -207,6 +247,23 @@ function Finished({ match }: { match: MatchView }) {
         </dl>
       )}
       <ResultList participants={match.participants} />
+      {match.dice && (
+        <section
+          aria-label="Dados"
+          className="flex flex-col gap-2 rounded-2xl border border-border bg-card p-3"
+        >
+          <div className="flex items-baseline">
+            <h3 className="font-sans text-xs font-bold tracking-wider text-muted-foreground uppercase">
+              Dados
+            </h3>
+            <span className="ml-auto text-sm text-muted-foreground">
+              {describeRollCount(match.dice.summary.rolls)}
+            </span>
+          </div>
+          <DiceBars bars={match.dice.summary.bars} />
+          <p className="text-sm text-muted-foreground">{describeTop(match.dice.summary)}</p>
+        </section>
+      )}
     </section>
   );
 }

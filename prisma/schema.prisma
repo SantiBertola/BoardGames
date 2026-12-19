@@ -204,6 +204,10 @@ model Game {
   description    String?
   /// Se completa con lo que dice BGG al agregarlo; si no dice nada, competitivo.
   category       GameCategory @default(COMPETITIVE)
+  /// Si el juego usa dados: BGG le pone la mecánica "Dice Rolling" (2072). Viene
+  /// prendido "Anotar los dados" en sus partidas. Null en los juegos de antes
+  /// hasta que se le pregunta a BGG (una sola vez, la primera vez que hace falta).
+  usesDice       Boolean?
   createdAt      DateTime     @default(now())
   /// El grupo que lo trajo de BGG (para el paso "Agregá los juegos" del inicio).
   /// Vacío en los juegos que ya estaban. Con la HU-34 llega la lista de cada grupo.
@@ -270,6 +274,11 @@ model Match {
   /// "¿Quién arranca?" (pedido de Santi el 2026-12-18); hay juegos en los que
   /// todos juegan a la vez. Las partidas de antes los llevan.
   tracksTurns       Boolean         @default(true)
+  /// Si la partida anota los dados (pedido de Santi el 2026-12-19): los dados se
+  /// tiran en la mesa y la app anota lo que salió. Se elige en "¿Quién arranca?".
+  tracksDice        Boolean         @default(false)
+  /// Cuántos dados se tiran juntos, de 1 a 3. Con 2 se anota del 2 al 12.
+  diceCount         Int             @default(2)
   /// Cuándo se finalizó (HU-15).
   finishedAt        DateTime?
   createdById       String
@@ -283,6 +292,7 @@ model Match {
   deletedByPlayerId String?
   createdAt         DateTime        @default(now())
   participations    Participation[]
+  diceRolls         DiceRoll[]
 
   @@index([groupId, status])
   @@index([gameId])
@@ -318,4 +328,21 @@ model Participation {
   @@unique([matchId, color])
   @@index([playerId])
   @@map("participations")
+}
+
+/// Lo que salió en una tirada de dados de una partida (pedido de Santi el
+/// 2026-12-19). La app no tira: anota la suma que salió en la mesa.
+model DiceRoll {
+  id        String   @id @default(cuid())
+  matchId   String
+  match     Match    @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  /// La suma de los dados: con 2 dados, del 2 al 12.
+  total     Int
+  /// El jugador que tenía el turno. Vacío si la partida no lleva los turnos.
+  /// Como `turnPlayerId`, sin relación: los jugadores no se borran.
+  playerId  String?
+  createdAt DateTime @default(now())
+
+  @@index([matchId, createdAt])
+  @@map("dice_rolls")
 }

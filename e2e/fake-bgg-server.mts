@@ -16,6 +16,7 @@ import { createServer } from "node:http";
  * - `thing?id=N,M` devuelve el detalle de esos juegos (de 2 a 5 jugadores, 45 minutos, 10 votos,
  *   con una descripción de dos párrafos).
  *   Si el nombre tiene "coop", el juego tiene la mecánica "Cooperative Game" (HU-12).
+ *   Si tiene "dados", la mecánica "Dice Rolling" (anotar los dados).
  *
  * Los IDs son altos (desde 990.000.000), para no chocar con juegos reales:
  * e2e/global-teardown.ts borra esos juegos al terminar.
@@ -65,7 +66,7 @@ const server = createServer(async (request, response) => {
       .filter((id) => names.has(id))
       .map(
         (id) =>
-          `<item type="boardgame" id="${id}"><name type="primary" sortindex="1" value="${escape(names.get(id)!)}"/><yearpublished value="2024"/><minplayers value="2"/><maxplayers value="5"/><playingtime value="45"/><description>Un juego inventado para los tests.&amp;#10;&amp;#10;El segundo párrafo, detrás de Leer más.</description>${names.get(id)!.includes("coop") ? '<link type="boardgamemechanic" id="2023" value="Cooperative Game"/>' : ""}<statistics page="1"><ratings><usersrated value="10"/></ratings></statistics></item>`,
+          `<item type="boardgame" id="${id}"><name type="primary" sortindex="1" value="${escape(names.get(id)!)}"/><yearpublished value="2024"/><minplayers value="2"/><maxplayers value="5"/><playingtime value="45"/><description>Un juego inventado para los tests.&amp;#10;&amp;#10;El segundo párrafo, detrás de Leer más.</description>${names.get(id)!.includes("coop") ? '<link type="boardgamemechanic" id="2023" value="Cooperative Game"/>' : ""}${names.get(id)!.includes("dados") ? '<link type="boardgamemechanic" id="2072" value="Dice Rolling"/>' : ""}<statistics page="1"><ratings><usersrated value="10"/></ratings></statistics></item>`,
       );
     return send(200, `<?xml version="1.0" encoding="utf-8"?><items>${items.join("")}</items>`);
   }

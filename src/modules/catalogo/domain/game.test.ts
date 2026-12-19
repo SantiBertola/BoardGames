@@ -6,6 +6,7 @@ import {
   MAX_BGG_RESULTS,
   addGameFromBgg,
   categoryFromBggMechanics,
+  usesDiceFromBggMechanics,
   describePlayingTime,
   describeGame,
   describePlayers,
@@ -180,6 +181,7 @@ describe("addGameFromBgg (no duplicar)", () => {
     playingTime: 120,
     category: "COMPETITIVE",
     description: null,
+    usesDice: true,
   };
 
   it("si el juego ya está con ese ID de BGG, usa el existente y no le pregunta a BGG", async () => {
@@ -217,6 +219,14 @@ describe("addGameFromBgg (no duplicar)", () => {
     };
     await expect(addGameFromBgg(404, deps)).resolves.toEqual({ status: "not-found" });
     expect(deps.save).not.toHaveBeenCalled();
+  });
+});
+
+describe("usesDiceFromBggMechanics (dados, 2026-12-19)", () => {
+  it("usa dados si BGG le pone la mecánica Dice Rolling", () => {
+    expect(usesDiceFromBggMechanics([2956, 2072])).toBe(true);
+    expect(usesDiceFromBggMechanics([2956])).toBe(false);
+    expect(usesDiceFromBggMechanics([])).toBe(false);
   });
 });
 
