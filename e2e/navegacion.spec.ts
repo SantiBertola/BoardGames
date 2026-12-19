@@ -128,7 +128,7 @@ test("la barra de abajo lleva a cada sección del grupo", async ({ page }, testI
       "page",
     );
   }
-  await expect(page.getByRole("heading", { name: "Todavía no hay partidas" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Preparen la primera juntada" })).toBeVisible();
 });
 
 test("tocando mi inicial veo mi cuenta y desde ahí cierro sesión", async ({ page }, testInfo) => {

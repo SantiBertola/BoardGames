@@ -15,8 +15,9 @@ La app es un **monolito modular** (ver [ADR-0002](../../docs/adr/0002-arquitectu
 - `application/`: casos de uso, como "crear grupo" o "finalizar partida". Usan el dominio y piden lo que necesitan a la infraestructura.
 - `infrastructure/`: base de datos (Prisma), servicios externos (BGG, mails) y otras piezas técnicas.
 - `index.ts`: la **API pública** del módulo. Es lo único que ven los demás.
+- `browser.ts` (opcional): la parte de la API pública que puede correr en el navegador, solo reglas del dominio en TypeScript puro. Existe porque `index.ts` carga código del servidor (`server-only`) y un componente de cliente no lo puede importar. Por ejemplo, la juntada se calcula en el navegador porque el día depende de la zona horaria del celular.
 
 ## Reglas
-1. Desde afuera de un módulo, solo se importa `@/modules/<modulo>`. ESLint marca error si alguien importa una carpeta interna, por ejemplo `@/modules/partidas/domain/...`.
+1. Desde afuera de un módulo, solo se importa `@/modules/<modulo>` (o `@/modules/<modulo>/browser`, desde un componente de cliente). ESLint marca error si alguien importa una carpeta interna, por ejemplo `@/modules/partidas/domain/...`.
 2. Las pantallas (`src/app/`) no tienen lógica de negocio: muestran datos y llaman a los módulos.
 3. El código va en inglés y la interfaz en español. Glosario en [acuerdos de trabajo](../../docs/03-acuerdos-de-trabajo.md).

@@ -49,10 +49,10 @@ test("sin grupos, la app me invita a crear uno; lo creo y quedo como administrad
   await page.getByRole("textbox", { name: "Nombre del grupo" }).fill("Los de los jueves");
   await page.getByRole("button", { name: "Crear grupo" }).click();
 
-  // Llego al inicio del grupo, todavía sin partidas.
+  // Llego al inicio del grupo, todavía sin partidas: los pasos para la primera juntada.
   await expect(page).toHaveURL(/\/grupos\/[^/]+$/);
   await expect(page.getByRole("heading", { name: "Los de los jueves", level: 1 })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Todavía no hay partidas" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Preparen la primera juntada" })).toBeVisible();
   await expect(page.getByText("1 jugador", { exact: true })).toBeVisible();
 
   // En "Grupo" veo mi jugador, con mi rol debajo del nombre.

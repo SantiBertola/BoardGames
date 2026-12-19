@@ -109,6 +109,7 @@ model Group {
   players     Player[]
   matches     Match[]
   invitations Invitation[]
+  gamesAdded  Game[]
 
   @@map("groups")
 }
@@ -186,25 +187,29 @@ enum GameCategory {
 /// Catan existe una sola vez. En el MVP todos los juegos vienen de BGG.
 /// Los datos que BGG puede no tener (año, jugadores, duración, imagen) son opcionales.
 model Game {
-  id            String       @id @default(cuid())
+  id             String       @id @default(cuid())
   /// El ID del juego en BoardGameGeek. No se repite: así un juego no se duplica.
-  bggId         Int          @unique
-  name          String
+  bggId          Int          @unique
+  name           String
   /// La imagen grande de BGG (para la ficha, HU-11).
-  imageUrl      String?
+  imageUrl       String?
   /// La imagen chica de BGG (para las listas).
-  thumbnailUrl  String?
-  yearPublished Int?
-  minPlayers    Int?
-  maxPlayers    Int?
+  thumbnailUrl   String?
+  yearPublished  Int?
+  minPlayers     Int?
+  maxPlayers     Int?
   /// Duración en minutos, como la informa BGG.
-  playingTime   Int?
+  playingTime    Int?
   /// La descripción de BGG, para la ficha. Llega en inglés; las de los primeros juegos se tradujeron a mano.
-  description   String?
+  description    String?
   /// Se completa con lo que dice BGG al agregarlo; si no dice nada, competitivo.
-  category      GameCategory @default(COMPETITIVE)
-  createdAt     DateTime     @default(now())
-  matches       Match[]
+  category       GameCategory @default(COMPETITIVE)
+  createdAt      DateTime     @default(now())
+  /// El grupo que lo trajo de BGG (para el paso "Agregá los juegos" del inicio).
+  /// Vacío en los juegos que ya estaban. Con la HU-34 llega la lista de cada grupo.
+  addedByGroupId String?
+  addedByGroup   Group?       @relation(fields: [addedByGroupId], references: [id], onDelete: SetNull)
+  matches        Match[]
 
   @@map("games")
 }

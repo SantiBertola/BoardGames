@@ -12,6 +12,7 @@ export {
   type CatalogGameDetail,
   type GameSearch,
   addGameToCatalog,
+  countGamesAddedByGroup,
   getGame,
   getGamesByIds,
   listGames,

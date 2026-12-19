@@ -464,8 +464,10 @@ test("cargo una partida ya jugada, de ayer, y queda finalizada en su día (HU-20
   // En el historial, en el día de ayer y sin hora.
   await page.goto(`${groupUrl}/partidas`);
   const history = page.getByRole("region", { name: "Historial" });
+  // "Ayer" es el día de juego de ayer: antes de las 6 de la mañana, sigue siendo el de antes.
   const yesterday = await page.evaluate(() => {
     const date = new Date();
+    date.setHours(date.getHours() - 6);
     date.setDate(date.getDate() - 1);
     return date.toLocaleDateString("es-AR", { weekday: "long", day: "numeric", month: "long" });
   });

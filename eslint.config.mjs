@@ -14,7 +14,9 @@ const eslintConfig = defineConfig([
         {
           patterns: [
             {
-              group: ["@/modules/*/*"],
+              // `browser` es la parte de la API pública que pueden usar los componentes de
+              // cliente: TypeScript puro, sin `server-only` (ver src/modules/README.md).
+              group: ["@/modules/*/*", "!@/modules/*/browser"],
               message:
                 "Importá el módulo solo por su API pública: '@/modules/<modulo>' (ver docs/adr/0002-arquitectura-general.md).",
             },

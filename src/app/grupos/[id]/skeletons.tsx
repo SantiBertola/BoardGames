@@ -21,13 +21,14 @@ function Loading({ children }: { children: React.ReactNode }) {
   );
 }
 
-/** Inicio: la tarjeta azul de la partida, "Nueva partida" y la lista de abajo. */
+/** Inicio: "Nueva partida", el campeón o la última juntada, y la tabla corta. */
 export function HomeSkeleton() {
   return (
     <Loading>
-      <Bone className="h-32" />
       <Bone className="h-14 rounded-xl" />
-      <Bone className="h-28" />
+      <Bone className="mx-auto h-5 w-56 rounded-full" />
+      <Bone className="h-32" />
+      <Bone className="h-44" />
     </Loading>
   );
 }
