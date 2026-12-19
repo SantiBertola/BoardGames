@@ -31,4 +31,4 @@ Pedido de Santi el 2026-12-19, para el Catan del 22. Va hasta el lunes 21, despu
 - **Cuánto salió cada número queda guardado en la partida** y se ve en el detalle de la finalizada, debajo del resultado (pedido por Santi).
 - **El dorado va en el número que más salió** (si empatan, en todos los que empatan), no en el 7.
 - **Cuántos dados:** se elige en cada partida (de 1 a 3), y viene con los de la última partida de ese juego en el grupo; la primera vez, 2.
-- Falta definir (se decide al programarlo, sin cambiar lo de arriba): si "Deshacer" la última anotación va en "Ver cuánto salió" o en la caja del turno. (❓ Claude propone en "Ver cuánto salió", para que la caja no se llene.)
+- **"Deshacer" la última anotación va en "Ver cuánto salió"**, no en la caja del turno, para que la caja no se llene (lo propuso Claude y Santi dijo que sí el 2026-12-19).
