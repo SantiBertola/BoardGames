@@ -22,6 +22,10 @@ export type PaletteColor = ColorSwatch & { value: string };
  * La mesa chica de abajo muestra cómo quedan sentados. Al guardar, el orden y
  * los colores viajan en campos ocultos y el servidor los vuelve a validar.
  *
+ * Debajo de "Sortear quién arranca", el interruptor "Llevar los turnos"
+ * (pedido de Santi el 2026-12-18, bocetos `sprint-03-turnos`, opción A):
+ * prendido por defecto; apagado, la partida no muestra "Le toca a…" ni "Pasar turno".
+ *
  * `starting`: si la partida todavía no empezó ("Empezar a jugar") o ya está en
  * curso y se cambia el orden desde su menú ("Guardar el orden").
  */
@@ -31,6 +35,7 @@ export function TableOrderForm({
   gameName,
   imageUrl,
   starting,
+  tracksTurns: initialTracksTurns,
   action,
 }: {
   players: OrderPlayer[];
@@ -38,6 +43,7 @@ export function TableOrderForm({
   gameName: string;
   imageUrl: string | null;
   starting: boolean;
+  tracksTurns: boolean;
   action: (state: MatchFormState, formData: FormData) => Promise<MatchFormState>;
 }) {
   const [state, formAction, pending] = useActionState(
@@ -49,6 +55,7 @@ export function TableOrderForm({
     Object.fromEntries(players.map((player) => [player.playerId, player.color])),
   );
   const [picking, setPicking] = useState<string | null>(null);
+  const [tracksTurns, setTracksTurns] = useState(initialTracksTurns);
 
   const names = new Map(players.map((player) => [player.playerId, player.name]));
   const swatch = (playerId: string) => palette.find((c) => c.value === colors[playerId]) ?? null;
@@ -73,6 +80,7 @@ export function TableOrderForm({
           <input type="hidden" name={`color-${playerId}`} value={colors[playerId] ?? ""} />
         </span>
       ))}
+      <input type="hidden" name="tracksTurns" value={tracksTurns ? "on" : "off"} />
 
       <p className="flex gap-2 text-sm text-muted-foreground">
         <Hand aria-hidden className="mt-0.5 size-4 flex-none" />
@@ -155,6 +163,41 @@ export function TableOrderForm({
       >
         <Shuffle aria-hidden className="size-4.5" />
         Sortear quién arranca
+      </button>
+
+      <button
+        type="button"
+        role="switch"
+        aria-checked={tracksTurns}
+        aria-labelledby="turnos-titulo"
+        aria-describedby="turnos-detalle"
+        onClick={() => setTracksTurns((on) => !on)}
+        className="flex min-h-12 items-center gap-3 rounded-xl border border-border bg-card px-3 py-2.5 text-left"
+      >
+        <span className="flex min-w-0 flex-1 flex-col">
+          <span id="turnos-titulo" className="text-sm font-bold">
+            Llevar los turnos
+          </span>
+          <span id="turnos-detalle" className="text-xs leading-snug text-muted-foreground">
+            {tracksTurns
+              ? "La app muestra a quién le toca y cualquiera lo pasa."
+              : "Apagado: nadie pasa el turno. Para juegos en los que todos juegan a la vez."}
+          </span>
+        </span>
+        <span
+          aria-hidden
+          className={cn(
+            "relative h-6.5 w-11 flex-none rounded-full transition-colors",
+            tracksTurns ? "bg-primary" : "bg-[#c7cedf]",
+          )}
+        >
+          <span
+            className={cn(
+              "absolute top-0.75 left-0.75 size-5 rounded-full bg-white shadow transition-transform",
+              tracksTurns && "translate-x-4.5",
+            )}
+          />
+        </span>
       </button>
 
       <TableView

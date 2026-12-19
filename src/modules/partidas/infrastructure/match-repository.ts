@@ -19,6 +19,7 @@ export type MatchRecord = {
   startedAt: Date | null;
   finishedAt: Date | null;
   turnPlayerId: string | null;
+  tracksTurns: boolean;
   createdAt: Date;
   participations: {
     playerId: string;
@@ -40,6 +41,7 @@ const matchFields = {
   startedAt: true,
   finishedAt: true,
   turnPlayerId: true,
+  tracksTurns: true,
   createdAt: true,
   participations: {
     select: {
@@ -182,7 +184,9 @@ export async function countFinishedByGame(groupId: string): Promise<Map<string, 
 
 /**
  * Guarda la mesa (lugar y color de cada uno) y, si `start`, pasa la partida a
- * "en curso" con la hora de inicio. Todo en una transacción.
+ * "en curso" con la hora de inicio. También guarda si lleva los turnos y a quién
+ * le toca (`turnPlayerId` sin definir: no se toca, para no pisar un "Pasar turno"
+ * que llegó mientras tanto desde otro celular). Todo en una transacción.
  *
  * Primero se borran los lugares y colores de antes: la base no deja que dos
  * jugadores compartan lugar o color ni por un instante (al intercambiar dos).
@@ -193,23 +197,20 @@ export async function countFinishedByGame(groupId: string): Promise<Map<string, 
 export async function saveTable(
   matchId: string,
   seats: Seat[],
-  options: { start: boolean },
+  options: { start: boolean; tracksTurns: boolean; turnPlayerId?: string | null },
 ): Promise<boolean> {
   const db = getDb();
+  const turns = { tracksTurns: options.tracksTurns, turnPlayerId: options.turnPlayerId };
   return db.$transaction(async (tx) => {
-    const count = options.start
-      ? (
-          await tx.match.updateMany({
-            where: { id: matchId, status: "SETUP" },
-            // El turno arranca con el que arranca (el lugar 1).
-            data: {
-              status: "IN_PROGRESS",
-              startedAt: new Date(),
-              turnPlayerId: seats[0]?.playerId,
-            },
-          })
-        ).count
-      : await tx.match.count({ where: { id: matchId, status: { in: ["SETUP", "IN_PROGRESS"] } } });
+    const { count } = options.start
+      ? await tx.match.updateMany({
+          where: { id: matchId, status: "SETUP" },
+          data: { status: "IN_PROGRESS", startedAt: new Date(), ...turns },
+        })
+      : await tx.match.updateMany({
+          where: { id: matchId, status: { in: ["SETUP", "IN_PROGRESS"] } },
+          data: turns,
+        });
     if (count === 0) return false;
     await tx.participation.updateMany({ where: { matchId }, data: { seat: null, color: null } });
     for (const { playerId, seat, color } of seats) {
@@ -233,7 +234,7 @@ export async function updateTurn(
   to: string,
 ): Promise<boolean> {
   const { count } = await getDb().match.updateMany({
-    where: { id: matchId, status: "IN_PROGRESS", turnPlayerId: from },
+    where: { id: matchId, status: "IN_PROGRESS", tracksTurns: true, turnPlayerId: from },
     data: { turnPlayerId: to },
   });
   return count > 0;

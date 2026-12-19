@@ -83,7 +83,8 @@ export type TableSeat = { playerId: string; name: string; color: ColorSwatch | n
  * La mesa (boceto "En curso · B"): el juego en el centro y los jugadores alrededor,
  * en el orden en que juegan y hacia la derecha (como las agujas del reloj),
  * empezando arriba por el que arranca. En dorado va `highlightId`: en la partida
- * en curso, a quien le toca; si no se dice, el que arranca.
+ * en curso, a quien le toca; si no se dice, el que arranca; con `null` (una
+ * partida sin turnos), nadie.
  *
  * `size` es el ancho en píxeles: la grande en la partida en curso y la chica en
  * "¿Quién arranca?".
@@ -101,7 +102,7 @@ export function TableView({
   highlightId?: string | null;
   size?: number;
 }) {
-  const gold = highlightId ?? seats[0]?.playerId;
+  const gold = highlightId === undefined ? seats[0]?.playerId : highlightId;
   const radius = size / 2 - 26;
   const inner = size - 84;
   const imageSize = Math.round(inner * 0.62);

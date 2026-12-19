@@ -44,9 +44,9 @@ async function TableOrder({
         // Next guarda el estado de las pantallas ya visitadas: con esta `key`, si la
         // mesa cambió (por ejemplo, al volver desde "Cambiar el orden"), el
         // formulario arranca de nuevo con lo guardado y no con lo de la vez anterior.
-        key={match.participants
+        key={`${match.tracksTurns}|${match.participants
           .map(({ playerId, seat, color }) => `${playerId}:${seat}:${color}`)
-          .join()}
+          .join()}`}
         players={match.participants.map(({ playerId, name, color }) => ({
           playerId,
           name,
@@ -56,6 +56,7 @@ async function TableOrder({
         gameName={match.game.name}
         imageUrl={match.game.thumbnailUrl ?? match.game.imageUrl}
         starting={starting}
+        tracksTurns={match.tracksTurns}
         action={arrangeTableAction.bind(null, id, matchId)}
       />
     </>

@@ -39,7 +39,8 @@ export async function createMatchAction(
 
 /**
  * "Empezar a jugar" o "Guardar el orden" (HU-14): la mesa llega como la lista de
- * jugadores en orden (`order`, repetido) y un `color-<jugador>` para cada uno.
+ * jugadores en orden (`order`, repetido), un `color-<jugador>` para cada uno y
+ * `tracksTurns` ("on" u "off").
  */
 export async function arrangeTableAction(
   groupId: string,
@@ -51,7 +52,12 @@ export async function arrangeTableAction(
   const colors = Object.fromEntries(
     order.map((playerId) => [playerId, String(formData.get(`color-${playerId}`) ?? "")]),
   );
-  const result = await arrangeMatchTable(groupId, matchId, { order, colors });
+  const tracksTurns = formData.get("tracksTurns");
+  const result = await arrangeMatchTable(groupId, matchId, {
+    order,
+    colors,
+    tracksTurns: typeof tracksTurns === "string" ? tracksTurns : null,
+  });
   if (!result.ok) return { error: result.error };
   redirect(`/grupos/${groupId}/partidas/${matchId}`);
 }

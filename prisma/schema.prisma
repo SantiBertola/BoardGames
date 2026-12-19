@@ -266,6 +266,10 @@ model Match {
   /// A quién le toca jugar, en una partida en curso (pedido de Santi el 2026-12-15).
   /// Es el jugador de una de sus participaciones; al comenzar, el que arranca.
   turnPlayerId      String?
+  /// Si la partida lleva los turnos ("Le toca a…" y "Pasar turno"). Se elige en
+  /// "¿Quién arranca?" (pedido de Santi el 2026-12-18); hay juegos en los que
+  /// todos juegan a la vez. Las partidas de antes los llevan.
+  tracksTurns       Boolean         @default(true)
   /// Cuándo se finalizó (HU-15).
   finishedAt        DateTime?
   createdById       String
