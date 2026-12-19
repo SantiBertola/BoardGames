@@ -264,21 +264,6 @@ export function bySeat<T extends { seat: number | null; name: string }>(
   });
 }
 
-/**
- * Los juegos para elegir al armar: primero los que el grupo más juega (criterio 1
- * de la HU-13) y, con las mismas partidas, por nombre.
- */
-export function byTimesPlayed<T extends { id: string; name: string }>(
-  games: readonly T[],
-  timesPlayed: ReadonlyMap<string, number>,
-): T[] {
-  return [...games].sort(
-    (a, b) =>
-      (timesPlayed.get(b.id) ?? 0) - (timesPlayed.get(a.id) ?? 0) ||
-      a.name.localeCompare(b.name, "es"),
-  );
-}
-
 // ─── El turno (pedido de Santi el 2026-12-15) ─────────────────────────────────
 
 /**

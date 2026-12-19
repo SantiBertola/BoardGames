@@ -12,7 +12,9 @@ import {
   getGame,
   splitDescription,
 } from "@/modules/catalogo";
+import { removeGameAction } from "../actions";
 import { CategoryIcon, GameCover } from "../game-ui";
+import { RemoveGameButton } from "./remove-game-button";
 
 export const metadata: Metadata = { title: "Juego" };
 
@@ -25,6 +27,8 @@ export const metadata: Metadata = { title: "Juego" };
  *
  * La categoría se muestra pero no se cambia: sale de BGG, y cada partida elige
  * cómo se juega esa vez (decidido por Santi el 2026-12-14).
+ *
+ * Al final, si el juego está en la lista del grupo, "Sacar del grupo" (HU-34).
  */
 export default function GamePage({ params }: PageProps<"/grupos/[id]/juegos/[gameId]">) {
   return (
@@ -127,6 +131,9 @@ async function GameDetail({ params }: Pick<PageProps<"/grupos/[id]/juegos/[gameI
           <ExternalLink aria-hidden className="size-4" />
         </a>
       </div>
+      {game.inGroup && (
+        <RemoveGameButton gameName={game.name} action={removeGameAction.bind(null, id, game.id)} />
+      )}
     </div>
   );
 }

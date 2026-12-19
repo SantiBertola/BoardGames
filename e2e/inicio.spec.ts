@@ -70,7 +70,7 @@ test("sin partidas, los pasos se tachan solos; con partidas hoy, aparece el camp
     .getByRole("region", { name: "En BoardGameGeek" })
     .getByRole("button", { name: `Agregar ${gameName}` })
     .click();
-  await expect(page.getByRole("region", { name: "En CasiGano" })).toContainText(gameName);
+  await expect(page.getByRole("region", { name: "Del grupo" })).toContainText(gameName);
   await page.goto(groupUrl);
   await expect(steps(page)).toContainText("2 de 3 listo");
   await expect(

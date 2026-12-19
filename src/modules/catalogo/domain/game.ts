@@ -186,7 +186,7 @@ export function shouldSearchBgg(query: string): boolean {
  * Ordena los resultados de BGG para mostrar primero lo más parecido a lo que se
  * buscó. BGG los devuelve sin orden: para "catan" trae 138, empezando por
  * "7 Wonders: Catan". Además:
- * - saca los que ya están en el catálogo (aparecen arriba, en "En CasiGano");
+ * - saca los que ya están en el catálogo (aparecen arriba, en "Del grupo" o "Ya está en CasiGano");
  * - saca los repetidos (un juego puede aparecer una vez por cada nombre que coincide);
  * - se queda con los primeros `limit`.
  *

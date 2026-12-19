@@ -4,7 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Check, ChevronRight, Package } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { countGamesAddedByGroup } from "@/modules/catalogo";
+import { countGamesOfGroup } from "@/modules/catalogo";
 import { type StandingView, getStandings } from "@/modules/estadisticas";
 import { getMyGroup } from "@/modules/grupos";
 import {
@@ -81,7 +81,7 @@ async function GroupHome({
             groupId={group.id}
             players={group.players.length}
             someoneJoined={group.players.some((player) => !player.isGuest && !player.isMe)}
-            gamesAdded={await countGamesAddedByGroup(group.id)}
+            gamesAdded={await countGamesOfGroup(group.id)}
           />
         ) : (
           <MemberEmpty groupId={group.id} withNotice={open.matches.length === 0} />

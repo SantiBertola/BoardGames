@@ -12,6 +12,7 @@ import {
   rankBggResults,
   shouldSearchBgg,
 } from "../domain/game";
+import { validateOrder } from "../domain/group-games";
 import {
   BggUnavailableError,
   fetchBggGame,
@@ -19,14 +20,23 @@ import {
   searchBggGames,
 } from "../infrastructure/bgg-client";
 import {
-  countGamesAddedBy,
+  addToGroup,
+  countGroupGames,
   findAllGames,
   findGameByBggId,
   findGameById,
   findGamesByIds,
+  findGroupGames,
+  isInGroup,
+  markRemovedFromGroup,
+  markRestoredToGroup,
   saveGame,
+  saveGroupOrder,
   saveUsesDice,
 } from "../infrastructure/game-repository";
+
+const SESSION_CLOSED = "Tu sesión se cerró. Volvé a ingresar.";
+const SOMETHING_WENT_WRONG = "Algo salió mal. Probá de nuevo en un rato.";
 
 export type { CatalogGame, CatalogGameDetail };
 
@@ -35,28 +45,40 @@ export type BggSearch =
   { status: "skipped" } | { status: "ok"; results: BggSearchResult[] } | { status: "unavailable" };
 
 export type GameSearch = {
-  /** Si el catálogo no tiene ningún juego todavía (boceto 4a). */
-  catalogIsEmpty: boolean;
-  /** "En CasiGano": los del catálogo que coinciden (todos, si no se buscó nada). */
+  /** Si el grupo no tiene ningún juego todavía (boceto 4a). */
+  groupIsEmpty: boolean;
+  /** "Del grupo" (HU-34): los juegos del grupo que coinciden, en su orden (todos, si no se buscó nada). */
+  group: CatalogGame[];
+  /** "Ya está en CasiGano": los del catálogo que coinciden y el grupo no tiene. Solo al buscar. */
   catalog: CatalogGame[];
   /** "En BoardGameGeek": los que no están en el catálogo. */
   bgg: BggSearch;
 };
 
 /**
- * Un solo buscador (HU-10, boceto 4b): busca en el catálogo y en BGG a la vez.
- * Si BGG falla, los juegos del catálogo se muestran igual.
+ * Un solo buscador (HU-10 y HU-34): busca en la lista del grupo, en el catálogo
+ * compartido y en BGG a la vez. Si BGG falla, los juegos de CasiGano se muestran
+ * igual. Sin buscar, solo los del grupo.
  */
-export async function searchGames(query: string): Promise<GameSearch> {
-  const user = await getCurrentUser();
-  const games = user ? await findAllGames() : [];
+export async function searchGames(groupId: string, query: string): Promise<GameSearch> {
+  const member = await getMyGroup(groupId);
+  const [groupGames, games] = member
+    ? await Promise.all([findGroupGames(groupId), query.trim() ? findAllGames() : []])
+    : [[], []];
+  const inGroup = new Set(groupGames.map((game) => game.id));
   const search: GameSearch = {
-    catalogIsEmpty: games.length === 0,
-    catalog: filterCatalog(games, query),
+    groupIsEmpty: groupGames.length === 0,
+    group: filterCatalog(groupGames, query),
+    catalog: query.trim()
+      ? filterCatalog(
+          games.filter((game) => !inGroup.has(game.id)),
+          query,
+        )
+      : [],
     bgg: { status: "skipped" },
   };
   // Sin sesión no se le pregunta a BGG: el token es de la app y tiene límites.
-  if (!user || !shouldSearchBgg(query)) return search;
+  if (!member || !shouldSearchBgg(query)) return search;
 
   try {
     const results = await searchBggGames(query.trim());
@@ -91,8 +113,9 @@ async function byPopularity(candidates: BggSearchResult[], query: string) {
 export type AddGameResult = { ok: true; game: CatalogGame } | { ok: false; error: string };
 
 /**
- * "Agregar" un juego de BGG al catálogo (HU-10). Lo puede hacer cualquier miembro
- * de un grupo (decidido por Santi el 2026-12-14). Si ya estaba, no se duplica.
+ * "Agregar" un juego de BGG al catálogo (HU-10) y a la lista del grupo, primero
+ * (HU-34). Lo puede hacer cualquier miembro de un grupo (decidido por Santi el
+ * 2026-12-14). Si ya estaba en el catálogo, no se duplica.
  */
 export async function addGameToCatalog(groupId: string, bggId: number): Promise<AddGameResult> {
   // Se chequea acá aunque la pantalla ya esté dentro del grupo: cualquiera puede
@@ -112,6 +135,7 @@ export async function addGameToCatalog(groupId: string, bggId: number): Promise<
       save: (details) => saveGame(details, groupId),
     });
     if (result.status === "not-found") return { ok: false, error: "Ese juego no existe en BGG." };
+    await addToGroup(groupId, result.game.id);
     return { ok: true, game: result.game };
   } catch (error) {
     if (error instanceof BggUnavailableError) {
@@ -123,33 +147,119 @@ export async function addGameToCatalog(groupId: string, bggId: number): Promise<
   }
 }
 
+export type GroupGameResult = { ok: true } | { ok: false; error: string };
+
 /**
- * Cuántos juegos agregó desde BGG un grupo (para el paso "Agregá los juegos que
- * juegan" del inicio sin partidas). Los que ya estaban en CasiGano no cuentan:
- * hasta la HU-34 el catálogo es uno solo. 0 si no sos del grupo.
+ * "Agregar" un juego que ya está en CasiGano (lo trajo otro grupo): se suma a la
+ * lista del grupo, primero, sin preguntarle a BGG (HU-34).
  */
-export async function countGamesAddedByGroup(groupId: string): Promise<number> {
-  if (!(await getMyGroup(groupId))) return 0;
-  return countGamesAddedBy(groupId);
+export async function addCatalogGameToGroup(
+  groupId: string,
+  gameId: string,
+): Promise<GroupGameResult> {
+  if (!(await getMyGroup(groupId))) return { ok: false, error: SESSION_CLOSED };
+  try {
+    const [game] = await findGamesByIds([gameId]);
+    if (!game) return { ok: false, error: "Ese juego no existe." };
+    await addToGroup(groupId, gameId);
+    return { ok: true };
+  } catch (error) {
+    console.error("[catalogo] Error al sumar un juego al grupo", error);
+    return { ok: false, error: SOMETHING_WENT_WRONG };
+  }
 }
+
+/**
+ * "Sacar del grupo" (HU-34), desde la ficha: el juego deja de estar en la lista
+ * del grupo, pero sigue en el catálogo y en las partidas jugadas. Lo puede hacer
+ * cualquier miembro (decidido por Santi el 2026-12-14).
+ */
+export async function removeGameFromGroup(
+  groupId: string,
+  gameId: string,
+): Promise<GroupGameResult> {
+  if (!(await getMyGroup(groupId))) return { ok: false, error: SESSION_CLOSED };
+  try {
+    if ((await markRemovedFromGroup(groupId, [gameId])) === 0) {
+      return { ok: false, error: "Ese juego ya no está en el grupo." };
+    }
+    return { ok: true };
+  } catch (error) {
+    console.error("[catalogo] Error al sacar un juego del grupo", error);
+    return { ok: false, error: SOMETHING_WENT_WRONG };
+  }
+}
+
+/** "Deshacer" después de sacar juegos con el − de "Ordenar": vuelven a su lugar. */
+export async function restoreGamesToGroup(
+  groupId: string,
+  gameIds: readonly string[],
+): Promise<GroupGameResult> {
+  if (!(await getMyGroup(groupId))) return { ok: false, error: SESSION_CLOSED };
+  try {
+    await markRestoredToGroup(groupId, gameIds);
+    return { ok: true };
+  } catch (error) {
+    console.error("[catalogo] Error al devolver juegos al grupo", error);
+    return { ok: false, error: SOMETHING_WENT_WRONG };
+  }
+}
+
+/**
+ * "Listo" en "Ordenar" (HU-34, opción A): guarda el orden nuevo y saca los que
+ * se tocaron con el −. Lo puede hacer cualquier miembro.
+ */
+export async function reorderGroupGames(
+  groupId: string,
+  order: readonly string[],
+  removed: readonly string[],
+): Promise<GroupGameResult> {
+  if (!(await getMyGroup(groupId))) return { ok: false, error: SESSION_CLOSED };
+  try {
+    const current = await findGroupGames(groupId);
+    const valid = validateOrder(
+      current.map((game) => game.id),
+      order,
+      removed,
+    );
+    if (!valid.ok) return valid;
+    await saveGroupOrder(groupId, valid.positions, valid.removed);
+    return { ok: true };
+  } catch (error) {
+    console.error("[catalogo] Error al ordenar los juegos del grupo", error);
+    return { ok: false, error: SOMETHING_WENT_WRONG };
+  }
+}
+
+/**
+ * Cuántos juegos tiene la lista del grupo (para el paso "Agregá los juegos que
+ * juegan" del inicio sin partidas). 0 si no sos del grupo.
+ */
+export async function countGamesOfGroup(groupId: string): Promise<number> {
+  if (!(await getMyGroup(groupId))) return 0;
+  return countGroupGames(groupId);
+}
+
+/** La ficha de un juego, y si está en la lista del grupo (para "Sacar del grupo"). */
+export type GroupGameDetail = CatalogGameDetail & { inGroup: boolean };
 
 /**
  * La ficha de un juego (HU-11). Null si el juego no existe o si no sos de ese
  * grupo: desde afuera no se puede saber nada.
  */
-export async function getGame(groupId: string, gameId: string): Promise<CatalogGameDetail | null> {
+export async function getGame(groupId: string, gameId: string): Promise<GroupGameDetail | null> {
   if (!(await getMyGroup(groupId))) return null;
-  return findGameById(gameId);
+  const [game, inGroup] = await Promise.all([findGameById(gameId), isInGroup(groupId, gameId)]);
+  return game ? { ...game, inGroup } : null;
 }
 
 /**
- * Todo el catálogo, por nombre, para elegir el juego de una partida (HU-13).
- * Hasta la HU-34 (los juegos de cada grupo), todos los grupos ven todos los juegos.
- * Vacío si no hay sesión.
+ * Los juegos del grupo en su orden (HU-34), para elegir el de una partida: el
+ * orden del grupo también vale en "Nueva partida". Vacío si no sos del grupo.
  */
-export async function listGames(): Promise<CatalogGame[]> {
-  if (!(await getCurrentUser())) return [];
-  return findAllGames();
+export async function listGroupGames(groupId: string): Promise<CatalogGame[]> {
+  if (!(await getMyGroup(groupId))) return [];
+  return findGroupGames(groupId);
 }
 
 /**

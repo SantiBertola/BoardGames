@@ -1,5 +1,10 @@
 import "server-only";
-import { type CatalogGame, getGamesByIds, listGames, resolveUsesDice } from "@/modules/catalogo";
+import {
+  type CatalogGame,
+  getGamesByIds,
+  listGroupGames,
+  resolveUsesDice,
+} from "@/modules/catalogo";
 import { type GroupPlayer, getMyGroup, listGroupPlayers } from "@/modules/grupos";
 import { getCurrentUser } from "@/modules/identidad";
 import {
@@ -13,7 +18,6 @@ import {
   arrangeTable,
   busyPlayerMessage,
   bySeat,
-  byTimesPlayed,
   canArrangeTable,
   canCancelMatch,
   canDeleteMatch,
@@ -41,7 +45,6 @@ import { calculateStandingPoints } from "../domain/standing-points";
 import {
   type MatchRecord,
   countDeletedMatches,
-  countFinishedByGame,
   countFinishedMatches,
   deleteLastRoll,
   findFinishedParticipations,
@@ -332,7 +335,7 @@ export type MatchSetupOptions = {
   canManage: boolean;
   /** Los jugadores activos, vos primero. */
   players: SetupPlayer[];
-  /** Los juegos, primero los que el grupo más juega. */
+  /** Los juegos del grupo, en su orden (HU-34). */
   games: SetupGame[];
 };
 
@@ -343,11 +346,7 @@ export async function getMatchSetupOptions(groupId: string): Promise<MatchSetupO
   const canManage = canManageMatches(group.role);
   if (!canManage) return { canManage, players: [], games: [] };
 
-  const [busy, games, timesPlayed] = await Promise.all([
-    busyPlayers(groupId),
-    listGames(),
-    countFinishedByGame(groupId),
-  ]);
+  const [busy, games] = await Promise.all([busyPlayers(groupId), listGroupGames(groupId)]);
   return {
     canManage,
     players: group.players.map((player) => {
@@ -359,7 +358,7 @@ export async function getMatchSetupOptions(groupId: string): Promise<MatchSetupO
         busy: other ? busyPlayerMessage(player.name, other.gameName) : null,
       };
     }),
-    games: byTimesPlayed(games, timesPlayed),
+    games,
   };
 }
 

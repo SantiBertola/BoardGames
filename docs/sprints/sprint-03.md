@@ -69,7 +69,7 @@ Salió de la prueba como usuario del 2026-12-17 ([`sprint-03-prueba-de-usuario.m
 | HU-25 · Tabla de posiciones por juego | 2 | — | Hecho (PR #94, en producción el 2026-12-19) |
 | Arreglo: el buscador de Juegos borraba lo escrito | — | — | Hecho (PR #95, en producción el 2026-12-19) |
 | Anotar los dados ("Anotar tirada") | 3 | — | Hecho el 2026-12-19 (Santi lo probó y le gustó) |
-| HU-34 · Los juegos de mi grupo, con ordenar (opción A) y sacar | 5 | #73 | Bocetos elegidos el 2026-12-19, por programar |
+| HU-34 · Los juegos de mi grupo, con ordenar (opción A) y sacar | 5 | #73 | Hecha el 2026-12-19 |
 | HU-28 · Perfil de un jugador (si sobra tiempo) | 3 | — | Por hacer: va última, si sobra tiempo |
 
 - **HU-22 (2):** la red de seguridad para el 22. Si alguien confirma mal, se borra y se vuelve a cargar con "Cargar una partida ya jugada". Un botón con confirmación y una lista de borradas; la migración solo agrega una columna.
@@ -81,6 +81,7 @@ Salió de la prueba como usuario del 2026-12-17 ([`sprint-03-prueba-de-usuario.m
   - **Anotar los dados (3):** bocetos en `docs/bocetos/sprint-03-dados.*`. Los dados se tiran en la mesa y la app anota lo que salió. Con turnos y dados, "Pasar turno" se llama "Anotar tirada" y antes pregunta qué salió; cuánto salió cada número queda guardado en la partida. 3 puntos: una columna en `games` (si el juego usa dados, de la mecánica "Dice Rolling" de BGG, y traerla para los que ya están), dos en `matches` (si anota y cuántos dados), una tabla nueva de tiradas, la hoja y las barras.
     - **Hecho el 2026-12-19.** A los juegos que ya estaban se le pregunta a BGG si usan dados la primera vez que se arma una partida de cada uno. Decidido por Claude, fuera del boceto: "Deshacer" la última tirada le devuelve el turno al que la sacó (si después no pasó nada), para volver a anotarla bien.
   - **HU-34 con ordenar y sacar (5, eran 3):** bocetos en `docs/bocetos/sprint-03-juegos-del-grupo.*`. Suma ordenar arrastrando (opción A, la lista con rayitas) y sacar desde la ficha y desde "Ordenar". La migración crea la tabla de los juegos de cada grupo y copia los de hoy, sin borrar nada: tiene que estar en producción el domingo 20, para que el ensayo del lunes la pruebe.
+    - **Hecha el 2026-12-19.** Cada grupo arranca con los juegos que trajo y los de sus partidas, ordenados por los más jugados; los que no trajo nadie van al grupo de Santi. Al buscar, los del catálogo que el grupo no tiene salen en "Ya está en CasiGano", con "Agregar". "Nueva partida" ofrece solo los del grupo, en su orden. Decidido por Claude, fuera del boceto: un juego sacado con el − guarda su lugar, así "Deshacer" lo devuelve ahí.
   - **Pendiente, primero si terminamos lo de arriba:** ordenar en el mismo mosaico, manteniendo apretado (opción B), pedida por Santi junto con la A. Claude propuso dejarla para después: necesita un arrastre nuevo en dos columnas con cajas de distinto tamaño.
 
 ### Después del 22 (para el planning del Sprint 4), en este orden

@@ -31,7 +31,7 @@ async function setUp(page: Page, testInfo: { project: { name: string } }) {
     .getByRole("region", { name: "En BoardGameGeek" })
     .getByRole("button", { name: `Agregar ${gameName}` })
     .click();
-  await expect(page.getByRole("region", { name: "En CasiGano" })).toContainText(gameName);
+  await expect(page.getByRole("region", { name: "Del grupo" })).toContainText(gameName);
 
   await page.goto(`${groupUrl}/partidas/nueva`);
   for (const name of ["Fede Prueba", "Tomi", "Juli"]) await player(page, name).click();

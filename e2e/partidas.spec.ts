@@ -38,7 +38,7 @@ async function addGame(page: Page, testInfo: { project: { name: string } }): Pro
     .getByRole("region", { name: "En BoardGameGeek" })
     .getByRole("button", { name: `Agregar ${name}` })
     .click();
-  await expect(page.getByRole("region", { name: "En CasiGano" })).toContainText(name);
+  await expect(page.getByRole("region", { name: "Del grupo" })).toContainText(name);
   return name;
 }
 
