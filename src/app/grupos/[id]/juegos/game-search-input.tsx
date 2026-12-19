@@ -22,12 +22,24 @@ export function GameSearchInput() {
   const searchParams = useSearchParams();
   const query = searchParams.get("q") ?? "";
   const [value, setValue] = useState(query);
-  // Si la búsqueda cambia desde afuera (por ejemplo, tocando "Probá con Catan"),
-  // la caja muestra lo nuevo. Si es lo mismo que ya está escrito, no la toca.
+  // Las búsquedas que salieron de esta caja y todavía no volvieron. Cuando BGG
+  // tarda, la dirección se pone al día con una búsqueda vieja ("U") mientras ya
+  // escribiste más ("Uno"): esas no tienen que pisar la caja (pasaba en el celu:
+  // se borraban letras mientras escribías).
+  const [sent, setSent] = useState<string[]>([]);
+  // Si la búsqueda cambia desde afuera (por ejemplo, tocando "Probá con Catan" o
+  // volviendo atrás), la caja muestra lo nuevo. Si es lo mismo que ya está
+  // escrito, o una búsqueda que salió de acá, no la toca.
   const [previousQuery, setPreviousQuery] = useState(query);
   if (query !== previousQuery) {
     setPreviousQuery(query);
-    if (value.trim() !== query) setValue(query);
+    const mine = sent.indexOf(query);
+    if (mine >= 0) {
+      // Esta y las anteriores ya volvieron.
+      setSent(sent.slice(mine + 1));
+    } else if (value.trim() !== query) {
+      setValue(query);
+    }
   }
   const [pending, startTransition] = useTransition();
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -43,6 +55,7 @@ export function GameSearchInput() {
     if (trimmed) params.set("q", trimmed);
     else params.delete("q");
     const url = params.size > 0 ? `${pathname}?${params}` : pathname;
+    setSent((previous) => [...previous, trimmed]);
     // En una transición: mientras llega lo nuevo, queda a la vista lo anterior y la ruedita.
     startTransition(() => router.replace(url, { scroll: false }));
   }
