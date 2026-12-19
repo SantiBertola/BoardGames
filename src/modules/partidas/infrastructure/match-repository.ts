@@ -1,5 +1,6 @@
 import "server-only";
 import { getDb } from "@/shared/db";
+import type { DiceSettings } from "../domain/dice";
 import type { MatchMode, MatchStatus, PieceColor, ResultRow, Seat } from "../domain/match";
 import type { FinishedParticipation } from "../domain/player-summary";
 
@@ -20,6 +21,8 @@ export type MatchRecord = {
   finishedAt: Date | null;
   turnPlayerId: string | null;
   tracksTurns: boolean;
+  tracksDice: boolean;
+  diceCount: number;
   createdAt: Date;
   participations: {
     playerId: string;
@@ -42,6 +45,8 @@ const matchFields = {
   finishedAt: true,
   turnPlayerId: true,
   tracksTurns: true,
+  tracksDice: true,
+  diceCount: true,
   createdAt: true,
   participations: {
     select: {
@@ -197,10 +202,23 @@ export async function countFinishedByGame(groupId: string): Promise<Map<string, 
 export async function saveTable(
   matchId: string,
   seats: Seat[],
-  options: { start: boolean; tracksTurns: boolean; turnPlayerId?: string | null },
+  options: {
+    start: boolean;
+    tracksTurns: boolean;
+    turnPlayerId?: string | null;
+    /** Si anota los dados y cuántos; null, no se toca. */
+    dice: DiceSettings;
+  },
 ): Promise<boolean> {
   const db = getDb();
-  const turns = { tracksTurns: options.tracksTurns, turnPlayerId: options.turnPlayerId };
+  const turns = {
+    tracksTurns: options.tracksTurns,
+    turnPlayerId: options.turnPlayerId,
+    ...(options.dice && {
+      tracksDice: options.dice.tracksDice,
+      ...(options.dice.diceCount !== null && { diceCount: options.dice.diceCount }),
+    }),
+  };
   return db.$transaction(async (tx) => {
     const { count } = options.start
       ? await tx.match.updateMany({
@@ -238,6 +256,101 @@ export async function updateTurn(
     data: { turnPlayerId: to },
   });
   return count > 0;
+}
+
+// ─── Los dados (pedido de Santi el 2026-12-19) ────────────────────────────────
+
+export type DiceRollRecord = {
+  id: string;
+  total: number;
+  playerId: string | null;
+  createdAt: Date;
+};
+
+/** Las tiradas anotadas de una partida, de la primera a la última. */
+export async function findRolls(matchId: string): Promise<DiceRollRecord[]> {
+  return getDb().diceRoll.findMany({
+    where: { matchId },
+    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+    select: { id: true, total: true, playerId: true, createdAt: true },
+  });
+}
+
+/**
+ * Anota una tirada. Con `turn`, también pasa el turno ("Anotar tirada" con
+ * turnos), todo junto: solo si el turno sigue siendo de `turn.from`. Si dos
+ * celulares la anotan a la vez, el segundo no hace nada (si no, quedaría dos
+ * veces y se saltearía a alguien). Devuelve false si no se anotó.
+ */
+export async function insertRoll(
+  matchId: string,
+  roll: { total: number; playerId: string | null },
+  turn: { from: string | null; to: string } | null,
+): Promise<boolean> {
+  return getDb().$transaction(async (tx) => {
+    const where = { id: matchId, status: "IN_PROGRESS" as const, tracksDice: true };
+    const ok = turn
+      ? (
+          await tx.match.updateMany({
+            where: { ...where, tracksTurns: true, turnPlayerId: turn.from },
+            data: { turnPlayerId: turn.to },
+          })
+        ).count > 0
+      : (await tx.match.count({ where })) > 0;
+    if (!ok) return false;
+    await tx.diceRoll.create({ data: { matchId, ...roll } });
+    return true;
+  });
+}
+
+/**
+ * "Deshacer" la última tirada: solo si `rollId` sigue siendo la última (si otro
+ * celular anotó otra mientras tanto, no se borra la que no se veía). Con `turn`,
+ * además devuelve el turno, si sigue en `turn.from`. Devuelve false si no se borró.
+ */
+export async function deleteLastRoll(
+  matchId: string,
+  rollId: string,
+  turn: { from: string | null; to: string } | null,
+): Promise<boolean> {
+  return getDb().$transaction(async (tx) => {
+    const last = await tx.diceRoll.findFirst({
+      where: { matchId },
+      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+      select: { id: true },
+    });
+    if (last?.id !== rollId) return false;
+    const { count } = await tx.diceRoll.deleteMany({
+      where: { id: rollId, match: { status: "IN_PROGRESS" } },
+    });
+    if (count === 0) return false;
+    if (turn) {
+      await tx.match.updateMany({
+        where: { id: matchId, status: "IN_PROGRESS", tracksTurns: true, turnPlayerId: turn.from },
+        data: { turnPlayerId: turn.to },
+      });
+    }
+    return true;
+  });
+}
+
+/**
+ * Cuántos dados se tiraron en la última partida de ese juego en el grupo que
+ * anotó los dados (para "Cuántos dados"). Null si no hay ninguna.
+ */
+export async function findLastDiceCount(groupId: string, gameId: string): Promise<number | null> {
+  const last = await getDb().match.findFirst({
+    where: {
+      groupId,
+      gameId,
+      deleted: false,
+      tracksDice: true,
+      status: { in: ["IN_PROGRESS", "FINISHED"] },
+    },
+    orderBy: [{ startedAt: "desc" }, { createdAt: "desc" }],
+    select: { diceCount: true },
+  });
+  return last?.diceCount ?? null;
 }
 
 /**

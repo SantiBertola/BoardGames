@@ -10,6 +10,8 @@ export {
   type CreateMatchResult,
   type DeleteResult,
   type DeletedMatchView,
+  type DiceDefaults,
+  type MatchDice,
   type FinishResult,
   type MatchGame,
   type MatchParticipant,
@@ -29,6 +31,7 @@ export {
   createMatch,
   deleteMatch,
   finishMatch,
+  getDiceDefaults,
   getMatch,
   getMatchSetupOptions,
   listDeletedMatches,
@@ -37,6 +40,8 @@ export {
   passTurn,
   previewStandingPoints,
   recordPlayedMatch,
+  recordRoll,
+  undoLastRoll,
   restoreMatch,
 } from "./application/matches";
 export {
@@ -50,3 +55,13 @@ export {
   canFinishMatch,
   canStartMatch,
 } from "./domain/match";
+export {
+  type DiceBar,
+  type RollSummary,
+  MAX_DICE,
+  MIN_DICE,
+  describeRollCount,
+  describeRollsShort,
+  describeTop,
+  diceTotals,
+} from "./domain/dice";

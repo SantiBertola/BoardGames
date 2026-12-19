@@ -1,7 +1,15 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { notFound, redirect } from "next/navigation";
-import { PIECE_COLORS, canArrangeTable, canStartMatch, getMatch } from "@/modules/partidas";
+import {
+  MAX_DICE,
+  MIN_DICE,
+  PIECE_COLORS,
+  canArrangeTable,
+  canStartMatch,
+  getDiceDefaults,
+  getMatch,
+} from "@/modules/partidas";
 import { arrangeTableAction } from "../../actions";
 import { BackLink } from "../../match-ui";
 import { TableOrderForm } from "./table-order-form";
@@ -33,6 +41,7 @@ async function TableOrder({
   // Una partida terminada ya no se acomoda, y un miembro no la puede tocar.
   if (!match.canManage || !canArrangeTable(match.status)) redirect(matchUrl);
   const starting = canStartMatch(match.status);
+  const dice = await getDiceDefaults(id, match);
 
   return (
     <>
@@ -44,7 +53,7 @@ async function TableOrder({
         // Next guarda el estado de las pantallas ya visitadas: con esta `key`, si la
         // mesa cambió (por ejemplo, al volver desde "Cambiar el orden"), el
         // formulario arranca de nuevo con lo guardado y no con lo de la vez anterior.
-        key={`${match.tracksTurns}|${match.participants
+        key={`${match.tracksTurns}|${dice.tracksDice}:${dice.diceCount}|${match.participants
           .map(({ playerId, seat, color }) => `${playerId}:${seat}:${color}`)
           .join()}`}
         players={match.participants.map(({ playerId, name, color }) => ({
@@ -57,6 +66,7 @@ async function TableOrder({
         imageUrl={match.game.thumbnailUrl ?? match.game.imageUrl}
         starting={starting}
         tracksTurns={match.tracksTurns}
+        dice={{ ...dice, min: MIN_DICE, max: MAX_DICE }}
         action={arrangeTableAction.bind(null, id, matchId)}
       />
     </>

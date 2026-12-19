@@ -55,6 +55,8 @@ describe("parseThingXml", () => {
       playingTime: 120,
       // Catan no tiene la mecánica de cooperativo ni la de equipos.
       category: "COMPETITIVE",
+      // Catan tiene "Dice Rolling" (2072).
+      usesDice: true,
       // El fixture trae "&amp;#10;", como BGG a veces: se leen como saltos de línea.
       description: "Piece together the island of Catan\n\n(descripción recortada para el test)",
     });
@@ -77,6 +79,7 @@ describe("parseThingXml", () => {
       playingTime: null,
       category: "COMPETITIVE",
       description: null,
+      usesDice: false,
     });
   });
 
@@ -96,6 +99,8 @@ Be the last one with money.</description></item></items>`;
       `<items><item type="boardgame" id="30549"><name type="primary" value="Pandemic"/><link type="boardgamecategory" id="2145" value="Medical" /><link type="boardgamemechanic" id="${mechanic}" value="x" /></item></items>`;
     expect(parseThingXml(xml("2023"))?.category).toBe("COOPERATIVE");
     expect(parseThingXml(xml("2019"))?.category).toBe("TEAMS");
+    expect(parseThingXml(xml("2023"))?.usesDice).toBe(false);
+    expect(parseThingXml(xml("2072"))?.usesDice).toBe(true);
   });
 
   it("si BGG no encontró el juego, devuelve null", () => {

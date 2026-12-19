@@ -6,6 +6,8 @@
  * "Participación".
  */
 
+import { type DiceSettings, parseDiceSettings } from "./dice";
+
 /** Cómo se juega una partida esa vez (docs/03-acuerdos-de-trabajo.md, glosario). */
 export type MatchMode = "COMPETITIVE" | "TEAMS" | "COOPERATIVE";
 export const MATCH_MODES: readonly MatchMode[] = ["COMPETITIVE", "TEAMS", "COOPERATIVE"];
@@ -178,18 +180,22 @@ export function canArrangeTable(status: MatchStatus): boolean {
 
 /**
  * Lo que llega de "¿Quién arranca?": los jugadores en el orden de la mesa, el
- * color de cada uno y si la partida lleva los turnos ("on" u "off").
+ * color de cada uno, si la partida lleva los turnos ("on" u "off") y si anota los
+ * dados, con cuántos (pedido de Santi el 2026-12-19).
  */
 export type TableInput = {
   order: readonly string[];
   colors: Readonly<Record<string, string | null | undefined>>;
   tracksTurns?: string | null;
+  tracksDice?: string | null;
+  diceCount?: string | null;
 };
 
 export type Seat = { playerId: string; seat: number; color: PieceColor | null };
 
 export type TableValidation =
-  { ok: true; seats: Seat[]; tracksTurns: boolean } | { ok: false; error: string };
+  | { ok: true; seats: Seat[]; tracksTurns: boolean; dice: DiceSettings }
+  | { ok: false; error: string };
 
 /**
  * Valida la mesa y le da a cada jugador su lugar: 1 es el que arranca, y así en
@@ -213,6 +219,8 @@ export function arrangeTable(
 
   const tracksTurns = parseTracksTurns(input.tracksTurns);
   if (tracksTurns === null) return { ok: false, error: "No entendimos si llevan los turnos." };
+  const dice = parseDiceSettings(input.tracksDice, input.diceCount);
+  if (!dice.ok) return dice;
 
   const seats: Seat[] = [];
   const taken = new Set<PieceColor>();
@@ -227,7 +235,7 @@ export function arrangeTable(
     }
     seats.push({ playerId, seat: index + 1, color });
   }
-  return { ok: true, seats, tracksTurns };
+  return { ok: true, seats, tracksTurns, dice: dice.value };
 }
 
 /**

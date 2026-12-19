@@ -1,5 +1,5 @@
 import "server-only";
-import { type CatalogGame, getGamesByIds, listGames } from "@/modules/catalogo";
+import { type CatalogGame, getGamesByIds, listGames, resolveUsesDice } from "@/modules/catalogo";
 import { type GroupPlayer, getMyGroup, listGroupPlayers } from "@/modules/grupos";
 import { getCurrentUser } from "@/modules/identidad";
 import {
@@ -28,6 +28,14 @@ import {
   validateMatchSetup,
   validateResult,
 } from "../domain/match";
+import {
+  type RollSummary,
+  canRecordRoll,
+  initialDiceCount,
+  isValidRoll,
+  summarizeRolls,
+  turnAfterUndo,
+} from "../domain/dice";
 import { summarizeByPlayer } from "../domain/player-summary";
 import { calculateStandingPoints } from "../domain/standing-points";
 import {
@@ -35,7 +43,11 @@ import {
   countDeletedMatches,
   countFinishedByGame,
   countFinishedMatches,
+  deleteLastRoll,
   findFinishedParticipations,
+  findLastDiceCount,
+  findRolls,
+  insertRoll,
   findMatch,
   findOpenMatches,
   findPlayersInProgress,
@@ -88,6 +100,14 @@ export type MatchView = {
   tracksTurns: boolean;
   /** A quién le toca, en una partida en curso que lleva los turnos. */
   turnPlayerId: string | null;
+  /** Si la partida anota los dados, y cuántos se tiran juntos (2026-12-19). */
+  tracksDice: boolean;
+  diceCount: number;
+  /**
+   * Lo que salió en los dados: cuánto salió cada número y la última tirada. Solo
+   * en la pantalla de la partida (`getMatch`), y null si no hay nada que mostrar.
+   */
+  dice: MatchDice | null;
   /**
    * En el orden de la mesa (los que todavía no tienen lugar, por nombre). En una
    * partida finalizada, por posición.
@@ -95,6 +115,12 @@ export type MatchView = {
   participants: MatchParticipant[];
   /** Si quien mira es administrador del grupo. */
   canManage: boolean;
+};
+
+/** Los dados de una partida: las barras y la última tirada (para "Último: 8 · Santi"). */
+export type MatchDice = {
+  summary: RollSummary;
+  last: { id: string; total: number; playerName: string | null } | null;
 };
 
 /** Un juego del catálogo cuando falta (no debería pasar: los juegos no se borran). */
@@ -135,6 +161,9 @@ function toView(
     startedAt: match.startedAt,
     finishedAt: match.finishedAt,
     tracksTurns: match.tracksTurns,
+    tracksDice: match.tracksDice,
+    diceCount: match.diceCount,
+    dice: null,
     // Las partidas que empezaron antes de que existiera el turno: le toca al que arrancó.
     turnPlayerId: canPassTurn(match)
       ? (match.turnPlayerId ?? bySeatOrPosition[0]?.playerId ?? null)
@@ -164,8 +193,59 @@ export async function getMatch(groupId: string, matchId: string): Promise<MatchV
   if (!group) return null;
   const match = await findMatch(groupId, matchId);
   if (!match) return null;
-  const [view] = await viewsOf(groupId, [match], canManageMatches(group.role));
-  return view;
+  const [[view], rolls] = await Promise.all([
+    viewsOf(groupId, [match], canManageMatches(group.role)),
+    findRolls(matchId),
+  ]);
+  return { ...view, dice: diceOf(view, rolls) };
+}
+
+/**
+ * Los dados de la partida: en curso, si los anota (aunque todavía no haya
+ * tiradas); terminada, si se anotó alguna.
+ */
+function diceOf(
+  view: MatchView,
+  rolls: { id: string; total: number; playerId: string | null }[],
+): MatchDice | null {
+  const show = view.status === "IN_PROGRESS" ? view.tracksDice : rolls.length > 0;
+  if (!show) return null;
+  const last = rolls.at(-1);
+  const names = new Map(view.participants.map((p) => [p.playerId, p.name]));
+  return {
+    summary: summarizeRolls(rolls, view.diceCount),
+    last: last
+      ? {
+          id: last.id,
+          total: last.total,
+          playerName: last.playerId ? (names.get(last.playerId) ?? null) : null,
+        }
+      : null,
+  };
+}
+
+/** Cómo vienen "Anotar los dados" y "Cuántos dados" en "¿Quién arranca?". */
+export type DiceDefaults = { tracksDice: boolean; diceCount: number; gameUsesDice: boolean };
+
+/**
+ * Al comenzar, "Anotar los dados" viene prendido si el juego usa dados (BGG), y
+ * con los dados de la última partida de ese juego en el grupo (la primera vez, 2).
+ * Ya en curso ("Cambiar el orden"), como está la partida.
+ */
+export async function getDiceDefaults(groupId: string, match: MatchView): Promise<DiceDefaults> {
+  const [[game], last] = await Promise.all([
+    getGamesByIds([match.game.id]),
+    findLastDiceCount(groupId, match.game.id),
+  ]);
+  const gameUsesDice = game ? await resolveUsesDice(game) : false;
+  if (match.status === "IN_PROGRESS" && match.tracksDice) {
+    return { tracksDice: true, diceCount: match.diceCount, gameUsesDice };
+  }
+  return {
+    tracksDice: match.status === "IN_PROGRESS" ? false : gameUsesDice,
+    diceCount: initialDiceCount(last),
+    gameUsesDice,
+  };
 }
 
 /** Las partidas sin terminar del grupo, y si ya terminó alguna. */
@@ -370,6 +450,7 @@ export async function arrangeMatchTable(
     const saved = await saveTable(matchId, table.seats, {
       start,
       tracksTurns: table.tracksTurns,
+      dice: table.dice,
       // Si el turno sigue siendo del mismo, no se toca (otro celular puede estar pasándolo).
       turnPlayerId: !start && turn === match.turnPlayerId ? undefined : turn,
     });
@@ -401,15 +482,101 @@ export async function passTurn(
   if (match.status !== "IN_PROGRESS") return { ok: false, error: "Esta partida no está en curso." };
   if (!canPassTurn(match)) return { ok: false, error: "Esta partida no lleva los turnos." };
 
-  const seatOrder = bySeat(
-    match.participations.map((participation) => ({ ...participation, name: "" })),
-  ).map((participation) => participation.playerId);
+  const seatOrder = seatOrderOf(match);
   const current = match.turnPlayerId ?? seatOrder[0];
   // Si el turno ya cambió en otro celular, la pantalla se actualiza y listo.
   if (current !== from) return { ok: true };
   const next = nextTurn(seatOrder, current);
   if (next) await updateTurn(matchId, match.turnPlayerId, next);
   return { ok: true };
+}
+
+/** El orden de la mesa de una partida (los ids de los jugadores). */
+function seatOrderOf(match: { participations: { playerId: string; seat: number | null }[] }) {
+  return bySeat(match.participations.map((participation) => ({ ...participation, name: "" }))).map(
+    (participation) => participation.playerId,
+  );
+}
+
+/**
+ * "Anotar tirada" (pedido de Santi el 2026-12-19): anota lo que salió en los
+ * dados. Lo puede tocar cualquiera del grupo, como "Pasar turno".
+ * - Con turnos, `from` es a quién le tocaba según la pantalla: la tirada queda a
+ *   su nombre y le toca al siguiente. Si otro celular ya pasó el turno, no se
+ *   anota de nuevo.
+ * - Sin turnos (`from` null), no queda a nombre de nadie.
+ */
+export async function recordRoll(
+  groupId: string,
+  matchId: string,
+  total: number,
+  from: string | null,
+): Promise<TurnResult> {
+  const match = await findMatch(groupId, matchId);
+  if (!match || !(await getMyGroup(groupId))) return { ok: false, error: SESSION_CLOSED };
+  if (!canRecordRoll(match)) return { ok: false, error: "Esta partida no anota los dados." };
+  if (!isValidRoll(match.diceCount, total)) {
+    return { ok: false, error: "Ese número no puede salir con estos dados." };
+  }
+  try {
+    if (!canPassTurn(match)) {
+      await insertRoll(matchId, { total, playerId: null }, null);
+      return { ok: true };
+    }
+    const seatOrder = seatOrderOf(match);
+    const current = match.turnPlayerId ?? seatOrder[0];
+    // Si el turno ya cambió en otro celular, la pantalla se actualiza y listo.
+    if (current !== from) return { ok: true };
+    const next = nextTurn(seatOrder, current);
+    if (next) {
+      await insertRoll(
+        matchId,
+        { total, playerId: current },
+        { from: match.turnPlayerId, to: next },
+      );
+    }
+    return { ok: true };
+  } catch (error) {
+    console.error("[partidas] Error al anotar una tirada", error);
+    return { ok: false, error: SOMETHING_WENT_WRONG };
+  }
+}
+
+/**
+ * "Deshacer" la última tirada (en "Ver cuánto salió"). Si la tirada pasó el
+ * turno y después no pasó nada, el turno vuelve al que la sacó, para que la
+ * anote de nuevo (domain/dice.ts, `turnAfterUndo`). `rollId` es la última según
+ * la pantalla: si otro celular anotó otra mientras tanto, no se borra.
+ */
+export async function undoLastRoll(
+  groupId: string,
+  matchId: string,
+  rollId: string,
+): Promise<TurnResult> {
+  const match = await findMatch(groupId, matchId);
+  if (!match || !(await getMyGroup(groupId))) return { ok: false, error: SESSION_CLOSED };
+  if (match.status !== "IN_PROGRESS") return { ok: false, error: "Esta partida no está en curso." };
+  try {
+    const rolls = await findRolls(matchId);
+    const roll = rolls.at(-1);
+    if (!roll || roll.id !== rollId) {
+      return { ok: false, error: "Mientras tanto anotaron otra tirada. Mirá de nuevo." };
+    }
+    let turn: { from: string | null; to: string } | null = null;
+    if (canPassTurn(match)) {
+      const seatOrder = seatOrderOf(match);
+      const current = match.turnPlayerId ?? seatOrder[0] ?? null;
+      const back = turnAfterUndo(seatOrder, current, roll.playerId);
+      if (back && back !== current) turn = { from: match.turnPlayerId, to: back };
+    }
+    if (!(await deleteLastRoll(matchId, rollId, turn))) {
+      return { ok: false, error: "Mientras tanto anotaron otra tirada. Mirá de nuevo." };
+    }
+    return { ok: true };
+  } catch (error) {
+    console.error("[partidas] Error al deshacer una tirada", error);
+    return { ok: false, error: SOMETHING_WENT_WRONG };
+  }
 }
 
 /**

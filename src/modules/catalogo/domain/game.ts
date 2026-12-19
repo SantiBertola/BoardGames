@@ -39,6 +39,11 @@ export type CatalogGame = {
   /** Duración en minutos. */
   playingTime: number | null;
   category: GameCategory;
+  /**
+   * Si usa dados (mecánica "Dice Rolling" de BGG). Null en los juegos de antes,
+   * hasta que se le pregunta a BGG (ver `resolveUsesDice`).
+   */
+  usesDice: boolean | null;
 };
 
 /** Un juego con todo lo que muestra su ficha (HU-11): además, la descripción de BGG. */
@@ -80,6 +85,7 @@ export type BggGameDetails = {
   playingTime: number | null;
   category: GameCategory;
   description: string | null;
+  usesDice: boolean;
 };
 
 /**
@@ -113,6 +119,17 @@ export function categoryFromBggMechanics(mechanicIds: number[]): GameCategory {
   if (mechanicIds.includes(BGG_COOPERATIVE_MECHANIC)) return "COOPERATIVE";
   if (mechanicIds.includes(BGG_TEAM_MECHANIC)) return "TEAMS";
   return "COMPETITIVE";
+}
+
+/** La mecánica de BGG de los juegos con dados: "Dice Rolling" (Catan la tiene). */
+export const BGG_DICE_MECHANIC = 2072;
+
+/**
+ * Si el juego usa dados, según sus mecánicas de BGG (pedido de Santi el
+ * 2026-12-19): con eso viene prendido "Anotar los dados" en sus partidas.
+ */
+export function usesDiceFromBggMechanics(mechanicIds: number[]): boolean {
+  return mechanicIds.includes(BGG_DICE_MECHANIC);
 }
 
 /** "45 min", "1 h", "1 h 30 min", o null si BGG no lo informa. */

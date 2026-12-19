@@ -339,6 +339,8 @@ test("una partida sin turnos no muestra a quién le toca, y se pueden prender co
   await expect(turns).toContainText(
     "Apagado: nadie pasa el turno. Para juegos en los que todos juegan a la vez.",
   );
+  // El juego no usa dados: "Anotar los dados" viene apagado.
+  await expect(page.getByRole("switch", { name: "Anotar los dados" })).not.toBeChecked();
   await page.getByRole("button", { name: "Empezar a jugar" }).click();
 
   // En curso, sin la caja del turno; el resto como siempre.

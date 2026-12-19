@@ -194,7 +194,25 @@ describe("arrangeTable", () => {
         { playerId: "santi", seat: 3, color: "ORANGE" },
       ],
       tracksTurns: true,
+      dice: null,
     });
+  });
+
+  it("guarda si anota los dados y cuántos (2026-12-19)", () => {
+    const table = (tracksDice?: string, diceCount?: string) =>
+      arrangeTable(participants, {
+        order: ["tomi", "juli", "santi"],
+        colors: {},
+        tracksDice,
+        diceCount,
+      });
+    expect(table("on", "3")).toMatchObject({ ok: true, dice: { tracksDice: true, diceCount: 3 } });
+    expect(table("off", "3")).toMatchObject({
+      ok: true,
+      dice: { tracksDice: false, diceCount: null },
+    });
+    expect(table(undefined)).toMatchObject({ ok: true, dice: null });
+    expect(table("on", "5")).toEqual({ ok: false, error: "Se pueden tirar de 1 a 3 dados." });
   });
 
   it("guarda si la partida lleva los turnos: prendido por defecto", () => {

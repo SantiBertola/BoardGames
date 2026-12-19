@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bocetos · Anotar los dados en la partida</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,700&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+<style>
+  :root { --azul: #25375E; --dorado: #FFD60A; --texto: #141C2E; --fondo: #F8F9FC; --suave: #E8ECF5; --gris: #5B6478; --borde: #D9DEEA; --rojo: #D4373A; }
+  * { box-sizing: border-box; }
+  body { font-family: Figtree, system-ui, sans-serif; margin: 24px; color: var(--texto); background: #ECEEF3; }
+  h1 { font-family: Fraunces, serif; font-size: 26px; margin: 0 0 6px; }
+  h2.tit { font-family: Fraunces, serif; font-size: 22px; margin: 40px 0 4px; }
+  p.nota { color: var(--gris); font-size: 14px; max-width: 820px; margin: 4px 0 14px; line-height: 1.45; }
+  .fila { display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start; }
+  .op { display: flex; flex-direction: column; gap: 8px; width: 320px; }
+  .op h3 { margin: 0; font-size: 15px; }
+  .op p { margin: 0; font-size: 13px; color: var(--gris); line-height: 1.4; }
+  .marca { display: inline-block; font: 700 11px Figtree, sans-serif; background: var(--dorado); color: var(--texto); border-radius: 6px; padding: 2px 7px; vertical-align: middle; }
+  svg.lucide { width: 18px; height: 18px; flex: none; }
+  .ph { width: 320px; height: 620px; background: var(--fondo); border: 8px solid #1B2238; border-radius: 34px; overflow: hidden; box-shadow: 0 10px 24px rgba(20,28,46,.18); display: flex; flex-direction: column; position: relative; }
+  .top { height: 48px; display: flex; align-items: center; justify-content: space-between; padding: 0 12px; border-bottom: 1px solid var(--borde); flex: none; }
+  .top b { font: 700 18px Fraunces, serif; }
+  .top em { width: 32px; height: 32px; border-radius: 50%; background: var(--azul); color: #fff; display: flex; align-items: center; justify-content: center; font: 700 12px Figtree; font-style: normal; }
+  .cont { flex: 1; padding: 12px; display: flex; flex-direction: column; gap: 10px; overflow: hidden; }
+  .back { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--azul); font-weight: 600; }
+  .h2 { font: 700 24px Fraunces, serif; text-align: center; }
+  .h2.izq { text-align: left; }
+  .gris { color: var(--gris); font-size: 12px; }
+  .lista { background: #fff; border: 1px solid var(--borde); border-radius: 12px; overflow: hidden; flex: none; }
+  .r { display: flex; align-items: center; gap: 8px; padding: 0 12px; min-height: 42px; border-top: 1px solid var(--suave); font-size: 14px; font-weight: 600; }
+  .r:first-child { border-top: none; }
+  .r small { margin-left: auto; color: var(--gris); font-weight: 600; font-size: 12px; }
+  .dot { width: 18px; height: 18px; border-radius: 50%; flex: none; }
+  .btn { height: 46px; border-radius: 12px; display: flex; align-items: center; justify-content: center; gap: 6px; font-weight: 700; font-size: 15px; flex: none; }
+  .btn.oro { background: var(--dorado); color: var(--texto); }
+  .btn.borde { border: 1px solid var(--borde); background: #fff; color: var(--azul); font-size: 14px; height: 40px; }
+  .btn.azul { background: var(--azul); color: #fff; padding: 0 14px; height: 44px; font-size: 14px; }
+  .sw { display: flex; align-items: center; gap: 10px; background: #fff; border: 1px solid var(--borde); border-radius: 12px; padding: 10px 12px; flex: none; }
+  .sw b { font-size: 14px; display: block; }
+  .sw small { font-size: 12px; color: var(--gris); display: block; line-height: 1.3; }
+  .tog { margin-left: auto; width: 44px; height: 26px; border-radius: 99px; background: #C7CEDF; position: relative; flex: none; }
+  .tog::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.25); }
+  .tog.on { background: var(--azul); }
+  .tog.on::after { left: 21px; }
+  .pie { margin: auto -12px -12px; padding: 10px 12px 12px; border-top: 1px solid var(--borde); background: #fff; }
+  .mesa { width: 170px; height: 170px; border-radius: 50%; border: 2px dashed var(--borde); margin: 2px auto; position: relative; flex: none; }
+  .mesa i { position: absolute; width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; font: 700 11px Figtree; font-style: normal; }
+  .mesa i.toca { box-shadow: 0 0 0 4px var(--dorado); }
+  .mesa span { position: absolute; inset: 52px; border-radius: 12px; background: linear-gradient(#e0a23b, #a65a2a); }
+  .reloj { font: 700 46px Fraunces, serif; color: var(--azul); text-align: center; line-height: 1; }
+  .encurso { text-align: center; font-size: 13px; font-weight: 700; color: var(--azul); }
+  .turno { display: flex; align-items: center; gap: 8px; background: #fff; border: 1px solid var(--borde); border-radius: 14px; padding: 10px 12px; flex: none; }
+  .turno small { font-size: 10px; font-weight: 700; letter-spacing: .08em; color: var(--gris); display: block; }
+  .turno b { font: 700 18px Fraunces, serif; }
+  .velo { position: absolute; inset: 0; background: rgba(20,28,46,.45); }
+  .hoja { position: absolute; left: 0; right: 0; bottom: 0; background: var(--fondo); border-radius: 24px 24px 0 0; padding: 8px 14px 18px; display: flex; flex-direction: column; gap: 10px; }
+  .hoja .tir { width: 40px; height: 5px; border-radius: 9px; background: var(--borde); margin: 2px auto 4px; }
+  .item { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 12px; border-radius: 12px; background: #fff; border: 1px solid var(--borde); font-weight: 700; font-size: 15px; }
+  .item.rojo { color: var(--rojo); }
+  .pills { display: flex; gap: 6px; flex-wrap: wrap; }
+  .pills span { height: 34px; padding: 0 12px; border-radius: 99px; border: 1px solid var(--borde); background: #fff; display: flex; align-items: center; font-size: 13px; font-weight: 700; color: var(--azul); }
+  .pills span.on { background: var(--azul); color: #fff; border-color: var(--azul); }
+  .sec { font-size: 15px; font-weight: 700; }
+
+  .dados { display: flex; align-items: center; gap: 10px; background: #fff; border: 1px solid var(--borde); border-radius: 14px; padding: 10px 12px; flex: none; }
+  .dados small { font-size: 10px; font-weight: 700; letter-spacing: .08em; color: var(--gris); display: block; }
+  .dado { width: 40px; height: 40px; border-radius: 10px; background: #fff; border: 2px solid var(--azul); display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); padding: 5px; flex: none; }
+  .dado i { width: 6px; height: 6px; border-radius: 50%; background: var(--azul); align-self: center; justify-self: center; }
+  .dado.g { width: 76px; height: 76px; border-radius: 16px; padding: 10px; border-width: 3px; }
+  .dado.g i { width: 12px; height: 12px; }
+  .suma { font: 700 30px Fraunces, serif; color: var(--azul); line-height: 1; }
+  .suma.g { font-size: 64px; }
+  .step { display: flex; align-items: center; gap: 0; margin-left: auto; border: 1px solid var(--borde); border-radius: 10px; overflow: hidden; flex: none; }
+  .step span { width: 34px; height: 32px; display: flex; align-items: center; justify-content: center; font-weight: 700; color: var(--azul); }
+  .step b { width: 26px; text-align: center; font-size: 15px; }
+  .fab { position: absolute; right: 14px; bottom: 16px; width: 60px; height: 60px; border-radius: 50%; background: var(--azul); color: #fff; display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 16px rgba(20,28,46,.35); }
+  .fab svg.lucide { width: 28px; height: 28px; }
+  .ult { font-size: 12px; color: var(--gris); }
+  .ult b { color: var(--texto); }
+</style>
+</head>
+<body>
+<h1>Anotar los dados en la partida</h1>
+<p class="nota"><b>Segunda versión (2026-12-19).</b> Santi aclaró que los dados se tiran de verdad, en la mesa: la app no tira, <b>anota lo que salió</b> (si salió un 8, se marca el 8) y así se ve cuánto salió cada número. Como los turnos, cada partida elige si anota los dados: viene prendido si el juego usa dados (BGG lo marca con la mecánica "Dice Rolling": Catan la tiene), y se puede cambiar. El ejemplo: un Catan con Santi, Juli y Fede, con turnos.</p>
+<p class="nota"><b>Lo mismo en las tres:</b> lo anota cualquiera del grupo, queda a nombre del que tiene el turno (sin turnos, de nadie), lo ven todos los celus y se puede deshacer la última. Con 2 dados se anota del 2 al 12; con 1, del 1 al 6; con 3, del 3 al 18.</p>
+
+<p class="nota" style="background:#FFF8D6;border-radius:12px;padding:10px 14px"><b>Lo que eligió Santi (2026-12-19):</b> ninguna de las tres de la sección 2, sino una idea suya: con turnos y dados, el botón "Pasar turno" pasa a ser <b>"Anotar tirada"</b> y antes de pasar pregunta qué salió. Sin dados, queda "Pasar turno" como hoy. Lo que salió queda guardado en la partida, y en "Cuánto salió" el dorado va en el número que más salió. Está dibujado en la sección 4.</p>
+
+<h2 class="tit">1 · Dónde se elige (igual en todas)</h2>
+<p class="nota">En "¿Quién arranca?", debajo de "Llevar los turnos", el interruptor "Anotar los dados". Prendido, se elige cuántos dados se tiran juntos: viene con los de la última partida de ese juego en el grupo (la primera vez, 2). También está en "Cambiar el orden", para prenderlo con la partida empezada.</p>
+<div class="fila" id="donde"></div>
+
+<h2 class="tit">2 · Cómo se anota lo que salió, en la partida en curso</h2>
+<div class="fila" id="tirar"></div>
+
+<h2 class="tit">3 · Cuánto salió cada número (primera versión)</h2>
+<p class="nota">Tocando "Ver cuánto salió" se abre una hoja con una barra por número. Queda también en el detalle de la partida finalizada.</p>
+<div class="fila" id="cuanto"></div>
+
+<h2 class="tit">4 · La idea de Santi: "Anotar tirada" en lugar de "Pasar turno" (elegida)</h2>
+<p class="nota">En el Catan se tira al empezar el turno y se pasa al terminar: el número que se anota al pasar es el que sacó el que estaba jugando. Un solo botón para las dos cosas, y la pantalla de la partida queda como hoy.</p>
+<div class="fila" id="santi"></div>
+
+<script>
+  const ico = (n) => `<i data-lucide="${n}"></i>`;
+  const barraArriba = '<div class="top"><b>Los del jueves ⌄</b><em>SA</em></div>';
+  const ph = (c, extra = "") => `<div class="ph">${barraArriba}<div class="cont">${c}</div>${extra}</div>`;
+  const op = (t, p, html) => `<div class="op"><h3>${t}</h3><p>${p}</p>${html}</div>`;
+  const jug = [["Santi", "#DC2626"], ["Juli", "#2563EB"], ["Fede", "#16A34A"]];
+  const PIPS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
+  const dado = (n, g = false) => `<span class="dado ${g ? "g" : ""}">${Array.from({ length: 9 }, (_, k) => PIPS[n].includes(k) ? "<i></i>" : "<span></span>").join("")}</span>`;
+  const mesa = (toca, chica = false) => `<div class="mesa" style="${chica ? "transform:scale(.72);margin:-22px auto" : ""}"><span></span>${jug.map(([n, c], i) => {
+      const pos = [["68px","-6px"],["138px","110px"],["-4px","110px"]][i];
+      return `<i class="${toca === n ? "toca" : ""}" style="background:${c};left:${pos[0]};top:${pos[1]}">${n.slice(0,2).toUpperCase()}</i>`;
+    }).join("")}</div>`;
+  const orden = `<div class="lista">${jug.map(([n, c], i) => `<div class="r"><span class="gris">${i + 1}</span><span class="dot" style="background:${c}"></span>${n}${i === 0 ? '<small style="color:#8a6d00">Arranca</small>' : '<small>≡</small>'}</div>`).join("")}</div>`;
+  const sw = (on, titulo, detalle, extra = "") => `<div class="sw" style="flex-wrap:wrap"><div style="flex:1"><b>${titulo}</b><small>${detalle}</small></div><span class="tog ${on ? "on" : ""}"></span>${extra}</div>`;
+  const cuantos = `<div style="display:flex;align-items:center;width:100%;border-top:1px solid var(--suave);padding-top:8px;margin-top:2px"><span style="font-size:13px;font-weight:600">Cuántos dados</span><span class="step"><span>−</span><b>2</b><span>+</span></span></div>`;
+  const quienArranca = (dadosOn) => `<div class="back"><span>‹ Volver</span></div><div class="h2">¿Quién arranca?</div>
+      ${orden}<div class="btn borde">${ico("shuffle")}Sortear quién arranca</div>
+      ${sw(true, "Llevar los turnos", "La app muestra a quién le toca y cualquiera lo pasa.")}
+      ${dadosOn ? sw(true, "Anotar los dados", "Catan usa dados: en la partida anotan lo que sale en cada tirada.", cuantos) : sw(false, "Anotar los dados", "Apagado: la partida no muestra dados.")}
+      <div class="pie"><div class="btn oro">${ico("play")}Empezar a jugar</div></div>`;
+  const cabeza = `<div class="back"><span>‹ Partidas</span><span style="font-size:20px;color:var(--gris)">⋯</span></div>
+      <div class="h2" style="margin-top:-4px">Catan</div>`;
+  const turno = `<div class="turno"><div><small>TURNO</small><b>Le toca a Juli</b></div><span class="btn azul" style="margin-left:auto">Pasar turno ${ico("chevrons-right")}</span></div>`;
+  const ultimas = `<div class="ult">Últimas: <b>6</b> · <b>9</b> · <b>7</b> · <b>4</b></div>`;
+  const fin = `<div class="btn oro">${ico("flag")}Finalizar y cargar posiciones</div>`;
+
+  document.getElementById("donde").innerHTML =
+    op("Prendido (el juego usa dados)", "Catan tiene \"Dice Rolling\" en BGG, así que viene prendido. \"Cuántos dados\": cuántos se tiran juntos, de 1 a 3.", ph(quienArranca(true))) +
+    op("Apagado (el juego no usa dados)", "Splendor no usa dados: viene apagado, pero se puede prender igual (BGG a veces se equivoca).", ph(quienArranca(false)));
+
+  const NUM = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+  const VECES = { 2: 1, 3: 2, 4: 3, 5: 4, 6: 5, 7: 7, 8: 5, 9: 3, 10: 2, 11: 1, 12: 0 };
+  const btnNum = (n, on = false, g = false) => `<span style="height:${g ? 52 : 38}px;border-radius:10px;border:1px solid ${on ? "var(--azul)" : "var(--borde)"};background:${on ? "var(--azul)" : "#fff"};color:${on ? "#fff" : "var(--azul)"};display:flex;align-items:center;justify-content:center;font:700 ${g ? 22 : 16}px Fraunces,serif">${n}</span>`;
+  const grilla = (g = false, ultimo = 8) => `<div style="display:grid;grid-template-columns:repeat(6,1fr);gap:${g ? 8 : 5}px">${NUM.map(n => btnNum(n, n === ultimo, g)).join("")}</div>`;
+  const caja = (cuerpo) => `<div class="dados" style="flex-direction:column;align-items:stretch;gap:8px">${cuerpo}</div>`;
+  const ultimo = `<div style="display:flex;align-items:center;gap:6px;font-size:13px"><span class="gris">Último:</span><b style="font:700 18px Fraunces,serif;color:var(--azul)">8</b><span class="gris">· Juli</span><span style="margin-left:auto;color:var(--azul);font-weight:700">Deshacer</span></div>`;
+  const barras = (alto = 90) => { const max = Math.max(...Object.values(VECES)); return `<div style="display:flex;align-items:flex-end;gap:4px;height:${alto}px">${NUM.map(n => `<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:2px"><span style="font-size:10px;color:var(--gris)">${VECES[n]}</span><span style="width:100%;height:${Math.max(3, (VECES[n] / max) * (alto - 30))}px;border-radius:4px 4px 0 0;background:${n === 7 ? "var(--dorado)" : "var(--azul)"}"></span><span style="font-size:11px;font-weight:700">${n}</span></div>`).join("")}</div>`; };
+  const caraBtn = (n, on) => `<span style="flex:1;height:40px;border-radius:9px;border:1px solid ${on ? "var(--azul)" : "var(--borde)"};background:${on ? "var(--suave)" : "#fff"};display:flex;align-items:center;justify-content:center">${dado(n).replace('class="dado ', 'style="width:28px;height:28px;padding:3px;border-width:1.5px" class="dado ')}</span>`;
+
+  document.getElementById("tirar").innerHTML =
+    op("A · Los números a la vista, en una caja <span class=\"marca\">Recomendada</span>",
+      "Una caja \"Dados\" arriba del turno con los números del 2 al 12: salió un 8, se toca el 8 y listo. Un toque por tirada, sin abrir nada. Para que entre sin bajar, la mesa se achica y el reloj pasa a la línea \"En curso\".",
+      ph(`${cabeza}<div class="encurso">● En curso · 0:42:10</div>${mesa("Juli", true)}
+        ${caja(`<div style="display:flex;align-items:center"><small>¿QUÉ SALIÓ?</small><span style="margin-left:auto;font-size:12px;color:var(--azul);font-weight:700">Ver cuánto salió</span></div>${grilla()}${ultimo}`)}
+        ${turno}${fin}`)) +
+    op("B · Un botón \"Anotar tirada\" que abre los números",
+      "La partida casi como hoy, con una caja chica: el último número y \"Anotar tirada\". Abre una hoja con los números grandes; al tocar uno se cierra. Son dos toques, pero la pantalla queda más limpia.",
+      ph(`${cabeza}<div class="encurso">● En curso · desde las 21:40</div><div class="reloj">0:42:10</div>${mesa("Juli", true)}
+        <div class="dados"><div><small>DADOS</small><div style="display:flex;align-items:baseline;gap:6px"><span class="suma">8</span><span class="gris">Juli</span></div></div><span class="btn azul" style="margin-left:auto">${ico("dices")}Anotar tirada</span></div>
+        ${turno}${fin}`)) +
+    op("B · La hoja abierta",
+      "Los números grandes, fáciles de tocar en la mesa. Abajo, \"Ver cuánto salió\".",
+      ph(`${cabeza}<div class="reloj">0:42:10</div>${mesa("Juli")}`, `<div class="velo"></div><div class="hoja" style="gap:12px;padding-bottom:20px"><div class="tir"></div>
+        <b style="font:700 18px Fraunces,serif">¿Qué salió? <span class="gris" style="font:600 13px Figtree">· le toca a Juli</span></b>${grilla(true, null)}
+        <span style="text-align:center;color:var(--azul);font-weight:700;font-size:14px">Ver cuánto salió</span></div>`)) +
+    op("C · Cada dado por separado",
+      "Se marca la cara de cada dado (3 y 5) y la app suma: \"Anotar 8\". Sirve para los juegos en los que importa cada dado, pero son tres toques por tirada.",
+      ph(`${cabeza}<div class="encurso">● En curso · 0:42:10</div>${mesa("Juli", true)}
+        ${caja(`<small>¿QUÉ SALIÓ?</small><div style="display:flex;gap:4px">${[1,2,3,4,5,6].map(n => caraBtn(n, n === 3)).join("")}</div><div style="display:flex;gap:4px">${[1,2,3,4,5,6].map(n => caraBtn(n, n === 5)).join("")}</div><span class="btn azul" style="height:40px">Anotar 8</span>`)}
+        ${fin}`));
+
+  document.getElementById("cuanto").innerHTML =
+    op("Cuánto salió cada número", "Una barra por número, con las veces arriba. El 7 en dorado, porque en el Catan es el del ladrón (en otros juegos va en azul como el resto). Arriba, cuántas tiradas van.",
+      ph(`${cabeza}<div class="reloj">0:42:10</div>${mesa("Juli")}`, `<div class="velo"></div><div class="hoja" style="gap:12px;padding-bottom:20px"><div class="tir"></div>
+        <b style="font:700 18px Fraunces,serif">Cuánto salió cada número</b><span class="gris">33 tiradas · el que más salió: 7 (7 veces)</span>${barras(130)}
+        <div class="btn" style="color:var(--azul)">Cerrar</div></div>`));
+
+  const VECES2 = { ...VECES };
+  const masSalio = Math.max(...Object.values(VECES2));
+  const barras2 = (alto = 90) => `<div style="display:flex;align-items:flex-end;gap:4px;height:${alto}px">${NUM.map(n => `<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:2px"><span style="font-size:10px;color:var(--gris)">${VECES2[n]}</span><span style="width:100%;height:${Math.max(3, (VECES2[n] / masSalio) * (alto - 30))}px;border-radius:4px 4px 0 0;background:${VECES2[n] === masSalio ? "var(--dorado)" : "var(--azul)"}"></span><span style="font-size:11px;font-weight:700">${n}</span></div>`).join("")}</div>`;
+  const turnoDados = `<div class="turno" style="flex-direction:column;align-items:stretch;gap:6px"><div style="display:flex;align-items:center"><div><small>TURNO</small><b>Le toca a Juli</b></div><span class="btn azul" style="margin-left:auto">${ico("dices")}Anotar tirada</span></div>
+      <div style="display:flex;align-items:center;gap:6px;font-size:12px;border-top:1px solid var(--suave);padding-top:6px"><span class="gris">Último:</span><b style="font:700 16px Fraunces,serif;color:var(--azul)">8</b><span class="gris">· Santi</span><span style="margin-left:auto;color:var(--azul);font-weight:700">Ver cuánto salió</span></div></div>`;
+  const enCursoDados = `${cabeza}<div class="encurso">● En curso · desde las 21:40</div><div class="reloj">0:42:10</div>${mesa("Juli")}
+      <p class="gris" style="text-align:center;margin:0">Arrancó Santi y se juega hacia la derecha · Competitivo</p>${turnoDados}${fin}`;
+  const hojaQueSalio = (titulo, sub, pie) => `<div class="velo"></div><div class="hoja" style="gap:12px;padding-bottom:20px"><div class="tir"></div>
+      <b style="font:700 20px Fraunces,serif">${titulo}</b><span class="gris" style="margin-top:-8px">${sub}</span>${grilla(true, null)}${pie}</div>`;
+  const sinTurnos = `${cabeza}<div class="encurso">● En curso · desde las 21:40</div><div class="reloj">0:42:10</div>${mesa(null)}
+      <div class="dados" style="flex-direction:column;align-items:stretch;gap:6px"><div style="display:flex;align-items:center"><div><small>DADOS</small><div style="display:flex;align-items:baseline;gap:6px"><span class="suma">8</span><span class="gris">último</span></div></div><span class="btn azul" style="margin-left:auto">${ico("dices")}Anotar tirada</span></div>
+      <span style="font-size:12px;color:var(--azul);font-weight:700;text-align:right">Ver cuánto salió</span></div>${fin}`;
+  const detalle = `<div class="back"><span>‹ Partidas</span><span style="font-size:20px;color:var(--gris)">⋯</span></div><div class="h2 izq" style="font-size:22px">Catan</div><p class="gris" style="margin:-6px 0 0">Jueves 22 · Competitivo · 1 h 12 min</p>
+      <div class="lista">${[["1", "Juli", "10 PV"], ["2", "Santi", "8 PV"], ["3", "Fede", "6 PV"]].map(([p, n, pv]) => `<div class="r"><span class="gris">${p}.º</span>${n}<small>${pv}</small></div>`).join("")}</div>
+      <div class="dados" style="flex-direction:column;align-items:stretch;gap:8px"><div style="display:flex;align-items:baseline"><small>DADOS</small><span class="gris" style="margin-left:auto">33 tiradas</span></div>${barras2(110)}<span class="gris">El que más salió: el 7, 7 veces.</span></div>`;
+
+  document.getElementById("santi").innerHTML =
+    op("Con turnos y dados: \"Anotar tirada\"",
+      "En la caja del turno, \"Pasar turno\" pasa a ser \"Anotar tirada\". Debajo, el último número y quién lo sacó, y \"Ver cuánto salió\". Sin dados, el botón sigue siendo \"Pasar turno\".",
+      ph(enCursoDados)) +
+    op("Al tocarlo: ¿qué salió?",
+      "Una hoja con los números grandes. Al tocar el 8 se anota a nombre de Juli, se cierra y le toca a Fede. Si en ese turno no se tiró, \"Pasar sin anotar\".",
+      ph(enCursoDados, hojaQueSalio("¿Qué sacó Juli?", "Después le toca a Fede.", `<span style="text-align:center;color:var(--azul);font-weight:700;font-size:14px">Pasar sin anotar</span>`))) +
+    op("Sin turnos, con dados",
+      "No hay a quién pasarle el turno: queda una caja \"Dados\" con \"Anotar tirada\", que abre la misma hoja (sin \"Pasar sin anotar\"). Lo anotado no queda a nombre de nadie.",
+      ph(sinTurnos)) +
+    op("En la partida finalizada",
+      "En el detalle, debajo del resultado, \"Dados\" con las barras. El dorado va en el que más salió (si empatan, en todos los que empatan).",
+      ph(detalle));
+
+  if (window.lucide) lucide.createIcons();
+</script>
+</body>
+</html>

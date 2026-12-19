@@ -25,6 +25,7 @@ import {
   findGameById,
   findGamesByIds,
   saveGame,
+  saveUsesDice,
 } from "../infrastructure/game-repository";
 
 export type { CatalogGame, CatalogGameDetail };
@@ -149,6 +150,27 @@ export async function getGame(groupId: string, gameId: string): Promise<CatalogG
 export async function listGames(): Promise<CatalogGame[]> {
   if (!(await getCurrentUser())) return [];
   return findAllGames();
+}
+
+/**
+ * Si un juego usa dados, para prender "Anotar los dados" al comenzar una partida
+ * (pedido de Santi el 2026-12-19). Los juegos agregados desde ese día ya lo
+ * tienen; a los de antes se le pregunta a BGG una sola vez, la primera vez que
+ * hace falta, y se guarda (es el "backfill" de los que ya estaban). Si BGG no
+ * responde, false y se vuelve a probar la próxima vez: el interruptor se puede
+ * prender a mano igual.
+ */
+export async function resolveUsesDice(game: CatalogGame): Promise<boolean> {
+  if (game.usesDice !== null) return game.usesDice;
+  try {
+    const details = await fetchBggGame(game.bggId);
+    if (!details) return false;
+    await saveUsesDice(game.id, details.usesDice);
+    return details.usesDice;
+  } catch (error) {
+    console.warn("[catalogo] No se supo si usa dados:", (error as Error).message);
+    return false;
+  }
 }
 
 /**

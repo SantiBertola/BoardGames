@@ -4,6 +4,7 @@ import {
   type BggPopularity,
   type BggSearchResult,
   categoryFromBggMechanics,
+  usesDiceFromBggMechanics,
 } from "../domain/game";
 
 /**
@@ -138,6 +139,7 @@ export function parseThingXml(xml: string): BggGameDetails | null {
     playingTime: toNumber(item.playingtime),
     category: categoryFromBggMechanics(mechanicsOf(item)),
     description: toDescription(item.description),
+    usesDice: usesDiceFromBggMechanics(mechanicsOf(item)),
   };
 }
 
