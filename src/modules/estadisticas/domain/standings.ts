@@ -103,3 +103,35 @@ export function buildStandings(
   });
   return rows;
 }
+
+/** Un juego de la tabla y cuántas partidas que cuentan tiene (HU-25). */
+export type GameCount = { gameId: string; matches: number };
+
+/**
+ * Los juegos que tienen alguna partida que cuenta, el más jugado primero, para
+ * elegir la tabla de un juego (HU-25, boceto B de
+ * docs/bocetos/sprint-03-tabla-por-juego.md). Con las mismas partidas, quedan en
+ * el orden en que llegaron (las partidas vienen de la más nueva a la más vieja:
+ * primero el que se jugó más recién).
+ */
+export function countMatchesByGame(
+  matches: readonly (Pick<MatchResult, "mode"> & { gameId: string })[],
+): GameCount[] {
+  const counts = new Map<string, number>();
+  for (const match of matches) {
+    if (!countsForStandings(match)) continue;
+    counts.set(match.gameId, (counts.get(match.gameId) ?? 0) + 1);
+  }
+  return [...counts.entries()]
+    .map(([gameId, count]) => ({ gameId, matches: count }))
+    .sort((a, b) => b.matches - a.matches);
+}
+
+/**
+ * El juego elegido en la dirección (`?juego=<id>`), si es uno de la tabla. Uno
+ * que no está (un link viejo, un juego sin partidas que cuenten) es "Todos los
+ * juegos", no un error.
+ */
+export function pickGame(games: readonly GameCount[], raw: unknown): string | null {
+  return typeof raw === "string" && games.some((game) => game.gameId === raw) ? raw : null;
+}

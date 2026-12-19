@@ -23,7 +23,16 @@ export function CategoryIcon({
  */
 
 /** La foto chica del juego (para las listas); si no tiene, sus iniciales. */
-export function GameThumbnail({ name, url }: { name: string; url: string | null | undefined }) {
+export function GameThumbnail({
+  name,
+  url,
+  className,
+}: {
+  name: string;
+  url: string | null | undefined;
+  /** Otro tamaño (por defecto, 48 px). */
+  className?: string;
+}) {
   return url ? (
     // `unoptimized`: la foto chica de BGG ya viene del tamaño justo.
     <Image
@@ -32,10 +41,10 @@ export function GameThumbnail({ name, url }: { name: string; url: string | null 
       width={48}
       height={48}
       unoptimized
-      className="size-12 flex-none rounded-lg bg-secondary object-cover"
+      className={cn("size-12 flex-none rounded-lg bg-secondary object-cover", className)}
     />
   ) : (
-    <Avatar name={name} tone="soft" className="size-12 rounded-lg text-sm" />
+    <Avatar name={name} tone="soft" className={cn("size-12 rounded-lg text-sm", className)} />
   );
 }
 

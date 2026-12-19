@@ -5,9 +5,11 @@ import Link from "next/link";
 import { ArrowDown, Crown, Trophy } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { type StandingView, type StandingsOrder, getStandings } from "@/modules/estadisticas";
+import { GameThumbnail } from "../juegos/game-ui";
 import { NewMatchLink } from "../partidas/match-cards";
 import { joinNames, Podium } from "../partidas/match-result";
 import { StandingsSkeleton } from "../skeletons";
+import { GamePicker } from "./game-picker";
 
 export const metadata: Metadata = { title: "Tabla" };
 
@@ -16,12 +18,19 @@ export const metadata: Metadata = { title: "Tabla" };
  * 2026-12-16, docs/bocetos/sprint-03-tabla.md): arriba el podio de escalones con
  * los tres primeros, abajo la tabla completa (desde el 1.º, pedido por Santi el
  * 2026-12-17: con el podio solo se perdía; antes arrancaba en el 4.º), y al pie los que todavía no
- * jugaron. El filtro por juego (HU-25) se ve apagado, como lugar reservado.
+ * jugaron.
  *
  * Porcentaje de victorias (pedido por Santi el 2026-12-17, boceto A de
  * docs/bocetos/sprint-03-cargando-y-porcentaje.md): una columna "%" y, debajo de
  * los puntos del podio, el porcentaje. Tocando "%" se ordena por porcentaje
  * (`?orden=porcentaje`, el podio también); tocando "Pts", por puntos, como siempre.
+ *
+ * Tabla por juego (HU-25, boceto B de docs/bocetos/sprint-03-tabla-por-juego.md,
+ * elegido por Santi el 2026-12-19): el botón "Todos los juegos" abre una hoja para
+ * elegir el juego (`?juego=<id>`, que se mantiene al ordenar). Con un juego, todo
+ * se calcula solo con sus partidas, debajo del botón va "Catan · cuentan 5
+ * partidas" y al pie, "No jugaron Catan: …". No se recuerda: al volver a la
+ * pestaña desde la barra de abajo, se ve la de todos los juegos (Santi).
  */
 export default function StandingsPage({ params, searchParams }: PageProps<"/grupos/[id]/tabla">) {
   return (
@@ -32,11 +41,12 @@ export default function StandingsPage({ params, searchParams }: PageProps<"/grup
 }
 
 async function Standings({ params, searchParams }: PageProps<"/grupos/[id]/tabla">) {
-  const [{ id }, { orden }] = await Promise.all([params, searchParams]);
+  const [{ id }, { orden, juego }] = await Promise.all([params, searchParams]);
   const order: StandingsOrder = orden === "porcentaje" ? "winRate" : "points";
-  const standings = await getStandings(id, order);
+  const standings = await getStandings(id, order, typeof juego === "string" ? juego : null);
   if (!standings) notFound();
-  const { rows, notPlayed, matchesCounted, games, canManage } = standings;
+  const { rows, notPlayed, matchesCounted, allMatchesCounted, games, game, canManage } = standings;
+  const href = (target: StandingsOrder, gameId: string | null) => standingsHref(id, target, gameId);
 
   if (rows.length === 0) {
     return (
@@ -62,7 +72,28 @@ async function Standings({ params, searchParams }: PageProps<"/grupos/[id]/tabla
   return (
     <div className="flex flex-col gap-4">
       <h2 className="text-3xl font-bold">Tabla</h2>
-      <GameFilter games={games} />
+      <GamePicker
+        games={games}
+        selected={game}
+        allMatches={allMatchesCounted}
+        hrefFor={Object.fromEntries([
+          ["", href(order, null)],
+          ...games.map((option) => [option.id, href(order, option.id)]),
+        ])}
+      />
+      {game && (
+        <p className="-mt-1 flex items-center gap-2 text-sm text-muted-foreground">
+          <GameThumbnail
+            name={game.name}
+            url={game.thumbnailUrl}
+            className="size-7 rounded-md text-[10px]"
+          />
+          <span>
+            <span className="font-bold text-foreground">{game.name}</span> ·{" "}
+            {matchesCounted === 1 ? "cuenta 1 partida" : `cuentan ${matchesCounted} partidas`}
+          </span>
+        </p>
+      )}
       <Podium
         participants={podium.map((row) => ({
           playerId: row.playerId,
@@ -71,10 +102,16 @@ async function Standings({ params, searchParams }: PageProps<"/grupos/[id]/tabla
           caption: `${row.points === 1 ? "1 pt" : `${row.points} pts`} · ${row.winPercentage} %`,
         }))}
       />
-      <StandingsTable rows={rows} order={order} groupId={id} />
+      <StandingsTable
+        rows={rows}
+        order={order}
+        sortHref={(target) => href(target, game?.id ?? null)}
+      />
       {notPlayed.length > 0 && (
         <p className="text-sm text-muted-foreground">
-          <span className="font-semibold text-foreground">Todavía no jugaron:</span>{" "}
+          <span className="font-semibold text-foreground">
+            {game ? `No jugaron ${game.name}:` : "Todavía no jugaron:"}
+          </span>{" "}
           {joinNames(notPlayed)}.
         </p>
       )}
@@ -92,30 +129,15 @@ async function Standings({ params, searchParams }: PageProps<"/grupos/[id]/tabla
 }
 
 /**
- * El filtro por juego es la HU-25: hasta que exista, se ve apagado, como lugar
- * reservado (decidido por Santi el 2026-12-16).
+ * La dirección de la Tabla con un orden y un juego (null = todos los juegos).
+ * Sin nada, la de siempre: por puntos y de todos los juegos.
  */
-function GameFilter({ games }: { games: string[] }) {
-  return (
-    <div
-      role="group"
-      aria-label="Filtrar por juego (muy pronto)"
-      className="-mx-4 flex gap-1.5 overflow-x-auto px-4 [scrollbar-width:none]"
-    >
-      <span className="flex h-8 flex-none items-center rounded-full bg-primary px-3 text-[13px] font-semibold text-primary-foreground">
-        Todos los juegos
-      </span>
-      {games.map((game) => (
-        <span
-          key={game}
-          aria-disabled
-          className="flex h-8 max-w-40 flex-none items-center truncate rounded-full border border-dashed border-border bg-card px-3 text-[13px] font-semibold text-primary opacity-50"
-        >
-          {game}
-        </span>
-      ))}
-    </div>
-  );
+function standingsHref(groupId: string, order: StandingsOrder, gameId: string | null) {
+  const query = new URLSearchParams();
+  if (order === "winRate") query.set("orden", "porcentaje");
+  if (gameId) query.set("juego", gameId);
+  const search = query.toString();
+  return `/grupos/${groupId}/tabla${search ? `?${search}` : ""}`;
 }
 
 /**
@@ -123,22 +145,18 @@ function GameFilter({ games }: { games: string[] }) {
  * pantalla con el orden en la dirección. El que está ordenando lleva la flechita.
  */
 function SortHeader({
-  groupId,
+  href,
   active,
-  target,
   title,
   children,
   className,
 }: {
-  groupId: string;
+  href: string;
   active: boolean;
-  target: StandingsOrder;
   title: string;
   children: React.ReactNode;
   className?: string;
 }) {
-  const href =
-    target === "winRate" ? `/grupos/${groupId}/tabla?orden=porcentaje` : `/grupos/${groupId}/tabla`;
   return (
     <th scope="col" aria-sort={active ? "descending" : undefined} className={className}>
       <Link
@@ -162,11 +180,12 @@ function SortHeader({
 function StandingsTable({
   rows,
   order,
-  groupId,
+  sortHref,
 }: {
   rows: StandingView[];
   order: StandingsOrder;
-  groupId: string;
+  /** La dirección de la tabla ordenada de otra forma (con el mismo juego). */
+  sortHref: (order: StandingsOrder) => string;
 }) {
   return (
     <div className="flex flex-col gap-1.5">
@@ -191,18 +210,16 @@ function StandingsTable({
               </abbr>
             </th>
             <SortHeader
-              groupId={groupId}
+              href={sortHref("winRate")}
               active={order === "winRate"}
-              target="winRate"
               title="Porcentaje de victorias"
               className="w-14 text-center"
             >
               %
             </SortHeader>
             <SortHeader
-              groupId={groupId}
+              href={sortHref("points")}
               active={order === "points"}
-              target="points"
               title="Puntos de tabla"
               className="w-14 pr-3 text-right"
             >

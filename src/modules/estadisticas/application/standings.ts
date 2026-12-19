@@ -4,7 +4,9 @@ import { getMyGroup, listGroupPlayers } from "@/modules/grupos";
 import {
   type StandingsOrder,
   buildStandings,
+  countMatchesByGame,
   countsForStandings,
+  pickGame,
   winPercentage,
 } from "../domain/standings";
 
@@ -21,27 +23,44 @@ export type StandingView = {
   winPercentage: number;
 };
 
+/** Un juego para elegir la tabla (HU-25): su caja y cuántas partidas que cuentan tiene. */
+export type StandingsGame = {
+  id: string;
+  name: string;
+  thumbnailUrl: string | null;
+  matches: number;
+};
+
 /** Lo que muestra la pestaña Tabla. */
 export type GroupStandings = {
   rows: StandingView[];
   order: StandingsOrder;
-  /** Los jugadores activos que todavía no jugaron ninguna partida que cuente. */
+  /**
+   * Los jugadores activos que todavía no jugaron ninguna partida que cuente (con
+   * un juego elegido, ninguna de ese juego).
+   */
   notPlayed: string[];
-  /** Cuántas partidas cuentan. */
+  /** Cuántas partidas cuentan (con un juego elegido, las de ese juego). */
   matchesCounted: number;
-  /** Los juegos de esas partidas, el más jugado primero (para el filtro de la HU-25). */
-  games: string[];
+  /** Cuántas partidas cuentan entre todos los juegos. */
+  allMatchesCounted: number;
+  /** Los juegos con alguna partida que cuenta, el más jugado primero (HU-25). */
+  games: StandingsGame[];
+  /** El juego elegido, o null para "Todos los juegos". */
+  game: StandingsGame | null;
   canManage: boolean;
 };
 
 /**
- * La tabla de posiciones del grupo (HU-24). Las partidas se piden al módulo
- * `partidas` por su API pública: este módulo no toca sus tablas (ADR-0002).
- * Null si no sos del grupo.
+ * La tabla de posiciones del grupo (HU-24), de todos los juegos o de uno solo
+ * (HU-25: `gameId`, el de `?juego=`; uno que no está en la tabla es "Todos los
+ * juegos"). Las partidas se piden al módulo `partidas` por su API pública: este
+ * módulo no toca sus tablas (ADR-0002). Null si no sos del grupo.
  */
 export async function getStandings(
   groupId: string,
   order: StandingsOrder = "points",
+  gameId?: string | null,
 ): Promise<GroupStandings | null> {
   const group = await getMyGroup(groupId);
   if (!group) return null;
@@ -51,7 +70,24 @@ export async function getStandings(
   ]);
   if (!finished) return null;
 
-  const counted = finished.filter(countsForStandings);
+  const allCounted = finished.filter(countsForStandings);
+  const gameInfo = new Map(allCounted.map((match) => [match.game.id, match.game]));
+  const games = countMatchesByGame(
+    allCounted.map((match) => ({ mode: match.mode, gameId: match.game.id })),
+  ).map(({ gameId: id, matches }) => {
+    const game = gameInfo.get(id);
+    return {
+      id,
+      name: game?.name ?? "Juego",
+      thumbnailUrl: game?.thumbnailUrl ?? null,
+      matches,
+    };
+  });
+  const chosen = pickGame(
+    games.map((game) => ({ gameId: game.id, matches: game.matches })),
+    gameId,
+  );
+  const counted = chosen ? allCounted.filter((match) => match.game.id === chosen) : allCounted;
   const names = new Map(players.map((player) => [player.id, player.name]));
   const me = group.players.find((player) => player.isMe)?.id;
   const rows = buildStandings(counted, order).map((row) => ({
@@ -62,10 +98,6 @@ export async function getStandings(
   }));
 
   const inTable = new Set(rows.map((row) => row.playerId));
-  const timesPlayed = new Map<string, number>();
-  for (const match of counted) {
-    timesPlayed.set(match.game.name, (timesPlayed.get(match.game.name) ?? 0) + 1);
-  }
 
   return {
     rows,
@@ -76,7 +108,9 @@ export async function getStandings(
       .map((player) => player.name)
       .sort((a, b) => a.localeCompare(b, "es")),
     matchesCounted: counted.length,
-    games: [...timesPlayed.entries()].sort((a, b) => b[1] - a[1]).map(([name]) => name),
+    allMatchesCounted: allCounted.length,
+    games,
+    game: games.find((game) => game.id === chosen) ?? null,
     canManage: canManageMatches(group.role),
   };
 }
