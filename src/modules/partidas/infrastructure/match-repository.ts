@@ -68,15 +68,32 @@ export type NewMatch = {
   playerIds: string[];
 };
 
+/**
+ * Una revancha (2026-12-21): la mesa y los turnos vienen de la partida anterior
+ * (`rematchSeats`), en el orden de `playerIds`.
+ */
+export type RematchTable = {
+  seats: { playerId: string; seat: number | null; color: PieceColor | null }[];
+  tracksTurns: boolean;
+};
+
 /** Guarda la partida "en preparación" con sus participaciones, todo junto. */
-export async function insertMatch(match: NewMatch): Promise<{ id: string }> {
+export async function insertMatch(
+  match: NewMatch,
+  rematch: RematchTable | null = null,
+): Promise<{ id: string }> {
   return getDb().match.create({
     data: {
       groupId: match.groupId,
       gameId: match.gameId,
       mode: match.mode,
       createdById: match.createdById,
-      participations: { create: match.playerIds.map((playerId) => ({ playerId })) },
+      ...(rematch && { tracksTurns: rematch.tracksTurns }),
+      participations: {
+        create: rematch
+          ? rematch.seats.map(({ playerId, seat, color }) => ({ playerId, seat, color }))
+          : match.playerIds.map((playerId) => ({ playerId })),
+      },
     },
     select: { id: true },
   });

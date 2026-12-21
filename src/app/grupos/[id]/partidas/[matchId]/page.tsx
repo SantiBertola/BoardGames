@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
-import { Flag, History, Play } from "lucide-react";
+import { Flag, History, Play, Repeat } from "lucide-react";
 import { CATEGORY_LABELS } from "@/modules/catalogo";
 import {
   type MatchView,
@@ -13,6 +13,7 @@ import {
   describeTop,
   diceTotals,
   getMatch,
+  offersRematch,
 } from "@/modules/partidas";
 import {
   cancelMatchAction,
@@ -40,7 +41,8 @@ export const metadata: Metadata = { title: "Partida" };
  *   botón dorado "Finalizar y cargar posiciones" (HU-15) y los tres puntos, con
  *   "Cambiar el orden" y "Cancelar partida" (HU-18, también sin comenzar);
  * - finalizada: el detalle con el podio (HU-23) y, para los administradores, los
- *   tres puntos con "Borrar partida" (HU-22).
+ *   tres puntos con "Borrar partida" (HU-22) y, en la última del grupo, "Jugar la
+ *   revancha" (2026-12-21).
  */
 export default function MatchPage({ params }: PageProps<"/grupos/[id]/partidas/[matchId]">) {
   return (
@@ -91,7 +93,14 @@ async function Match({ params }: Pick<PageProps<"/grupos/[id]/partidas/[matchId]
       ) : match.status === "SETUP" ? (
         <Setup match={match} orderHref={`${matchUrl}/orden`} />
       ) : match.status === "FINISHED" ? (
-        <Finished match={match} />
+        <Finished
+          match={match}
+          rematchHref={
+            (await offersRematch(id, match))
+              ? `/grupos/${id}/partidas/nueva?revancha=${matchId}`
+              : null
+          }
+        />
       ) : (
         <p className="text-center text-muted-foreground">Esta partida se canceló.</p>
       )}
@@ -192,8 +201,12 @@ function InProgress({
  * Finalizada: el detalle (boceto 4 · B, con podio de escalones). Arriba la foto
  * del juego, la fecha y el modo; después el podio, la duración y el horario; abajo
  * el resultado completo con los puntos de victoria y de tabla.
+ *
+ * Debajo del podio, "Jugar la revancha" en dorado (boceto A de
+ * `docs/bocetos/sprint-03-revancha.*`, elegido por Santi el 2026-12-21): abre
+ * "Nueva partida" con todo elegido como en esta. Al finalizar, la app llega acá.
  */
-function Finished({ match }: { match: MatchView }) {
+function Finished({ match, rematchHref }: { match: MatchView; rematchHref: string | null }) {
   const minutes = durationMinutes(match);
   const image = match.game.thumbnailUrl ?? match.game.imageUrl;
   const day = match.startedAt ?? match.finishedAt ?? match.playedAt;
@@ -224,6 +237,15 @@ function Finished({ match }: { match: MatchView }) {
         </div>
       </div>
       <Podium participants={match.participants} />
+      {rematchHref && (
+        <Link
+          href={rematchHref}
+          className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-gold text-base font-bold text-gold-foreground shadow-sm"
+        >
+          <Repeat aria-hidden className="size-5" />
+          Jugar la revancha
+        </Link>
+      )}
       {playedLater ? (
         <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
           <History aria-hidden className="size-4 flex-none" />

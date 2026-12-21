@@ -229,6 +229,28 @@ test("armo una partida, elijo quién arranca, el orden y los colores, y queda en
   await history.getByRole("button", { expanded: false }).click();
   await historyCard.click();
   await expect(page).toHaveURL(matchUrl);
+
+  // La revancha (boceto A, 2026-12-21): debajo del podio, abre "Nueva partida" con
+  // los mismos jugadores, juego y modo ya elegidos, sin ningún aviso arriba.
+  await page.getByRole("link", { name: "Jugar la revancha" }).click();
+  await expect(page.getByRole("heading", { name: "Nueva partida" })).toBeVisible();
+  for (const name of ["Juli", "Tomi", "Santi Prueba"]) {
+    await expect(player(page, name)).toHaveAttribute("aria-pressed", "true");
+  }
+  await expect(game(page, gameName)).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("radio", { name: "Competitivo" })).toBeChecked();
+  await page.getByRole("button", { name: "Comenzar", exact: true }).click();
+
+  // "¿Quién arranca?" viene con la mesa de la anterior: el mismo orden y los mismos colores.
+  await expect(page.getByRole("heading", { name: "¿Quién arranca?" })).toBeVisible();
+  await expect(order).toHaveText([/Juli.*Arranca/, /Tomi/, /Santi Prueba/]);
+  await expect(page.getByRole("button", { name: "Color de Tomi: Rojo" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Color de Juli: Azul" })).toBeVisible();
+
+  // Con la revancha ya armada, la partida anterior no la ofrece de nuevo.
+  await page.goto(matchUrl);
+  await expect(page.getByRole("region", { name: "Partida finalizada" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Jugar la revancha" })).toHaveCount(0);
 });
 
 test("nadie puede estar en dos partidas en curso, y una partida se puede guardar sin comenzar", async ({
