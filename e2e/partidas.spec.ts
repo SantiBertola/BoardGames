@@ -176,9 +176,19 @@ test("armo una partida, elijo quién arranca, el orden y los colores, y queda en
   // Me equivoqué: Tomi terminó antes que Santi (con el teclado, o arrastrando).
   await page.getByRole("button", { name: "Mover a Tomi" }).press("ArrowUp");
   await expect(positions).toHaveText([/1Juli/, /2Tomi/, /3Santi Prueba/]);
-  // Y empató con Juli: comparten el 1.º y se saltea el 2.º.
-  await page.getByRole("button", { name: "Tomi empató con Juli" }).click();
-  await expect(positions).toHaveText([/1Juli/, /Empate con Juli.*1Tomi/, /3Santi Prueba/]);
+  // Y empató con Juli: el "=" entre las dos filas. Comparten el 1.º y se saltea el 2.º.
+  const tie = page.getByRole("button", { name: "Tomi empató con Juli" });
+  await tie.click();
+  await expect(positions).toHaveText([/1Juli/, /1Tomi/, /3Santi Prueba/]);
+  // Tocarlo de nuevo lo quita, y otra vez lo pone.
+  await page.getByRole("button", { name: "Quitar el empate de Tomi" }).click();
+  await expect(positions).toHaveText([/1Juli/, /2Tomi/, /3Santi Prueba/]);
+  await tie.click();
+  await expect(page.getByRole("button", { name: "Quitar el empate de Tomi" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await expect(positions).toHaveText([/1Juli/, /1Tomi/, /3Santi Prueba/]);
   await page.getByRole("textbox", { name: "Puntos de victoria de Juli" }).fill("10");
   await page.getByRole("textbox", { name: "Puntos de victoria de Tomi" }).fill("10");
   await page.getByRole("button", { name: "Confirmar resultado" }).click();
