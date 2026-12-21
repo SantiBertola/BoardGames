@@ -158,7 +158,9 @@ function ShortTableRow({ row, showMe }: { row: StandingView; showMe: boolean }) 
         {showMe ? `Vos (${row.name})` : row.name}
         {row.isMe && !showMe && <span className="sr-only"> (vos)</span>}
       </span>
-      <span className="text-sm font-semibold text-muted-foreground">{row.points} pts</span>
+      <span className="text-sm font-semibold text-muted-foreground">
+        {row.points === 1 ? "1 pt" : `${row.points} pts`}
+      </span>
     </li>
   );
 }

@@ -94,7 +94,7 @@ test("sin partidas, los pasos se tachan solos; con partidas hoy, aparece el camp
   await expect(page.getByRole("region", { name: "Tabla" }).getByRole("listitem")).toHaveText([
     /^1Tomi3 pts$/,
     /^2Santi Prueba \(vos\)2 pts$/,
-    /^3Juli1 pts$/,
+    /^3Juli1 pt$/,
   ]);
 
   // La segunda: Tomi ganó las dos y sigue siendo el campeón.
