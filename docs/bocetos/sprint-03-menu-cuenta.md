@@ -1,0 +1,32 @@
+# Bocetos · Sprint 3: el menú de tu inicial
+
+> Estado: **Santi eligió la C** (2026-12-19). Falta construirla. Siguen `docs/identidad-visual.md`: azul pizarra y dorado, Fraunces y Figtree, sin emojis y botones de 48 px.
+
+**Ver los bocetos:** abrir [`sprint-03-menu-cuenta.html`](sprint-03-menu-cuenta.html) en el navegador.
+
+Pedido de Santi el 2026-12-19, al elegir el perfil (HU-28): que tocar tu inicial (el círculo de arriba a la derecha) abra unas opciones para ver tus estadísticas "y más cosas para el perfil". Hoy ese círculo lleva directo a "Tu cuenta" (nombre, email y "Cerrar sesión", boceto 5a del Sprint 2).
+
+## Lo mismo en las tres
+- "Mi perfil" abre el perfil de la HU-28, con tus números en el grupo en el que estás.
+- "Mi cuenta" es la pantalla de hoy (nombre, email; la contraseña llega con la HU-03).
+- "Cerrar sesión" sigue igual. El menú es tuyo, no del grupo.
+
+## 1 · Qué se abre al tocar tu inicial
+- **A · Una hoja desde abajo** (la que recomienda Claude): como la hoja de "Tus grupos", del otro lado. Arriba vos (nombre y email) y filas grandes: "Mi perfil" (ya dice "1.º en Los del jueves · 8 partidas · ganó 4") y "Mi cuenta"; abajo "Cerrar sesión".
+- **B · Un menú chico debajo de tu inicial:** cae desde el círculo, como en la compu. Rápido, pero los toques quedan arriba, lejos del pulgar, y solo entra el nombre de cada cosa.
+- **C · Una pantalla "Vos":** "Tu cuenta" más grande, con tus números del grupo arriba, "Ver todo mi perfil", "Mi cuenta" y "Cerrar sesión". Se ven los números sin otro toque, pero repite parte del perfil.
+
+**Por qué A:** es lo que ya conocen (la hoja de "Tus grupos"), queda al alcance del pulgar y tiene lugar para sumar filas después.
+
+## 2 · Qué más puede ir (ideas, cada una sería una historia nueva para después del 22)
+- **Mis partidas:** el historial con solo las tuyas.
+- **Contra quién gano:** contra cada uno, cuántas veces quedaste arriba.
+- **Instalar la app:** cómo agregarla a la pantalla de inicio del celu (es la HU-29 del backlog).
+
+## Lo que eligió Santi (2026-12-19)
+- **C · Una pantalla "Vos":** tocar tu inicial abre "Tu cuenta" más grande, con tus números del grupo arriba, "Ver todo mi perfil" (abre el perfil de la HU-28), "Mi cuenta" y "Cerrar sesión". No eligió la A que recomendaba Claude.
+- No se construyó ese día: Santi cerró la jornada al elegirla y se arranca en una sesión nueva.
+
+## Preguntas para Santi (para cuando se retome)
+- (❓ ¿Cuáles de las ideas te gustan, si alguna? ¿Se te ocurre otra?)
+- (❓ ¿Va antes del 22 o después? "Mi perfil" en el menú es chico; las ideas son historias nuevas.)

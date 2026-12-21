@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bocetos · Perfil de un jugador (HU-28)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,700&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+<style>
+  :root { --azul: #25375E; --dorado: #FFD60A; --texto: #141C2E; --fondo: #F8F9FC; --suave: #E8ECF5; --gris: #5B6478; --borde: #D9DEEA; --rojo: #B42318; }
+  * { box-sizing: border-box; }
+  body { font-family: Figtree, system-ui, sans-serif; margin: 24px; color: var(--texto); background: #ECEEF3; }
+  h1 { font-family: Fraunces, serif; font-size: 26px; margin: 0 0 6px; }
+  h2.tit { font-family: Fraunces, serif; font-size: 22px; margin: 40px 0 4px; }
+  p.nota { color: var(--gris); font-size: 14px; max-width: 780px; margin: 4px 0 14px; line-height: 1.45; }
+  .fila { display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start; }
+  .op { display: flex; flex-direction: column; gap: 8px; width: 320px; }
+  .op h3 { margin: 0; font-size: 15px; }
+  .op p { margin: 0; font-size: 13px; color: var(--gris); line-height: 1.4; }
+  .ph { width: 320px; height: 640px; background: var(--fondo); border: 8px solid #1B2238; border-radius: 34px; overflow: hidden; box-shadow: 0 10px 24px rgba(20,28,46,.18); display: flex; flex-direction: column; }
+  .top { display: flex; align-items: center; gap: 6px; padding: 10px 12px; border-bottom: 1px solid var(--borde); font-family: Fraunces, serif; font-size: 17px; background: #fff; }
+  .top .av { margin-left: auto; width: 32px; height: 32px; border-radius: 50%; background: var(--azul); color: #fff; display: flex; align-items: center; justify-content: center; font: 700 12px Figtree, sans-serif; }
+  .top .x { margin-left: auto; color: var(--gris); }
+  .main { padding: 12px; display: flex; flex-direction: column; gap: 12px; flex: 1; overflow-y: auto; }
+  .pie { padding: 10px 12px 14px; border-top: 1px solid var(--borde); background: #fff; display: flex; flex-direction: column; gap: 8px; }
+  .barra { display: flex; justify-content: space-around; border-top: 1px solid var(--borde); background: #fff; padding: 8px 0 10px; font-size: 10px; color: var(--gris); }
+  .barra span.on { color: var(--azul); font-weight: 700; }
+  .lbl { font: 600 12px Figtree, sans-serif; color: var(--gris); text-transform: uppercase; letter-spacing: .04em; }
+  .sec { font-family: Fraunces, serif; font-size: 17px; }
+  .btn { height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 700; font-size: 15px; }
+  .btn.pri { background: var(--azul); color: #fff; }
+  .btn.oro { background: var(--dorado); color: var(--texto); }
+  .btn.sec2 { border: 1px solid var(--borde); background: #fff; color: var(--azul); }
+  .btn.txt { height: 36px; color: var(--gris); font-weight: 600; font-size: 14px; }
+  .btn.peligro { height: 36px; color: var(--rojo); font-weight: 600; font-size: 14px; }
+  .btn.off { opacity: .45; }
+  .det { font-size: 12px; color: var(--gris); }
+  svg.lucide { width: 18px; height: 18px; flex: none; }
+  .aviso { font-size: 12px; color: var(--gris); display: flex; gap: 6px; align-items: flex-start; line-height: 1.35; }
+  .aviso svg { width: 15px; height: 15px; margin-top: 1px; }
+  .lista { background: #fff; border: 1px solid var(--borde); border-radius: 12px; overflow: hidden; }
+  .lista .r { display: flex; align-items: center; gap: 10px; padding: 0 12px; min-height: 52px; border-top: 1px solid var(--suave); font-size: 14px; }
+  .lista .r:first-child { border-top: none; }
+  .lista .r .sp { flex: 1; }
+  .check { width: 24px; height: 24px; border-radius: 7px; border: 2px solid var(--borde); display: flex; align-items: center; justify-content: center; }
+  .check.on { background: var(--azul); border-color: var(--azul); color: #fff; }
+  .check.on svg { width: 15px; height: 15px; }
+  .pasos { display: flex; gap: 6px; }
+  .pasos i { flex: 1; height: 4px; border-radius: 4px; background: var(--suave); }
+  .pasos i.on { background: var(--azul); }
+  .grilla { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+  .grilla .j { font-size: 12px; font-weight: 600; text-align: center; }
+  .grilla .j.no { opacity: .4; }
+  .resumen { background: #fff; border: 1px solid var(--borde); border-radius: 12px; padding: 12px; display: flex; gap: 12px; align-items: center; }
+  .resumen img { width: 56px; height: 56px; object-fit: contain; }
+  .tarjeta { background: var(--azul); color: #fff; border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+  .punto { width: 10px; height: 10px; border-radius: 50%; background: var(--dorado); animation: late 1.6s infinite; }
+  @keyframes late { 0% { box-shadow: 0 0 0 0 rgba(255,214,10,.7); } 70% { box-shadow: 0 0 0 8px rgba(255,214,10,0); } 100% { box-shadow: 0 0 0 0 rgba(255,214,10,0); } }
+  .enc { font-weight: 700; font-size: 13px; color: var(--dorado); }
+  .reloj { font: 700 44px Fraunces, serif; text-align: center; color: var(--azul); }
+  .avs { display: flex; flex-wrap: wrap; gap: 6px; }
+  .avs span { height: 28px; padding: 0 10px; border-radius: 99px; background: rgba(255,255,255,.15); display: flex; align-items: center; font-size: 13px; font-weight: 600; }
+  .mesa { position: relative; width: 230px; height: 230px; margin: 4px auto; }
+  .mesa .c { position: absolute; inset: 40px; border-radius: 50%; background: var(--suave); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+  .mesa .c img { width: 64px; height: 64px; object-fit: contain; }
+  .mesa .p { position: absolute; width: 64px; text-align: center; font-size: 12px; font-weight: 700; }
+  .mesa .p b { display: flex; width: 40px; height: 40px; margin: 0 auto 2px; border-radius: 50%; background: var(--azul); color: #fff; align-items: center; justify-content: center; }
+  .pos { width: 30px; height: 30px; border-radius: 50%; background: var(--suave); color: var(--azul); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; flex: none; }
+  .pos.p1 { background: var(--dorado); color: var(--texto); }
+  .pos.vacia { background: #fff; border: 2px dashed var(--borde); }
+  .pts { font-weight: 700; color: var(--azul); font-size: 13px; }
+  .pj { width: 54px; height: 34px; border: 1px solid var(--borde); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 13px; color: var(--gris); }
+  .emp { display: flex; align-items: center; gap: 6px; padding: 0 12px; height: 28px; font-size: 12px; font-weight: 700; color: var(--azul); background: #FFF8D6; border-top: 1px solid var(--suave); }
+  .emp svg { width: 14px; height: 14px; }
+  .union { display: flex; justify-content: center; margin: -6px 0; position: relative; z-index: 1; }
+  .union span { font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 99px; background: #fff; border: 1px solid var(--borde); color: var(--gris); display: flex; gap: 4px; align-items: center; }
+  .union span.on { background: var(--dorado); border-color: var(--dorado); color: var(--texto); }
+  .union svg { width: 13px; height: 13px; }
+  .agarre { color: var(--borde); }
+  .gana { display: flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 600; }
+  .gana svg { width: 15px; height: 15px; color: #C9A400; }
+  .dia { font: 700 13px Figtree, sans-serif; color: var(--azul); display: flex; justify-content: space-between; margin-top: 4px; }
+  .elegida { display: inline-block; font: 700 11px Figtree, sans-serif; background: var(--dorado); color: var(--texto); border-radius: 6px; padding: 2px 7px; margin-right: 6px; }
+  .elegida { display: inline-block; font: 700 11px Figtree, sans-serif; background: var(--dorado); color: var(--texto); border-radius: 6px; padding: 2px 7px; margin-right: 6px; }
+  .reco { display: inline-block; font: 700 11px Figtree, sans-serif; background: var(--azul); color: #fff; border-radius: 6px; padding: 2px 7px; margin-right: 6px; }
+  .filtro { flex: none; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+  .filtro span { flex: none; height: 32px; padding: 0 12px; border-radius: 99px; border: 1px solid var(--borde); background: #fff; display: flex; align-items: center; font-size: 13px; font-weight: 600; color: var(--azul); }
+  .filtro span.on { background: var(--azul); color: #fff; border-color: var(--azul); }
+  .filtro span.pronto { opacity: .5; border-style: dashed; }
+  .tabla { flex: none; background: #fff; border: 1px solid var(--borde); border-radius: 12px; overflow: hidden; }
+  .tabla .cab, .tabla .f { display: grid; grid-template-columns: 26px 1fr 34px 34px 40px; align-items: center; gap: 6px; padding: 0 10px; }
+  .tabla .cab { height: 32px; font-size: 11px; font-weight: 700; color: var(--gris); text-transform: uppercase; letter-spacing: .03em; background: var(--fondo); border-bottom: 1px solid var(--borde); }
+  .tabla .f { height: 50px; border-top: 1px solid var(--borde); font-size: 14px; }
+  .tabla .cab + .f { border-top: 0; }
+  .tabla .n { display: flex; align-items: center; gap: 8px; font-weight: 700; min-width: 0; }
+  .tabla .c { text-align: center; color: var(--gris); font-size: 13px; }
+  .tabla .p { text-align: right; font: 700 17px Fraunces, serif; color: var(--azul); }
+  .tabla .f.yo { background: #FFF8D6; }
+  .pos { width: 26px; height: 26px; border-radius: 50%; background: var(--suave); color: var(--azul); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 12px; }
+  .pos.p1 { background: var(--dorado); color: var(--texto); }
+  .av { width: 30px; height: 30px; border-radius: 50%; background: var(--azul); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 12px; flex: none; }
+  .tj { flex: none; background: #fff; border: 1px solid var(--borde); border-radius: 14px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; }
+  .tj .l1 { display: flex; align-items: center; gap: 10px; }
+  .tj .pts { margin-left: auto; font: 700 22px Fraunces, serif; color: var(--azul); }
+  .tj .pts small { font: 600 11px Figtree, sans-serif; color: var(--gris); margin-left: 2px; }
+  .barrita { height: 6px; border-radius: 99px; background: var(--suave); overflow: hidden; }
+  .barrita i { display: block; height: 100%; background: var(--dorado); border-radius: 99px; }
+  .tj.uno { border: 2px solid var(--dorado); }
+  .vacia { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 12px; padding: 0 10px; }
+  .vacia .circ { width: 84px; height: 84px; border-radius: 50%; background: var(--suave); color: var(--azul); display: flex; align-items: center; justify-content: center; }
+  .tabla .cab, .tabla .f { grid-template-columns: 26px 1fr 28px 28px 40px 34px; }
+  .tabla .pc { text-align: center; color: var(--azul); font-weight: 600; font-size: 13px; }
+  .caja { width: 22px; height: 22px; border-radius: 5px; flex: none; display: inline-block; margin-right: 6px; }
+  .filtro.fotos span { padding-left: 5px; }
+  .selector { flex: none; height: 44px; border-radius: 12px; border: 1px solid var(--borde); background: #fff; display: flex; align-items: center; gap: 8px; padding: 0 12px; font-weight: 700; color: var(--azul); font-size: 14px; }
+  .selector .sp { flex: 1; }
+  .hoja { position: absolute; left: 0; right: 0; bottom: 0; background: var(--fondo); border-radius: 24px 24px 0 0; padding: 8px 14px 16px; display: flex; flex-direction: column; gap: 4px; box-shadow: 0 -8px 24px rgba(20,28,46,.2); }
+  .hoja .asa { width: 40px; height: 5px; border-radius: 9px; background: var(--borde); margin: 2px auto 6px; }
+  .hoja .r { display: flex; align-items: center; gap: 10px; min-height: 52px; border-top: 1px solid var(--suave); font-size: 15px; font-weight: 600; }
+  .hoja .r:first-of-type { border-top: 0; }
+  .hoja .r .sp { flex: 1; }
+  .hoja .r small { color: var(--gris); font-weight: 500; font-size: 12px; }
+  .velo { position: absolute; inset: 0; background: rgba(20,28,46,.35); }
+  .ph { position: relative; }
+  .resumen2 { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--gris); }
+  .resumen2 b { color: var(--texto); }
+  .vuelve { display: flex; align-items: center; gap: 6px; padding: 10px 12px; border-bottom: 1px solid var(--borde); background: #fff; font-weight: 700; color: var(--azul); font-size: 15px; }
+  .cabeza { display: flex; align-items: center; gap: 12px; flex: none; }
+  .cabeza .grande { width: 60px; height: 60px; border-radius: 50%; background: var(--azul); color: #fff; display: flex; align-items: center; justify-content: center; font: 700 24px Figtree, sans-serif; }
+  .cabeza h4 { margin: 0; font: 700 24px Fraunces, serif; }
+  .num4 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; flex: none; }
+  .num4 div { background: #fff; border: 1px solid var(--borde); border-radius: 12px; padding: 8px 12px; }
+  .num4 b { display: block; font: 700 26px Fraunces, serif; color: var(--azul); }
+  .num4 span { font-size: 12px; color: var(--gris); font-weight: 600; }
+  .linea4 { display: flex; justify-content: space-between; background: #fff; border: 1px solid var(--borde); border-radius: 12px; padding: 8px 10px; flex: none; }
+  .linea4 div { text-align: center; flex: 1; }
+  .linea4 b { display: block; font: 700 20px Fraunces, serif; color: var(--azul); }
+  .linea4 span { font-size: 11px; color: var(--gris); font-weight: 600; }
+  .juego { background: #fff; border: 1px solid var(--borde); border-radius: 14px; padding: 10px 12px; display: flex; align-items: center; gap: 12px; flex: none; }
+  .juego .cj { width: 48px; height: 48px; border-radius: 9px; flex: none; }
+  .juego .t { font-size: 11px; font-weight: 700; color: var(--gris); text-transform: uppercase; letter-spacing: .04em; }
+  .juego .n { font: 700 17px Fraunces, serif; }
+  .juego.oro { border: 2px solid var(--dorado); }
+  .chip { font: 700 10px Figtree, sans-serif; border-radius: 6px; padding: 2px 6px; margin-left: 4px; vertical-align: 2px; }
+  .chip.fav { background: var(--suave); color: var(--azul); }
+  .chip.mej { background: var(--dorado); color: var(--texto); }
+  .tpj { flex: none; background: #fff; border: 1px solid var(--borde); border-radius: 12px; overflow: hidden; }
+  .tpj .cab, .tpj .f { display: grid; grid-template-columns: 1fr 28px 28px 34px 40px; align-items: center; gap: 6px; padding: 0 10px; }
+  .tpj .cab { height: 30px; font-size: 11px; font-weight: 700; color: var(--gris); text-transform: uppercase; background: var(--fondo); border-bottom: 1px solid var(--borde); }
+  .tpj .f { min-height: 52px; border-top: 1px solid var(--borde); font-size: 14px; }
+  .tpj .cab + .f { border-top: 0; }
+  .tpj .c { text-align: center; color: var(--gris); font-size: 13px; }
+  .tpj .p { text-align: right; font: 700 16px Fraunces, serif; color: var(--azul); }
+  .tpj .f.gris { color: var(--gris); }
+  .tpj .f.gris .p { color: var(--gris); }
+  .ult .r { min-height: 46px; font-size: 13px; }
+</style>
+</head>
+<body>
+<h1>Perfil de un jugador (HU-28)</h1>
+<p class="nota">Bocetos de la HU-28 · Perfil de un jugador, para elegir antes de programar: "quiero ver el perfil de cada jugador para conocer sus números". Se abre tocando un nombre en la Tabla (en el podio o en una fila). La pregunta principal es cómo se ve: tres opciones. El ejemplo es Santi, con nombres y partidas de prueba. Las decisiones y las preguntas están en <code>sprint-03-perfil.md</code>.</p>
+<p class="nota"><b>Lo mismo en las tres:</b> partidas jugadas, victorias, % de victorias y puntos de tabla (como en la Tabla), el lugar en la tabla, el <b>juego favorito</b> (el que más jugó) y el <b>mejor juego</b> (donde más puntos de tabla suma por partida, contando solo los juegos con 3 partidas o más). Solo lee lo que ya está: no hay migración.</p>
+<p class="nota">En el ejemplo, Santi jugó 4 de Splendor (8 pts), 3 de Catan (9 pts) y 1 de Harmonies (4 pts). Favorito: Splendor. Mejor juego: Catan, 3 pts por partida (Harmonies da 4, pero con una sola partida no cuenta).</p>
+
+<h2 class="tit">1 · Cómo se ve el perfil</h2>
+<div class="fila" id="perfil"></div>
+
+<h2 class="tit">2 · Casos que cambian el perfil (igual en las tres)</h2>
+<p class="nota">Con pocas partidas todavía no hay "mejor juego". Un invitado sin partidas no tiene perfil para mirar: en la Tabla está en "Todavía no jugaron" y ahí no se toca.</p>
+<div class="fila" id="casos"></div>
+
+<script>
+  const arriba = `<div class="vuelve"><i data-lucide="chevron-left"></i>Tabla</div>`;
+  const barra = (on) => `<div class="barra">${["Inicio", "Partidas", "Tabla", "Juegos", "Grupo"].map(s => `<span class="${s === on ? "on" : ""}">${s}</span>`).join("")}</div>`;
+  const tel = (top, main, abajo = "", encima = "") => `<div class="ph">${top}<div class="main">${main}</div>${abajo}${encima}</div>`;
+  const op = (t, p, html) => `<div class="op"><h3>${t}</h3><p>${p}</p>${html}</div>`;
+  const topGrupo = `<div class="top">Los del jueves <i data-lucide="chevron-down"></i><span class="av" style="width:32px;height:32px;margin-left:auto">SB</span></div>`;
+
+  const COL = { Catan: "#C2410C", Splendor: "#0F766E", Harmonies: "#4D7C0F" };
+  const cabeza = (n, sub) => `<div class="cabeza"><span class="grande">${n[0]}</span><div><h4>${n}</h4><span class="det">${sub}</span></div></div>`;
+  const juego = (t, n, d, oro) => `<div class="juego ${oro ? "oro" : ""}"><i class="cj" style="background:${COL[n] ?? "var(--suave)"}"></i><div><div class="t">${t}</div><div class="n">${n}</div><div class="det">${d}</div></div></div>`;
+  const num4 = `<div class="num4"><div><b>8</b><span>Partidas</span></div><div><b>4</b><span>Victorias</span></div><div><b>50 %</b><span>De victorias</span></div><div><b>21</b><span>Puntos</span></div></div>`;
+  const linea4 = `<div class="linea4"><div><b>8</b><span>Partidas</span></div><div><b>4</b><span>Victorias</span></div><div><b>50 %</b><span>Victorias</span></div><div><b>21</b><span>Puntos</span></div></div>`;
+  const sub = `<b style="color:var(--azul)">1.º en la tabla</b>`;
+
+  // A · Números grandes y dos tarjetas.
+  const A = tel(arriba, `${cabeza("Santi", sub)}${num4}
+    ${juego("Juego favorito", "Splendor", "Lo jugó 4 veces")}
+    ${juego("Mejor juego", "Catan", "3 pts por partida · ganó 2 de 3", true)}`, barra("Tabla"));
+
+  // B · Una tabla por juego.
+  const tpj = `<div class="tpj"><div class="cab"><span>Juego</span><span class="c">PJ</span><span class="c">G</span><span class="c">Pts</span><span style="text-align:right">x part.</span></div>
+    <div class="f"><span><b>Splendor</b><span class="chip fav">Favorito</span></span><span class="c">4</span><span class="c">1</span><span class="c">8</span><span class="p">2,0</span></div>
+    <div class="f"><span><b>Catan</b><span class="chip mej">Mejor</span></span><span class="c">3</span><span class="c">2</span><span class="c">9</span><span class="p">3,0</span></div>
+    <div class="f gris"><span><b>Harmonies</b></span><span class="c">1</span><span class="c">1</span><span class="c">4</span><span class="p">4,0</span></div></div>`;
+  const B = tel(arriba, `${cabeza("Santi", sub)}${linea4}<div class="sec">Por juego</div>${tpj}
+    <div class="aviso"><i data-lucide="info"></i><span>El mejor juego cuenta desde 3 partidas: Harmonies todavía no.</span></div>`, barra("Tabla"));
+
+  // C · Una hoja sobre la Tabla.
+  const fondoTabla = `<div class="sec" style="font-size:22px">Tabla</div><div class="selector"><i data-lucide="dices"></i><span class="sp">Todos los juegos</span><i data-lucide="chevron-down"></i></div><div style="height:160px;background:#fff;border:1px solid var(--borde);border-radius:12px"></div>`;
+  const hojaC = `<div class="velo"></div><div class="hoja" style="gap:10px"><div class="asa"></div>${cabeza("Santi", sub)}${linea4}
+    <div class="lista"><div class="r"><i class="caja" style="background:${COL.Splendor};width:30px;height:30px"></i><span class="sp"><small class="det">Juego favorito</small><br><b>Splendor</b></span><span class="det">4 partidas</span></div>
+    <div class="r"><i class="caja" style="background:${COL.Catan};width:30px;height:30px"></i><span class="sp"><small class="det">Mejor juego</small><br><b>Catan</b></span><span class="det">3 pts por partida</span></div></div></div>`;
+  const C = tel(topGrupo, fondoTabla, barra("Tabla"), hojaC);
+
+  document.getElementById("perfil").innerHTML = [
+    op(`<span class="reco">Recomendada</span>A · Números grandes y dos tarjetas`, "Una pantalla propia, con \"‹ Tabla\" para volver. Arriba el nombre y su lugar en la tabla; cuatro números grandes y dos tarjetas: el favorito y el mejor juego (en dorado). Se lee de un vistazo y entra todo sin bajar.", A),
+    op(`B · Una tabla por juego`, "También una pantalla propia. Los cuatro números en una línea y abajo una fila por cada juego que jugó, con partidas, victorias, puntos y puntos por partida; el favorito y el mejor llevan su etiqueta. Muestra por qué es el mejor, pero son más números.", B),
+    op(`C · Una hoja sobre la Tabla`, "Se abre una hoja desde abajo, sin salir de la Tabla, con los números y los dos juegos. Es lo más rápido para ir mirando a uno y a otro, pero entra poco: si después se suma algo (sus partidas, sus rivales), no hay lugar.", C),
+  ].join("");
+
+  const sinMejor = tel(arriba, `${cabeza("Lu", "<b style=\"color:var(--azul)\">5.º en la tabla</b>")}<div class="num4"><div><b>2</b><span>Partidas</span></div><div><b>1</b><span>Victorias</span></div><div><b>50 %</b><span>De victorias</span></div><div><b>5</b><span>Puntos</span></div></div>
+    ${juego("Juego favorito", "Catan", "Lo jugó 1 vez · empatado con Splendor")}
+    <div class="juego"><i class="cj"></i><div><div class="t">Mejor juego</div><div class="n" style="color:var(--gris)">Todavía no</div><div class="det">Cuenta desde 3 partidas del mismo juego.</div></div></div>`, barra("Tabla"));
+  const tabla = tel(topGrupo, `<div class="sec" style="font-size:22px">Tabla</div>
+    <div class="tabla"><div class="cab"><span>#</span><span>Jugador</span><span class="c">PJ</span><span class="c">G</span><span class="c">%</span><span style="text-align:right">Pts</span></div>
+    ${[["Santi", 8, 4, 21], ["Juli", 7, 2, 15], ["Tomi", 6, 2, 15]].map(([n, pj, g, p], k) => `<div class="f ${n === "Santi" ? "yo" : ""}"><span class="pos ${k === 0 ? "p1" : ""}">${k + 1}</span><span class="n">${n}<i data-lucide="chevron-right" style="margin-left:auto;color:var(--borde);width:16px;height:16px"></i></span><span class="c">${pj}</span><span class="c">${g}</span><span class="pc">${Math.round(g / pj * 100)} %</span><span class="p">${p}</span></div>`).join("")}</div>
+    <div class="det"><b>Todavía no jugaron:</b> Caro.</div>`, barra("Tabla"));
+
+  document.getElementById("casos").innerHTML = [
+    op("Cómo se llega", "En la Tabla, cada fila lleva una flechita gris al final del nombre, y el podio también se toca. Con un juego elegido en la Tabla, el perfil igual muestra todos sus juegos.", tabla),
+    op("Sin mejor juego todavía (con la A)", "Si no jugó 3 partidas de ningún juego, la tarjeta dice \"Todavía no\" y por qué. Si dos juegos empatan como favorito, va el que jugó último, y se aclara.", sinMejor),
+  ].join("");
+
+  lucide.createIcons();
+</script>
+</body>
+</html>

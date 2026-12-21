@@ -1,7 +1,8 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { ChevronRight, Crown, Info } from "lucide-react";
+import Link from "next/link";
+import { ChevronRight, Crown, Info, Trophy } from "lucide-react";
 import { Avatar } from "@/components/top-bar";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import type { Role } from "@/modules/grupos";
@@ -18,6 +19,8 @@ type Props = {
   onlyAdminText: string;
   /** La Server Action que cambia el rol (ya atada al grupo, al jugador y al rol nuevo). */
   action: () => Promise<RoleFormState>;
+  /** Su perfil (HU-28): la hoja suma "Ver su perfil" arriba del botón del rol. */
+  profileHref: string;
   /** Lo que se ve en la fila (avatar, nombre, rol, "Vos"). */
   children: React.ReactNode;
 };
@@ -62,6 +65,7 @@ function RoleForm({
   canStopBeingAdmin,
   onlyAdminText,
   action,
+  profileHref,
   onSaved,
 }: Omit<Props, "children"> & { onSaved: () => void }) {
   const [confirming, setConfirming] = useState(false);
@@ -77,9 +81,12 @@ function RoleForm({
     </p>
   );
 
+  // Cada formulario con su `key`: si React reusara el botón "Dejar de ser
+  // administrador" como el "Dejar de serlo" de la confirmación, el mismo toque
+  // lo convertiría en submit y confirmaría sin preguntar.
   if (confirming) {
     return (
-      <form action={formAction} className="flex flex-col gap-3">
+      <form key="confirmar" action={formAction} className="flex flex-col gap-3">
         <SheetTitle className="text-lg font-bold">¿Dejar de ser administrador?</SheetTitle>
         <p className="text-sm text-muted-foreground">
           No vas a poder armar ni finalizar partidas. Para volver a serlo, te tiene que nombrar otro
@@ -106,7 +113,7 @@ function RoleForm({
 
   const isAdmin = role === "ADMIN";
   return (
-    <form action={formAction} className="flex flex-col gap-3">
+    <form key="rol" action={formAction} className="flex flex-col gap-3">
       <div className="flex items-center gap-3">
         <Avatar name={name} className="size-10 text-xs" />
         <span className="flex min-w-0 flex-col">
@@ -117,6 +124,14 @@ function RoleForm({
           <RoleLabel role={role} />
         </span>
       </div>
+      {/* El perfil (HU-28, pedido por Santi el 2026-12-19: también desde Grupo). */}
+      <Link
+        href={profileHref}
+        className="flex h-12 items-center justify-center gap-2 rounded-xl border border-border bg-card text-base font-bold text-primary"
+      >
+        <Trophy aria-hidden className="size-5" />
+        {isMe ? "Ver tu perfil" : "Ver su perfil"}
+      </Link>
       {error}
       {!isAdmin ? (
         <button

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Crown } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { MatchParticipant, MatchView } from "@/modules/partidas";
@@ -63,18 +64,21 @@ export type PodiumEntry = {
   name: string;
   position: number | null;
   caption?: string;
+  /** Si se toca para abrir su perfil (en la Tabla, HU-28). */
+  href?: string;
 };
 
 export function Podium({ participants }: { participants: readonly PodiumEntry[] }) {
   const top = participants.slice(0, 3);
   const shown = top.length >= 2 ? [top[1], top[0], ...top.slice(2)] : top;
+  const step = "flex w-full min-w-0 flex-col items-center gap-1.5";
   const height = (position: number | null) => (position === 1 ? 84 : position === 2 ? 56 : 40);
   return (
     <ol aria-label="Podio" className="flex items-end gap-1.5 px-2 pt-1.5">
       {shown.map((participant) => {
         const winner = participant.position === 1;
-        return (
-          <li key={participant.playerId} className="flex flex-1 flex-col items-center gap-1.5">
+        const content = (
+          <>
             {winner && <Crown aria-hidden className="size-6 fill-gold text-gold" />}
             <span
               aria-hidden
@@ -105,6 +109,18 @@ export function Podium({ participants }: { participants: readonly PodiumEntry[] 
               <span className="sr-only">Posición </span>
               {participant.position}
             </span>
+          </>
+        );
+        return (
+          <li key={participant.playerId} className="flex min-w-0 flex-1">
+            {/* En la Tabla, tocar a uno abre su perfil (HU-28). */}
+            {participant.href ? (
+              <Link href={participant.href} className={step}>
+                {content}
+              </Link>
+            ) : (
+              <div className={step}>{content}</div>
+            )}
           </li>
         );
       })}
