@@ -41,7 +41,9 @@ Pedido de Santi el 2026-12-21, después de probar la app como usuario: fotos de 
 ## 5 · Los avatares (pedido de Santi al elegir)
 Al tocar tu círculo en "Vos" se abre una hoja "Tu foto" con "Subir una foto" (el menú del celu), "O elegí uno" con ocho avatares y "Volver a la inicial".
 - **B · Meeples con cara** (la que recomienda Claude): el muñequito de los juegos de mesa, de colores y con cara: el ganador (con corona), el que casi gana (sudando), el calculador (con anteojos), el mal perdedor, el que llora, el que se duerme, el tramposo y el sorprendido. Dibujos propios.
-- **A · Íconos de juegos:** el dado que saca 1, la corona, la gema, el hexágono de Catan, el reloj de arena, la calavera, el trofeo y las espadas, cada uno sobre un color.
+- **A · Íconos de juegos:** el dado que saca 1, la corona, la gema, el hexágono de Catan, el reloj de arena, la calavera, el trofeo y las espadas, cada uno sobre un color. Santi no los había podido ver (venían de internet): ahora están dibujados en el boceto, y se sumaron el naipe ("El del truco"), el peón, la ficha y el meeple (12 en total).
+- **C · Retratos de contacto** (pedido de Santi el 2026-12-21, después de ver la A y la B): retratos ilustrados como los de los contactos del celu en los videojuegos de mundo abierto, con personajes **inventados** para CasiGano (no los del juego): el tahúr (visera verde y bigote), la estratega (anteojos), el abuelo del truco (boina) y la campeona (vincha y medalla). Dibujo plano, contorno marcado y fondo de color fuerte.
+- Debajo de las opciones está "Los avatares, en grande", con todos a 104 px. Se pueden mezclar estilos en la misma hoja.
 
 ## Preguntas para Santi
-- (❓ ¿Meeples con cara (B) o íconos de juegos (A)? ¿Cambiarías algún personaje o nombre?)
+- (❓ ¿Qué estilo va: íconos (A), meeples (B), retratos (C) o una mezcla? ¿Cambiarías algún personaje o nombre? Con los retratos, ¿querés más de 4?)

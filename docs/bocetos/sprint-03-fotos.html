@@ -106,6 +106,8 @@
   .chip .av { width: 30px; height: 30px; font-size: 11px; }
   .aviso { font-size: 12px; color: var(--gris); display: flex; gap: 6px; align-items: flex-start; line-height: 1.35; }
   .aviso svg { width: 15px; height: 15px; margin-top: 1px; }
+  .galeria { display: flex; flex-wrap: wrap; gap: 18px; max-width: 900px; }
+  .galeria .it { width: 120px; display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; text-align: center; }
   table.donde { border-collapse: collapse; background: #fff; font-size: 13px; max-width: 780px; }
   table.donde th, table.donde td { border: 1px solid var(--borde); padding: 6px 10px; text-align: left; vertical-align: top; }
   table.donde th { background: #DCE6F1; }
@@ -136,6 +138,14 @@
 <p class="nota">Pedido de Santi al elegir: que no se ponga sola la foto de Google, sino que se pueda elegir un avatar entre unos predeterminados, graciosos y con sentido de juegos. Al tocar tu círculo en "Vos" se abre una hoja con "Subir una foto" (el menú del celu, opción 1A) y, debajo, los avatares. Dos estilos:</p>
 <div class="fila" id="avatares"></div>
 
+<h2 class="tit">5 · Los avatares, en grande</h2>
+<p class="nota">Cada estilo en grande, para verlos bien. Se puede elegir un solo estilo o mezclar: por ejemplo, los retratos y los meeples juntos en la misma hoja.</p>
+<h3 style="margin:18px 0 8px">A · Íconos de juegos (12)</h3><div class="galeria" id="galeria-iconos"></div>
+<h3 style="margin:24px 0 8px">B · Meeples con cara (8)</h3><div class="galeria" id="galeria-meeples"></div>
+<h3 style="margin:24px 0 4px">C · Retratos de contacto (nuevo, 4)</h3>
+<p class="nota">Pedido de Santi: retratos ilustrados como los de los contactos del celu en los videojuegos de mundo abierto. Son personajes inventados para CasiGano, de la mesa de juego: dibujo plano, contorno marcado y un fondo de color fuerte.</p>
+<div class="galeria" id="galeria-retratos"></div>
+
 <script>
   // Los meeples de la opción B: el muñequito de los juegos de mesa, con cara.
   const MEEPLE = "M38 37C29 38 9 40 7 50c-2 9 12 11 23 9l-8 29c-1 4 2 6 6 6h14l8-15 8 15h14c4 0 7-2 6-6l-8-29c11 2 25 0 23-9-2-10-22-12-31-13z";
@@ -162,17 +172,76 @@
   ];
   const meeple = ([cara, color, fondo], tam = 64) => `<svg viewBox="0 0 100 100" width="${tam}" height="${tam}" style="border-radius:50%;background:${fondo};flex:none"><g transform="translate(5 8) scale(.9)"><path d="${MEEPLE}" fill="${color}" stroke="#141C2E" stroke-width="1.6" stroke-linejoin="round"/><circle cx="50" cy="24" r="16" fill="${color}" stroke="#141C2E" stroke-width="1.6"/>${caras[cara]}</g></svg>`;
   // Los íconos de la opción A.
+  // Los íconos de la opción A: dibujados acá mismo (antes venían de internet y no se veían).
+  const ICONOS = {
+    dado: `<rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/>`,
+    corona: `<path d="M3 8l4 4 5-7 5 7 4-4-2 11H5z"/>`,
+    gema: `<path d="M6 3h12l4 6-10 12L2 9z"/><path d="M2 9h20M12 21L8 9l4-6 4 6z"/>`,
+    hexagono: `<path d="M12 2l9 5v10l-9 5-9-5V7z"/><circle cx="12" cy="12" r="3"/>`,
+    reloj: `<path d="M6 2h12M6 22h12M7 2v4l5 6-5 6v4M17 2v4l-5 6 5 6v4"/>`,
+    calavera: `<path d="M12 3a8 8 0 0 0-8 8c0 3 1.5 5 4 6v3h8v-3c2.5-1 4-3 4-6a8 8 0 0 0-8-8z"/><circle cx="9" cy="11" r="1.6" fill="currentColor"/><circle cx="15" cy="11" r="1.6" fill="currentColor"/><path d="M12 20v-3"/>`,
+    trofeo: `<path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 14v4M8 21h8M9 18h6"/>`,
+    espadas: `<path d="M4 4l12 12M20 4L8 16M14 18l4-4M6 14l4 4M17 17l3 3M7 17l-3 3"/>`,
+    naipe: `<rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 9c-1-2-4-1-3 1.5l3 3 3-3c1-2.5-2-3.5-3-1.5z" fill="currentColor"/>`,
+    peon: `<circle cx="12" cy="6" r="3"/><path d="M9.5 10h5l-1 7h-3zM6 21h12l-1-4H7z"/>`,
+    ficha: `<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2"/>`,
+    meeple: `<path d="M12 3a3 3 0 0 1 3 3c0 .8-.3 1.5-.8 2 2.6.3 6.8.9 6.8 3 0 1.6-2.6 1.8-4.5 1.6L18 20h-4l-2-3-2 3H6l1.5-7.4C5.6 12.8 3 12.6 3 11c0-2.1 4.2-2.7 6.8-3A3 3 0 0 1 12 3z"/>`,
+  };
   const iconos = [
-    ["dice-1", "#25375E", "#E8ECF5", "El que saca 1"],
-    ["crown", "#7A6400", "#FFF3B0", "El rey de la mesa"],
-    ["gem", "#2F9E6B", "#DDF3E8", "El de las gemas"],
-    ["hexagon", "#D94B3D", "#FBE2DF", "El de Catan"],
-    ["hourglass", "#8B6CC9", "#ECE5F7", "El que tarda"],
-    ["skull", "#141C2E", "#E3E6EC", "El que pierde siempre"],
-    ["trophy", "#F08A24", "#FDEBD8", "El campeón"],
-    ["swords", "#5B8DEF", "#E3F0FB", "El que ataca"],
+    ["dado", "#25375E", "#E8ECF5", "El que saca 1"],
+    ["corona", "#7A6400", "#FFF3B0", "El rey de la mesa"],
+    ["gema", "#2F9E6B", "#DDF3E8", "El de las gemas"],
+    ["hexagono", "#D94B3D", "#FBE2DF", "El de Catan"],
+    ["reloj", "#8B6CC9", "#ECE5F7", "El que tarda"],
+    ["calavera", "#141C2E", "#E3E6EC", "El que pierde siempre"],
+    ["trofeo", "#F08A24", "#FDEBD8", "El campeón"],
+    ["espadas", "#5B8DEF", "#E3F0FB", "El que ataca"],
+    ["naipe", "#B42318", "#FDE7E4", "El del truco"],
+    ["peon", "#25375E", "#FFF3B0", "El peón"],
+    ["ficha", "#0E7C86", "#D9F2F3", "El que junta fichas"],
+    ["meeple", "#B5482F", "#FBE6D8", "El clásico"],
   ];
-  const icono = ([ic, color, fondo], tam = 64) => `<span style="width:${tam}px;height:${tam}px;border-radius:50%;background:${fondo};color:${color};display:flex;align-items:center;justify-content:center;flex:none"><i data-lucide="${ic}" style="width:${tam / 2}px;height:${tam / 2}px"></i></span>`;
+  const icono = ([ic, color, fondo], tam = 64) => `<svg viewBox="-6 -6 36 36" width="${tam}" height="${tam}" style="border-radius:50%;background:${fondo};color:${color};flex:none" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONOS[ic]}</svg>`;
+
+  // Los retratos de la opción C: personajes inventados, dibujo plano con contorno.
+  const L = `stroke="#16161D" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"`;
+  const retrato = ({ id, bg1, bg2, piel, sombra, ropa, detrasPelo = "", pelo = "", cara = "", encima = "", cuello = "" }, tam = 120) => `<svg viewBox="0 0 120 120" width="${tam}" height="${tam}" style="border-radius:50%;flex:none">
+    <defs><linearGradient id="g${id}${tam}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${bg1}"/><stop offset="1" stop-color="${bg2}"/></linearGradient></defs>
+    <rect width="120" height="120" fill="url(#g${id}${tam})"/>
+    ${detrasPelo}
+    <path d="M8 124C12 98 32 88 60 88s48 10 52 36z" fill="${ropa}" ${L}/>
+    ${cuello}
+    <path d="M50 70h20v18q-10 8-20 0z" fill="${sombra}" ${L}/>
+    <ellipse cx="39" cy="54" rx="4" ry="6" fill="${piel}" ${L}/><ellipse cx="81" cy="54" rx="4" ry="6" fill="${piel}" ${L}/>
+    <path d="M60 26c13 0 21 10 21 26 0 17-9 30-21 30S39 69 39 52c0-16 8-26 21-26z" fill="${piel}" ${L}/>
+    <path d="M66 28c9 4 14 12 14 24 0 15-8 27-18 29 9-8 13-18 13-30 0-11-3-18-9-23z" fill="${sombra}" opacity=".55"/>
+    ${pelo}
+    <path d="M60 55c-2 4-3 8-1 10h4" fill="none" ${L} stroke-width="1.8"/>
+    ${cara}
+    ${encima}
+  </svg>`;
+  const ojos = (y = 52, ceja = "#16161D") => `<ellipse cx="51.5" cy="${y}" rx="2.4" ry="2.8" fill="#16161D"/><ellipse cx="68.5" cy="${y}" rx="2.4" ry="2.8" fill="#16161D"/><path d="M46 ${y - 7}q5-3 10 0M64 ${y - 7}q5-3 10 0" fill="none" stroke="${ceja}" stroke-width="2.6" stroke-linecap="round"/>`;
+  const retratos = [
+    [{ id: "tahur", bg1: "#1FA38A", bg2: "#0B5E55", piel: "#E9B48A", sombra: "#C98E66", ropa: "#7A1E2C",
+       cuello: `<path d="M48 88l12 14 12-14" fill="#F4F1EA" ${L}/>`,
+       pelo: `<path d="M39 48c0-16 8-24 21-24s21 8 21 24c-4-10-11-13-21-13s-17 3-21 13z" fill="#3A2418" ${L}/>`,
+       cara: `${ojos()}<path d="M49 67q11-7 22 0q-11 4-22 0z" fill="#3A2418" ${L} stroke-width="1.6"/><path d="M55 74q5 2 10 0" fill="none" ${L} stroke-width="1.8"/>`,
+       encima: `<path d="M33 38q27-16 54 0l-3 8q-24-11-48 0z" fill="#2FCB7E" fill-opacity=".85" ${L}/>` }, "El tahúr"],
+    [{ id: "estratega", bg1: "#F25C8E", bg2: "#9C1F5B", piel: "#F2C6A0", sombra: "#D9A27A", ropa: "#F2B705",
+       detrasPelo: `<path d="M33 54c-2-26 9-36 27-36s29 10 27 36l3 40q-10 7-18 0V60H48v34q-8 7-18 0z" fill="#2B1B17" ${L}/>`,
+       pelo: `<path d="M39 50c1-17 9-25 21-25 13 0 21 8 22 24-9-9-19-12-30-9-5 2-9 5-13 10z" fill="#2B1B17" ${L}/>`,
+       cara: `${ojos(53)}<circle cx="51.5" cy="53" r="7.5" fill="#fff" fill-opacity=".25" ${L} stroke-width="1.8"/><circle cx="68.5" cy="53" r="7.5" fill="#fff" fill-opacity=".25" ${L} stroke-width="1.8"/><path d="M59 53h2" ${L} stroke-width="1.8"/><path d="M53 70q7 4 14-1" fill="none" ${L} stroke-width="2"/>` }, "La estratega"],
+    [{ id: "abuelo", bg1: "#FF9B3D", bg2: "#C2410C", piel: "#E3A37A", sombra: "#BF7F58", ropa: "#2E4A7D",
+       cuello: `<path d="M44 90q16 10 32 0l-2-4q-14 7-28 0z" fill="#E8E2D2" ${L}/>`,
+       pelo: `<path d="M39 52q-1-8 3-12M81 52q1-8-3-12" fill="none" stroke="#D9D9D9" stroke-width="5" stroke-linecap="round"/>`,
+       cara: `${ojos(53, "#E9E9E9")}<path d="M47 66q13-9 26 0q-6 6-13 3q-7 3-13-3z" fill="#EDEDED" ${L} stroke-width="1.6"/><path d="M45 60q2 2 0 4M75 60q-2 2 0 4" fill="none" ${L} stroke-width="1.4"/>`,
+       encima: `<path d="M35 40q2-16 25-16t25 16q-25 6-50 0z" fill="#2A2A33" ${L}/><path d="M58 24q2-5 5-2" fill="none" ${L}/>` }, "El abuelo del truco"],
+    [{ id: "campeona", bg1: "#7C5CFF", bg2: "#2E1B8F", piel: "#9C6644", sombra: "#7A4E32", ropa: "#E8364F",
+       detrasPelo: `<circle cx="60" cy="20" r="11" fill="#1F1410" ${L}/>`,
+       pelo: `<path d="M39 50c0-17 8-25 21-25s21 8 21 25c-5-12-12-15-21-15s-16 3-21 15z" fill="#1F1410" ${L}/>`,
+       cara: `${ojos()}<path d="M52 68q8 7 16 0z" fill="#fff" ${L} stroke-width="1.8"/>`,
+       encima: `<path d="M38 40q22-10 44 0l-1 6q-21-9-42 0z" fill="#FFD60A" ${L}/><path d="M52 88l8 12 8-12" fill="none" stroke="#FFD60A" stroke-width="4"/><circle cx="60" cy="104" r="8" fill="#FFD60A" ${L}/><path d="M60 100v8" ${L} stroke-width="1.6"/>` }, "La campeona"],
+  ];
   const grilla = (items, dibujo) => `<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px 6px">${items.map((it, i) => `<div style="display:flex;flex-direction:column;align-items:center;gap:4px;font-size:10px;font-weight:600;text-align:center;line-height:1.15"><span style="border-radius:50%;${i === 1 ? "box-shadow:0 0 0 3px #fff,0 0 0 5px var(--azul)" : ""}">${dibujo(it, 56)}</span>${it[3]}</div>`).join("")}</div>`;
   const hojaAv = (items, dibujo) => `<div class="velo"></div><div class="hoja" style="gap:10px"><div class="asa"></div><h5>Tu foto</h5>
     <div class="btn oro"><i data-lucide="camera"></i>Subir una foto</div>
@@ -265,7 +334,14 @@
     op(`A · Íconos de juegos`, "Dibujos simples sobre un color: el dado que saca 1, la corona, la gema, el hexágono de Catan, el reloj de arena, la calavera, el trofeo y las espadas. Más prolijos y del estilo del resto de la app, pero menos graciosos.", tel(vuelve("Vos"), vosAv(icono(iconos[1], 64)), "", hojaAv(iconos, icono))),
   ].join("");
 
-  lucide.createIcons();
+  // 5 · En grande.
+  const galeria = (items, dibujo) => items.map((it) => `<div class="it">${dibujo(it, 104)}${it[3]}</div>`).join("");
+  document.getElementById("galeria-iconos").innerHTML = galeria(iconos, icono);
+  document.getElementById("galeria-meeples").innerHTML = galeria(meeples, meeple);
+  document.getElementById("galeria-retratos").innerHTML = retratos.map(([r, nombre]) => `<div class="it">${retrato(r, 104)}${nombre}</div>`).join("");
+  document.getElementById("avatares").insertAdjacentHTML("beforeend", op(`C · Retratos de contacto`, "Personajes ilustrados, como los contactos de un celu de videojuego: el tahúr con su visera verde, la estratega, el abuelo del truco y la campeona. Son 4: se pueden sumar más, o mezclarlos con los meeples.", tel(vuelve("Vos"), vosAv(retrato(retratos[1][0], 64)), "", hojaAv(retratos.map(([r, n]) => [r, "", "", n]), ([r], tam) => retrato(r, tam)))));
+
+  if (window.lucide) lucide.createIcons();
 </script>
 </body>
 </html>
