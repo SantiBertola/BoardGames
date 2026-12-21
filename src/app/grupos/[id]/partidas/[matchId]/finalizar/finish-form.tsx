@@ -15,7 +15,9 @@ export type FinishPlayer = { playerId: string; name: string };
  * "¿Te equivocaste?", que Santi pidió sacar el 2026-12-15): se toca a los
  * jugadores en el orden en que terminaron y van subiendo a la lista. Ya cargados,
  * cada fila se arrastra desde las rayitas para corregir un toque sin querer. El
- * empate se marca o se quita en la fila. El puntaje del juego (puntos de victoria)
+ * empate se marca o se quita con el "=" redondo que está sobre la línea entre dos
+ * filas, alineado con los números de posición (opción C, elegida por Santi el
+ * 2026-12-21: el empate es entre dos, así que va entre los dos). El puntaje del juego (puntos de victoria)
  * se ve siempre, en cada fila, y es opcional.
  *
  * Cuando están todos, aparecen los puntos de tabla: los calcula el servidor con la
@@ -111,7 +113,7 @@ export function FinishForm({
       {order.length > 0 && (
         <ol
           aria-label="Posiciones"
-          className="flex flex-col overflow-hidden rounded-2xl border border-border bg-card"
+          className="flex flex-col rounded-2xl border border-border bg-card"
         >
           {order.map((playerId, index) => {
             const name = names.get(playerId) ?? "";
@@ -121,23 +123,33 @@ export function FinishForm({
               <li
                 key={playerId}
                 className={cn(
-                  "flex flex-col border-t border-border first:border-t-0",
+                  "relative flex flex-col border-t border-border first:rounded-t-2xl first:border-t-0 last:rounded-b-2xl",
                   dragging === playerId && "bg-secondary",
                 )}
               >
-                {isTied && (
-                  <span className="flex h-8 items-center gap-1.5 bg-gold/20 px-3 text-xs font-bold text-primary">
-                    <Equal aria-hidden className="size-3.5" />
-                    Empate con {previous}
-                    <button
-                      type="button"
-                      onClick={() => toggleTie(playerId)}
-                      className="ml-auto h-8 px-1 font-semibold text-muted-foreground"
-                      aria-label={`Quitar el empate de ${name}`}
+                {index > 0 && (
+                  // El "=" sobre la línea entre esta fila y la de arriba, debajo y
+                  // arriba de los números de posición: tocarlo las empata o las separa.
+                  <button
+                    type="button"
+                    onClick={() => toggleTie(playerId)}
+                    aria-label={
+                      isTied ? `Quitar el empate de ${name}` : `${name} empató con ${previous}`
+                    }
+                    aria-pressed={isTied}
+                    className="absolute top-0 left-2 z-10 flex size-10 -translate-y-1/2 items-center justify-center"
+                  >
+                    <span
+                      className={cn(
+                        "flex size-6 items-center justify-center rounded-full border shadow-sm transition-colors",
+                        isTied
+                          ? "border-gold bg-gold text-gold-foreground"
+                          : "border-border bg-card text-muted-foreground",
+                      )}
                     >
-                      Quitar
-                    </button>
-                  </span>
+                      <Equal aria-hidden className="size-3.5" strokeWidth={3} />
+                    </span>
+                  </button>
                 )}
                 <span className="flex min-h-14 items-center gap-2 pr-1 pl-3">
                   <span
@@ -151,22 +163,7 @@ export function FinishForm({
                     <span className="sr-only">Posición </span>
                     {positions[index]}
                   </span>
-                  {/* El empate va debajo del nombre, para que el nombre tenga todo el
-                      ancho (bocetos de los nombres largos, opción C, Santi 2026-12-17). */}
-                  <span className="flex min-w-0 flex-1 flex-col items-start">
-                    <span className="max-w-full truncate font-bold">{name}</span>
-                    {index > 0 && !isTied && (
-                      <button
-                        type="button"
-                        onClick={() => toggleTie(playerId)}
-                        aria-label={`${name} empató con ${previous}`}
-                        className="-my-1 flex max-w-full min-h-8 items-center gap-1 text-xs font-bold text-primary"
-                      >
-                        <Equal aria-hidden className="size-3.5 flex-none" />
-                        <span className="truncate">Empató con {previous}</span>
-                      </button>
-                    )}
-                  </span>
+                  <span className="min-w-0 flex-1 truncate font-bold">{name}</span>
                   <input
                     name={`score-${playerId}`}
                     value={scores[playerId] ?? ""}
@@ -224,7 +221,7 @@ export function FinishForm({
             ))}
           </ul>
           <p className="text-sm text-muted-foreground">
-            Si dos empataron, tocá &quot;Empató con…&quot; debajo del segundo después de sumarlo.
+            Si dos empataron, tocá el = que queda entre los dos después de sumarlos.
           </p>
         </section>
       ) : (
