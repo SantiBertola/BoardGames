@@ -41,6 +41,7 @@ import {
   turnAfterUndo,
 } from "../domain/dice";
 import { summarizeByPlayer } from "../domain/player-summary";
+import { canOfferRematch, rematchPlayerIds, rematchSeats } from "../domain/rematch";
 import { calculateStandingPoints } from "../domain/standing-points";
 import {
   type MatchRecord,
@@ -362,6 +363,58 @@ export async function getMatchSetupOptions(groupId: string): Promise<MatchSetupO
   };
 }
 
+/**
+ * Lo que viene elegido en "Nueva partida" para la revancha de una partida
+ * (2026-12-21): los mismos jugadores (los que se pueden elegir), juego y modo.
+ */
+export type RematchChoice = {
+  matchId: string;
+  playerIds: string[];
+  gameId: string;
+  mode: MatchMode;
+};
+
+/**
+ * La revancha de una partida finalizada, para "Nueva partida". Null si no sos
+ * administrador del grupo o si la partida no existe o no terminó.
+ */
+export async function getRematchChoice(
+  groupId: string,
+  matchId: string,
+): Promise<RematchChoice | null> {
+  const group = await getMyGroup(groupId);
+  if (!group || !canManageMatches(group.role)) return null;
+  const [match, busy] = await Promise.all([findMatch(groupId, matchId), busyPlayers(groupId)]);
+  if (!match || match.status !== "FINISHED") return null;
+  const choosable = new Set(group.players.map((player) => player.id).filter((id) => !busy.has(id)));
+  return {
+    matchId,
+    playerIds: rematchPlayerIds({ ...match, participants: match.participations }, choosable),
+    gameId: match.gameId,
+    mode: match.mode,
+  };
+}
+
+/**
+ * Si el detalle de una partida muestra "Jugar la revancha": a un administrador,
+ * en la última finalizada del grupo, si ninguno de sus jugadores está en otra
+ * partida armada o en curso (`canOfferRematch`).
+ */
+export async function offersRematch(groupId: string, match: MatchView): Promise<boolean> {
+  if (!match.canManage || match.status !== "FINISHED") return false;
+  const [finished, open] = await Promise.all([
+    findFinishedMatches(groupId),
+    findOpenMatches(groupId),
+  ]);
+  return canOfferRematch(match, {
+    canManage: match.canManage,
+    latestFinishedId: finished[0]?.id ?? null,
+    playersInOpenMatches: new Set(
+      open.flatMap((other) => other.participations.map(({ playerId }) => playerId)),
+    ),
+  });
+}
+
 export type CreateMatchResult = { ok: true; matchId: string } | { ok: false; error: string };
 
 /**
@@ -371,6 +424,7 @@ export type CreateMatchResult = { ok: true; matchId: string } | { ok: false; err
 export async function createMatch(
   groupId: string,
   input: MatchSetupInput,
+  rematchOf: string | null = null,
 ): Promise<CreateMatchResult> {
   const user = await getCurrentUser();
   if (!user) return { ok: false, error: SESSION_CLOSED };
@@ -391,7 +445,22 @@ export async function createMatch(
     });
     if (!validation.ok) return validation;
 
-    const { id } = await insertMatch({ groupId, createdById: user.id, ...validation.value });
+    // La revancha (2026-12-21): la mesa, los colores y los turnos, como en la anterior.
+    const previous = rematchOf ? await findMatch(groupId, rematchOf) : null;
+    const rematch =
+      previous?.status === "FINISHED"
+        ? {
+            seats: rematchSeats(
+              { ...previous, participants: previous.participations },
+              validation.value.playerIds,
+            ),
+            tracksTurns: previous.tracksTurns,
+          }
+        : null;
+    const { id } = await insertMatch(
+      { groupId, createdById: user.id, ...validation.value },
+      rematch,
+    );
     return { ok: true, matchId: id };
   } catch (error) {
     console.error("[partidas] Error al armar una partida", error);

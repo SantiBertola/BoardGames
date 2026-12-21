@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import { ArrowRight, Check, Info, Play, Search } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { GameCategory } from "@/modules/catalogo";
@@ -39,6 +39,11 @@ export type MatchChoice = { playerIds: string[]; gameId: string; mode: GameCateg
  * va la fecha (`top`), los jugadores que están en otra partida se pueden elegir, y
  * el único botón, "Seguir: cargar posiciones", no guarda nada: pasa lo elegido a
  * las posiciones. Todo se vuelve a chequear en el servidor al guardar.
+ *
+ * Con `rematch` es la revancha (boceto A, elegido por Santi el 2026-12-21): viene
+ * todo elegido como en la partida anterior, sin ningún aviso arriba (pedido de
+ * Santi), y la fila de juegos arranca corrida hasta el elegido. Viaja
+ * `rematchOf`, para que "¿Quién arranca?" venga con la mesa de la anterior.
  */
 export function NewMatchForm({
   players,
@@ -46,21 +51,39 @@ export function NewMatchForm({
   modes,
   action,
   played,
+  rematch,
 }: {
   players: FormPlayer[];
   games: FormGame[];
   modes: FormMode[];
   action?: (state: MatchFormState, formData: FormData) => Promise<MatchFormState>;
   played?: { top: React.ReactNode; onContinue: (choice: MatchChoice) => void };
+  rematch?: {
+    matchId: string;
+    playerIds: string[];
+    gameId: string | null;
+    mode: GameCategory | null;
+  };
 }) {
   const [state, formAction, pending] = useActionState(
     withConnectionError(action ?? noAction, { error: CONNECTION_ERROR }),
     null,
   );
   const [playedError, setPlayedError] = useState<string | null>(null);
-  const [chosen, setChosen] = useState<string[]>([]);
-  const [gameId, setGameId] = useState<string | null>(null);
-  const [mode, setMode] = useState<GameCategory | null>(null);
+  const [chosen, setChosen] = useState<string[]>(rematch?.playerIds ?? []);
+  const [gameId, setGameId] = useState<string | null>(rematch?.gameId ?? null);
+  const [mode, setMode] = useState<GameCategory | null>(rematch?.mode ?? null);
+  // En la revancha, el juego elegido puede estar más allá de lo que se ve de la
+  // fila: se corre la fila (solo de costado) para que se vea.
+  const chosenGameRef = useRef<HTMLLIElement>(null);
+  useEffect(() => {
+    const item = chosenGameRef.current;
+    const row = item?.parentElement;
+    if (!rematch || !item || !row) return;
+    row.scrollLeft = item.offsetLeft - row.offsetLeft - 16;
+    // Solo al abrir la pantalla.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const [query, setQuery] = useState("");
   // Lo que estaba elegido al tocar "Comenzar". El aviso de error es de esa elección:
   // si cambian el juego, los jugadores o el modo, se va (antes quedaba "Catan se juega
@@ -125,6 +148,7 @@ export function NewMatchForm({
       ))}
       <input type="hidden" name="gameId" value={gameId ?? ""} />
       <input type="hidden" name="mode" value={mode ?? ""} />
+      {rematch && <input type="hidden" name="rematchOf" value={rematch.matchId} />}
 
       <section aria-labelledby="quienes-juegan" className="flex flex-col gap-2.5">
         <div className="flex items-baseline justify-between gap-2">
@@ -209,7 +233,11 @@ export function NewMatchForm({
             const on = candidate.id === gameId;
             const fits = count === 0 || fitsPlayers(candidate, count);
             return (
-              <li key={candidate.id} className="relative w-[5.5rem] flex-none snap-start">
+              <li
+                key={candidate.id}
+                ref={on ? chosenGameRef : undefined}
+                className="relative w-[5.5rem] flex-none snap-start"
+              >
                 <button
                   type="button"
                   aria-pressed={on}

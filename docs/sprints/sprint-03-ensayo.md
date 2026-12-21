@@ -87,7 +87,8 @@ Tiempo estimado: unos 45 minutos.
 27. Tocar a los jugadores **en el orden en que terminaron**: Lu, vos, Tomi. Arrastrar a **Tomi** arriba de vos (desde las rayitas) y tocar el **"="** redondo que queda sobre la línea entre Lu y Tomi, a la izquierda (al lado de los números).
     - **Se ve:** el "=" se pone dorado y une a Lu 1.º con Tomi 1.º; vos 3.º. Tocarlo otra vez quita el empate (Tomi vuelve a ser 2.º); dejarlo puesto. Los puntos de tabla se ven antes de confirmar: +2, +2 y +1.
 28. Cargar **puntos de victoria** a Lu y a Tomi (por ejemplo, 10 y 10) y tocar **"Confirmar resultado"**.
-    - **Se ve:** el detalle de la partida: foto del juego, fecha y modo, el podio de escalones con Lu y Tomi en el 1, la duración y el horario, el resultado con los PV y los puntos de tabla y, debajo, **"Dados"** con las barras (el 8 en dorado).
+    - **Se ve:** el detalle de la partida: foto del juego, fecha y modo, el podio de escalones con Lu y Tomi en el 1, la duración y el horario, el resultado con los PV y los puntos de tabla y, debajo, **"Dados"** con las barras (el 8 en dorado). Debajo del podio, el botón dorado **"Jugar la revancha"**.
+    - Tocar **"Jugar la revancha"**. **Se ve:** "Nueva partida" con Lu, vos y Tomi, el Catan y "Competitivo" ya elegidos, sin ningún aviso arriba. **No tocar "Comenzar":** volver con **"‹ Partidas"** y otra vez a la partida (si se arma, el inicio diría "Va ganando la juntada" y no "Campeón").
 29. Ir a **Inicio**.
     - **Se ve:** ya no está "Preparen la primera juntada". La tarjeta amarilla **"Campeón de la juntada"** (sin partidas abiertas) con "Lu y Tomi", las dos iniciales encimadas y "1 victoria cada uno en 1 partida"; debajo, **"Hoy"** con el Catan y la tabla corta.
 

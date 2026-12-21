@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { buttonVariants } from "@/components/ui/button";
 import { describePlayers } from "@/modules/catalogo";
-import { getMatchSetupOptions } from "@/modules/partidas";
+import { getMatchSetupOptions, getRematchChoice } from "@/modules/partidas";
 import { createMatchAction } from "../actions";
 import { BackLink } from "../match-ui";
 import { MODES } from "./modes";
@@ -16,19 +16,40 @@ export const metadata: Metadata = { title: "Nueva partida" };
  * Armar una partida (HU-13). Solo los administradores: un miembro que llega
  * acá (por ejemplo, con un link) ve un aviso. La barra de abajo no se muestra
  * en esta pantalla, como en los bocetos: abajo van "Comenzar" y "Guardar sin comenzar".
+ *
+ * Con `?revancha=<partida>` (2026-12-21) viene todo elegido como en esa partida:
+ * los jugadores que se pueden elegir, el juego (si sigue en el grupo) y el modo.
  */
-export default function NewMatchPage({ params }: PageProps<"/grupos/[id]/partidas/nueva">) {
+export default function NewMatchPage({
+  params,
+  searchParams,
+}: PageProps<"/grupos/[id]/partidas/nueva">) {
   return (
     <Suspense fallback={null}>
-      <NewMatch params={params} />
+      <NewMatch params={params} searchParams={searchParams} />
     </Suspense>
   );
 }
 
-async function NewMatch({ params }: Pick<PageProps<"/grupos/[id]/partidas/nueva">, "params">) {
+async function NewMatch({
+  params,
+  searchParams,
+}: Pick<PageProps<"/grupos/[id]/partidas/nueva">, "params" | "searchParams">) {
   const { id } = await params;
-  const options = await getMatchSetupOptions(id);
+  const { revancha } = await searchParams;
+  const [options, choice] = await Promise.all([
+    getMatchSetupOptions(id),
+    typeof revancha === "string" ? getRematchChoice(id, revancha) : null,
+  ]);
   if (!options) notFound();
+  // El juego viene elegido solo si sigue entre los del grupo (HU-34).
+  const rematchGame = choice && options.games.find((game) => game.id === choice.gameId);
+  const rematch = choice && {
+    matchId: choice.matchId,
+    playerIds: choice.playerIds,
+    gameId: rematchGame ? rematchGame.id : null,
+    mode: rematchGame ? choice.mode : null,
+  };
 
   return (
     <>
@@ -55,7 +76,9 @@ async function NewMatch({ params }: Pick<PageProps<"/grupos/[id]/partidas/nueva"
           // Next guarda el estado de las pantallas ya visitadas: si cambió quién está
           // jugando otra partida, el formulario arranca de nuevo, sin jugadores
           // elegidos que ahora no se pueden elegir.
-          key={options.players.map((player) => (player.busy ? player.id : "")).join()}
+          key={`${rematch?.matchId ?? ""}|${options.players
+            .map((player) => (player.busy ? player.id : ""))
+            .join()}`}
           players={options.players}
           games={options.games.map((game) => ({
             ...game,
@@ -63,6 +86,7 @@ async function NewMatch({ params }: Pick<PageProps<"/grupos/[id]/partidas/nueva"
           }))}
           modes={MODES}
           action={createMatchAction.bind(null, id)}
+          rematch={rematch ?? undefined}
         />
       )}
     </>

@@ -29,11 +29,15 @@ export async function createMatchAction(
   _previous: MatchFormState,
   formData: FormData,
 ): Promise<MatchFormState> {
-  const result = await createMatch(groupId, {
-    gameId: String(formData.get("gameId") ?? ""),
-    mode: String(formData.get("mode") ?? ""),
-    playerIds: formData.getAll("playerIds").map(String),
-  });
+  const result = await createMatch(
+    groupId,
+    {
+      gameId: String(formData.get("gameId") ?? ""),
+      mode: String(formData.get("mode") ?? ""),
+      playerIds: formData.getAll("playerIds").map(String),
+    },
+    String(formData.get("rematchOf") ?? "") || null,
+  );
   if (!result.ok) return { error: result.error };
   const match = `/grupos/${groupId}/partidas/${result.matchId}`;
   redirect(formData.get("intent") === "start" ? `${match}/orden` : match);
