@@ -131,17 +131,20 @@ test("la barra de abajo lleva a cada sección del grupo", async ({ page }, testI
   await expect(page.getByRole("heading", { name: "Preparen la primera juntada" })).toBeVisible();
 });
 
-test("tocando mi inicial veo mi cuenta y desde ahí cierro sesión", async ({ page }, testInfo) => {
+test('tocando mi inicial veo "Vos" y desde ahí cierro sesión', async ({ page }, testInfo) => {
   await registerTestUser(page, testInfo, "Olga Prueba");
   await createGroup(page, "Los de los jueves");
 
   await page.getByRole("link", { name: "Tu cuenta" }).click();
   await expect(page).toHaveURL("/cuenta");
-  await expect(page.getByRole("heading", { name: "Tu cuenta" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Vos" })).toBeVisible();
   await expect(page.getByText("Olga Prueba")).toBeVisible();
-  await expect(page.getByText(/@e2e\.casigano\.test$/)).toBeVisible();
-  // La cuenta no tiene la barra de abajo.
+  // La pantalla "Vos" no tiene la barra de abajo.
   await expect(sections(page)).toHaveCount(0);
+
+  // Mi perfil en el grupo del que vengo, todavía sin partidas.
+  const profile = page.getByRole("region", { name: "Tu perfil en Los de los jueves" });
+  await expect(profile.getByText("Todavía no jugaste ninguna partida.")).toBeVisible();
 
   await page.getByRole("button", { name: "Cerrar sesión" }).click();
   await expect(page).toHaveURL("/ingresar");

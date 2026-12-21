@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type ProfileMatch, buildPlayerProfile, formatAverage } from "./profile";
+import { type ProfileMatch, buildPlayerProfile, formatAverage, relabelPlayer } from "./profile";
 
 /** Una partida: el juego y [jugador, posición, puntos de tabla]. */
 const match = (
@@ -112,5 +112,45 @@ describe("formatAverage", () => {
   it("muestra un decimal solo si hace falta, con coma", () => {
     expect(formatAverage(3)).toBe("3");
     expect(formatAverage(7 / 3)).toBe("2,3");
+  });
+});
+
+describe("relabelPlayer", () => {
+  it("suma tus partidas de dos grupos, donde sos jugadores distintos", () => {
+    const losDelJueves = [
+      match("catan", [
+        ["santi-jueves", 1, 3],
+        ["juli", 2, 1],
+      ]),
+    ];
+    const laFamilia = [
+      match("catan", [
+        ["mama", 1, 3],
+        ["santi-familia", 2, 1],
+      ]),
+      match("splendor", [
+        ["santi-familia", 1, 2],
+        ["papa", 2, 1],
+      ]),
+    ];
+    const todas = [
+      ...relabelPlayer(losDelJueves, "santi-jueves", "yo"),
+      ...relabelPlayer(laFamilia, "santi-familia", "yo"),
+    ];
+    const perfil = buildPlayerProfile(todas, "yo");
+    expect(perfil).toMatchObject({ played: 3, wins: 2, points: 6 });
+    expect(perfil.favorite).toMatchObject({ gameId: "catan", matches: 2, wins: 1 });
+  });
+
+  it("no toca a los demás ni la partida original", () => {
+    const original = [
+      match("catan", [
+        ["santi", 1, 3],
+        ["juli", 2, 1],
+      ]),
+    ];
+    const [renombrada] = relabelPlayer(original, "santi", "yo");
+    expect(renombrada.participants.map((p) => p.playerId)).toEqual(["yo", "juli"]);
+    expect(original[0].participants[0].playerId).toBe("santi");
   });
 });

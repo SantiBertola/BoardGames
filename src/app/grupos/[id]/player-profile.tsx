@@ -5,6 +5,7 @@ import { Avatar } from "@/components/top-bar";
 import { cn } from "@/lib/utils";
 import {
   MIN_MATCHES_FOR_BEST_GAME,
+  type PlayerProfile,
   type ProfileGame,
   formatAverage,
   getPlayerProfile,
@@ -33,7 +34,7 @@ export async function PlayerProfilePage({
 }) {
   const profile = await getPlayerProfile(groupId, playerId);
   if (!profile) notFound();
-  const { name, isGuest, position, played, wins, points, favorite, best } = profile;
+  const { name, isGuest, position } = profile;
 
   return (
     <div className="flex flex-col gap-4">
@@ -61,55 +62,72 @@ export async function PlayerProfilePage({
         </div>
       </header>
 
-      {played > 0 && (
-        <>
-          <dl className="grid grid-cols-2 gap-2">
-            <Stat value={played} label={played === 1 ? "Partida" : "Partidas"} />
-            <Stat value={wins} label={wins === 1 ? "Victoria" : "Victorias"} />
-            <Stat value={`${Math.round((100 * wins) / played)} %`} label="De victorias" />
-            <Stat value={points} label={points === 1 ? "Punto" : "Puntos"} />
-          </dl>
-
-          {favorite && (
-            <GameCard
-              title="Juego favorito"
-              game={favorite}
-              detail={[
-                favorite.matches === 1 ? "Lo jugó 1 vez" : `Lo jugó ${favorite.matches} veces`,
-                favorite.tiedWith.length > 0 && `empatado con ${joinNames(favorite.tiedWith)}`,
-              ]}
-            />
-          )}
-          {best ? (
-            <GameCard
-              title="Mejor juego"
-              game={best}
-              gold
-              detail={[
-                `${formatAverage(best.average)} ${best.average === 1 ? "pt" : "pts"} por partida`,
-                `ganó ${best.wins} de ${best.matches}`,
-              ]}
-            />
-          ) : (
-            <section
-              aria-label="Mejor juego"
-              className="flex items-center gap-3 rounded-2xl border border-border bg-card px-3 py-2.5"
-            >
-              <span aria-hidden className="size-12 flex-none rounded-lg bg-secondary" />
-              <div className="flex min-w-0 flex-col">
-                <h3 className="text-[11px] font-bold tracking-wide text-muted-foreground uppercase">
-                  Mejor juego
-                </h3>
-                <p className="font-heading text-lg font-bold text-muted-foreground">Todavía no</p>
-                <p className="text-xs text-muted-foreground">
-                  Cuenta desde {MIN_MATCHES_FOR_BEST_GAME} partidas del mismo juego.
-                </p>
-              </div>
-            </section>
-          )}
-        </>
-      )}
+      <ProfileNumbers profile={profile} />
     </div>
+  );
+}
+
+/**
+ * Los números del perfil y las dos tarjetas (el favorito y el mejor juego). Los
+ * usan el perfil (desde la Tabla y desde Grupo) y "Vos", al tocar tu inicial.
+ * Sin partidas no muestra nada. En "Vos" (`you`) habla de vos: "Lo jugaste".
+ */
+export function ProfileNumbers({
+  profile,
+  you = false,
+}: {
+  profile: Pick<PlayerProfile, "played" | "wins" | "points" | "favorite" | "best">;
+  you?: boolean;
+}) {
+  const { played, wins, points, favorite, best } = profile;
+  if (played === 0) return null;
+  return (
+    <>
+      <dl className="grid grid-cols-2 gap-2">
+        <Stat value={played} label={played === 1 ? "Partida" : "Partidas"} />
+        <Stat value={wins} label={wins === 1 ? "Victoria" : "Victorias"} />
+        <Stat value={`${Math.round((100 * wins) / played)} %`} label="De victorias" />
+        <Stat value={points} label={points === 1 ? "Punto" : "Puntos"} />
+      </dl>
+
+      {favorite && (
+        <GameCard
+          title="Juego favorito"
+          game={favorite}
+          detail={[
+            `${you ? "Lo jugaste" : "Lo jugó"} ${favorite.matches === 1 ? "1 vez" : `${favorite.matches} veces`}`,
+            favorite.tiedWith.length > 0 && `empatado con ${joinNames(favorite.tiedWith)}`,
+          ]}
+        />
+      )}
+      {best ? (
+        <GameCard
+          title="Mejor juego"
+          game={best}
+          gold
+          detail={[
+            `${formatAverage(best.average)} ${best.average === 1 ? "pt" : "pts"} por partida`,
+            `${you ? "ganaste" : "ganó"} ${best.wins} de ${best.matches}`,
+          ]}
+        />
+      ) : (
+        <section
+          aria-label="Mejor juego"
+          className="flex items-center gap-3 rounded-2xl border border-border bg-card px-3 py-2.5"
+        >
+          <span aria-hidden className="size-12 flex-none rounded-lg bg-secondary" />
+          <div className="flex min-w-0 flex-col">
+            <h3 className="text-[11px] font-bold tracking-wide text-muted-foreground uppercase">
+              Mejor juego
+            </h3>
+            <p className="font-heading text-lg font-bold text-muted-foreground">Todavía no</p>
+            <p className="text-xs text-muted-foreground">
+              Cuenta desde {MIN_MATCHES_FOR_BEST_GAME} partidas del mismo juego.
+            </p>
+          </div>
+        </section>
+      )}
+    </>
   );
 }
 
