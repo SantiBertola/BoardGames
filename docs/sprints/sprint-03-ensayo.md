@@ -2,16 +2,16 @@
 
 El lunes 21, antes de la línea de corte, Santi recorre en **producción** (https://casi-gano.vercel.app) y **desde el celular** todo lo que se va a usar el martes 22. Cada paso dice qué tiene que pasar y qué se tiene que ver. Si algo no coincide, se anota el número del paso y se saca una captura: se arregla esa misma noche (solo arreglos, nada nuevo).
 
-Tiempo estimado: unos 40 minutos.
+Tiempo estimado: unos 45 minutos.
 
-**Actualizado el 2026-12-21** con lo que entró después de la primera versión: el inicio con el campeón de la juntada (#92), los turnos opcionales (#93), la tabla por juego (HU-25, #94), anotar los dados (#96), los juegos del grupo (HU-34, #97), el perfil (HU-28, #98) y borrar y recuperar una partida (HU-22, #91).
+**Actualizado el 2026-12-21** con lo que entró después de la primera versión: el inicio con el campeón de la juntada (#92), los turnos opcionales (#93), la tabla por juego (HU-25, #94), anotar los dados (#96), los juegos del grupo (HU-34, #97), el perfil (HU-28, #98), borrar y recuperar una partida (HU-22, #91), la pantalla "Vos" (#100) y ordenar los juegos en el mismo mosaico, manteniendo apretado (#101).
 
 ## Antes de arrancar
 
 - [ ] **Un grupo aparte para el ensayo, "Ensayo 21".** Todo lo que se guarda en producción queda: una partida finalizada suma puntos en la Tabla y, aunque ahora se puede borrar, se recupera desde "Partidas borradas". Si el ensayo se hace en el grupo de verdad, el 22 la Tabla y el campeón de la juntada arrancan con partidas de mentira. Todavía no se pueden borrar grupos, así que "Ensayo 21" queda en "Tus grupos" (no molesta: se entra por el último grupo usado).
 - [ ] **Una segunda persona o un segundo navegador** para hacer de amigo invitado: alguien de la casa con su celular, o en el mismo celular una ventana de incógnito con otra cuenta (otro email). Acá lo llamamos **"el amigo"**.
 - [ ] Batería y datos móviles: probar al menos un paso con el wifi apagado, como en la juntada.
-- [ ] Cada grupo tiene ahora **su propia lista de juegos** (HU-34): "Ensayo 21" arranca sin juegos y en el paso 6 se le agregan Catan, Splendor y Harmonies, que es lo que se juega el 22.
+- [ ] Cada grupo tiene ahora **su propia lista de juegos** (HU-34): "Ensayo 21" arranca sin juegos y en los pasos 10 a 12 se le agregan Catan, Splendor y Harmonies, que es lo que se juega el 22.
 
 ## 1. El grupo
 
@@ -52,85 +52,92 @@ Tiempo estimado: unos 40 minutos.
     - **Se ve:** "Ordenar los juegos", sin la barra de abajo: una lista con rayitas a la derecha y un − rojo en cada fila, con "Cancelar" y "Listo".
 14. Arrastrar **Catan** al primer lugar (desde las rayitas), tocar el − de **Harmonies** y tocar **"Listo"**.
     - **Se ve:** Juegos en el orden nuevo, sin Harmonies, y abajo "Sacaste Harmonies · Deshacer". Tocar **"Deshacer"**: Harmonies vuelve a su lugar.
-15. Abrir la ficha de **Splendor** y tocar **"Sacar del grupo"** (en rojo, al final).
-    - **Se ve:** la hoja "¿Sacar Splendor de los juegos del grupo?", con "Las partidas que jugaron quedan como están. Si lo buscan, vuelve con un toque.". Tocar **"Cancelar"** (Splendor se usa en el paso 31).
+15. **Ordenar en el mosaico:** en Juegos, **mantener apretada la caja de Splendor** (medio segundo, sin mover el dedo) y, sin soltar, arrastrarla al primer lugar. Soltar y tocar **"Listo"**.
+    - **Se ve:** al mantener apretado, todas las cajas tiemblan, cada una con un − rojo en la esquina, y arriba "Cancelar" y "Listo" en lugar de "Ordenar"; el filtro queda apagado en su lugar. La caja va pegada al dedo y las demás se corren. Al tocar "Listo", dejan de temblar y queda el orden nuevo.
+    - **Probar también:** mantener apretada otra caja, moverla y tocar **"Cancelar"**: vuelve todo como estaba. Y bajar la pantalla con el dedo sobre una caja (sin dejarlo quieto): la página baja normal y nada tiembla.
+    - Al terminar, dejar **Catan primero** (de cualquiera de las dos formas).
+16. Abrir la ficha de **Splendor** y tocar **"Sacar del grupo"** (en rojo, al final).
+    - **Se ve:** la hoja "¿Sacar Splendor de los juegos del grupo?", con "Las partidas que jugaron quedan como están. Si lo buscan, vuelve con un toque.". Tocar **"Cancelar"** (Splendor se usa en el paso 32).
 
 ## 5. Una partida completa, con turnos y dados
 
-16. En **Inicio**, tocar **"Nueva partida"** (dorado).
+17. En **Inicio**, tocar **"Nueva partida"** (dorado).
     - **Se ve:** "Nueva partida", sin la barra de abajo. Primero los jugadores, después la fila de juegos (solo los del grupo, en el orden de "Ordenar") y "Cómo la juegan".
-17. Elegir a **vos, Tomi y Lu**, después **Catan**, y tocar **"Comenzar"**.
+18. Elegir a **vos, Tomi y Lu**, después **Catan**, y tocar **"Comenzar"**.
     - **Se ve:** el modo "Competitivo" marcado solo y, al comenzar, "¿Quién arranca?" con el orden de la mesa.
-18. Tocar a **Tomi** para que arranque, arrastrar a alguien para cambiar el orden (desde las rayitas) y elegir un **color** para cada uno (el color usado aparece apagado).
+19. Tocar a **Tomi** para que arranque, arrastrar a alguien para cambiar el orden (desde las rayitas) y elegir un **color** para cada uno (el color usado aparece apagado).
     - **Se ve, debajo de "Sortear quién arranca":** el interruptor **"Llevar los turnos"** prendido ("La app muestra a quién le toca y cualquiera lo pasa.") y **"Anotar los dados"** prendido ("Catan usa dados: en la partida anotan lo que sale en cada tirada."), con **"Cuántos dados"** en 2 y los botones − y +.
-19. Tocar **"Empezar a jugar"**.
+20. Tocar **"Empezar a jugar"**.
     - **Se ve:** la partida en curso: el reloj grande corriendo, la mesa con los colores, "Arrancó Tomi y se juega hacia la derecha" y la caja "Turno" con "Le toca a Tomi" y el botón **"Anotar tirada"** (en lugar de "Pasar turno"), y debajo "Todavía no anotaron tiradas.".
-20. Tocar **"Anotar tirada"**.
+21. Tocar **"Anotar tirada"**.
     - **Se ve:** la hoja "¿Qué sacó Tomi?", "Después le toca a …", los números del 2 al 12 y "Pasar sin anotar". Tocar el **8**: la hoja se cierra, le toca al siguiente y abajo dice "Último: 8 · Tomi" y "Ver cuánto salió".
-21. Otra vez **"Anotar tirada"** → **"Pasar sin anotar"**.
+22. Otra vez **"Anotar tirada"** → **"Pasar sin anotar"**.
     - **Se ve:** pasa el turno sin anotar. **En el celular del amigo**, el turno y la última tirada se actualizan solos en unos segundos (cada 8 s), sin recargar.
-22. Tocar **"Ver cuánto salió"**.
+23. Tocar **"Ver cuánto salió"**.
     - **Se ve:** la hoja "Cuánto salió cada número", con una barra por número, el 8 en dorado y abajo "Última: 8 · Tomi" con "Deshacer". Cerrarla sin deshacer.
-23. Volver a **Inicio**.
+24. Volver a **Inicio**.
     - **Se ve:** la tarjeta azul "En curso" con el juego, a quién le toca y el botón dorado "Finalizar y cargar posiciones". "Nueva partida" ahora va con borde, no dorado.
-24. Abrir los **tres puntos** de la partida → **"Cambiar el orden"**, cambiar quién arranca y tocar **"Guardar el orden"**.
+25. Abrir los **tres puntos** de la partida → **"Cambiar el orden"**, cambiar quién arranca y tocar **"Guardar el orden"**.
     - **Se ve:** en "Cambiar el orden" también están "Llevar los turnos" y "Anotar los dados". Al guardar, la mesa con el orden nuevo; el turno sigue en el mismo jugador.
 
 ## 6. Finalizar con un empate
 
-25. Tocar **"Finalizar y cargar posiciones"**.
+26. Tocar **"Finalizar y cargar posiciones"**.
     - **Se ve:** "Finalizar · Catan", sin la barra de abajo, con "Confirmar resultado" apagado.
-26. Tocar a los jugadores **en el orden en que terminaron**: Lu, vos, Tomi. Arrastrar a **Tomi** arriba de vos (desde las rayitas) y tocar **"Empató con Lu"**, debajo de su nombre.
+27. Tocar a los jugadores **en el orden en que terminaron**: Lu, vos, Tomi. Arrastrar a **Tomi** arriba de vos (desde las rayitas) y tocar **"Empató con Lu"**, debajo de su nombre.
     - **Se ve:** Lu 1.º, Tomi 1.º empatado con Lu, vos 3.º. Los puntos de tabla se ven antes de confirmar: +2, +2 y +1.
-27. Cargar **puntos de victoria** a Lu y a Tomi (por ejemplo, 10 y 10) y tocar **"Confirmar resultado"**.
+28. Cargar **puntos de victoria** a Lu y a Tomi (por ejemplo, 10 y 10) y tocar **"Confirmar resultado"**.
     - **Se ve:** el detalle de la partida: foto del juego, fecha y modo, el podio de escalones con Lu y Tomi en el 1, la duración y el horario, el resultado con los PV y los puntos de tabla y, debajo, **"Dados"** con las barras (el 8 en dorado).
-28. Ir a **Inicio**.
+29. Ir a **Inicio**.
     - **Se ve:** ya no está "Preparen la primera juntada". La tarjeta amarilla **"Campeón de la juntada"** (sin partidas abiertas) con "Lu y Tomi", las dos iniciales encimadas y "1 victoria cada uno en 1 partida"; debajo, **"Hoy"** con el Catan y la tabla corta.
 
 ## 7. Historial, tabla y perfil
 
-29. Ir a **Partidas**. Tocar el día para cerrarlo y otra vez para abrirlo. Tocar la tarjeta.
-    - **Se ve:** "Nueva partida" arriba, "Cargar una partida ya jugada" (azul, en negrita) debajo, y el historial con el día de hoy abierto ("1 partida") y la tarjeta de Catan con los ganadores ("Lu y Tomi"). La tarjeta abre el mismo detalle del paso 27.
-30. Ir a **Tabla**.
+30. Ir a **Partidas**. Tocar el día para cerrarlo y otra vez para abrirlo. Tocar la tarjeta.
+    - **Se ve:** "Nueva partida" arriba, "Cargar una partida ya jugada" (azul, en negrita) debajo, y el historial con el día de hoy abierto ("1 partida") y la tarjeta de Catan con los ganadores ("Lu y Tomi"). La tarjeta abre el mismo detalle del paso 28.
+31. Ir a **Tabla**.
     - **Se ve:** el botón **"Todos los juegos"** (con el dado), el podio de escalones (Lu y Tomi arriba, empatados) con el % debajo de los puntos y la tabla completa desde el 1.º, con las columnas "%" y "Pts". Tocar **"%"** ordena por porcentaje, y **"Pts"** vuelve.
 
 ## 8. Una partida ya jugada, la tabla por juego y el perfil
 
-31. En **Partidas**, tocar **"Cargar una partida ya jugada"**, elegir **"Ayer"**, a **vos y Lu** y **Splendor**, y tocar **"Seguir: cargar posiciones"**. Cargar que **ganaste vos** y guardar.
+32. En **Partidas**, tocar **"Cargar una partida ya jugada"**, elegir **"Ayer"**, a **vos y Lu** y **Splendor**, y tocar **"Seguir: cargar posiciones"**. Cargar que **ganaste vos** y guardar.
     - **Se ve:** primero "Partida ya jugada" con la fecha arriba ("Hoy", "Ayer" y el calendario del celular), después "Resultado · Splendor" y al guardar el detalle, con la línea chica "Cargada después: sin duración ni horario". En Partidas aparece en el día de ayer, sin hora.
-32. En el calendario de esa misma pantalla, probar una fecha de mañana: no se puede (el calendario no la deja). No hace falta guardar otra.
-33. En **Tabla**, tocar **"Todos los juegos"**.
+33. En el calendario de esa misma pantalla, probar una fecha de mañana: no se puede (el calendario no la deja). No hace falta guardar otra.
+34. En **Tabla**, tocar **"Todos los juegos"**.
     - **Se ve:** la hoja "Ver la tabla de", con "Todos los juegos" (con el tilde), Catan y Splendor, cada uno con su caja y "1 partida".
-34. Elegir **Splendor**.
+35. Elegir **Splendor**.
     - **Se ve:** el botón con la caja de Splendor, debajo "Splendor · cuenta 1 partida", la tabla solo con vos y Lu, y al pie "No jugaron Splendor: Tomi.". Volver a "Todos los juegos".
-35. Tocar a **Lu** en el podio (o su fila, que tiene una flechita gris).
+36. Tocar a **Lu** en el podio (o su fila, que tiene una flechita gris).
     - **Se ve:** su perfil en una pantalla propia, con "‹ Tabla" para volver, su lugar ("1.º en la tabla" o el que sea), los cuatro números grandes (partidas, victorias, % y puntos), **"Juego favorito"** y **"Mejor juego"** con "Todavía no · Cuenta desde 3 partidas del mismo juego.".
-36. En **Grupo**, tocar el nombre de **Lu** (es invitada) y, en tu fila, "Ver tu perfil".
+37. En **Grupo**, tocar el nombre de **Lu** (es invitada) y, en tu fila, "Ver tu perfil".
     - **Se ve:** el mismo perfil, con "‹ Grupo" para volver.
+38. Tocar **tu inicial** (arriba a la derecha).
+    - **Se ve:** la pantalla **"Vos"**, con "‹" para volver: tu nombre y tu email, el grupo con tu lugar en la tabla (por ejemplo "Ensayo 21 · 2.°"), que se toca para ver los números de otro de tus grupos, los cuatro números grandes, "Juego favorito", "Mejor juego" y, al pie, "Cerrar sesión" (no tocarlo).
 
 ## 9. Sin turnos, y cancelar
 
-37. Armar otra partida con **Harmonies** (vos, Tomi y Lu) y tocar **"Comenzar"**. En "¿Quién arranca?", **apagar "Llevar los turnos"** y **prender "Anotar los dados"**.
+39. Armar otra partida con **Harmonies** (vos, Tomi y Lu) y tocar **"Comenzar"**. En "¿Quién arranca?", **apagar "Llevar los turnos"** y **prender "Anotar los dados"**.
     - **Se ve:** "Apagado: nadie pasa el turno. Para juegos en los que todos juegan a la vez." y, como Harmonies no usa dados, "Anotar los dados" venía apagado; prendido dice "En la partida anotan lo que sale en cada tirada.".
-38. Tocar **"Empezar a jugar"** y anotar una tirada.
+40. Tocar **"Empezar a jugar"** y anotar una tirada.
     - **Se ve:** sin la caja "Turno" y sin el dorado en la mesa; en su lugar la caja **"Dados"** con "Anotar tirada", que abre "¿Qué salió?" sin "Pasar sin anotar". En **Inicio**, la tarjeta azul dice "3 jugadores" y la del campeón dice **"Va ganando la juntada"**.
-39. Abrir los **tres puntos** → **"Cancelar partida"** → **"No, seguir jugando"**, y después otra vez → **"Sí, cancelar"**.
+41. Abrir los **tres puntos** → **"Cancelar partida"** → **"No, seguir jugando"**, y después otra vez → **"Sí, cancelar"**.
     - **Se ve:** primero la partida sigue en curso; al cancelar, vuelve a Partidas y la de Harmonies no aparece en ningún lado. En Inicio no queda la tarjeta azul y vuelve "Campeón de la juntada".
 
 ## 10. Borrar y recuperar una partida
 
-40. Abrir el detalle del **Splendor** (el de ayer) → **tres puntos** → **"Borrar partida"**.
+42. Abrir el detalle del **Splendor** (el de ayer) → **tres puntos** → **"Borrar partida"**.
     - **Se ve:** "Borrar partida" en rojo y debajo "¿Se cargó mal? Borrala y cargala de nuevo…". Al tocarlo, en la misma hoja, "¿Borrar la partida de Splendor?", "Sí, borrar" y "No, dejarla".
-41. Tocar **"Sí, borrar"**.
+43. Tocar **"Sí, borrar"**.
     - **Se ve:** vuelve a Partidas sin el Splendor y abajo, unos segundos, "Borraste la partida de Splendor · Deshacer". Tocar **"Deshacer"**: vuelve al historial.
-42. Borrarla otra vez y esperar a que se vaya el aviso. Bajar al pie de Partidas.
+44. Borrarla otra vez y esperar a que se vaya el aviso. Bajar al pie de Partidas.
     - **Se ve:** "Partidas borradas · 1" en gris. Adentro, la tarjeta con "ganó [tu nombre] · borrada por [tu nombre]" y **"Recuperar"**. Al recuperarla vuelve al historial y a la Tabla, y la lista dice "No hay partidas borradas.".
 
 ## 11. Al terminar
 
 - [ ] Volver al grupo de verdad desde "Tus grupos" (así `/` te lleva ahí el 22).
 - [ ] En el grupo de verdad, revisar que estén cargados como jugadores los que vienen el 22 (si no, "Agregar jugador").
-- [ ] En el grupo de verdad, en **Juegos**, que estén **Catan, Splendor y Harmonies** en "Del grupo" (si falta alguno, buscarlo y "Agregar"), y ordenarlos con "Ordenar" para que salgan primeros en "Nueva partida".
+- [ ] En el grupo de verdad, en **Juegos**, que estén **Catan, Splendor y Harmonies** en "Del grupo" (si falta alguno, buscarlo y "Agregar"), y ordenarlos (con "Ordenar" o manteniendo apretado en el mosaico) para que salgan primeros en "Nueva partida".
+- [ ] En el grupo de verdad, **nombrar administrador a alguien más** (Grupo → su fila → "Nombrar administrador"), así puede armar y finalizar partidas si tu celular se queda sin batería. Tiene que haber entrado antes con el link.
 - [ ] Tener a mano el QR del grupo de verdad ("Invitar amigos"): el link dura 7 días, así que el que se abra el lunes 21 sirve el martes 22.
 - [ ] Anotar lo que falló y avisar esa noche.
 
