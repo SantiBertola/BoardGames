@@ -1,6 +1,6 @@
 # Bocetos · Sprint 3: las fotos de perfil
 
-> Estado: **Santi eligió 1A, 2B, 3B y 4B** (2026-12-21); falta elegir el estilo de los avatares (sección 5). Siguen `docs/identidad-visual.md`: azul pizarra y dorado, Fraunces y Figtree, sin emojis y botones de 48 px.
+> Estado: **Santi eligió 1A, 2B, 3B, 4B y los meeples con cara (5B)** (2026-12-21). **Construida ese día** (ver al final). Siguen `docs/identidad-visual.md`: azul pizarra y dorado, Fraunces y Figtree, sin emojis y botones de 48 px.
 
 **Ver los bocetos:** abrir [`sprint-03-fotos.html`](sprint-03-fotos.html) en el navegador.
 
@@ -46,4 +46,10 @@ Al tocar tu círculo en "Vos" se abre una hoja "Tu foto" con "Subir una foto" (e
 - Debajo de las opciones está "Los avatares, en grande", con todos a 104 px. Se pueden mezclar estilos en la misma hoja.
 
 ## Preguntas para Santi
-- (❓ ¿Qué estilo va: íconos (A), meeples (B), retratos (C) o una mezcla? ¿Cambiarías algún personaje o nombre? Con los retratos, ¿querés más de 4?)
+- ~~¿Qué estilo va?~~ **Los meeples con cara (B)**, elegidos por Santi el 2026-12-21, con los mismos ocho personajes y nombres.
+
+## Cómo quedó (2026-12-21)
+- Tocar tu círculo en "Vos" abre la hoja "Tu foto" (la de la sección 5): "Subir una foto" abre el menú del celu y después "Acomodá tu foto"; "O elegí uno" con los 8 meeples (el elegido con un anillo azul); "Volver a la inicial" solo si tenés foto o meeple. Reemplaza el "Sacar la foto" debajo del círculo de la opción 1A.
+- La foto se ve en la barra de arriba, "Vos", Grupo y su hoja, el perfil, la mesa (el que tiene el turno, con un anillo dorado), la partida armada, la tarjeta azul, el campeón del inicio, el podio, la Tabla y finalizar (también en "Faltan"). En el resultado del detalle (la lista con los +) no, porque el boceto no la ponía.
+- Decidido por Claude: en la tarjeta azul, el que tiene foto va con un círculo en lugar de la pastilla con la inicial; si le toca, con un anillo dorado.
+- Dónde se guarda: en Postgres, como recomendaba Claude (sección 5 técnica). Santi no tuvo que configurar nada.

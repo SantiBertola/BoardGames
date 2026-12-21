@@ -1,6 +1,6 @@
 import "server-only";
 import { cache } from "react";
-import { getCurrentUser } from "@/modules/identidad";
+import { findAvatarUrls, getCurrentUser } from "@/modules/identidad";
 import {
   type CreateGroupInput,
   type RenameGroupInput,
@@ -25,6 +25,7 @@ import {
   findAllPlayers,
   findGroupForMember,
   findGroupsOfUser,
+  findLinkedPlayers,
   findPlayer,
   findPlayerNames,
   findRole,
@@ -213,4 +214,21 @@ export const getMyGroup = cache(async (groupId: string): Promise<GroupDetail | n
 export const listGroupPlayers = cache(async (groupId: string): Promise<GroupPlayer[]> => {
   if (!(await getMyGroup(groupId))) return [];
   return findAllPlayers(groupId);
+});
+
+/**
+ * La foto o el avatar de cada jugador del grupo con cuenta, por id de jugador
+ * (docs/bocetos/sprint-03-fotos.md). Los invitados van siempre con su inicial
+ * (4B), así que no están. Vacío si no sos miembro.
+ */
+export const getPlayerAvatars = cache(async (groupId: string): Promise<Record<string, string>> => {
+  if (!(await getMyGroup(groupId))) return {};
+  const players = await findLinkedPlayers(groupId);
+  const urls = await findAvatarUrls(players.map((player) => player.userId));
+  const avatars: Record<string, string> = {};
+  for (const { playerId, userId } of players) {
+    const url = urls.get(userId);
+    if (url) avatars[playerId] = url;
+  }
+  return avatars;
 });

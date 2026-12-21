@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Crown } from "lucide-react";
+import { AvatarFace } from "@/components/avatar-face";
 import { cn } from "@/lib/utils";
 import type { MatchParticipant, MatchView } from "@/modules/partidas";
 
@@ -83,13 +84,15 @@ export function Podium({ participants }: { participants: readonly PodiumEntry[] 
             <span
               aria-hidden
               className={cn(
-                "flex items-center justify-center rounded-full bg-primary font-bold text-primary-foreground",
+                "relative flex items-center justify-center rounded-full bg-primary font-bold text-primary-foreground",
                 winner
                   ? "size-[3.25rem] text-xl shadow-[0_0_0_3px_#fff,0_0_0_6px_var(--color-gold)]"
                   : "size-10 text-base shadow-[0_0_0_3px_#fff,0_0_0_5px_#C7CEDB]",
               )}
             >
-              {participant.name.charAt(0).toUpperCase()}
+              <AvatarFace playerId={participant.playerId}>
+                {participant.name.charAt(0).toUpperCase()}
+              </AvatarFace>
             </span>
             <span className="flex max-w-full flex-col items-center">
               <span className="max-w-full truncate text-sm font-bold">{participant.name}</span>

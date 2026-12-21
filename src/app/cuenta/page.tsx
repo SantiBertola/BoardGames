@@ -2,14 +2,15 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { Avatar, BackTopBar } from "@/components/top-bar";
+import { BackTopBar } from "@/components/top-bar";
 import { Button } from "@/components/ui/button";
 import { getMyProfiles } from "@/modules/estadisticas";
 import { LAST_GROUP_COOKIE, pickGroupToOpen } from "@/modules/grupos";
-import { getCurrentUser } from "@/modules/identidad";
+import { getCurrentUser, getMyAvatarUrl } from "@/modules/identidad";
 import { signOutAction } from "../(cuenta)/actions";
 import { ProfileNumbers } from "../grupos/[id]/player-profile";
 import { MyGroupPicker } from "./group-picker";
+import { PhotoEditor } from "./photo-editor";
 
 export const metadata: Metadata = { title: "Vos" };
 
@@ -47,11 +48,13 @@ export default function YouPage({ searchParams }: PageProps<"/cuenta">) {
 async function You({ searchParams }: Pick<PageProps<"/cuenta">, "searchParams">) {
   const user = await getCurrentUser();
   if (!user) redirect("/ingresar");
+  const avatarUrl = await getMyAvatarUrl();
 
   return (
     <>
       <section className="flex items-center gap-3">
-        <Avatar name={user.name} className="size-15 text-2xl" />
+        {/* Tu foto: tocarla la cambia (docs/bocetos/sprint-03-fotos.md). */}
+        <PhotoEditor name={user.name} avatarUrl={avatarUrl} />
         <div className="flex min-w-0 flex-col">
           <span className="truncate text-3xl font-bold">{user.name}</span>
           <span className="truncate text-sm text-muted-foreground">{user.email}</span>

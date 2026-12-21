@@ -278,7 +278,12 @@ function Setup({ match, orderHref }: { match: MatchView; orderHref: string }) {
       <ul className="flex flex-col divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card">
         {match.participants.map((participant) => (
           <li key={participant.playerId} className="flex min-h-14 items-center gap-3 px-4">
-            <PlayerCircle name={participant.name} color={null} className="size-9 text-xs" />
+            <PlayerCircle
+              playerId={participant.playerId}
+              name={participant.name}
+              color={null}
+              className="size-9 text-xs"
+            />
             <span className="truncate font-semibold">{participant.name}</span>
           </li>
         ))}

@@ -22,7 +22,12 @@ model User {
   name           String
   email          String       @unique
   emailVerified  Boolean      @default(false)
+  /// La foto de Google (Better Auth la guarda sola). No se muestra: Santi pidió
+  /// que nadie arranque con la de Google (docs/bocetos/sprint-03-fotos.md).
   image          String?
+  /// Lo que se ve en el círculo de la persona: "foto:<id de UserPhoto>", la clave
+  /// de un avatar predeterminado, o vacío (la inicial).
+  avatar         String?
   createdAt      DateTime     @default(now())
   updatedAt      DateTime     @updatedAt
   sessions       Session[]
@@ -32,8 +37,24 @@ model User {
   createdGroups  Group[]
   createdMatches Match[]
   invitations    Invitation[]
+  photos         UserPhoto[]
 
   @@map("users")
+}
+
+/// Una foto de perfil subida por su dueño, ya achicada en el celu (256 × 256, WebP
+/// o JPEG). Se guarda en la base para no depender de otro servicio; la sirve
+/// `/fotos/<id>` con caché larga: cada foto nueva tiene otro id.
+model UserPhoto {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  data        Bytes
+  contentType String
+  createdAt   DateTime @default(now())
+
+  @@index([userId])
+  @@map("user_photos")
 }
 
 /// Una sesión iniciada (un dispositivo con la cookie de login).

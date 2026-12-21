@@ -10,6 +10,7 @@ import type { RoleFormState } from "../../actions";
 import { CONNECTION_ERROR, withConnectionError } from "@/app/connection";
 
 type Props = {
+  playerId: string;
   name: string;
   role: Role;
   isMe: boolean;
@@ -59,6 +60,7 @@ export function MemberSheet({ children, ...props }: Props) {
 }
 
 function RoleForm({
+  playerId,
   name,
   role,
   isMe,
@@ -115,7 +117,7 @@ function RoleForm({
   return (
     <form key="rol" action={formAction} className="flex flex-col gap-3">
       <div className="flex items-center gap-3">
-        <Avatar name={name} className="size-10 text-xs" />
+        <Avatar name={name} playerId={playerId} className="size-10 text-xs" />
         <span className="flex min-w-0 flex-col">
           <SheetTitle className="truncate text-lg font-bold">
             {name}

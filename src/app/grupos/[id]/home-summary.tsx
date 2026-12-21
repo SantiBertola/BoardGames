@@ -11,6 +11,7 @@ import {
   lastGatheringBefore,
   middayOf,
 } from "@/modules/estadisticas/browser";
+import { AvatarFace } from "@/components/avatar-face";
 import { initials } from "@/shared/initials";
 import { useInBrowser } from "./partidas/match-clock";
 
@@ -147,9 +148,11 @@ function ChampionCard({
             <span
               key={name + index}
               aria-hidden
-              className={`flex size-12 items-center justify-center rounded-full bg-primary text-base font-bold text-primary-foreground ring-3 ring-gold ${index > 0 ? "-ml-3" : ""}`}
+              className={`relative flex size-12 items-center justify-center rounded-full bg-primary text-base font-bold text-primary-foreground ring-3 ring-gold ${index > 0 ? "-ml-3" : ""}`}
             >
-              {initials(name)}
+              <AvatarFace playerId={gathering.champions[index]?.playerId}>
+                {initials(name)}
+              </AvatarFace>
             </span>
           ))}
         </span>
