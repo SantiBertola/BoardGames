@@ -98,3 +98,22 @@ export function buildPlayerProfile(
 export function formatAverage(average: number): string {
   return average.toLocaleString("es-AR", { maximumFractionDigits: 1 });
 }
+
+/**
+ * Para sumar tus partidas de todos tus grupos en "Vos" (pedido de Santi el
+ * 2026-12-21): en cada grupo sos otro jugador (otro id), así que antes de
+ * juntarlas se renombra tu jugador de ese grupo con un id común (`as`). Los
+ * demás quedan como están: en otro grupo nunca tienen tu id.
+ */
+export function relabelPlayer<T extends ProfileMatch>(
+  matches: readonly T[],
+  playerId: string,
+  as: string,
+): T[] {
+  return matches.map((match) => ({
+    ...match,
+    participants: match.participants.map((participant) =>
+      participant.playerId === playerId ? { ...participant, playerId: as } : participant,
+    ),
+  }));
+}

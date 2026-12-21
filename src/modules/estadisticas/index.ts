@@ -12,5 +12,11 @@ export {
   getStandings,
 } from "./application/standings";
 export { COUNTED_MODES, type StandingsOrder } from "./domain/standings";
-export { type PlayerProfile, type ProfileGame, getPlayerProfile } from "./application/profile";
+export {
+  type MyProfile,
+  type PlayerProfile,
+  type ProfileGame,
+  getMyProfiles,
+  getPlayerProfile,
+} from "./application/profile";
 export { MIN_MATCHES_FOR_BEST_GAME, formatAverage } from "./domain/profile";
