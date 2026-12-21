@@ -131,17 +131,37 @@ test("la barra de abajo lleva a cada sección del grupo", async ({ page }, testI
   await expect(page.getByRole("heading", { name: "Preparen la primera juntada" })).toBeVisible();
 });
 
-test("tocando mi inicial veo mi cuenta y desde ahí cierro sesión", async ({ page }, testInfo) => {
+test('tocando mi inicial veo "Vos", mi cuenta y desde ahí cierro sesión', async ({
+  page,
+}, testInfo) => {
   await registerTestUser(page, testInfo, "Olga Prueba");
   await createGroup(page, "Los de los jueves");
 
   await page.getByRole("link", { name: "Tu cuenta" }).click();
   await expect(page).toHaveURL("/cuenta");
-  await expect(page.getByRole("heading", { name: "Tu cuenta" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Vos" })).toBeVisible();
   await expect(page.getByText("Olga Prueba")).toBeVisible();
-  await expect(page.getByText(/@e2e\.casigano\.test$/)).toBeVisible();
-  // La cuenta no tiene la barra de abajo.
+  // La pantalla "Vos" no tiene la barra de abajo.
   await expect(sections(page)).toHaveCount(0);
+
+  // Mis números en el grupo del que vengo (todavía sin partidas) y mi perfil.
+  const numbers = page.getByRole("region", { name: "Tus números en Los de los jueves" });
+  await expect(numbers.getByText("Todavía no jugaste ninguna partida.")).toBeVisible();
+  await numbers.getByRole("link", { name: "Ver todo mi perfil" }).click();
+  await expect(page.getByRole("heading", { name: "Olga Prueba" })).toBeVisible();
+  await expect(page.getByText("Todavía no jugó ninguna partida")).toBeVisible();
+
+  // "Mi cuenta": mi nombre y mi email.
+  await page.goto("/cuenta");
+  await page.getByRole("link", { name: /Mi cuenta/ }).click();
+  await expect(page).toHaveURL("/cuenta/datos");
+  await expect(page.getByRole("heading", { name: "Mi cuenta" })).toBeVisible();
+  // Con getByRole: Next deja "Vos" oculta en la página, también con el email.
+  await expect(
+    page.getByRole("definition").filter({ hasText: /@e2e\.casigano\.test$/ }),
+  ).toBeVisible();
+  await page.getByRole("link", { name: "Volver" }).click();
+  await expect(page).toHaveURL("/cuenta");
 
   await page.getByRole("button", { name: "Cerrar sesión" }).click();
   await expect(page).toHaveURL("/ingresar");

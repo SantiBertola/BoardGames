@@ -102,4 +102,13 @@ test("el perfil de un jugador, desde la Tabla y desde Grupo (HU-28)", async ({
   await page.getByRole("link", { name: "Ver tu perfil" }).click();
   await expect(page.getByRole("heading", { name: "Ana Prueba", level: 2 })).toBeVisible();
   await expect(page.getByRole("region", { name: "Juego favorito" })).toContainText(firstGame);
+
+  // Tocando mi inicial, "Vos" muestra los mismos números, el favorito y el mejor.
+  await page.getByRole("link", { name: "Tu cuenta" }).click();
+  const mine = page.getByRole("region", { name: "Tus números en La juntada" });
+  await expect(mine).toContainText(/^En La juntada · \d\.º/);
+  await expect(mine.getByRole("definition")).toHaveText(["4", "2", "50\u00a0%", /^\d+$/]);
+  await expect(mine).toContainText(`Favorito: ${firstGame} · Mejor: ${firstGame}`);
+  await mine.getByRole("link", { name: "Ver todo mi perfil" }).click();
+  await expect(page.getByRole("heading", { name: "Ana Prueba", level: 2 })).toBeVisible();
 });

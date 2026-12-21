@@ -4,7 +4,7 @@
 - **Objetivo:** **el martes 22 guardamos en CasiGano las partidas de la juntada y las vemos en la app.**
 - **Disponibilidad:** media-baja. Santi rinde el viernes 18, así que el jueves 17 y el viernes 18 hay poco tiempo. Hay más tiempo hoy, el miércoles 16 y el fin de semana.
 - **Referencia de puntos:** 8 (decidida en la retro del Sprint 2). **Se comprometen 17** (15 en la planning, más 2 de la HU-14 al aprobar los bocetos) porque la juntada del 22 es la fecha que importa (decidido por Santi el 2026-12-15): las cinco historias son un mismo recorrido (armar, comenzar, finalizar y ver), con un solo módulo y un solo diseño, y en los Sprints 1 y 2 se hicieron 11 y 12 puntos en dos días.
-- **Línea de corte:** el **lunes 21 a la noche** no se suma nada nuevo. Desde ahí, solo arreglos, para no estrenar código el día de la juntada.
+- **Línea de corte:** el **lunes 21 a la noche** no se suma nada nuevo. Desde ahí, solo arreglos, para no estrenar código el día de la juntada. **Cambio del 2026-12-21:** Santi pidió seguir construyendo ese día (la pantalla "Vos" y ordenar en el mosaico) y hacer el ensayo general a la noche, con todo lo que entre.
 
 ## Primero: dos tareas sin puntos
 Van antes que las historias.

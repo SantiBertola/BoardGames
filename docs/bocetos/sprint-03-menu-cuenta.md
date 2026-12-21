@@ -1,6 +1,6 @@
 # Bocetos · Sprint 3: el menú de tu inicial
 
-> Estado: **Santi eligió la C** (2026-12-19). Falta construirla. Siguen `docs/identidad-visual.md`: azul pizarra y dorado, Fraunces y Figtree, sin emojis y botones de 48 px.
+> Estado: **Santi eligió la C** (2026-12-19). **Construida el 2026-12-21** (ver al final). Siguen `docs/identidad-visual.md`: azul pizarra y dorado, Fraunces y Figtree, sin emojis y botones de 48 px.
 
 **Ver los bocetos:** abrir [`sprint-03-menu-cuenta.html`](sprint-03-menu-cuenta.html) en el navegador.
 
@@ -29,4 +29,9 @@ Pedido de Santi el 2026-12-19, al elegir el perfil (HU-28): que tocar tu inicial
 
 ## Preguntas para Santi (para cuando se retome)
 - (❓ ¿Cuáles de las ideas te gustan, si alguna? ¿Se te ocurre otra?)
-- (❓ ¿Va antes del 22 o después? "Mi perfil" en el menú es chico; las ideas son historias nuevas.)
+- ~~¿Va antes del 22 o después?~~ **Antes:** el 2026-12-21 Santi pidió seguir construyendo ese día y empezar por esta.
+
+## Cómo quedó (2026-12-21)
+- Tocar tu inicial abre "Vos" (`/cuenta`): tu nombre y tu email, la tarjeta con tus números en el grupo del que venís ("En Los del jueves · 1.º", partidas, victorias, %, puntos, "Favorito" y "Mejor") y "Ver todo mi perfil", la fila "Mi cuenta" y "Cerrar sesión" al pie.
+- "Mi cuenta" (`/cuenta/datos`) muestra tu nombre y tu email, lo que antes era "Tu cuenta".
+- **Decidido por Claude, fuera del boceto:** la fila "Mi cuenta" dice "Nombre y email" (la contraseña llega con la HU-03); sin partidas, la tarjeta dice "Todavía no jugaste ninguna partida." y deja "Ver todo mi perfil"; sin grupos, no hay tarjeta.
