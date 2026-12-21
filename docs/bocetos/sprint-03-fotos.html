@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bocetos · Las fotos de perfil</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,700&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+<style>
+  :root { --azul: #25375E; --dorado: #FFD60A; --texto: #141C2E; --fondo: #F8F9FC; --suave: #E8ECF5; --gris: #5B6478; --borde: #D9DEEA; --rojo: #B42318; }
+  * { box-sizing: border-box; }
+  body { font-family: Figtree, system-ui, sans-serif; margin: 24px; color: var(--texto); background: #ECEEF3; }
+  h1 { font-family: Fraunces, serif; font-size: 26px; margin: 0 0 6px; }
+  h2.tit { font-family: Fraunces, serif; font-size: 22px; margin: 40px 0 4px; }
+  p.nota { color: var(--gris); font-size: 14px; max-width: 780px; margin: 4px 0 14px; line-height: 1.45; }
+  .fila { display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start; }
+  .op { display: flex; flex-direction: column; gap: 8px; width: 320px; }
+  .op h3 { margin: 0; font-size: 15px; }
+  .op p { margin: 0; font-size: 13px; color: var(--gris); line-height: 1.4; }
+  .ph { position: relative; width: 320px; height: 640px; background: var(--fondo); border: 8px solid #1B2238; border-radius: 34px; overflow: hidden; box-shadow: 0 10px 24px rgba(20,28,46,.18); display: flex; flex-direction: column; }
+  .top { display: flex; align-items: center; gap: 6px; padding: 10px 12px; border-bottom: 1px solid var(--borde); font-family: Fraunces, serif; font-size: 17px; background: #fff; }
+  .main { padding: 12px; display: flex; flex-direction: column; gap: 12px; flex: 1; overflow-y: auto; }
+  .barra { display: flex; justify-content: space-around; border-top: 1px solid var(--borde); background: #fff; padding: 8px 0 10px; font-size: 10px; color: var(--gris); }
+  .barra span.on { color: var(--azul); font-weight: 700; }
+  .lbl { font: 600 12px Figtree, sans-serif; color: var(--gris); text-transform: uppercase; letter-spacing: .04em; }
+  .btn { height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 700; font-size: 15px; }
+  .btn.pri { background: var(--azul); color: #fff; }
+  .btn.oro { background: var(--dorado); color: var(--texto); }
+  .btn.sec2 { border: 1px solid var(--borde); background: #fff; color: var(--azul); }
+  .btn.txt { height: 40px; color: var(--azul); font-weight: 600; font-size: 14px; }
+  .btn.peligro { height: 40px; color: var(--rojo); font-weight: 600; font-size: 14px; }
+  .det { font-size: 12px; color: var(--gris); }
+  svg.lucide { width: 18px; height: 18px; flex: none; }
+  .reco { display: inline-block; font: 700 11px Figtree, sans-serif; background: var(--azul); color: #fff; border-radius: 6px; padding: 2px 7px; margin-right: 6px; }
+  .vuelve { display: flex; align-items: center; gap: 6px; padding: 10px 12px; border-bottom: 1px solid var(--borde); background: #fff; font-weight: 700; color: var(--azul); font-size: 15px; }
+  /* El círculo de una persona: con foto (un degradé hace de foto) o con la inicial. */
+  .av { position: relative; width: 36px; height: 36px; border-radius: 50%; background: var(--azul); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 12px; flex: none; overflow: hidden; }
+  .av.soft { background: var(--suave); color: var(--azul); }
+  .av.f1 { background: radial-gradient(circle at 50% 38%, #F2C9A5 0 22%, transparent 23%), radial-gradient(circle at 50% 100%, #3B6EA5 0 45%, transparent 46%), linear-gradient(160deg, #9CC3E6, #5E8FC0); color: transparent; }
+  .av.f2 { background: radial-gradient(circle at 50% 38%, #C99772 0 22%, transparent 23%), radial-gradient(circle at 50% 100%, #B5482F 0 45%, transparent 46%), linear-gradient(160deg, #F4D9A8, #D9A75E); color: transparent; }
+  .av.f3 { background: radial-gradient(circle at 50% 38%, #EBC3A0 0 22%, transparent 23%), radial-gradient(circle at 50% 100%, #2F7A57 0 45%, transparent 46%), linear-gradient(160deg, #CFE8C8, #8DBF84); color: transparent; }
+  .av.f4 { background: radial-gradient(circle at 50% 38%, #8D5B3E 0 22%, transparent 23%), radial-gradient(circle at 50% 100%, #6B4AA0 0 45%, transparent 46%), linear-gradient(160deg, #E3D4F2, #B19AD6); color: transparent; }
+  .cam { position: absolute; right: -2px; bottom: -2px; width: 26px; height: 26px; border-radius: 50%; background: var(--dorado); color: var(--texto); border: 2px solid #fff; display: flex; align-items: center; justify-content: center; }
+  .cam svg { width: 14px; height: 14px; }
+  .cabeza { display: flex; align-items: center; gap: 12px; flex: none; }
+  .cabeza h4 { margin: 0; font: 700 24px Fraunces, serif; }
+  .num4 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; flex: none; }
+  .num4 div { background: #fff; border: 1px solid var(--borde); border-radius: 12px; padding: 8px 12px; }
+  .num4 b { display: block; font: 700 24px Fraunces, serif; color: var(--azul); }
+  .num4 span { font-size: 12px; color: var(--gris); font-weight: 600; }
+  .selector { flex: none; height: 44px; border-radius: 12px; border: 1px solid var(--borde); background: #fff; display: flex; align-items: center; gap: 8px; padding: 0 12px; font-weight: 700; color: var(--azul); font-size: 14px; }
+  .velo { position: absolute; inset: 0; background: rgba(20,28,46,.35); }
+  .hoja { position: absolute; left: 0; right: 0; bottom: 0; background: var(--fondo); border-radius: 24px 24px 0 0; padding: 8px 14px 16px; display: flex; flex-direction: column; gap: 4px; box-shadow: 0 -8px 24px rgba(20,28,46,.2); }
+  .hoja .asa { width: 40px; height: 5px; border-radius: 9px; background: var(--borde); margin: 2px auto 6px; }
+  .hoja .r { display: flex; align-items: center; gap: 12px; min-height: 52px; border-top: 1px solid var(--suave); font-size: 15px; font-weight: 600; }
+  .hoja .r:first-of-type { border-top: 0; }
+  .hoja h5 { margin: 0 0 4px; font: 700 18px Fraunces, serif; }
+  .sistema { position: absolute; left: 10px; right: 10px; bottom: 10px; display: flex; flex-direction: column; gap: 8px; }
+  .sistema .g { background: rgba(250,250,252,.97); border-radius: 14px; overflow: hidden; }
+  .sistema .g div { height: 48px; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; border-top: 1px solid #DDD; font-size: 15px; color: #1A73E8; }
+  .sistema .g div:first-child { border-top: 0; }
+  .sistema .g.c div { justify-content: center; font-weight: 600; }
+  .marca { font: 600 10px Figtree, sans-serif; color: var(--gris); text-align: center; }
+  .recorte { position: relative; flex: 1; background: #10141F; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+  .recorte .img { position: absolute; width: 380px; height: 380px; background: radial-gradient(circle at 50% 36%, #F2C9A5 0 16%, transparent 17%), radial-gradient(circle at 50% 80%, #3B6EA5 0 30%, transparent 31%), linear-gradient(160deg, #9CC3E6, #5E8FC0); left: -40px; top: 30px; }
+  .recorte .mascara { position: absolute; width: 240px; height: 240px; border-radius: 50%; box-shadow: 0 0 0 999px rgba(16,20,31,.62); border: 2px solid #fff; }
+  .zoom { display: flex; align-items: center; gap: 10px; color: var(--gris); }
+  .zoom .riel { flex: 1; height: 4px; border-radius: 4px; background: var(--borde); position: relative; }
+  .zoom .riel i { position: absolute; left: 0; top: 0; bottom: 0; width: 40%; background: var(--azul); border-radius: 4px; }
+  .zoom .riel b { position: absolute; left: 40%; top: 50%; width: 22px; height: 22px; margin: -11px; border-radius: 50%; background: #fff; border: 2px solid var(--azul); }
+  .lista { background: #fff; border: 1px solid var(--borde); border-radius: 12px; overflow: hidden; flex: none; }
+  .lista .r { display: flex; align-items: center; gap: 10px; padding: 0 12px; min-height: 54px; border-top: 1px solid var(--suave); font-size: 14px; }
+  .lista .r:first-child { border-top: none; }
+  .lista .r .sp { flex: 1; display: flex; flex-direction: column; }
+  .lista .r small { color: var(--gris); font-size: 12px; }
+  .tag { font-size: 12px; color: var(--gris); font-weight: 600; }
+  .mesa { position: relative; width: 250px; height: 250px; margin: 4px auto; flex: none; }
+  .mesa .c { position: absolute; inset: 48px; border-radius: 50%; background: var(--suave); display: flex; align-items: center; justify-content: center; font: 700 15px Fraunces, serif; color: var(--azul); }
+  .mesa .p { position: absolute; width: 74px; text-align: center; font-size: 12px; font-weight: 700; }
+  .mesa .p .av { width: 46px; height: 46px; margin: 0 auto 3px; font-size: 14px; }
+  .mesa .p.turno .av { box-shadow: 0 0 0 3px #fff, 0 0 0 6px var(--dorado); }
+  .tabla { flex: none; background: #fff; border: 1px solid var(--borde); border-radius: 12px; overflow: hidden; }
+  .tabla .cab, .tabla .f { display: grid; grid-template-columns: 26px 1fr 28px 28px 34px; align-items: center; gap: 6px; padding: 0 10px; }
+  .tabla .cab { height: 30px; font-size: 11px; font-weight: 700; color: var(--gris); text-transform: uppercase; background: var(--fondo); border-bottom: 1px solid var(--borde); }
+  .tabla .f { height: 50px; border-top: 1px solid var(--borde); font-size: 14px; }
+  .tabla .cab + .f { border-top: 0; }
+  .tabla .n { display: flex; align-items: center; gap: 8px; font-weight: 700; min-width: 0; }
+  .tabla .n .av { width: 28px; height: 28px; font-size: 10px; }
+  .tabla .c { text-align: center; color: var(--gris); font-size: 13px; }
+  .tabla .p { text-align: right; font: 700 16px Fraunces, serif; color: var(--azul); }
+  .pos { width: 26px; height: 26px; border-radius: 50%; background: var(--suave); color: var(--azul); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 12px; flex: none; }
+  .pos.p1 { background: var(--dorado); color: var(--texto); }
+  .podio { display: flex; align-items: flex-end; justify-content: center; gap: 6px; flex: none; }
+  .podio .e { width: 86px; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 12px; font-weight: 700; }
+  .podio .e .av { width: 42px; height: 42px; font-size: 14px; box-shadow: 0 0 0 3px #fff, 0 0 0 5px #C7CEDB; }
+  .podio .e.uno .av { width: 54px; height: 54px; box-shadow: 0 0 0 3px #fff, 0 0 0 6px var(--dorado); }
+  .podio .esc { width: 100%; background: var(--suave); border-radius: 10px 10px 0 0; display: flex; align-items: flex-start; justify-content: center; padding-top: 6px; font: 700 20px Fraunces, serif; color: var(--azul); }
+  .podio .uno .esc { background: var(--dorado); color: var(--texto); }
+  .fin .r { display: flex; align-items: center; gap: 10px; padding: 0 12px; min-height: 54px; border-top: 1px solid var(--suave); font-size: 15px; font-weight: 600; }
+  .fin .r:first-child { border-top: 0; }
+  .fin .r .av { width: 30px; height: 30px; font-size: 11px; }
+  .fin .agarre { margin-left: auto; color: var(--borde); }
+  .chip { height: 40px; border-radius: 99px; border: 1px solid var(--borde); background: #fff; display: inline-flex; align-items: center; gap: 8px; padding: 0 14px 0 5px; font-size: 14px; font-weight: 600; }
+  .chip .av { width: 30px; height: 30px; font-size: 11px; }
+  .aviso { font-size: 12px; color: var(--gris); display: flex; gap: 6px; align-items: flex-start; line-height: 1.35; }
+  .aviso svg { width: 15px; height: 15px; margin-top: 1px; }
+  table.donde { border-collapse: collapse; background: #fff; font-size: 13px; max-width: 780px; }
+  table.donde th, table.donde td { border: 1px solid var(--borde); padding: 6px 10px; text-align: left; vertical-align: top; }
+  table.donde th { background: #DCE6F1; }
+</style>
+</head>
+<body>
+<h1>Las fotos de perfil</h1>
+<p class="nota">Pedido de Santi el 2026-12-21, después de probar la app como usuario: fotos de perfil, sí o sí antes de la juntada del 22. En cada sección hay dos opciones (A y B) y una recomendada. Los círculos de colores hacen de foto. Las decisiones y las preguntas están en <code>sprint-03-fotos.md</code>.</p>
+<p class="nota"><b>Lo mismo en todas:</b> sin foto se ve la inicial, como hoy (azul para los que tienen cuenta y gris clarito para los invitados). La foto es tuya, no del grupo: es la misma en todos tus grupos. Siempre redonda.</p>
+
+<h2 class="tit">1 · Dónde se sube y de dónde sale</h2>
+<p class="nota">En las dos, en la pantalla "Vos" (tocando tu inicial de arriba a la derecha): tu círculo grande lleva una camarita dorada. Lo que cambia es cómo elegís entre la cámara y la galería.</p>
+<div class="fila" id="subir"></div>
+
+<h2 class="tit">2 · Acomodarla en el círculo</h2>
+<p class="nota">Las fotos del celu son rectangulares y el círculo es redondo: hay que elegir qué parte queda adentro.</p>
+<div class="fila" id="recorte"></div>
+
+<h2 class="tit">3 · Dónde se ve</h2>
+<p class="nota">A: solo donde hoy hay una inicial (la barra de arriba, "Vos", Grupo, el perfil, la mesa, la tarjeta azul, el campeón del inicio, el podio y la invitación). B: lo mismo y además una foto chica al lado del nombre en las filas de la Tabla y de finalizar, que hoy van sin círculo.</p>
+<div class="fila" id="donde"></div>
+
+<h2 class="tit">4 · Los invitados (sin cuenta)</h2>
+<p class="nota">El 22 la mayoría de los amigos van a ser invitados, porque no todos van a entrar con el link.</p>
+<div class="fila" id="invitados"></div>
+
+<h2 class="tit">5 · Los avatares para elegir (en lugar de la foto de Google)</h2>
+<p class="nota">Pedido de Santi al elegir: que no se ponga sola la foto de Google, sino que se pueda elegir un avatar entre unos predeterminados, graciosos y con sentido de juegos. Al tocar tu círculo en "Vos" se abre una hoja con "Subir una foto" (el menú del celu, opción 1A) y, debajo, los avatares. Dos estilos:</p>
+<div class="fila" id="avatares"></div>
+
+<script>
+  // Los meeples de la opción B: el muñequito de los juegos de mesa, con cara.
+  const MEEPLE = "M38 37C29 38 9 40 7 50c-2 9 12 11 23 9l-8 29c-1 4 2 6 6 6h14l8-15 8 15h14c4 0 7-2 6-6l-8-29c11 2 25 0 23-9-2-10-22-12-31-13z";
+  const ojo = (x, y) => `<circle cx="${x}" cy="${y}" r="2.6" fill="#141C2E"/>`;
+  const caras = {
+    ganador: `${ojo(44, 24)}${ojo(56, 24)}<path d="M43 30q7 6 14 0" stroke="#141C2E" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M36 12l5-9 9 7 9-7 5 9z" fill="#FFD60A" stroke="#141C2E" stroke-width="1.6" stroke-linejoin="round"/>`,
+    casi: `${ojo(44, 24)}${ojo(56, 24)}<path d="M43 32q4-3 7 0t7-1" stroke="#141C2E" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M64 14q4 6 0 8q-4-2 0-8z" fill="#7CC4FF"/>`,
+    calculador: `<circle cx="44" cy="24" r="5" fill="#fff" stroke="#141C2E" stroke-width="2"/><circle cx="56" cy="24" r="5" fill="#fff" stroke="#141C2E" stroke-width="2"/><path d="M49 24h2" stroke="#141C2E" stroke-width="2"/>${ojo(44, 24)}${ojo(56, 24)}<path d="M46 32h8" stroke="#141C2E" stroke-width="2.4" stroke-linecap="round"/>`,
+    enojado: `<path d="M40 18l7 3M60 18l-7 3" stroke="#141C2E" stroke-width="2.4" stroke-linecap="round"/>${ojo(44, 25)}${ojo(56, 25)}<path d="M44 33q6-4 12 0" stroke="#141C2E" stroke-width="2.4" fill="none" stroke-linecap="round"/>`,
+    llora: `${ojo(44, 24)}${ojo(56, 24)}<path d="M44 33q6-4 12 0" stroke="#141C2E" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M43 28q-2 5 0 7q2-2 0-7z" fill="#7CC4FF"/><path d="M57 28q-2 5 0 7q2-2 0-7z" fill="#7CC4FF"/>`,
+    dormido: `<path d="M41 24q3 2 6 0M53 24q3 2 6 0" stroke="#141C2E" stroke-width="2.2" fill="none" stroke-linecap="round"/><circle cx="50" cy="31" r="2.2" fill="#141C2E"/><text x="63" y="14" font-size="11" font-weight="700" fill="#141C2E" font-family="Figtree,sans-serif">z</text>`,
+    tramposo: `<path d="M41 24h6" stroke="#141C2E" stroke-width="2.4" stroke-linecap="round"/>${ojo(56, 24)}<path d="M44 30q8 4 13-2" stroke="#141C2E" stroke-width="2.4" fill="none" stroke-linecap="round"/>`,
+    sorprendido: `${ojo(44, 23)}${ojo(56, 23)}<ellipse cx="50" cy="32" rx="3" ry="4" fill="#141C2E"/>`,
+  };
+  const meeples = [
+    ["ganador", "#FFD60A", "#25375E", "El ganador"],
+    ["casi", "#5B8DEF", "#E8ECF5", "El que casi gana"],
+    ["calculador", "#2F9E6B", "#DDF3E8", "El calculador"],
+    ["enojado", "#D94B3D", "#FBE2DF", "El mal perdedor"],
+    ["llora", "#7FB7E6", "#E3F0FB", "El que llora"],
+    ["dormido", "#8B6CC9", "#ECE5F7", "El que se duerme"],
+    ["tramposo", "#F08A24", "#FDEBD8", "El tramposo"],
+    ["sorprendido", "#E46FA4", "#FBE3EE", "El sorprendido"],
+  ];
+  const meeple = ([cara, color, fondo], tam = 64) => `<svg viewBox="0 0 100 100" width="${tam}" height="${tam}" style="border-radius:50%;background:${fondo};flex:none"><g transform="translate(5 8) scale(.9)"><path d="${MEEPLE}" fill="${color}" stroke="#141C2E" stroke-width="1.6" stroke-linejoin="round"/><circle cx="50" cy="24" r="16" fill="${color}" stroke="#141C2E" stroke-width="1.6"/>${caras[cara]}</g></svg>`;
+  // Los íconos de la opción A.
+  const iconos = [
+    ["dice-1", "#25375E", "#E8ECF5", "El que saca 1"],
+    ["crown", "#7A6400", "#FFF3B0", "El rey de la mesa"],
+    ["gem", "#2F9E6B", "#DDF3E8", "El de las gemas"],
+    ["hexagon", "#D94B3D", "#FBE2DF", "El de Catan"],
+    ["hourglass", "#8B6CC9", "#ECE5F7", "El que tarda"],
+    ["skull", "#141C2E", "#E3E6EC", "El que pierde siempre"],
+    ["trophy", "#F08A24", "#FDEBD8", "El campeón"],
+    ["swords", "#5B8DEF", "#E3F0FB", "El que ataca"],
+  ];
+  const icono = ([ic, color, fondo], tam = 64) => `<span style="width:${tam}px;height:${tam}px;border-radius:50%;background:${fondo};color:${color};display:flex;align-items:center;justify-content:center;flex:none"><i data-lucide="${ic}" style="width:${tam / 2}px;height:${tam / 2}px"></i></span>`;
+  const grilla = (items, dibujo) => `<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px 6px">${items.map((it, i) => `<div style="display:flex;flex-direction:column;align-items:center;gap:4px;font-size:10px;font-weight:600;text-align:center;line-height:1.15"><span style="border-radius:50%;${i === 1 ? "box-shadow:0 0 0 3px #fff,0 0 0 5px var(--azul)" : ""}">${dibujo(it, 56)}</span>${it[3]}</div>`).join("")}</div>`;
+  const hojaAv = (items, dibujo) => `<div class="velo"></div><div class="hoja" style="gap:10px"><div class="asa"></div><h5>Tu foto</h5>
+    <div class="btn oro"><i data-lucide="camera"></i>Subir una foto</div>
+    <div class="lbl">O elegí uno</div>${grilla(items, dibujo)}
+    <div class="btn txt" style="color:var(--gris)">Volver a la inicial</div></div>`;
+  const vosAv = (dib) => `<div class="cabeza"><span style="position:relative">${dib}${`<span class="cam"><i data-lucide="camera"></i></span>`}</span><div><h4>Santi</h4><span class="det">santi@ejemplo.com</span></div></div>`;
+  window.addEventListener("DOMContentLoaded", () => {});
+</script>
+
+<script>
+  const barra = (on) => `<div class="barra">${["Inicio", "Partidas", "Tabla", "Juegos", "Grupo"].map(s => `<span class="${s === on ? "on" : ""}">${s}</span>`).join("")}</div>`;
+  const tel = (top, main, abajo = "", encima = "") => `<div class="ph">${top}<div class="main">${main}</div>${abajo}${encima}</div>`;
+  const op = (t, p, html) => `<div class="op"><h3>${t}</h3><p>${p}</p>${html}</div>`;
+  const av = (f, ini, extra = "", style = "") => `<span class="av ${f}" style="${style}">${ini}${extra}</span>`;
+  const topGrupo = (f = "f1") => `<div class="top">Los del jueves <i data-lucide="chevron-down"></i><span style="margin-left:auto">${av(f, "SB", "", "width:32px;height:32px")}</span></div>`;
+  const vuelve = (t) => `<div class="vuelve"><i data-lucide="chevron-left"></i>${t}</div>`;
+  const cam = `<span class="cam"><i data-lucide="camera"></i></span>`;
+
+  // La pantalla "Vos" de hoy, con la camarita.
+  const vos = (f) => `<div class="cabeza"><span style="position:relative">${av(f, "SB", "", "width:64px;height:64px;font-size:24px")}${cam}</span><div><h4>Santi</h4><span class="det">santi@ejemplo.com</span></div></div>
+    <div class="selector">Los del jueves · 1.º<span style="flex:1"></span><i data-lucide="chevron-down"></i></div>
+    <div class="num4"><div><b>8</b><span>Partidas</span></div><div><b>4</b><span>Victorias</span></div><div><b>50 %</b><span>Victorias</span></div><div><b>21</b><span>Puntos</span></div></div>`;
+
+  // A · Un botón: el celu pregunta.
+  const sistemaA = `<div class="velo"></div><div class="sistema"><div class="g"><div>Fototeca <i data-lucide="images"></i></div><div>Tomar foto <i data-lucide="camera"></i></div><div>Seleccionar archivo <i data-lucide="folder"></i></div></div><div class="g c"><div>Cancelar</div></div></div>`;
+  const A1 = tel(vuelve("Vos"), vos(""), "", sistemaA);
+  // B · Una hoja propia con dos botones.
+  const hojaB = `<div class="velo"></div><div class="hoja"><div class="asa"></div><h5>Tu foto</h5>
+    <div class="r"><i data-lucide="camera"></i>Sacar una foto</div>
+    <div class="r"><i data-lucide="images"></i>Elegir de la galería</div>
+    <div class="r" style="color:var(--rojo)"><i data-lucide="trash-2"></i>Sacar la foto</div></div>`;
+  const B1 = tel(vuelve("Vos"), vos("f1"), "", hojaB);
+  document.getElementById("subir").innerHTML = [
+    op(`<span class="reco">Recomendada</span>A · Un toque y el celu pregunta`, "Tocás tu círculo (o la camarita) y se abre el menú del propio celu: en el iPhone \"Fototeca\" o \"Tomar foto\"; en Android, la cámara o la galería. Ya la conocen de WhatsApp. Si ya tenés foto, abajo del círculo aparece \"Sacar la foto\" en gris.", A1),
+    op(`B · Una hoja de CasiGano con dos botones`, "Tocás tu círculo y se abre una hoja nuestra con \"Sacar una foto\", \"Elegir de la galería\" y, si ya tenés, \"Sacar la foto\". Es un toque más, y en algunos Android \"Sacar una foto\" abre la cámara de atrás.", B1),
+  ].join("");
+
+  // 2 · Recorte.
+  const autoA = tel(vuelve("Vos"), `<div class="cabeza"><span style="position:relative">${av("f1", "", "", "width:64px;height:64px")}${cam}</span><div><h4>Santi</h4><span class="det">santi@ejemplo.com</span></div></div>
+    <div class="aviso"><i data-lucide="check"></i>Listo, ya tenés foto.</div>
+    <div class="selector">Los del jueves · 1.º<span style="flex:1"></span><i data-lucide="chevron-down"></i></div>
+    <div class="num4"><div><b>8</b><span>Partidas</span></div><div><b>4</b><span>Victorias</span></div><div><b>50 %</b><span>Victorias</span></div><div><b>21</b><span>Puntos</span></div></div>
+    <p class="det">Se toma el cuadrado del medio de la foto. Si la cara quedó cortada, se elige otra.</p>`);
+  const acomodarB = `<div class="ph"><div class="vuelve" style="justify-content:space-between"><span style="color:var(--gris);font-weight:600">Cancelar</span><span style="color:var(--texto)">Acomodá tu foto</span><span style="width:52px"></span></div>
+    <div class="recorte"><div class="img"></div><div class="mascara"></div></div>
+    <div style="padding:12px;display:flex;flex-direction:column;gap:12px;background:#fff">
+      <p class="det" style="margin:0;text-align:center">Arrastrala con el dedo para centrarla.</p>
+      <div class="zoom"><i data-lucide="zoom-out"></i><span class="riel"><i></i><b></b></span><i data-lucide="zoom-in"></i></div>
+      <div class="btn oro">Usar esta foto</div></div></div>`;
+  document.getElementById("recorte").innerHTML = [
+    op(`A · Automático, al centro`, "Sin pantalla de más: se guarda el cuadrado del medio. Anda bien con las selfies, pero en una foto de cuerpo entero o con la cara a un costado, la cara queda chica o cortada.", autoA),
+    op(`<span class="reco">Recomendada</span>B · "Acomodá tu foto"`, "Después de elegirla, una pantalla oscura con el círculo: la arrastrás con el dedo y la acercás con la barrita (o pellizcando). \"Usar esta foto\" la guarda. Es como en WhatsApp.", acomodarB),
+  ].join("");
+
+  // 3 · Dónde se ve.
+  const mesa = `<div class="mesa"><div class="c">Catan</div>
+    <div class="p turno" style="left:88px;top:-6px">${av("f1", "SB")}Santi</div>
+    <div class="p" style="right:-14px;top:92px">${av("f2", "LU")}Lu</div>
+    <div class="p" style="left:88px;bottom:-14px">${av("soft", "FE")}Fede</div>
+    <div class="p" style="left:-14px;top:92px">${av("f3", "JU")}Juli</div></div>`;
+  const podio = `<div class="podio">
+    <div class="e">${av("f2", "LU")}Lu<div class="esc" style="height:56px">2</div></div>
+    <div class="e uno"><i data-lucide="crown" style="color:#C9A400;fill:var(--dorado)"></i>${av("f1", "SB")}Santi<div class="esc" style="height:78px">1</div></div>
+    <div class="e">${av("soft", "FE")}Fede<div class="esc" style="height:40px">3</div></div></div>`;
+  const filaT = (p, f, ini, n, j, g, pts) => `<div class="f"><span class="pos ${p === 1 ? "p1" : ""}">${p}</span><span class="n">${f ? av(f, ini) : ""}${n}</span><span class="c">${j}</span><span class="c">${g}</span><span class="p">${pts}</span></div>`;
+  const tabla = (fotos) => `<div class="tabla"><div class="cab"><span></span><span>Jugador</span><span>PJ</span><span>G</span><span style="text-align:right">Pts</span></div>
+    ${filaT(1, fotos && "f1", "SB", "Santi", 8, 4, 21)}${filaT(2, fotos && "f2", "LU", "Lu", 7, 2, 15)}${filaT(3, fotos && "soft", "FE", "Fede", 6, 1, 11)}${filaT(4, fotos && "f3", "JU", "Juli", 5, 1, 8)}</div>`;
+  const filaF = (p, f, ini, n, fotos) => `<div class="r"><span class="pos ${p === 1 ? "p1" : ""}">${p}</span>${fotos ? av(f, ini) : ""}${n}<i data-lucide="grip-vertical" class="agarre"></i></div>`;
+  const fin = (fotos) => `<div class="lbl">Finalizar · tocá en orden</div><div class="lista fin">${filaF(1, "f1", "SB", "Santi", fotos)}${filaF(2, "f2", "LU", "Lu", fotos)}${filaF(3, "soft", "FE", "Fede", fotos)}</div>
+    <div class="lbl">Faltan</div><div><span class="chip">${av("f3", "JU")}Juli</span></div>`;
+  const dA = tel(topGrupo(), `<div class="lbl">La partida · en curso</div>${mesa}<div class="lbl" style="margin-top:6px">La Tabla</div>${podio}${tabla(false)}`, barra("Tabla"));
+  const dB = tel(topGrupo(), `<div class="lbl">La Tabla</div>${podio}${tabla(true)}${fin(true)}`, barra("Tabla"));
+  document.getElementById("donde").innerHTML = [
+    op(`A · Donde hoy hay una inicial`, "La mesa, el podio y los demás círculos cambian la inicial por la foto. La Tabla y finalizar quedan como hoy, con el número y el nombre.", dA),
+    op(`<span class="reco">Recomendada</span>B · También en la Tabla y en finalizar`, "Lo de A y, además, una foto chica entre el número y el nombre en cada fila. En finalizar ayuda a tocar rápido al que corresponde. Los invitados sin foto llevan su inicial en gris clarito.", dB),
+  ].join("");
+
+  // 4 · Invitados.
+  const perfilInv = (puede) => `<div class="cabeza"><span style="position:relative">${av(puede ? "f4" : "soft", "FE", "", "width:64px;height:64px;font-size:24px")}${puede ? cam : ""}</span><div><h4>Fede</h4><span class="det" style="color:var(--azul);font-weight:700">3.º en la tabla</span></div></div>
+    <div class="num4"><div><b>6</b><span>Partidas</span></div><div><b>1</b><span>Victorias</span></div><div><b>17 %</b><span>Victorias</span></div><div><b>11</b><span>Puntos</span></div></div>
+    ${puede ? `<div class="aviso"><i data-lucide="info"></i>Cuando Fede entre con el link, se queda con esta foto hasta que suba la suya.</div>` : `<div class="aviso"><i data-lucide="info"></i>Fede va a poder poner su foto cuando entre con el link de "Invitar amigos".</div>`}`;
+  document.getElementById("invitados").innerHTML = [
+    op(`<span class="reco">Recomendada</span>A · Un administrador les pone foto`, "En el perfil del invitado (Grupo → su nombre), un administrador ve la camarita y le saca una foto en la juntada. Los miembros no. Cuando el invitado entra con el link, conserva esa foto hasta que suba la suya.", tel(vuelve("Grupo"), perfilInv(true), barra("Grupo"))),
+    op(`B · Sin foto hasta que tengan cuenta`, "Los invitados quedan con la inicial. Es lo más simple, pero el 22 la mesa va a estar llena de iniciales.", tel(vuelve("Grupo"), perfilInv(false), barra("Grupo"))),
+  ].join("");
+
+  // 5 · Avatares.
+  document.getElementById("avatares").innerHTML = [
+    op(`<span class="reco">Recomendada</span>B · Meeples con cara`, "El muñequito de los juegos de mesa, de colores y con cara: el ganador con corona, el que casi gana (sudando, como el nombre de la app), el calculador con anteojos, el mal perdedor, el que llora, el que se duerme, el tramposo y el sorprendido. Los dibuja Claude, así que son propios.", tel(vuelve("Vos"), vosAv(meeple(meeples[1], 64)), "", hojaAv(meeples, meeple))),
+    op(`A · Íconos de juegos`, "Dibujos simples sobre un color: el dado que saca 1, la corona, la gema, el hexágono de Catan, el reloj de arena, la calavera, el trofeo y las espadas. Más prolijos y del estilo del resto de la app, pero menos graciosos.", tel(vuelve("Vos"), vosAv(icono(iconos[1], 64)), "", hojaAv(iconos, icono))),
+  ].join("");
+
+  lucide.createIcons();
+</script>
+</body>
+</html>
