@@ -259,6 +259,72 @@ test("ordeno los juegos del grupo, saco uno con el − y lo deshago (HU-34)", as
   ]);
 });
 
+/** El centro de la tapa de un juego en el mosaico. */
+async function coverCenter(page: Page, name: string) {
+  const box = await section(page, "Del grupo")
+    .getByRole("listitem")
+    .filter({ hasText: name })
+    .boundingBox();
+  if (!box) throw new Error(`No se ve ${name}`);
+  return { x: box.x + box.width / 2, y: box.y + box.height / 3 };
+}
+
+/** Mantener apretada una caja y arrastrarla hasta otra, como con el dedo. */
+async function longPressAndDrag(page: Page, from: string, to: string) {
+  const start = await coverCenter(page, from);
+  const end = await coverCenter(page, to);
+  await page.mouse.move(start.x, start.y);
+  await page.mouse.down();
+  await page.waitForTimeout(700);
+  await page.mouse.move(end.x, end.y, { steps: 12 });
+  await page.mouse.up();
+}
+
+test("ordeno los juegos en el mismo mosaico, manteniendo apretado y arrastrando (HU-34, opción B)", async ({
+  page,
+}, testInfo) => {
+  test.setTimeout(60_000);
+  // Con "reducir movimiento", las cajas no tiemblan: Playwright toca el − solo si está quieto.
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await goToGames(page, testInfo);
+  const a = await addFromBgg(page, testInfo);
+  const b = await addFromBgg(page, testInfo);
+  const c = await addFromBgg(page, testInfo);
+  await page.getByRole("searchbox", { name: "Buscar un juego" }).fill("");
+  await expect.poll(() => groupOrder(page)).toEqual([c, b, a]);
+  const games = section(page, "Del grupo");
+
+  // Mantengo apretado el último y lo llevo arriba de todo: las cajas tiemblan,
+  // "Ordenar" pasa a ser "Cancelar" y "Listo", y se ve tal cual queda.
+  await longPressAndDrag(page, a, c);
+  await expect(games.getByRole("button", { name: "Listo" })).toBeVisible();
+  await expect(games.getByRole("link", { name: "Ordenar" })).toHaveCount(0);
+  await expect.poll(() => groupOrder(page)).toEqual([a, c, b]);
+
+  // "Cancelar" lo deja como estaba.
+  await games.getByRole("button", { name: "Cancelar" }).click();
+  await expect(games.getByRole("link", { name: "Ordenar" })).toBeVisible();
+  await expect.poll(() => groupOrder(page)).toEqual([c, b, a]);
+
+  // De nuevo, y esta vez también saco uno con el −. "Listo" guarda todo junto.
+  await longPressAndDrag(page, a, c);
+  await expect.poll(() => groupOrder(page)).toEqual([a, c, b]);
+  await games.getByRole("button", { name: `Sacar ${c} del grupo` }).click();
+  await expect.poll(() => groupOrder(page)).toEqual([a, b]);
+  await games.getByRole("button", { name: "Listo" }).click();
+
+  await expect(page.getByRole("status")).toContainText(`Sacaste ${c}`);
+  await expect(games.getByRole("link", { name: "Ordenar" })).toBeVisible();
+  await page.reload();
+  await expect.poll(() => groupOrder(page)).toEqual([a, b]);
+
+  // Mientras no tiembla, tocar una caja abre su ficha, como siempre.
+  await games.getByRole("link", { name: new RegExp(b) }).click();
+  await expect(
+    page.getByRole("region", { name: b }).getByRole("heading", { name: b, level: 2 }),
+  ).toBeVisible({ timeout: 15_000 });
+});
+
 test("saco un juego desde su ficha y, al buscarlo, vuelve con un toque desde CasiGano (HU-34)", async ({
   page,
 }, testInfo) => {

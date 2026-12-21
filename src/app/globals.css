@@ -144,3 +144,27 @@
     @apply font-heading tracking-tight;
   }
 }
+
+/* Ordenar en el mosaico de Juegos (HU-34, opción B): mientras se ordena, las
+   cajas tiemblan como los íconos del celular, unas para un lado y otras para el
+   otro. Con "reducir movimiento" en el celular, quedan quietas. */
+@theme {
+  --animate-tiembla: tiembla 0.26s ease-in-out infinite alternate;
+  --animate-tiembla-2: tiembla 0.26s ease-in-out -0.13s infinite alternate;
+
+  @keyframes tiembla {
+    from {
+      rotate: -1.2deg;
+    }
+    to {
+      rotate: 1.2deg;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-tiembla,
+  .animate-tiembla-2 {
+    animation: none;
+  }
+}

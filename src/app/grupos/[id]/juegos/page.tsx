@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { ArrowUpDown, Globe, LayoutGrid, MinusCircle, Package } from "lucide-react";
+import { Globe, LayoutGrid, MinusCircle, Package } from "lucide-react";
 import { AppLogo } from "@/components/app-logo";
 import { cn } from "@/lib/utils";
 import {
@@ -18,17 +18,25 @@ import {
   searchGames,
 } from "@/modules/catalogo";
 import { UndoToast } from "../undo-toast";
-import { addCatalogGameAction, addGameAction, restoreGamesAction } from "./actions";
+import {
+  addCatalogGameAction,
+  addGameAction,
+  reorderGamesAction,
+  restoreGamesAction,
+} from "./actions";
 import { BggResultRow } from "./bgg-result-row";
-import { CategoryIcon, GameCover, GameThumbnail } from "./game-ui";
+import { CategoryIcon, GameThumbnail } from "./game-ui";
+import { GroupMosaic } from "./group-mosaic";
 import { GameSearchInput, GameSearchInputFallback } from "./game-search-input";
 import { RetryButton } from "./retry-button";
+import { SectionTitle } from "./section-title";
 
 export const metadata: Metadata = { title: "Juegos" };
 
 /**
  * Juegos (HU-10, bocetos 4a, 4b y 4c, y HU-34): los juegos del grupo ("Del
- * grupo", en su orden, con "Ordenar") y un solo buscador. Lo que buscás aparece
+ * grupo", en su orden, con "Ordenar" y manteniendo apretada una caja, en
+ * `group-mosaic.tsx`) y un solo buscador. Lo que buscás aparece
  * en tres partes: "Del grupo", "Ya está en CasiGano" (del catálogo compartido,
  * lo trajo otro grupo) y "En BoardGameGeek", con "Agregar". Cualquier miembro
  * puede agregar, ordenar y sacar (decidido por Santi el 2026-12-14).
@@ -83,51 +91,37 @@ async function Results({
 
   return (
     <>
-      <section aria-labelledby="del-grupo" className="flex flex-col gap-2">
-        <SectionTitle
-          id="del-grupo"
-          title="Del grupo"
+      <section aria-labelledby="del-grupo">
+        <GroupMosaic
+          groupId={id}
+          games={catalog.map((game) => ({
+            id: game.id,
+            name: game.name,
+            imageUrl: game.imageUrl,
+            thumbnailUrl: game.thumbnailUrl,
+            detail: [
+              describePlayers(game.minPlayers, game.maxPlayers),
+              describePlayingTime(game.playingTime),
+            ]
+              .filter((part) => part !== null)
+              .join(" · "),
+          }))}
           count={catalog.length}
-          end={
-            !query &&
-            !search.groupIsEmpty && (
-              <Link
-                href={`/grupos/${id}/juegos/ordenar`}
-                className="flex min-h-10 items-center gap-1.5 text-sm font-bold text-primary"
-              >
-                <ArrowUpDown aria-hidden className="size-4.5" />
-                Ordenar
-              </Link>
-            )
+          // Ordenar en el mosaico, solo viendo todos los juegos (sin búsqueda ni filtro).
+          canReorder={!query && !category && catalog.length > 0}
+          orderHref={!query && !search.groupIsEmpty ? `/grupos/${id}/juegos/ordenar` : null}
+          filter={
+            !search.groupIsEmpty && <CategoryFilter groupId={id} query={query} current={category} />
           }
-        />
-        {!search.groupIsEmpty && <CategoryFilter groupId={id} query={query} current={category} />}
-        {catalog.length > 0 ? (
-          // Mosaico: dos columnas, cada tapa con su forma. Los juegos se reparten de a
-          // uno por columna (izquierda, derecha…), así el orden del grupo se lee de
-          // izquierda a derecha y de arriba abajo.
-          <div className="grid grid-cols-2 items-start gap-3">
-            {[0, 1].map((column) => (
-              <ul key={column} className="flex flex-col gap-4">
-                {catalog
-                  .filter((_, index) => index % 2 === column)
-                  .map((game, index) => (
-                    <li key={game.id}>
-                      <CatalogCard groupId={id} game={game} priority={index < 2} />
-                    </li>
-                  ))}
-              </ul>
-            ))}
-          </div>
-        ) : (
-          <p className="text-sm text-muted-foreground">
-            {search.groupIsEmpty
+          emptyMessage={
+            search.groupIsEmpty
               ? "Todavía no hay juegos en el grupo. Agregá el primero."
               : category && search.group.length > 0
                 ? `Ningún juego ${CATEGORY_LABELS[category].toLowerCase()}${query ? " se llama así" : " todavía"}.`
-                : "Ningún juego del grupo se llama así."}
-          </p>
-        )}
+                : "Ningún juego del grupo se llama así."
+          }
+          action={reorderGamesAction.bind(null, id)}
+        />
       </section>
       {elsewhere.length > 0 && <InCasiGano groupId={id} games={elsewhere} />}
       {search.bgg.status !== "skipped" && <BggResults groupId={id} bgg={search.bgg} />}
@@ -260,36 +254,6 @@ function CategoryFilter({
   );
 }
 
-/** El título de cada parte: ícono, nombre y cuántos hay (y, en BGG, su logo a la derecha). */
-function SectionTitle({
-  id,
-  icon,
-  title,
-  count,
-  end,
-}: {
-  id: string;
-  icon?: React.ReactNode;
-  title: string;
-  count?: number;
-  end?: React.ReactNode;
-}) {
-  return (
-    <div className="flex min-h-8 items-center gap-2">
-      {icon}
-      <h2 id={id} className="text-lg font-bold">
-        {title}
-      </h2>
-      {count !== undefined && count > 0 && (
-        <span className="rounded-full bg-secondary px-2 text-sm font-semibold text-primary">
-          {count}
-        </span>
-      )}
-      {end && <span className="ml-auto">{end}</span>}
-    </div>
-  );
-}
-
 /** Algunos conocidos para el primer juego: tocarlos lo busca. */
 const SUGGESTIONS = ["Catan", "Carcassonne", "Azul", "Ticket to Ride", "Dixit"];
 
@@ -322,45 +286,6 @@ function EmptyCatalog({ groupId }: { groupId: string }) {
         </ul>
       </div>
     </section>
-  );
-}
-
-/**
- * Una tapa del mosaico: la foto, el nombre y "3 a 4 · 1 h". Toda la tarjeta es
- * el link a la ficha del juego (HU-11).
- */
-function CatalogCard({
-  groupId,
-  game,
-  priority,
-}: {
-  groupId: string;
-  game: CatalogGame;
-  priority: boolean;
-}) {
-  const detail = [
-    describePlayers(game.minPlayers, game.maxPlayers),
-    describePlayingTime(game.playingTime),
-  ]
-    .filter((part) => part !== null)
-    .join(" · ");
-  return (
-    <Link
-      href={`/grupos/${groupId}/juegos/${game.id}`}
-      className="group flex flex-col gap-1.5 rounded-xl outline-offset-4"
-    >
-      <GameCover
-        name={game.name}
-        imageUrl={game.imageUrl}
-        thumbnailUrl={game.thumbnailUrl}
-        // Dos columnas en el celular: cada tapa ocupa media pantalla (hasta 220 px).
-        sizes="(max-width: 480px) 50vw, 220px"
-        priority={priority}
-        className="shadow-sm transition-transform group-active:scale-[0.98]"
-      />
-      <span className="line-clamp-2 leading-tight font-semibold">{game.name}</span>
-      {detail && <span className="-mt-1 text-sm text-muted-foreground">{detail}</span>}
-    </Link>
   );
 }
 
