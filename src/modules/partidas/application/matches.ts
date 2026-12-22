@@ -24,10 +24,13 @@ import {
   canFinishMatch,
   canManageMatches,
   canPassTurn,
+  canPlayMatch,
   canStartMatch,
   findBusyPlayer,
   nextTurn,
   parsePlayedDate,
+  pickLiveMatch,
+  type Role,
   turnAfterArranging,
   validateMatchSetup,
   validateResult,
@@ -119,6 +122,13 @@ export type MatchView = {
   participants: MatchParticipant[];
   /** Si quien mira es administrador del grupo. */
   canManage: boolean;
+  /**
+   * Si quien mira puede pasar el turno y anotar tiradas: juega en la partida o es
+   * administrador (2026-12-22). Los demás solo la miran.
+   */
+  canPlay: boolean;
+  /** El jugador de quien mira en el grupo (para "Te toca a vos"). */
+  viewerPlayerId: string | null;
 };
 
 /** Los dados de una partida: las barras y la última tirada (para "Último: 8 · Santi"). */
@@ -138,11 +148,19 @@ const missingGame = (id: string): MatchGame => ({
   category: "COMPETITIVE",
 });
 
+/** Quién mira las partidas: su rol en el grupo y su jugador. */
+type Viewer = { role: Role; myPlayerId: string | null };
+
+const viewerOf = (group: { role: Role; players: { id: string; isMe: boolean }[] }): Viewer => ({
+  role: group.role,
+  myPlayerId: group.players.find((player) => player.isMe)?.id ?? null,
+});
+
 function toView(
   match: MatchRecord,
   games: ReadonlyMap<string, MatchGame>,
   players: ReadonlyMap<string, GroupPlayer>,
-  canManage: boolean,
+  viewer: Viewer,
 ): MatchView {
   const participants = match.participations.map((participation) => {
     const player = players.get(participation.playerId);
@@ -173,19 +191,25 @@ function toView(
       ? (match.turnPlayerId ?? bySeatOrPosition[0]?.playerId ?? null)
       : null,
     participants: bySeatOrPosition,
-    canManage,
+    canManage: canManageMatches(viewer.role),
+    canPlay: canPlayMatch(
+      viewer.role,
+      viewer.myPlayerId,
+      participants.map((participant) => participant.playerId),
+    ),
+    viewerPlayerId: viewer.myPlayerId,
   };
 }
 
 /** Los juegos y los jugadores de unas partidas, para armar sus vistas. */
-async function viewsOf(groupId: string, matches: MatchRecord[], canManage: boolean) {
+async function viewsOf(groupId: string, matches: MatchRecord[], viewer: Viewer) {
   const [games, players] = await Promise.all([
     getGamesByIds(matches.map((match) => match.gameId)),
     listGroupPlayers(groupId),
   ]);
   const gamesById = new Map(games.map((game) => [game.id, game]));
   const playersById = new Map(players.map((player) => [player.id, player]));
-  return matches.map((match) => toView(match, gamesById, playersById, canManage));
+  return matches.map((match) => toView(match, gamesById, playersById, viewer));
 }
 
 /**
@@ -198,7 +222,7 @@ export async function getMatch(groupId: string, matchId: string): Promise<MatchV
   const match = await findMatch(groupId, matchId);
   if (!match) return null;
   const [[view], rolls] = await Promise.all([
-    viewsOf(groupId, [match], canManageMatches(group.role)),
+    viewsOf(groupId, [match], viewerOf(group)),
     findRolls(matchId),
   ]);
   return { ...view, dice: diceOf(view, rolls) };
@@ -267,7 +291,56 @@ export async function listOpenMatches(groupId: string): Promise<OpenMatches | nu
     findOpenMatches(groupId),
     hasFinishedMatches(groupId),
   ]);
-  return { matches: await viewsOf(groupId, open, canManage), hasFinished, canManage };
+  return { matches: await viewsOf(groupId, open, viewerOf(group)), hasFinished, canManage };
+}
+
+/** El aviso de la partida en curso, como lo dibuja la tarjeta flotante. */
+export type LiveMatchCard =
+  | {
+      kind: "match";
+      matchId: string;
+      gameName: string;
+      imageUrl: string | null;
+      startedAt: string | null;
+      /** A quién le toca (null si la partida no lleva los turnos). */
+      turnName: string | null;
+      myTurn: boolean;
+      players: number;
+    }
+  | { kind: "many"; count: number };
+
+/**
+ * El aviso de la partida en curso en las otras pestañas (boceto 1 · C de
+ * `sprint-03-prueba-22`, elegido por Santi el 2026-12-22): la partida en curso
+ * (con varias, la tuya) o cuántas hay. Null si no hay ninguna o no sos del grupo.
+ */
+export async function getLiveMatchCard(groupId: string): Promise<LiveMatchCard | null> {
+  const open = await listOpenMatches(groupId);
+  if (!open) return null;
+  const myPlayerId = open.matches[0]?.viewerPlayerId ?? null;
+  const notice = pickLiveMatch(
+    open.matches.map((match) => ({
+      ...match,
+      participantIds: match.participants.map((participant) => participant.playerId),
+    })),
+    myPlayerId,
+  );
+  if (!notice) return null;
+  if (notice.kind === "many") return notice;
+  const { match } = notice;
+  const turn = match.participants.find(
+    (participant) => participant.playerId === match.turnPlayerId,
+  );
+  return {
+    kind: "match",
+    matchId: match.id,
+    gameName: match.game.name,
+    imageUrl: match.game.thumbnailUrl ?? match.game.imageUrl,
+    startedAt: match.startedAt?.toISOString() ?? null,
+    turnName: turn?.name ?? null,
+    myTurn: turn !== undefined && turn.playerId === myPlayerId,
+    players: match.participants.length,
+  };
 }
 
 /**
@@ -278,7 +351,7 @@ export async function listFinishedMatches(groupId: string): Promise<MatchView[] 
   const group = await getMyGroup(groupId);
   if (!group) return null;
   const finished = await findFinishedMatches(groupId);
-  return viewsOf(groupId, finished, canManageMatches(group.role));
+  return viewsOf(groupId, finished, viewerOf(group));
 }
 
 /** Lo que jugó un jugador: partidas, victorias y el nombre del juego de la última. */
@@ -546,7 +619,9 @@ export async function passTurn(
 ): Promise<TurnResult> {
   const match = await findMatch(groupId, matchId);
   // findMatch no alcanza para saber si sos del grupo: getMyGroup sí.
-  if (!match || !(await getMyGroup(groupId))) return { ok: false, error: SESSION_CLOSED };
+  const group = await getMyGroup(groupId);
+  if (!match || !group) return { ok: false, error: SESSION_CLOSED };
+  if (!playsIn(group, match)) return { ok: false, error: ONLY_PLAYERS };
   if (match.status !== "IN_PROGRESS") return { ok: false, error: "Esta partida no está en curso." };
   if (!canPassTurn(match)) return { ok: false, error: "Esta partida no lleva los turnos." };
 
@@ -559,6 +634,21 @@ export async function passTurn(
   return { ok: true };
 }
 
+const ONLY_PLAYERS = "Solo los que juegan esta partida pueden pasar el turno y anotar.";
+
+/** Si quien toca juega en la partida o es administrador (2026-12-22). */
+function playsIn(
+  group: { role: Role; players: { id: string; isMe: boolean }[] },
+  match: { participations: { playerId: string }[] },
+): boolean {
+  const { role, myPlayerId } = viewerOf(group);
+  return canPlayMatch(
+    role,
+    myPlayerId,
+    match.participations.map((participation) => participation.playerId),
+  );
+}
+
 /** El orden de la mesa de una partida (los ids de los jugadores). */
 function seatOrderOf(match: { participations: { playerId: string; seat: number | null }[] }) {
   return bySeat(match.participations.map((participation) => ({ ...participation, name: "" }))).map(
@@ -568,7 +658,7 @@ function seatOrderOf(match: { participations: { playerId: string; seat: number |
 
 /**
  * "Anotar tirada" (pedido de Santi el 2026-12-19): anota lo que salió en los
- * dados. Lo puede tocar cualquiera del grupo, como "Pasar turno".
+ * dados. Lo pueden tocar los que juegan y los administradores, como "Pasar turno".
  * - Con turnos, `from` es a quién le tocaba según la pantalla: la tirada queda a
  *   su nombre y le toca al siguiente. Si otro celular ya pasó el turno, no se
  *   anota de nuevo.
@@ -581,7 +671,9 @@ export async function recordRoll(
   from: string | null,
 ): Promise<TurnResult> {
   const match = await findMatch(groupId, matchId);
-  if (!match || !(await getMyGroup(groupId))) return { ok: false, error: SESSION_CLOSED };
+  const group = await getMyGroup(groupId);
+  if (!match || !group) return { ok: false, error: SESSION_CLOSED };
+  if (!playsIn(group, match)) return { ok: false, error: ONLY_PLAYERS };
   if (!canRecordRoll(match)) return { ok: false, error: "Esta partida no anota los dados." };
   if (!isValidRoll(match.diceCount, total)) {
     return { ok: false, error: "Ese número no puede salir con estos dados." };
@@ -622,7 +714,9 @@ export async function undoLastRoll(
   rollId: string,
 ): Promise<TurnResult> {
   const match = await findMatch(groupId, matchId);
-  if (!match || !(await getMyGroup(groupId))) return { ok: false, error: SESSION_CLOSED };
+  const group = await getMyGroup(groupId);
+  if (!match || !group) return { ok: false, error: SESSION_CLOSED };
+  if (!playsIn(group, match)) return { ok: false, error: ONLY_PLAYERS };
   if (match.status !== "IN_PROGRESS") return { ok: false, error: "Esta partida no está en curso." };
   try {
     const rolls = await findRolls(matchId);
@@ -887,7 +981,7 @@ export async function listDeletedMatches(groupId: string): Promise<DeletedMatchV
   if (!group || !canManageMatches(group.role)) return null;
   const deleted = await findDeletedMatches(groupId);
   const [views, players] = await Promise.all([
-    viewsOf(groupId, deleted, true),
+    viewsOf(groupId, deleted, viewerOf(group)),
     listGroupPlayers(groupId),
   ]);
   const names = new Map(players.map((player) => [player.id, player.name]));

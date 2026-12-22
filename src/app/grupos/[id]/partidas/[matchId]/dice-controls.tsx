@@ -17,8 +17,11 @@ export type DiceControlsProps = {
   bars: DiceBar[];
   /** "33 tiradas · el que más salió: 7 (7 veces)". */
   summaryText: string;
-  /** Anota el número que llega en `total` (y, con turnos, pasa el turno). */
-  recordAction: (state: MatchFormState, formData: FormData) => Promise<MatchFormState>;
+  /**
+   * Anota el número que llega en `total` (y, con turnos, pasa el turno). Null para
+   * el que no juega: solo mira, sin "Anotar tirada" (2026-12-22).
+   */
+  recordAction: ((state: MatchFormState, formData: FormData) => Promise<MatchFormState>) | null;
   /** "Deshacer" la última tirada; null si no hay ninguna. */
   undoAction: (() => Promise<MatchFormState>) | null;
 };
@@ -38,8 +41,8 @@ export function DiceTurnControls({
 }: DiceControlsProps & {
   name: string;
   nextName: string;
-  /** "Pasar sin anotar": el "Pasar turno" de siempre. */
-  skipAction: () => Promise<MatchFormState>;
+  /** "Pasar sin anotar": el "Pasar turno" de siempre (null para el que no juega). */
+  skipAction: (() => Promise<MatchFormState>) | null;
 }) {
   const [rolling, setRolling] = useState(false);
   const [showing, setShowing] = useState(false);
@@ -47,7 +50,7 @@ export function DiceTurnControls({
   const [skipState, skip, skipping] = useActionState(
     withConnectionError(
       async () => {
-        const result = await skipAction();
+        const result = skipAction ? await skipAction() : null;
         if (!result?.error) setRolling(false);
         return result;
       },
@@ -69,7 +72,7 @@ export function DiceTurnControls({
           </span>
           <span className="block truncate font-heading text-xl font-bold">Le toca a {name}</span>
         </p>
-        <RollButton onClick={() => setRolling(true)} />
+        {dice.recordAction && <RollButton onClick={() => setRolling(true)} />}
       </div>
       <div className="flex min-h-7 items-center gap-1.5 border-t border-secondary pt-1.5 text-xs">
         <LastRollLine last={dice.last} />
@@ -138,7 +141,7 @@ export function DiceBox(dice: DiceControlsProps) {
             </span>
           )}
         </div>
-        <RollButton onClick={() => setRolling(true)} />
+        {dice.recordAction && <RollButton onClick={() => setRolling(true)} />}
       </div>
       {dice.last && (
         <div className="flex justify-end text-xs">
@@ -172,7 +175,7 @@ function useRoll(
   const [state, action, pending] = useActionState(
     withConnectionError(
       async (previous: MatchFormState, formData: FormData) => {
-        const result = await recordAction(previous, formData);
+        const result = recordAction ? await recordAction(previous, formData) : null;
         if (!result?.error) onDone();
         return result;
       },

@@ -143,6 +143,18 @@ test("armo una partida, elijo quién arranca, el orden y los colores, y queda en
   await expect(turn).toContainText("Le toca a Juli");
   await expect(turn.getByRole("alert")).toHaveCount(0);
 
+  // En las otras pestañas, la tarjeta flotante de la partida en curso lleva a ella
+  // (boceto 1 · C de sprint-03-prueba-22). En Inicio no: ahí está la tarjeta azul.
+  await nav(page).getByRole("link", { name: "Tabla" }).click();
+  const live = page.getByRole("link", { name: new RegExp(`${gameName} · en curso`) });
+  await expect(live).toContainText(/Le toca a Juli · \d+ min/);
+  await nav(page).getByRole("link", { name: "Inicio" }).click();
+  await expect(live).toHaveCount(0);
+  await nav(page).getByRole("link", { name: "Juegos" }).click();
+  await live.click();
+  await expect(page).toHaveURL(matchUrl);
+  await expect(live).toHaveCount(0);
+
   // Desde los tres puntos se cambia el orden; los colores siguen como estaban.
   await page.getByRole("button", { name: "Más opciones de la partida" }).click();
   await page.getByRole("link", { name: "Cambiar el orden" }).click();

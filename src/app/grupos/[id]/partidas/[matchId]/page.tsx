@@ -136,11 +136,17 @@ function InProgress({
     last: match.dice.last,
     bars: match.dice.summary.bars,
     summaryText: describeRollsShort(match.dice.summary),
-    recordAction: recordRollAction.bind(null, groupId, match.id, turn?.playerId ?? null),
-    undoAction: match.dice.last
-      ? undoRollAction.bind(null, groupId, match.id, match.dice.last.id)
+    // El que no juega solo mira (2026-12-22): sin "Anotar tirada" ni "Deshacer".
+    recordAction: match.canPlay
+      ? recordRollAction.bind(null, groupId, match.id, turn?.playerId ?? null)
       : null,
+    undoAction:
+      match.canPlay && match.dice.last
+        ? undoRollAction.bind(null, groupId, match.id, match.dice.last.id)
+        : null,
   };
+  const passAction =
+    turn && match.canPlay ? passTurnAction.bind(null, groupId, match.id, turn.playerId) : null;
   return (
     <section aria-label="Partida en curso" className="flex flex-col items-center gap-3">
       <p className="flex items-center gap-2 text-sm font-bold text-primary">
@@ -173,13 +179,10 @@ function InProgress({
           {...dice}
           name={turn.name}
           nextName={next?.name ?? turn.name}
-          skipAction={passTurnAction.bind(null, groupId, match.id, turn.playerId)}
+          skipAction={passAction}
         />
       ) : turn ? (
-        <TurnControls
-          name={turn.name}
-          action={passTurnAction.bind(null, groupId, match.id, turn.playerId)}
-        />
+        <TurnControls name={turn.name} action={passAction} />
       ) : (
         dice && <DiceBox {...dice} />
       )}

@@ -15,10 +15,11 @@ export function TurnControls({
   action,
 }: {
   name: string;
-  action: () => Promise<MatchFormState>;
+  /** Null para el que no juega: solo mira de quién es el turno (2026-12-22). */
+  action: (() => Promise<MatchFormState>) | null;
 }) {
   const [state, formAction, pending] = useActionState(
-    withConnectionError(action, { error: CONNECTION_ERROR }),
+    withConnectionError(async () => (action ? action() : null), { error: CONNECTION_ERROR }),
     null,
   );
   return (
@@ -34,14 +35,16 @@ export function TurnControls({
           </span>
           <span className="block truncate font-heading text-xl font-bold">Le toca a {name}</span>
         </p>
-        <button
-          type="submit"
-          disabled={pending}
-          className="flex h-12 flex-none items-center gap-1.5 rounded-xl bg-primary px-4 text-base font-bold text-primary-foreground disabled:opacity-60"
-        >
-          Pasar turno
-          <ChevronsRight aria-hidden className="size-5" />
-        </button>
+        {action && (
+          <button
+            type="submit"
+            disabled={pending}
+            className="flex h-12 flex-none items-center gap-1.5 rounded-xl bg-primary px-4 text-base font-bold text-primary-foreground disabled:opacity-60"
+          >
+            Pasar turno
+            <ChevronsRight aria-hidden className="size-5" />
+          </button>
+        )}
       </div>
       {state?.error && (
         <p role="alert" className="text-sm text-destructive">

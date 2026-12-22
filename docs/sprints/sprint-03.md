@@ -93,6 +93,14 @@ Salió de la prueba como usuario del 2026-12-17 ([`sprint-03-prueba-de-usuario.m
     3. **Hecha el 2026-12-21** (Santi eligió la A, sin el aviso de arriba; ver `docs/bocetos/sprint-03-revancha.*`). **Si sobra tiempo, una "revancha":** en el detalle de una partida recién finalizada, un botón que abre "Nueva partida" con los mismos jugadores y el mismo juego ya elegidos. Antes, bocetos con dos o tres opciones (dónde va el botón y qué dice) para que Santi elija.
     4. **Sin código:** en el grupo de verdad, nombrar administrador a alguien más (está en el guion del ensayo, "Al terminar").
     - Un corte un par de horas antes de la juntada: lo que no esté en producción para esa hora queda para después.
+  - **Lo que salió de la prueba del martes 22** (bocetos en `docs/bocetos/sprint-03-prueba-22.*`; Santi eligió 1C, 2A, 3B y 4A y pidió las cuatro antes de la juntada, cada una en su PR):
+    - **1 · El aviso de la partida en curso (C), hecho el 2026-12-22:** en Tabla, Juegos y Grupo (y sus fichas), una tarjeta azul flotante arriba de la barra de abajo con la caja del juego, "Le toca a Lu · 32 min" (o "Te toca a vos" en dorado) y "Ver", que abre la partida. No va en Inicio ni en Partidas (ya tienen la tarjeta azul), ni dentro de la partida, ni en las pantallas sin barra. Con dos en curso, la tuya; si no jugás en ninguna, "2 partidas en curso" y lleva a Partidas. **Permiso nuevo:** pasar el turno, anotar tiradas y deshacerlas lo pueden hacer los que juegan esa partida y los administradores (aunque no jueguen); los demás miembros la miran, sin esos botones.
+
+    - **2 · El campeón de la juntada con todos (A):** por hacer.
+
+    - **3 · PV en la Tabla por juego (B, el total):** por hacer.
+
+    - **4 · El arrastre suave (A):** por hacer.
     - Para después del 22 (salió de la misma prueba): corregir una partida (HU-21), recuperar la contraseña (HU-03, necesita dominio), compartir el resultado por WhatsApp, un perfil con las partidas del jugador y "contra quién gano", juegos más jugados (HU-27), instalar la app (HU-29), cambiar tu nombre, que la aclaración de "PV" no aparezca en el detalle si nadie cargó puntos de victoria, y que en "¿Quién arranca?" la mesa no quede debajo del botón.
 
 ### Después del 22 (para el planning del Sprint 4), en este orden

@@ -13,6 +13,7 @@ export {
   type DiceDefaults,
   type MatchDice,
   type FinishResult,
+  type LiveMatchCard,
   type MatchGame,
   type MatchParticipant,
   type MatchSetupOptions,
@@ -33,6 +34,7 @@ export {
   deleteMatch,
   finishMatch,
   getDiceDefaults,
+  getLiveMatchCard,
   getMatch,
   getMatchSetupOptions,
   getRematchChoice,
@@ -56,7 +58,10 @@ export {
   canArrangeTable,
   canManageMatches,
   canFinishMatch,
+  canPlayMatch,
   canStartMatch,
+  type LiveMatchNotice,
+  pickLiveMatch,
 } from "./domain/match";
 export {
   type DiceBar,

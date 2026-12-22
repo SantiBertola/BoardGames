@@ -17,6 +17,8 @@ import {
   nextTurn,
   turnAfterArranging,
   canPassTurn,
+  canPlayMatch,
+  pickLiveMatch,
   playerCountError,
   positionsFromOrder,
   validateMatchSetup,
@@ -458,5 +460,47 @@ describe("parsePlayedDate", () => {
   it("con una zona horaria imposible, usa UTC", () => {
     const result = parsePlayedDate("2026-12-19", 99_999, now);
     expect(result).toEqual({ ok: true, playedAt: new Date("2026-12-19T12:00:00Z") });
+  });
+});
+
+describe("canPlayMatch (quién lleva la partida en curso, 2026-12-22)", () => {
+  const players = ["lu", "santi"];
+
+  it("el que juega puede pasar el turno y anotar, aunque sea miembro", () => {
+    expect(canPlayMatch("MEMBER", "lu", players)).toBe(true);
+  });
+
+  it("un miembro que no juega solo la mira", () => {
+    expect(canPlayMatch("MEMBER", "tomi", players)).toBe(false);
+    expect(canPlayMatch("MEMBER", null, players)).toBe(false);
+  });
+
+  it("un administrador que no juega también puede", () => {
+    expect(canPlayMatch("ADMIN", "tomi", players)).toBe(true);
+    expect(canPlayMatch("ADMIN", null, players)).toBe(true);
+  });
+});
+
+describe("pickLiveMatch (el aviso de la partida en curso)", () => {
+  const catan = { id: "catan", status: "IN_PROGRESS" as const, participantIds: ["lu", "santi"] };
+  const splendor = { id: "splendor", status: "IN_PROGRESS" as const, participantIds: ["tomi"] };
+  const armada = { id: "armada", status: "SETUP" as const, participantIds: ["juli"] };
+
+  it("sin partidas en curso, nada (las armadas no cuentan)", () => {
+    expect(pickLiveMatch([], "lu")).toBeNull();
+    expect(pickLiveMatch([armada], "juli")).toBeNull();
+  });
+
+  it("con una en curso, esa, aunque no juegues", () => {
+    expect(pickLiveMatch([armada, catan], "tomi")).toEqual({ kind: "match", match: catan });
+  });
+
+  it("con dos en curso, la tuya", () => {
+    expect(pickLiveMatch([catan, splendor], "tomi")).toEqual({ kind: "match", match: splendor });
+  });
+
+  it("con dos en curso y no jugás en ninguna, cuántas hay", () => {
+    expect(pickLiveMatch([catan, splendor], "juli")).toEqual({ kind: "many", count: 2 });
+    expect(pickLiveMatch([catan, splendor], null)).toEqual({ kind: "many", count: 2 });
   });
 });

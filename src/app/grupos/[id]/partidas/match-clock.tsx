@@ -91,6 +91,17 @@ export function ElapsedSince({ startedAt }: { startedAt: string }) {
   return <>{m ? `hace ${h} h ${m} min` : `hace ${h} h`}</>;
 }
 
+/** "32 min" o "1 h 12 min", para la tarjeta flotante de la partida en curso. */
+export function ElapsedMinutes({ startedAt }: { startedAt: string }) {
+  const current = useNow();
+  if (!current) return null;
+  const minutes = Math.max(0, Math.floor((current - Date.parse(startedAt)) / 60_000));
+  if (minutes < 60) return <>{minutes} min</>;
+  const h = Math.floor(minutes / 60);
+  const m = minutes % 60;
+  return <>{m ? `${h} h ${m} min` : `${h} h`}</>;
+}
+
 const subscribeNothing = () => () => {};
 
 /** True recién en el navegador: las fechas se dibujan en la zona horaria del celular. */
