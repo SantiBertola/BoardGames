@@ -1,15 +1,14 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { Avatar, BackTopBar } from "@/components/top-bar";
+import { BackTopBar } from "@/components/top-bar";
 import { Button } from "@/components/ui/button";
 import { getMyProfiles } from "@/modules/estadisticas";
-import { LAST_GROUP_COOKIE, pickGroupToOpen } from "@/modules/grupos";
-import { getCurrentUser } from "@/modules/identidad";
+import { getCurrentUser, getMyAvatarUrl } from "@/modules/identidad";
 import { signOutAction } from "../(cuenta)/actions";
 import { ProfileNumbers } from "../grupos/[id]/player-profile";
 import { MyGroupPicker } from "./group-picker";
+import { PhotoEditor } from "./photo-editor";
 
 export const metadata: Metadata = { title: "Vos" };
 
@@ -25,10 +24,9 @@ export const metadata: Metadata = { title: "Vos" };
  * (cambiar la contraseña llega con la HU-03).
  *
  * Arriba de los números, un selector (pedido de Santi ese mismo día) con "Todos
- * mis grupos" y cada grupo (`?grupo=`). Arranca en el último grupo que usaste:
- * la cookie que guarda cada pantalla del grupo (la misma que usa `/`), o sea el
- * grupo en el que tocaste tu inicial. Sin grupos, no hay perfil. Sin la barra de
- * abajo: es tuya, no del grupo.
+ * mis grupos" y cada grupo (`?grupo=`). Arranca en "Todos mis grupos" (pedido de
+ * Santi el 2026-12-22; antes arrancaba en el grupo en el que tocaste tu inicial).
+ * Sin grupos, no hay perfil. Sin la barra de abajo: es tuya, no del grupo.
  */
 export default function YouPage({ searchParams }: PageProps<"/cuenta">) {
   return (
@@ -47,11 +45,13 @@ export default function YouPage({ searchParams }: PageProps<"/cuenta">) {
 async function You({ searchParams }: Pick<PageProps<"/cuenta">, "searchParams">) {
   const user = await getCurrentUser();
   if (!user) redirect("/ingresar");
+  const avatarUrl = await getMyAvatarUrl();
 
   return (
     <>
       <section className="flex items-center gap-3">
-        <Avatar name={user.name} className="size-15 text-2xl" />
+        {/* Tu foto: tocarla la cambia (docs/bocetos/sprint-03-fotos.md). */}
+        <PhotoEditor name={user.name} avatarUrl={avatarUrl} />
         <div className="flex min-w-0 flex-col">
           <span className="truncate text-3xl font-bold">{user.name}</span>
           <span className="truncate text-sm text-muted-foreground">{user.email}</span>
@@ -71,22 +71,11 @@ async function You({ searchParams }: Pick<PageProps<"/cuenta">, "searchParams">)
 
 /** Tu perfil en el grupo elegido (o en todos): el selector, tu puesto, los números y los juegos. */
 async function MyProfile({ searchParams }: Pick<PageProps<"/cuenta">, "searchParams">) {
-  const [{ grupo }, cookieStore, { all, groups }] = await Promise.all([
-    searchParams,
-    cookies(),
-    getMyProfiles(),
-  ]);
+  const [{ grupo }, { all, groups }] = await Promise.all([searchParams, getMyProfiles()]);
   if (groups.length === 0) return null;
-  // Sin `?grupo=` (o con uno que no es tuyo), el grupo en el que tocaste tu inicial.
-  const ids = groups.map(({ groupId }) => ({ id: groupId ?? "" }));
+  // Sin `?grupo=` (o con uno que no es tuyo), "Todos mis grupos".
   const wanted = typeof grupo === "string" ? grupo : undefined;
-  const fallbackId = pickGroupToOpen(ids, cookieStore.get(LAST_GROUP_COOKIE)?.value);
-  const selected =
-    wanted === "todos"
-      ? all
-      : (groups.find((group) => group.groupId === wanted) ??
-        groups.find((group) => group.groupId === fallbackId) ??
-        groups[0]);
+  const selected = groups.find((group) => group.groupId === wanted) ?? all;
   const options = [
     { id: "todos", name: "Todos mis grupos", played: all.played, position: null },
     ...groups.map((group) => ({

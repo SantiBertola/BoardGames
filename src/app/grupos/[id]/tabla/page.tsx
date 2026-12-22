@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { ArrowDown, ChevronRight, Crown, Trophy } from "lucide-react";
+import { Avatar } from "@/components/top-bar";
 import { cn } from "@/lib/utils";
 import { type StandingView, type StandingsOrder, getStandings } from "@/modules/estadisticas";
 import { GameThumbnail } from "../juegos/game-ui";
@@ -256,6 +257,13 @@ function StandingsTable({
                   href={`${profileBase}/${row.playerId}`}
                   className="flex h-12 items-center gap-1.5 pr-1"
                 >
+                  {/* La foto chica (docs/bocetos/sprint-03-fotos.md, opciÃ³n 3B). */}
+                  <Avatar
+                    name={row.name}
+                    playerId={row.playerId}
+                    tone={row.isGuest ? "soft" : "primary"}
+                    className="mr-0.5 size-7 text-[10px]"
+                  />
                   <span className="truncate">{row.name}</span>
                   {row.position === 1 && (
                     <Crown aria-hidden className="size-4 flex-none fill-gold text-[#C9A400]" />

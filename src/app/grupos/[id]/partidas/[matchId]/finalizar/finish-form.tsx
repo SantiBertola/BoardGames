@@ -2,13 +2,16 @@
 
 import { useActionState, useEffect, useState } from "react";
 import { Equal, GripVertical, Hand } from "lucide-react";
+import { AvatarFace } from "@/components/avatar-face";
+import { Avatar } from "@/components/top-bar";
 import { cn } from "@/lib/utils";
 import type { MatchFormState } from "../../actions";
 import { useDragReorder } from "../../use-drag-reorder";
 import { moveTo } from "../orden/seating";
 import { CONNECTION_ERROR, withConnectionError } from "@/app/connection";
 
-export type FinishPlayer = { playerId: string; name: string };
+/** `isGuest`: su inicial va en gris clarito, como en Grupo (docs/bocetos/sprint-03-fotos.md). */
+export type FinishPlayer = { playerId: string; name: string; isGuest?: boolean };
 
 /**
  * Finalizar (HU-15, boceto 3 · A "tocar en orden", con arrastrar; sin el aviso
@@ -49,6 +52,9 @@ export function FinishForm({
   const [points, setPoints] = useState<{ key: string; values: number[] | null } | null>(null);
 
   const names = new Map(players.map((player) => [player.playerId, player.name]));
+  const guests = new Set(
+    players.filter((player) => player.isGuest).map((player) => player.playerId),
+  );
   const missing = players.filter((player) => !order.includes(player.playerId));
   const complete = missing.length === 0;
   const positions = positionsOf(order, tied);
@@ -163,6 +169,13 @@ export function FinishForm({
                     <span className="sr-only">Posición </span>
                     {positions[index]}
                   </span>
+                  {/* La foto chica (docs/bocetos/sprint-03-fotos.md, opciÃ³n 3B). */}
+                  <Avatar
+                    name={name}
+                    playerId={playerId}
+                    tone={guests.has(playerId) ? "soft" : "primary"}
+                    className="size-7 text-[10px]"
+                  />
                   <span className="min-w-0 flex-1 truncate font-bold">{name}</span>
                   <input
                     name={`score-${playerId}`}
@@ -211,9 +224,9 @@ export function FinishForm({
                 >
                   <span
                     aria-hidden
-                    className="flex size-8 items-center justify-center rounded-full bg-secondary text-xs font-bold text-primary"
+                    className="relative flex size-8 items-center justify-center rounded-full bg-secondary text-xs font-bold text-primary"
                   >
-                    {player.name[0]}
+                    <AvatarFace playerId={player.playerId}>{player.name[0]}</AvatarFace>
                   </span>
                   {player.name}
                 </button>

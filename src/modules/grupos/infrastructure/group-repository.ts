@@ -215,3 +215,14 @@ export async function changeMemberRole(
     return check;
   });
 }
+
+/** Los jugadores de un grupo con cuenta (también los desactivados): jugador y usuario. */
+export async function findLinkedPlayers(
+  groupId: string,
+): Promise<{ playerId: string; userId: string }[]> {
+  const players = await getDb().player.findMany({
+    where: { groupId, userId: { not: null } },
+    select: { id: true, userId: true },
+  });
+  return players.flatMap(({ id, userId }) => (userId ? [{ playerId: id, userId }] : []));
+}

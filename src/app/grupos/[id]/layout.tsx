@@ -1,10 +1,12 @@
 import { Suspense } from "react";
 import { notFound, redirect } from "next/navigation";
+import { AvatarsProvider } from "@/components/avatar-face";
 import { AccountLink, TopBarFrame } from "@/components/top-bar";
 import {
   MAX_GROUP_NAME_LENGTH,
   canEditGroup,
   getMyGroup,
+  getPlayerAvatars,
   lastGroupCookie,
   listMyGroups,
 } from "@/modules/grupos";
@@ -18,6 +20,8 @@ import { RememberLastGroup } from "./remember-last-group";
  * El marco de todas las pantallas de un grupo (HU-30, docs/bocetos/sprint-02.md):
  * - arriba, el nombre del grupo (abre "Tus grupos") y tu inicial (abre tu cuenta);
  * - abajo, las cinco secciones: Inicio, Partidas, Tabla, Juegos y Grupo.
+ *
+ * Acá se cargan también las fotos de perfil de los jugadores (`AvatarsProvider`).
  *
  * Acá se chequea una sola vez que seas miembro: si no, "no encontrado", sea cual
  * sea la sección. Y se guarda este grupo como el último que usaste.
@@ -40,7 +44,11 @@ async function GroupShell({
   const { id } = await params;
   const user = await getCurrentUser();
   if (!user) redirect("/ingresar");
-  const [group, myGroups] = await Promise.all([getMyGroup(id), listMyGroups()]);
+  const [group, myGroups, avatars] = await Promise.all([
+    getMyGroup(id),
+    listMyGroups(),
+    getPlayerAvatars(id),
+  ]);
   // Si no existe o no sos miembro, se ve igual: "no encontrado".
   if (!group) notFound();
 
@@ -53,10 +61,14 @@ async function GroupShell({
           rename={canEditGroup(group.role) ? renameGroupAction.bind(null, group.id) : undefined}
           maxNameLength={MAX_GROUP_NAME_LENGTH}
         />
-        <AccountLink userName={user.name} />
+        <AccountLink
+          userName={user.name}
+          avatarUrl={avatars[group.players.find((player) => player.isMe)?.id ?? ""]}
+        />
       </TopBarFrame>
       <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-4 px-4 py-4">
-        {children}
+        {/* La foto de cada jugador, para todos los círculos del grupo. */}
+        <AvatarsProvider avatars={avatars}>{children}</AvatarsProvider>
       </main>
       <BottomNav groupId={group.id} />
       <RememberLastGroup cookie={lastGroupCookie(group.id)} />

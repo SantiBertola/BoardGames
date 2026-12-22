@@ -47,7 +47,12 @@ export async function PlayerProfilePage({
       </Link>
 
       <header className="flex items-center gap-3">
-        <Avatar name={name} tone={isGuest ? "soft" : "primary"} className="size-15 text-2xl" />
+        <Avatar
+          name={name}
+          tone={isGuest ? "soft" : "primary"}
+          playerId={playerId}
+          className="size-15 text-2xl"
+        />
         <div className="flex min-w-0 flex-col">
           <h2 className="truncate text-3xl font-bold">{name}</h2>
           <p className="text-sm font-bold text-primary">

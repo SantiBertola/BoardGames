@@ -15,6 +15,8 @@ export type StandingView = {
   playerId: string;
   name: string;
   isMe: boolean;
+  /** Un invitado (sin cuenta): su inicial va en gris clarito (docs/bocetos/sprint-03-fotos.md). */
+  isGuest: boolean;
   position: number;
   points: number;
   wins: number;
@@ -89,12 +91,14 @@ export async function getStandings(
   );
   const counted = chosen ? allCounted.filter((match) => match.game.id === chosen) : allCounted;
   const names = new Map(players.map((player) => [player.id, player.name]));
+  const guests = new Set(players.filter((player) => player.isGuest).map((player) => player.id));
   const me = group.players.find((player) => player.isMe)?.id;
   const rows = buildStandings(counted, order).map((row) => ({
     ...row,
     winPercentage: winPercentage(row),
     name: names.get(row.playerId) ?? "Jugador",
     isMe: row.playerId === me,
+    isGuest: guests.has(row.playerId),
   }));
 
   const inTable = new Set(rows.map((row) => row.playerId));

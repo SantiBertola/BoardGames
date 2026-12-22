@@ -113,7 +113,7 @@ Tiempo estimado: unos 45 minutos.
 37. En **Grupo**, tocar el nombre de **Lu** (es invitada) y, en tu fila, "Ver tu perfil".
     - **Se ve:** el mismo perfil, con "‹ Grupo" para volver.
 38. Tocar **tu inicial** (arriba a la derecha).
-    - **Se ve:** la pantalla **"Vos"**, con "‹" para volver: tu nombre y tu email, el grupo con tu lugar en la tabla (por ejemplo "Ensayo 21 · 2.°"), que se toca para ver los números de otro de tus grupos, los cuatro números grandes, "Juego favorito", "Mejor juego" y, al pie, "Cerrar sesión" (no tocarlo).
+    - **Se ve:** la pantalla **"Vos"**, con "‹" para volver: tu nombre y tu email, "Todos mis grupos" (se toca para ver los números de un grupo, con tu lugar en su tabla, por ejemplo "Ensayo 21 · 2.°"), los cuatro números grandes, "Juego favorito", "Mejor juego" y, al pie, "Cerrar sesión" (no tocarlo).
 
 ## 9. Sin turnos, y cancelar
 

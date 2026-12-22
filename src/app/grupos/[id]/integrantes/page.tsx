@@ -68,6 +68,7 @@ async function Members({ params }: Pick<PageProps<"/grupos/[id]/integrantes">, "
               <>
                 <Avatar
                   name={player.name}
+                  playerId={player.id}
                   tone={player.isGuest ? "soft" : "primary"}
                   className="size-9 text-xs"
                 />
@@ -90,6 +91,7 @@ async function Members({ params }: Pick<PageProps<"/grupos/[id]/integrantes">, "
               <li key={player.id}>
                 {player.role && isAdmin ? (
                   <MemberSheet
+                    playerId={player.id}
                     name={player.name}
                     role={player.role}
                     isMe={player.isMe}

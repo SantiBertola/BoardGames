@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
+import { AvatarFace } from "@/components/avatar-face";
 import { cn } from "@/lib/utils";
 import { initials } from "@/shared/initials";
 
@@ -52,11 +53,14 @@ export function ColorDot({ color, className }: { color: ColorSwatch; className?:
 
 /** El círculo con la inicial de un jugador: dorado el que arranca, y el anillo de su color. */
 export function PlayerCircle({
+  playerId,
   name,
   first,
   color,
   className,
 }: {
+  /** Para la foto de perfil (docs/bocetos/sprint-03-fotos.md). */
+  playerId?: string;
   name: string;
   first?: boolean;
   color: ColorSwatch | null;
@@ -67,12 +71,14 @@ export function PlayerCircle({
       aria-hidden
       style={ringStyle(color)}
       className={cn(
-        "flex size-10 flex-none items-center justify-center rounded-full text-sm font-bold",
+        "relative flex size-10 flex-none items-center justify-center rounded-full text-sm font-bold",
         first ? "bg-gold text-gold-foreground" : "bg-primary text-primary-foreground",
         className,
       )}
     >
-      {initials(name)}
+      <AvatarFace playerId={playerId} highlight={first && !color}>
+        {initials(name)}
+      </AvatarFace>
     </span>
   );
 }
@@ -149,7 +155,12 @@ export function TableView({
             className="absolute flex w-20 -translate-x-1/2 -translate-y-5 flex-col items-center gap-1"
             style={{ left: x, top: y }}
           >
-            <PlayerCircle name={seat.name} first={seat.playerId === gold} color={seat.color} />
+            <PlayerCircle
+              playerId={seat.playerId}
+              name={seat.name}
+              first={seat.playerId === gold}
+              color={seat.color}
+            />
             <span
               className={cn(
                 // Hasta dos renglones en 80 px; si ni así entra, recién ahí corta

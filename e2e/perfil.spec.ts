@@ -103,11 +103,20 @@ test("el perfil de un jugador, desde la Tabla y desde Grupo (HU-28)", async ({
   await expect(page.getByRole("heading", { name: "Ana Prueba", level: 2 })).toBeVisible();
   await expect(page.getByRole("region", { name: "Juego favorito" })).toContainText(firstGame);
 
-  // Tocando mi inicial, "Vos" es mi perfil completo en este grupo.
+  // Tocando mi inicial, "Vos" arranca en "Todos mis grupos": tengo uno solo, así que da
+  // lo mismo, sin puesto.
   await page.getByRole("link", { name: "Tu cuenta" }).click();
   await expect(page.getByRole("heading", { name: "Vos" })).toBeVisible();
+  const all = page.getByRole("region", { name: "Tu perfil en todos tus grupos" });
+  await expect(all.getByRole("definition")).toHaveText(["4", "2", "50\u00a0%", /^\d+$/]);
+  await expect(all.getByRole("button", { name: "Mis grupos: Todos mis grupos" })).not.toContainText(
+    "º",
+  );
+
+  // Eligiendo el grupo en la hoja "Mis grupos": el botón dice el grupo y mi puesto.
+  await all.getByRole("button", { name: "Mis grupos: Todos mis grupos" }).click();
+  await page.getByRole("link", { name: /La juntada/ }).click();
   const mine = page.getByRole("region", { name: "Tu perfil en La juntada" });
-  // El botón del selector dice el grupo y mi puesto; la hoja "Mis grupos" suma "Todos mis grupos".
   await expect(mine.getByRole("button", { name: "Mis grupos: La juntada" })).toContainText(
     /La juntada · \d\.º/,
   );
@@ -116,14 +125,4 @@ test("el perfil de un jugador, desde la Tabla y desde Grupo (HU-28)", async ({
     "Lo jugaste 3 veces",
   );
   await expect(mine.getByRole("region", { name: "Mejor juego" })).toContainText("ganaste 1 de 3");
-
-  // "Todos mis grupos": tengo un solo grupo, así que da lo mismo, sin puesto.
-  await mine.getByRole("button", { name: "Mis grupos: La juntada" }).click();
-  await page.getByRole("link", { name: /Todos mis grupos/ }).click();
-  await expect(page).toHaveURL(/\/cuenta\?grupo=todos$/);
-  const all = page.getByRole("region", { name: "Tu perfil en todos tus grupos" });
-  await expect(all.getByRole("definition")).toHaveText(["4", "2", "50\u00a0%", /^\d+$/]);
-  await expect(all.getByRole("button", { name: "Mis grupos: Todos mis grupos" })).not.toContainText(
-    "º",
-  );
 });

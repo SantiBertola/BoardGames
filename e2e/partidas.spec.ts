@@ -171,24 +171,24 @@ test("armo una partida, elijo quién arranca, el orden y los colores, y queda en
   await faltan.getByRole("button", { name: "Santi Prueba" }).click();
   await faltan.getByRole("button", { name: "Tomi" }).click();
   const positions = page.getByRole("list", { name: "Posiciones" }).getByRole("listitem");
-  await expect(positions).toHaveText([/1Juli/, /2Santi Prueba/, /3Tomi/]);
+  await expect(positions).toHaveText([/1JUJuli/, /2SPSanti Prueba/, /3TOTomi/]);
 
   // Me equivoqué: Tomi terminó antes que Santi (con el teclado, o arrastrando).
   await page.getByRole("button", { name: "Mover a Tomi" }).press("ArrowUp");
-  await expect(positions).toHaveText([/1Juli/, /2Tomi/, /3Santi Prueba/]);
+  await expect(positions).toHaveText([/1JUJuli/, /2TOTomi/, /3SPSanti Prueba/]);
   // Y empató con Juli: el "=" entre las dos filas. Comparten el 1.º y se saltea el 2.º.
   const tie = page.getByRole("button", { name: "Tomi empató con Juli" });
   await tie.click();
-  await expect(positions).toHaveText([/1Juli/, /1Tomi/, /3Santi Prueba/]);
+  await expect(positions).toHaveText([/1JUJuli/, /1TOTomi/, /3SPSanti Prueba/]);
   // Tocarlo de nuevo lo quita, y otra vez lo pone.
   await page.getByRole("button", { name: "Quitar el empate de Tomi" }).click();
-  await expect(positions).toHaveText([/1Juli/, /2Tomi/, /3Santi Prueba/]);
+  await expect(positions).toHaveText([/1JUJuli/, /2TOTomi/, /3SPSanti Prueba/]);
   await tie.click();
   await expect(page.getByRole("button", { name: "Quitar el empate de Tomi" })).toHaveAttribute(
     "aria-pressed",
     "true",
   );
-  await expect(positions).toHaveText([/1Juli/, /1Tomi/, /3Santi Prueba/]);
+  await expect(positions).toHaveText([/1JUJuli/, /1TOTomi/, /3SPSanti Prueba/]);
   await page.getByRole("textbox", { name: "Puntos de victoria de Juli" }).fill("10");
   await page.getByRole("textbox", { name: "Puntos de victoria de Tomi" }).fill("10");
   await page.getByRole("button", { name: "Confirmar resultado" }).click();
@@ -440,10 +440,10 @@ test("la tabla de posiciones: el podio, la tabla desde el 4.º y los que todaví
   const rows = page.getByRole("table").getByRole("row");
   await expect(rows).toHaveText([
     /#JugadorPJG%Pts/,
-    /1Fede11100\u00a0%4/,
-    /2Juli100\u00a0%3/,
-    /3Ana Prueba\(vos\)100\u00a0%2/,
-    /4Tomi100\u00a0%1/,
+    /1FEFede11100\u00a0%4/,
+    /2JUJuli100\u00a0%3/,
+    /3APAna Prueba\(vos\)100\u00a0%2/,
+    /4TOTomi100\u00a0%1/,
   ]);
   // Lu no jugó: va al pie, sin fila. Arriba, la de todos los juegos (HU-25).
   await expect(page.getByText("Todavía no jugaron: Lu.")).toBeVisible();
@@ -471,11 +471,11 @@ test("la tabla de posiciones: el podio, la tabla desde el 4.º y los que todaví
   await expect(podium).toHaveText([/^LLu2 pts · 100 %Posición 2/, /^FFede/, /^JJuli/]);
   await expect(rows).toHaveText([
     /#JugadorPJG%Pts/,
-    /1Fede/,
-    /2Lu/,
-    /3Juli/,
-    /4Ana/,
-    /5Tomi200\u00a0%2/,
+    /1FEFede/,
+    /2LULu/,
+    /3JUJuli/,
+    /4APAna/,
+    /5TOTomi200\u00a0%2/,
   ]);
   await expect(
     page.getByRole("columnheader", { name: "Ordenar por porcentaje de victorias" }),
@@ -514,7 +514,7 @@ test("la tabla de un juego: se elige en la hoja y cuenta solo sus partidas (HU-2
   // La de todos los juegos, como siempre, con el botón para elegir.
   await page.goto(`${groupUrl}/tabla`);
   const rows = page.getByRole("table").getByRole("row");
-  await expect(rows).toHaveText([/#Jugador/, /1Tomi/, /2Ana Prueba/, /3Lu/]);
+  await expect(rows).toHaveText([/#Jugador/, /1TOTomi/, /2APAna Prueba/, /3LULu/]);
   await page.getByRole("button", { name: "Ver la tabla de: Todos los juegos" }).click();
 
   // La hoja: todos los juegos con el tilde y cada juego con sus partidas, el más jugado primero.
@@ -535,7 +535,11 @@ test("la tabla de un juego: se elige en la hoja y cuenta solo sus partidas (HU-2
   await expect(page).toHaveURL(/\?juego=/);
   await expect(page.getByRole("button", { name: `Ver la tabla de: ${secondGame}` })).toBeVisible();
   await expect(page.getByText(`${secondGame} · cuenta 1 partida`)).toBeVisible();
-  await expect(rows).toHaveText([/#Jugador/, /1Lu11100\u00a0%/, /2Ana Prueba\(vos\)100\u00a0%/]);
+  await expect(rows).toHaveText([
+    /#Jugador/,
+    /1LULu11100\u00a0%/,
+    /2APAna Prueba\(vos\)100\u00a0%/,
+  ]);
   await expect(page.getByText(`No jugaron ${secondGame}: Tomi.`)).toBeVisible();
 
   // Al ordenar por %, sigue elegido el mismo juego.
@@ -548,7 +552,7 @@ test("la tabla de un juego: se elige en la hoja y cuenta solo sus partidas (HU-2
   await page.getByRole("button", { name: `Ver la tabla de: ${secondGame}` }).click();
   await sheet.getByRole("link", { name: /Todos los juegos/ }).click();
   await expect(page).toHaveURL(/\/tabla\?orden=porcentaje$/);
-  await expect(rows).toHaveText([/#Jugador/, /1Tomi/, /2Lu/, /3Ana Prueba/]);
+  await expect(rows).toHaveText([/#Jugador/, /1TOTomi/, /2LULu/, /3APAna Prueba/]);
 
   // No se recuerda: al volver a la pestaña desde la barra de abajo, se ve la general.
   await nav(page).getByRole("link", { name: "Inicio" }).click();

@@ -35,6 +35,6 @@ Pedido de Santi el 2026-12-19, al elegir el perfil (HU-28): que tocar tu inicial
 Construida la C y cambiada por Santi al probarla en el 3000:
 - **"Vos" es el perfil completo**, sin la tarjeta chica con "Ver todo mi perfil": el perfil se abría en la Tabla y "volver" no traía a "Vos".
 - **Sin "Mi cuenta"** hasta que tenga algo propio (cambiar la contraseña, HU-03): hoy solo repetía el nombre y el email.
-- **Un selector de grupo**, como "Todos los juegos" en la Tabla: el botón dice el grupo y tu puesto ("Aca no hay amigos · 1.º") y abre la hoja **"Mis grupos"**, con "Todos mis grupos" primero y después cada grupo, con tus partidas. El elegido va en **azul pizarra con el tilde dorado**. Arranca en el grupo en el que tocaste tu inicial. Con "Todos mis grupos" se suman tus partidas de todos tus grupos, sin puesto (cada grupo tiene su tabla).
+- **Un selector de grupo**, como "Todos los juegos" en la Tabla: el botón dice el grupo y tu puesto ("Aca no hay amigos · 1.º") y abre la hoja **"Mis grupos"**, con "Todos mis grupos" primero y después cada grupo, con tus partidas. El elegido va en **azul pizarra con el tilde dorado**. Arranca en "Todos mis grupos" (pedido de Santi el 2026-12-22; antes arrancaba en el grupo en el que tocaste tu inicial). Con "Todos mis grupos" se suman tus partidas de todos tus grupos, sin puesto (cada grupo tiene su tabla).
 - Habla de vos: "Lo jugaste 2 veces", "ganaste 1 de 3". Sin partidas: "Todavía no jugaste ninguna partida.".
 - **Las fotos de perfil y de grupo** las propuso Santi ese día: van aparte.

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { initials } from "@/shared/initials";
+import { AvatarFace } from "./avatar-face";
 
 /**
  * La franja de arriba de todas las pantallas con la sesión iniciada: fija arriba,
@@ -36,40 +37,56 @@ export function BackTopBar({ title, backHref = "/" }: { title: string; backHref?
   );
 }
 
-/** El círculo con las iniciales de una persona. */
+/**
+ * El círculo de una persona: su foto o su avatar si tiene (docs/bocetos/sprint-03-fotos.md)
+ * y, si no, sus iniciales. La foto sale de `src` o, dentro de un grupo, del jugador
+ * `playerId`.
+ */
 export function Avatar({
   name,
   tone = "primary",
+  playerId,
+  src,
   className,
 }: {
   name: string;
   /** "primary" para personas con cuenta; "soft" para los invitados. */
   tone?: "primary" | "soft";
+  playerId?: string;
+  src?: string | null;
   className?: string;
 }) {
   return (
     <span
       aria-hidden="true"
       className={cn(
-        "flex size-10 flex-none items-center justify-center rounded-full text-sm font-bold",
+        "relative flex size-10 flex-none items-center justify-center overflow-hidden rounded-full text-sm font-bold",
         tone === "primary" ? "bg-primary text-primary-foreground" : "bg-secondary text-primary",
         className,
       )}
     >
-      {initials(name)}
+      <AvatarFace playerId={playerId} src={src}>
+        {initials(name)}
+      </AvatarFace>
     </span>
   );
 }
 
-/** Tu inicial, arriba a la derecha: abre tu cuenta (boceto 5a). */
-export function AccountLink({ userName }: { userName: string }) {
+/** Tu inicial (o tu foto), arriba a la derecha: abre "Vos". */
+export function AccountLink({
+  userName,
+  avatarUrl,
+}: {
+  userName: string;
+  avatarUrl?: string | null;
+}) {
   return (
     <Link
       href="/cuenta"
       aria-label="Tu cuenta"
       className="flex size-12 flex-none items-center justify-center rounded-lg hover:bg-muted"
     >
-      <Avatar name={userName} />
+      <Avatar name={userName} src={avatarUrl} />
     </Link>
   );
 }

@@ -15,6 +15,16 @@ export {
   signOut,
   startGoogleSignIn,
 } from "./application/account";
+export {
+  type PhotoResult,
+  clearMyAvatar,
+  findAvatarUrls,
+  findPhoto,
+  getMyAvatarUrl,
+  setMyPhoto,
+  setMyPresetAvatar,
+} from "./application/photos";
+export { avatarUrl, MAX_PHOTO_BYTES, PHOTO_ERROR } from "./domain/avatar";
 export { authRouteHandler } from "./infrastructure/route-handler";
 export {
   MIN_PASSWORD_LENGTH,

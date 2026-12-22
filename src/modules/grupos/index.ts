@@ -15,6 +15,7 @@ export {
   changeRole,
   createGroup,
   getMyGroup,
+  getPlayerAvatars,
   listGroupPlayers,
   listMyGroups,
   renameGroup,

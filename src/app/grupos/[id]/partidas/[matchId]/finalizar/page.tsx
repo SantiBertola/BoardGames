@@ -38,7 +38,11 @@ async function Finish({
       <h2 className="-mt-2 text-2xl font-bold break-words">Finalizar · {match.game.name}</h2>
       {match.mode === "COMPETITIVE" ? (
         <FinishForm
-          players={match.participants.map(({ playerId, name }) => ({ playerId, name }))}
+          players={match.participants.map(({ playerId, name, isGuest }) => ({
+            playerId,
+            name,
+            isGuest,
+          }))}
           action={finishMatchAction.bind(null, id, matchId)}
           preview={previewPointsAction}
         />

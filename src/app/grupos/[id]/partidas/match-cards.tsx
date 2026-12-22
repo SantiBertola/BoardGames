@@ -1,9 +1,8 @@
 import Link from "next/link";
 import { ChevronRight, Flag, History, Plus } from "lucide-react";
-import { cn } from "@/lib/utils";
-import { initials } from "@/shared/initials";
 import type { MatchView } from "@/modules/partidas";
 import { ElapsedSince } from "./match-clock";
+import { ParticipantChip } from "./participant-chip";
 
 /**
  * Las tarjetas de las partidas sin terminar, para el inicio del grupo y la pestaña
@@ -65,19 +64,12 @@ function InProgressCard({ groupId, match }: { groupId: string; match: MatchView 
       <span className="flex items-center gap-2">
         <span className="flex flex-wrap gap-1.5">
           {match.participants.map((participant) => (
-            <span
+            <ParticipantChip
               key={participant.playerId}
-              title={participant.name}
-              className={cn(
-                "flex h-7 items-center rounded-full px-2.5 text-xs font-bold",
-                participant.playerId === match.turnPlayerId
-                  ? "bg-gold text-gold-foreground"
-                  : "bg-white/15",
-              )}
-            >
-              <span aria-hidden>{initials(participant.name)}</span>
-              <span className="sr-only">{participant.name}</span>
-            </span>
+              playerId={participant.playerId}
+              name={participant.name}
+              isTurn={participant.playerId === match.turnPlayerId}
+            />
           ))}
         </span>
         <span className="text-sm opacity-85">
