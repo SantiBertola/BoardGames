@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bocetos · Lo que salió de la prueba del 22</title>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,700&display=swap" rel="stylesheet">
+<style>
+  :root { --azul: #25375E; --dorado: #FFD60A; --oro-osc: #C9A400; --texto: #141C2E; --fondo: #F8F9FC; --suave: #E8ECF5; --gris: #5B6478; --borde: #D9DEEA; }
+  * { box-sizing: border-box; }
+  body { font-family: Figtree, system-ui, sans-serif; margin: 24px; color: var(--texto); background: #ECEEF3; }
+  h1 { font-family: Fraunces, Georgia, serif; font-size: 26px; margin: 0 0 6px; }
+  h2.tit { font-family: Fraunces, Georgia, serif; font-size: 22px; margin: 44px 0 4px; }
+  h3.sub { font-size: 16px; margin: 26px 0 6px; }
+  p.nota { color: var(--gris); font-size: 14px; max-width: 860px; margin: 4px 0 14px; line-height: 1.45; }
+  .fila { display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start; }
+  .op { display: flex; flex-direction: column; gap: 8px; width: 320px; }
+  .op h3 { margin: 0; font-size: 15px; }
+  .op p { margin: 0; font-size: 13px; color: var(--gris); line-height: 1.4; }
+  .marca { display: inline-block; font: 700 11px Figtree, sans-serif; background: var(--dorado); color: var(--texto); border-radius: 6px; padding: 2px 7px; vertical-align: middle; }
+  svg.i { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .ph { width: 320px; height: 620px; background: var(--fondo); border: 8px solid #1B2238; border-radius: 34px; overflow: hidden; box-shadow: 0 10px 24px rgba(20,28,46,.18); display: flex; flex-direction: column; position: relative; }
+  .top { height: 48px; display: flex; align-items: center; justify-content: space-between; padding: 0 12px; border-bottom: 1px solid var(--borde); background: #fff; flex: none; }
+  .top b { font: 700 18px Fraunces, Georgia, serif; display: flex; align-items: center; gap: 4px; }
+  .top em { width: 32px; height: 32px; border-radius: 50%; background: var(--azul); color: #fff; display: flex; align-items: center; justify-content: center; font: 700 12px Figtree; font-style: normal; }
+  .cont { flex: 1; padding: 12px; display: flex; flex-direction: column; gap: 10px; overflow: hidden; position: relative; }
+  .h2 { font: 700 24px Fraunces, Georgia, serif; }
+  .gris { color: var(--gris); font-size: 12px; }
+  .sec { font-size: 15px; font-weight: 700; }
+  .btn { height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; gap: 6px; font-weight: 700; font-size: 15px; flex: none; }
+  .btn.oro { background: var(--dorado); color: var(--texto); }
+  .btn.azul { background: var(--azul); color: #fff; }
+  .btn.blanco { background: #fff; color: var(--azul); border: 1px solid var(--borde); }
+  .btn.texto { color: var(--azul); height: 40px; }
+  .lista { background: #fff; border: 1px solid var(--borde); border-radius: 12px; overflow: hidden; flex: none; }
+  .r { display: flex; align-items: center; gap: 8px; padding: 0 12px; min-height: 44px; border-top: 1px solid var(--suave); font-size: 14px; font-weight: 600; }
+  .r:first-child { border-top: none; }
+  .r small { margin-left: auto; color: var(--gris); font-weight: 600; font-size: 12px; }
+  .av { width: 28px; height: 28px; border-radius: 50%; color: #fff; display: flex; align-items: center; justify-content: center; font: 700 11px Figtree; flex: none; }
+  .caja { width: 40px; height: 40px; border-radius: 8px; background: linear-gradient(#e0a23b, #a65a2a); flex: none; }
+  .nav { height: 56px; border-top: 1px solid var(--borde); background: #fff; display: flex; justify-content: space-around; align-items: center; font-size: 10px; color: var(--gris); flex: none; position: relative; z-index: 3; }
+  .nav span { display: flex; flex-direction: column; align-items: center; gap: 2px; position: relative; }
+  .nav span.on { color: var(--azul); font-weight: 700; }
+  .nav span.on svg { background: var(--suave); border-radius: 99px; padding: 3px 14px; width: 50px; height: 26px; }
+  .nav svg.i { width: 22px; height: 22px; }
+  .punto { position: absolute; top: -2px; right: 6px; width: 10px; height: 10px; border-radius: 50%; background: var(--dorado); border: 2px solid #fff; animation: late 1.6s infinite; }
+  .punto.n { width: 18px; height: 18px; right: 0; top: -6px; font: 700 10px Figtree; color: var(--texto); display: flex; align-items: center; justify-content: center; animation: none; }
+  @keyframes late { 0%,100% { box-shadow: 0 0 0 0 rgba(255,214,10,.7); } 50% { box-shadow: 0 0 0 5px rgba(255,214,10,0); } }
+  .vivo { width: 9px; height: 9px; border-radius: 50%; background: var(--dorado); animation: late 1.6s infinite; flex: none; }
+  /* Tabla de fondo (sección 1) */
+  .podio { display: flex; align-items: flex-end; justify-content: center; gap: 6px; height: 120px; flex: none; }
+  .esc { width: 74px; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+  .esc b { font-size: 12px; }
+  .esc div { width: 100%; border-radius: 10px 10px 0 0; background: var(--suave); display: flex; justify-content: center; padding-top: 4px; font: 700 16px Fraunces, serif; color: var(--azul); }
+  .esc.uno div { background: var(--dorado); color: var(--texto); }
+  /* Sección 1 */
+  .franja { margin: -12px -12px 0; background: var(--azul); color: #fff; height: 44px; padding: 0 12px; display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; flex: none; }
+  .franja b { color: var(--dorado); margin-left: auto; display: flex; align-items: center; gap: 2px; }
+  .mini { position: absolute; left: 8px; right: 8px; bottom: 8px; background: var(--azul); color: #fff; border-radius: 16px; padding: 8px 8px 8px 10px; display: flex; align-items: center; gap: 10px; box-shadow: 0 8px 20px rgba(20,28,46,.35); z-index: 2; }
+  .mini .caja { width: 38px; height: 38px; }
+  .mini b { font-size: 14px; display: block; }
+  .mini small { font-size: 12px; opacity: .85; display: flex; align-items: center; gap: 5px; }
+  .mini .ir { margin-left: auto; height: 38px; padding: 0 12px; border-radius: 10px; background: var(--dorado); color: var(--texto); font-weight: 700; font-size: 14px; display: flex; align-items: center; gap: 2px; }
+  /* Sección 2 */
+  .camp { border: 1.5px solid var(--dorado); background: rgba(255,214,10,.15); border-radius: 16px; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; flex: none; }
+  .camp .cab { font-size: 11px; font-weight: 700; letter-spacing: .08em; color: #7A6400; display: flex; align-items: center; gap: 5px; }
+  .camp .cab svg { width: 15px; height: 15px; fill: var(--dorado); color: var(--oro-osc); }
+  .camp .quien { display: flex; align-items: center; gap: 12px; }
+  .camp .grande { width: 48px; height: 48px; border-radius: 50%; color: #fff; display: flex; align-items: center; justify-content: center; font: 700 15px Figtree; box-shadow: 0 0 0 3px var(--dorado); flex: none; }
+  .camp .quien b { font: 700 28px Fraunces, Georgia, serif; display: block; line-height: 1.1; }
+  .camp .resto { border-top: 1px solid rgba(201,164,0,.4); padding-top: 9px; }
+  .caras { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px 4px; }
+  .cara { display: flex; flex-direction: column; align-items: center; gap: 2px; position: relative; }
+  .cara .av { width: 38px; height: 38px; font-size: 12px; }
+  .cara .av.cero { opacity: .55; }
+  .cara b { font-size: 11px; }
+  .cara small { font-size: 11px; color: var(--gris); }
+  .cara .v { position: absolute; top: -3px; right: 3px; min-width: 17px; height: 17px; border-radius: 99px; background: var(--dorado); color: var(--texto); font: 700 10px Figtree; display: flex; align-items: center; justify-content: center; border: 1.5px solid #fff; padding: 0 3px; }
+  .dos { display: grid; grid-template-columns: 1fr 1fr; gap: 5px 12px; font-size: 13px; }
+  .dos div { display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .dos .av { width: 22px; height: 22px; font-size: 9px; }
+  .dos span.g { margin-left: auto; color: var(--gris); font-size: 12px; white-space: nowrap; }
+  .linea { font-size: 13px; color: var(--gris); line-height: 1.5; }
+  .linea b { color: var(--texto); }
+  /* Sección 3 */
+  .elegir { height: 40px; border-radius: 99px; border: 1px solid var(--borde); background: #fff; display: flex; align-items: center; gap: 8px; padding: 0 12px 0 6px; font-size: 14px; font-weight: 700; color: var(--azul); align-self: flex-start; }
+  .elegir .caja { width: 28px; height: 28px; border-radius: 6px; }
+  table.t { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid var(--borde); border-radius: 12px; overflow: hidden; font-size: 13px; }
+  table.t th { font-size: 11px; color: var(--gris); font-weight: 700; padding: 8px 2px; text-align: center; border-bottom: 1px solid var(--borde); }
+  table.t th.ord { color: var(--azul); text-decoration: underline; text-underline-offset: 3px; }
+  table.t th.nuevo, table.t td.nuevo { background: #FFF7CC; }
+  table.t td { padding: 0 2px; height: 42px; text-align: center; border-top: 1px solid var(--suave); }
+  table.t td.n { text-align: left; font-weight: 700; padding-left: 4px; }
+  table.t td.pos { color: var(--gris); width: 24px; padding-left: 8px; text-align: left; }
+  table.t td small { display: block; font-size: 10px; color: var(--gris); line-height: 1; }
+  .pie-t { font-size: 11px; color: var(--gris); line-height: 1.4; }
+  /* Sección 4 */
+  .drag { position: relative; user-select: none; -webkit-user-select: none; touch-action: none; }
+  .fila-d { position: absolute; left: 0; right: 0; height: 56px; background: #fff; border-bottom: 1px solid var(--suave); display: flex; align-items: center; gap: 10px; padding: 0 6px 0 12px; font-weight: 600; font-size: 15px; will-change: transform; }
+  .fila-d .num { width: 18px; color: var(--gris); font-size: 13px; }
+  .fila-d .gr { margin-left: auto; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: var(--gris); cursor: grab; }
+  .fila-d .gr svg { width: 22px; height: 22px; }
+  .fila-d.arrastrando { z-index: 5; }
+  .marco-d { background: #fff; border: 1px solid var(--borde); border-radius: 12px; overflow: hidden; }
+  .hueco { position: absolute; left: 6px; right: 6px; height: 48px; border: 2px dashed #9AA6C2; border-radius: 10px; background: var(--suave); opacity: 0; transition: transform .18s ease, opacity .15s; }
+  .demo { align-self: flex-start; height: 34px; padding: 0 12px; border-radius: 99px; border: 1px solid var(--azul); background: #fff; color: var(--azul); font: 700 13px Figtree; cursor: pointer; display: flex; align-items: center; gap: 6px; }
+  /* Sección 5 */
+  .centro { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 12px; text-align: center; padding: 0 10px; }
+  .centro .h2 { font-size: 26px; }
+  .campo { height: 48px; border-radius: 12px; border: 1px solid var(--borde); background: #fff; display: flex; align-items: center; gap: 8px; padding: 0 12px; font-size: 14px; color: var(--gris); flex: none; }
+  .campo.lleno { color: var(--texto); border-color: var(--azul); box-shadow: 0 0 0 2px rgba(37,55,94,.15); }
+  .tarjeta { background: #fff; border: 1px solid var(--borde); border-radius: 14px; padding: 12px; display: flex; align-items: center; gap: 10px; flex: none; text-align: left; }
+  .tarjeta .ic { width: 40px; height: 40px; border-radius: 10px; background: var(--suave); color: var(--azul); display: flex; align-items: center; justify-content: center; flex: none; }
+  .tarjeta b { font-size: 15px; display: block; }
+  .tarjeta small { font-size: 12px; color: var(--gris); }
+  .chico { height: 34px; padding: 0 12px; border-radius: 10px; font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 4px; flex: none; }
+  .velo { position: absolute; inset: 0; background: rgba(20,28,46,.45); z-index: 4; }
+  .hoja { position: absolute; left: 0; right: 0; bottom: 0; background: #fff; border-radius: 20px 20px 0 0; padding: 10px 14px 16px; z-index: 5; display: flex; flex-direction: column; gap: 10px; }
+  .hoja .asa { width: 40px; height: 5px; border-radius: 99px; background: var(--borde); align-self: center; }
+  .pedido { background: #FFF7CC; border: 1px solid #F2DC6B; border-radius: 14px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; flex: none; }
+  .pedido .fi { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+  .camara { height: 150px; border-radius: 14px; background: #1B2238; position: relative; display: flex; align-items: center; justify-content: center; flex: none; }
+  .camara i { width: 96px; height: 96px; border: 3px solid var(--dorado); border-radius: 14px; display: block; }
+  .camara span { position: absolute; bottom: 8px; color: #fff; font-size: 12px; }
+</style>
+</head>
+<body>
+<h1>Lo que salió de la prueba del 22</h1>
+<p class="nota">Santi vació la base el martes 22 a la mañana, probó todo el recorrido desde el celu y pidió estas cinco cosas de pantalla. En cada una hay dos o tres opciones; la que recomienda Claude tiene la marca dorada. El ejemplo es el grupo "Acá no hay amigos" jugando un Catan.</p>
+
+<!-- ============================================================ 1 -->
+<h2 class="tit">1 · El aviso de la partida en curso en cualquier pestaña</h2>
+<p class="nota">Hoy la tarjeta azul "En curso" está solo en Inicio y en Partidas. El aviso aparece en las otras pestañas (Tabla, Juegos, Grupo, Vos y las fichas), no dentro de la partida ni en las pantallas sin barra de abajo (armar, "¿Quién arranca?", finalizar). Tocarlo abre la partida. En los tres teléfonos, Juli está mirando la Tabla mientras Santi y Lu juegan.</p>
+<div class="fila" id="s1"></div>
+
+<!-- ============================================================ 2 -->
+<h2 class="tit">2 · El campeón de la juntada con todos los que jugaron</h2>
+<p class="nota">Hoy, debajo del campeón, van como mucho dos más. La idea es que estén todos los que jugaron ese día, ordenados por victorias (con las mismas, por puntos de tabla del día). Cada opción, con 3 y con 8 jugadores. La tarjeta de arriba queda igual.</p>
+<div id="s2"></div>
+
+<!-- ============================================================ 3 -->
+<h2 class="tit">3 · Los puntos de victoria en la Tabla por juego</h2>
+<p class="nota">Solo con un juego elegido (los PV del Catan no se comparan con los del Splendor). El ejemplo: Catan, 5 partidas, y en una no se cargaron los PV. Juli tiene muchos puntos de victoria y nunca ganó: es lo que Santi quiere ver. La columna nueva va en amarillo para que se note acá; en la app va blanca como las demás.</p>
+<div class="fila" id="s3"></div>
+
+<!-- ============================================================ 4 -->
+<h2 class="tit">4 · La animación al arrastrar</h2>
+<p class="nota">Estas listas se arrastran de verdad: agarrá desde las rayitas (con el mouse o con el dedo) y movelas, o tocá "Ver cómo se mueve". Es la misma lista de "¿Quién arranca?"; el mismo movimiento iría en finalizar y en "Ordenar" de Juegos. Hoy, la fila arrastrada se pinta de gris y salta de lugar sin animación.</p>
+<div class="fila" id="s4"></div>
+
+<!-- ============================================================ 5 -->
+<h2 class="tit">5 · Unirme a un grupo sin el link <span class="marca" style="background:var(--suave)">Sprint 4</span></h2>
+<p class="nota">En "Armá tu grupo de juego" (la pantalla de entrada cuando no estás en ningún grupo) se suman solo dos cosas: "Tengo una invitación" (escanear el QR o pegar el link) y buscar un grupo por nombre y pedir entrar. La búsqueda muestra solo el nombre del grupo y cuántos son; entrás cuando un administrador acepta, y él se entera adentro de la app.</p>
+<h3 class="sub">5.1 · Cómo se ve la pantalla de entrada</h3>
+<div class="fila" id="s5a"></div>
+<h3 class="sub">5.2 · El recorrido (igual para las tres)</h3>
+<div class="fila" id="s5b"></div>
+
+<script>
+/* ---------- íconos dibujados acá (el navegador del panel no tiene red) ---------- */
+const P = {
+  house: '<path d="M3 10.5 12 3l9 7.5V21H3z"/><path d="M9 21v-6h6v6"/>',
+  dices: '<rect x="2" y="9" width="11" height="11" rx="2"/><path d="M9.5 5.5 15.5 3 21 8.5 18.5 15"/><circle cx="7.5" cy="14.5" r=".6" fill="currentColor"/>',
+  trophy: '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/>',
+  package: '<path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z"/><path d="M3 7.5 12 12l9-4.5M12 12v9"/>',
+  users: '<circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.5 3-6 7-6s7 2.5 7 6"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14c2.5.5 4 2.5 4 6"/>',
+  crown: '<path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 10H5z"/>',
+  chev: '<path d="M9 6l6 6-6 6"/>',
+  down: '<path d="M6 9l6 6 6-6"/>',
+  back: '<path d="M15 6l-6 6 6 6"/>',
+  grip: '<path d="M5 8h14M5 12h14M5 16h14"/>',
+  qr: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/>',
+  link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.5-4.5"/>',
+  check: '<path d="M5 12l5 5 9-10"/>',
+  x: '<path d="M6 6l12 12M18 6 6 18"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  play: '<path d="M7 4l13 8-13 8z"/>',
+  shuffle: '<path d="M3 7h3c4 0 6 10 10 10h5M3 17h3c1.5 0 2.7-1.4 3.7-3M14.3 10C15.3 8.4 16.5 7 18 7h3M18 4l3 3-3 3M18 14l3 3-3 3"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-7 8-7s8 3 8 7"/>',
+};
+const ic = (n, extra = "") => `<svg class="i" viewBox="0 0 24 24" ${extra}>${P[n]}</svg>`;
+
+/* ---------- piezas comunes ---------- */
+const C = { Lu: "#9333EA", Santi: "#DC2626", Tomi: "#2563EB", Juli: "#059669", Fede: "#D97706", Caro: "#DB2777", Nico: "#0891B2", Mati: "#4B5563" };
+const av = (n, cls = "") => `<span class="av ${cls}" style="background:${C[n]}">${n.slice(0, 2).toUpperCase()}</span>`;
+const barraArriba = `<div class="top"><b>Acá no hay amigos ${ic("down")}</b><em>JU</em></div>`;
+const nav = (on, extra = {}) => `<div class="nav">${[["house", "Inicio"], ["dices", "Partidas"], ["trophy", "Tabla"], ["package", "Juegos"], ["users", "Grupo"]]
+  .map(([i, t]) => `<span class="${t === on ? "on" : ""}">${ic(i)}${t}${extra[t] || ""}</span>`).join("")}</div>`;
+const ph = (c, navOn, extra, flotante = "") => `<div class="ph">${barraArriba}<div class="cont">${c}</div>${flotante}${navOn ? nav(navOn, extra) : ""}</div>`;
+const phSolo = (top, c) => `<div class="ph">${top}<div class="cont">${c}</div></div>`;
+const op = (t, p, html) => `<div class="op"><h3>${t}</h3><p>${p}</p>${html}</div>`;
+
+/* ---------- 1 · Aviso de partida en curso ---------- */
+const esc = (n, pos, h, uno) => `<div class="esc ${uno ? "uno" : ""}">${av(n)}<b>${n}</b><div style="height:${h}px">${pos}</div></div>`;
+const tablaFondo = `<div class="h2">Tabla</div>
+  <div class="podio">${esc("Santi", 2, 46)}${esc("Lu", 1, 66, true)}${esc("Tomi", 3, 32)}</div>
+  <div class="lista">${[["Lu", 7], ["Santi", 5], ["Tomi", 4], ["Juli", 2]].map(([n, p], i) => `<div class="r"><span class="gris">${i + 1}</span>${av(n)}${n}<small>${p} pts</small></div>`).join("")}</div>`;
+const franja = `<div class="franja"><span class="vivo"></span>Catan en curso · 32 min<b>Ver ${ic("chev")}</b></div>`;
+const mini = `<div class="mini" style="bottom:64px"><span class="caja"></span><div><b>Catan · en curso</b><small><span class="vivo"></span>Le toca a Lu · 32 min</small></div><span class="ir">Ver${ic("chev")}</span></div>`;
+document.getElementById("s1").innerHTML =
+  op("A · Una franja azul arriba",
+    'Debajo de la barra de arriba, una franja angosta: "Catan en curso · 32 min · Ver". Queda fija al bajar. Se ve siempre, pero le saca un renglón a cada pantalla.',
+    ph(franja + tablaFondo, "Tabla")) +
+  op("B · Un puntito en Partidas",
+    "Un puntito dorado que late sobre Partidas en la barra de abajo. No tapa nada, pero es discreto: hay que saber qué quiere decir, y son dos toques (Partidas y la tarjeta azul).",
+    ph(tablaFondo, "Tabla", { Partidas: '<i class="punto"></i>' })) +
+  op('C · Una tarjeta flotante sobre la barra <span class="marca">Recomendada</span>',
+    'Como el reproductor chico de Spotify: una tarjeta azul arriba de la barra de abajo, con la caja del juego, de quién es el turno y "Ver". Al alcance del pulgar y con un toque estás en la partida. Si te toca a vos, dice "Te toca a vos" en dorado.',
+    ph(tablaFondo, "Tabla", {}, mini.replace('style="bottom:64px"', 'style="bottom:64px"')));
+
+/* ---------- 2 · Campeón con todos ---------- */
+const DATOS3 = [["Santi", 1, 3], ["Tomi", 0, 3]];
+const DATOS8 = [["Santi", 1, 3], ["Tomi", 1, 2], ["Juli", 0, 3], ["Fede", 0, 2], ["Caro", 0, 2], ["Nico", 0, 1], ["Mati", 0, 1]];
+const vic = (w) => (w === 1 ? "1 victoria" : `${w} victorias`);
+const cabezaCamp = (total) => `<div class="cab">${ic("crown")}CAMPEÓN DE LA JUNTADA</div>
+  <div class="quien"><span class="grande" style="background:${C.Lu}">LU</span><div><b>Lu</b><span class="gris" style="font-size:14px">2 victorias en 3 partidas</span></div></div>`;
+const camp = (resto) => `<div class="camp">${cabezaCamp()}<div class="resto">${resto}</div></div>`;
+const restoA = (d) => `<div class="caras">${d.map(([n, w, p]) => `<div class="cara">${av(n, w ? "" : "cero")}${w ? `<span class="v">${w}</span>` : ""}<b>${n}</b><small>${w} de ${p}</small></div>`).join("")}</div>`;
+const restoB = (d) => `<div class="dos">${d.map(([n, w, p]) => `<div>${av(n)}<b>${n}</b><span class="g">${w ? vic(w) : `0 de ${p}`}</span></div>`).join("")}</div>`;
+const restoC = (d) => {
+  const g = d.filter((x) => x[1] > 0), resto = d.filter((x) => x[1] === 0).map((x) => x[0]);
+  const lista = resto.length > 1 ? resto.slice(0, -1).join(", ") + " y " + resto.at(-1) : resto[0];
+  return `<div class="dos" style="grid-template-columns:1fr">${g.map(([n, w]) => `<div>${av(n)}<b>${n}</b><span class="g">${vic(w)}</span></div>`).join("")}</div>
+    <div class="linea" style="margin-top:6px">También ${resto.length > 1 ? "jugaron" : "jugó"}: <b>${lista}</b></div>`;
+};
+const hoy = `<div class="sec">Hoy</div><div class="lista"><div class="r"><span class="caja" style="width:30px;height:30px;border-radius:6px"></span>Catan<small>Ganó Lu</small></div><div class="r"><span class="caja" style="width:30px;height:30px;border-radius:6px;background:linear-gradient(#4f9d69,#2f6b45)"></span>Splendor<small>Ganó Santi</small></div></div>`;
+const par = (t, p, f) => `<h3 class="sub">${t}</h3><p class="nota">${p}</p><div class="fila">${op("Con 3 jugadores", "", ph(camp(f(DATOS3)) + hoy, "Inicio"))}${op("Con 8 jugadores", "", ph(camp(f(DATOS8)) + hoy, "Inicio"))}</div>`;
+document.getElementById("s2").innerHTML =
+  par('A · Las caras de todos <span class="marca">Recomendada</span>',
+    "Debajo del campeón, una fila con la cara de cada uno (su foto o su meeple), el nombre y \"1 de 3\" (victorias de partidas). Los que ganaron alguna llevan el número en dorado en la esquina; los que no, la cara un poco apagada. Entran cinco por renglón: con 8 son dos renglones y la tarjeta crece poco.", restoA) +
+  par("B · Una lista en dos columnas",
+    "Cada uno con su círculo chico, el nombre y \"1 victoria\" o \"0 de 3\", en dos columnas. Se lee más fácil que las caras, pero con 8 son cuatro renglones.", restoB) +
+  par("C · Solo los que ganaron, y el resto en una línea",
+    "Lo que dijo Santi para un grupo grande: los que ganaron al menos una, con su círculo, y debajo \"También jugaron: Juli, Fede, Caro…\". Es la más corta, pero los que no ganaron quedan en letra chica.", restoC);
+
+/* ---------- 3 · PV en la Tabla por juego ---------- */
+// [nombre, PJ, G, %, Pts, PV total, partidas con PV]
+const T = [["Lu", 5, 3, 60, 12, 41, 4], ["Santi", 5, 1, 20, 8, 33, 4], ["Juli", 4, 0, 0, 5, 36, 4], ["Tomi", 4, 1, 25, 7, 24, 3], ["Fede", 2, 0, 0, 2, 0, 0]];
+const tabla = (modo) => {
+  const pv = (r) => {
+    const [, , , , , tot, conPV] = r;
+    if (!conPV) return "–";
+    const prom = (tot / conPV).toFixed(1).replace(".", ",");
+    if (modo === "prom") return prom;
+    if (modo === "total") return String(tot);
+    return `${prom}<small>${tot} en total</small>`;
+  };
+  return `<table class="t"><thead><tr><th style="text-align:left;padding-left:8px">#</th><th style="text-align:left">Jugador</th><th>PJ</th><th>G</th><th>%</th><th class="nuevo">PV</th><th class="ord">Pts</th></tr></thead><tbody>
+  ${T.map((r, i) => `<tr><td class="pos">${i + 1}</td><td class="n">${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]} %</td><td class="nuevo"><b>${pv(r)}</b></td><td><b>${r[4]}</b></td></tr>`).join("")}</tbody></table>`;
+};
+const cabT = `<div class="h2">Tabla</div><div class="elegir"><span class="caja"></span>Catan ${ic("down")}</div><div class="gris" style="margin-top:-4px">Catan · cuentan 5 partidas</div>`;
+document.getElementById("s3").innerHTML =
+  op('A · El promedio por partida <span class="marca">Recomendada</span>',
+    'Cuántos PV hace cada uno por partida, contando solo las partidas en las que se cargaron. Es justo aunque uno haya jugado más que otro. Juli: 9 por partida y nunca ganó. Si alguien no tiene ninguna con PV, "–".',
+    ph(cabT + tabla("prom") + '<div class="pie-t">PV: puntos de victoria por partida, contando las partidas en las que se cargaron. Tocá PV para ordenar por eso.</div>', "Tabla")) +
+  op("B · El total",
+    "La suma de todos sus PV. Se entiende enseguida, pero el que jugó más partidas siempre tiene más, y las partidas sin PV le bajan el número al que las jugó.",
+    ph(cabT + tabla("total") + '<div class="pie-t">PV: puntos de victoria sumados en todas sus partidas de Catan.</div>', "Tabla")) +
+  op("C · Los dos",
+    'El promedio grande y, debajo, chico, "41 en total". Muestra todo, pero la columna queda más ancha y las filas más altas.',
+    ph(cabT + tabla("los dos") + '<div class="pie-t">PV: por partida (arriba) y en total (abajo).</div>', "Tabla"));
+
+/* ---------- 4 · Arrastrar ---------- */
+const ESTILOS = {
+  A: { dur: 200, ease: "cubic-bezier(.2,.8,.2,1)", levanta: "scale(1.03)", sombra: "0 10px 24px rgba(20,28,46,.22)", hueco: false, fondo: "#fff" },
+  B: { dur: 180, ease: "ease", levanta: "scale(1)", sombra: "0 2px 6px rgba(20,28,46,.12)", hueco: true, fondo: "#F2F4FA" },
+  C: { dur: 320, ease: "cubic-bezier(.34,1.56,.64,1)", levanta: "scale(1.05) rotate(-1.2deg)", sombra: "0 16px 30px rgba(20,28,46,.28)", hueco: false, fondo: "#fff", vibra: true },
+};
+const H = 56;
+function armarLista(raiz, est) {
+  const nombres = ["Santi", "Lu", "Tomi", "Juli"];
+  raiz.style.height = nombres.length * H + "px";
+  const hueco = document.createElement("div");
+  hueco.className = "hueco";
+  raiz.appendChild(hueco);
+  let filas = nombres.map((n) => {
+    const f = document.createElement("div");
+    f.className = "fila-d";
+    f.innerHTML = `<span class="num"></span>${av(n)}${n}<span class="gr">${ic("grip")}</span>`;
+    raiz.appendChild(f);
+    return f;
+  });
+  const pintar = () => filas.forEach((f, i) => { f.style.transition = "none"; f.style.top = i * H + "px"; f.style.transform = ""; f.querySelector(".num").textContent = i + 1; });
+  pintar();
+  let arr = null;
+  const mover = (dy) => {
+    const { idx } = arr;
+    const destino = Math.max(0, Math.min(filas.length - 1, Math.round((idx * H + dy) / H)));
+    arr.destino = destino;
+    arr.fila.style.transform = `translateY(${dy}px) ${est.levanta}`;
+    filas.forEach((f, i) => {
+      if (i === idx) return;
+      let corr = 0;
+      if (idx < destino && i > idx && i <= destino) corr = -H;
+      if (idx > destino && i < idx && i >= destino) corr = H;
+      f.style.transition = `transform ${est.dur}ms ${est.ease}`;
+      f.style.transform = `translateY(${corr}px)`;
+      f.querySelector(".num").textContent = i + 1 + corr / H;
+    });
+    arr.fila.querySelector(".num").textContent = destino + 1;
+    if (est.hueco) { hueco.style.opacity = 1; hueco.style.top = "4px"; hueco.style.transform = `translateY(${destino * H}px)`; }
+  };
+  const empezar = (f) => {
+    const idx = filas.indexOf(f);
+    arr = { fila: f, idx, destino: idx };
+    f.classList.add("arrastrando");
+    f.style.transition = `transform 120ms ease, box-shadow 120ms ease`;
+    f.style.boxShadow = est.sombra;
+    f.style.background = est.fondo;
+    f.style.transform = est.levanta;
+    if (est.hueco) { f.style.opacity = .9; hueco.style.transition = "none"; hueco.style.top = "4px"; hueco.style.transform = `translateY(${idx * H}px)`; requestAnimationFrame(() => (hueco.style.transition = "")); }
+    if (est.vibra && navigator.vibrate) navigator.vibrate(10);
+  };
+  const soltar = () => {
+    if (!arr) return;
+    const { fila, idx, destino } = arr;
+    fila.style.transition = `transform ${est.dur}ms ${est.ease}, box-shadow ${est.dur}ms ease`;
+    fila.style.transform = `translateY(${(destino - idx) * H}px)`;
+    fila.style.boxShadow = "none";
+    hueco.style.opacity = 0;
+    setTimeout(() => {
+      fila.classList.remove("arrastrando");
+      fila.style.background = "#fff";
+      fila.style.opacity = 1;
+      filas.splice(idx, 1);
+      filas.splice(destino, 0, fila);
+      pintar();
+    }, est.dur + 10);
+    arr = null;
+  };
+  raiz.addEventListener("pointerdown", (e) => {
+    const gr = e.target.closest(".gr");
+    if (!gr || arr) return;
+    e.preventDefault();
+    const f = gr.parentElement;
+    const y0 = e.clientY;
+    empezar(f);
+    gr.setPointerCapture(e.pointerId);
+    const mv = (ev) => arr && mover(ev.clientY - y0);
+    const up = () => { gr.removeEventListener("pointermove", mv); gr.removeEventListener("pointerup", up); gr.removeEventListener("pointercancel", up); soltar(); };
+    gr.addEventListener("pointermove", mv);
+    gr.addEventListener("pointerup", up);
+    gr.addEventListener("pointercancel", up);
+  });
+  // Demo: lleva la primera fila al tercer lugar, despacio.
+  return () => {
+    if (arr) return;
+    empezar(filas[0]);
+    const t0 = performance.now(), dur = 1100, hasta = 2 * H + 6;
+    const paso = (t) => {
+      const k = Math.min(1, (t - t0) / dur);
+      const e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+      mover(e * hasta);
+      if (k < 1) requestAnimationFrame(paso); else setTimeout(soltar, 250);
+    };
+    setTimeout(() => requestAnimationFrame(paso), 250);
+  };
+}
+const pantallaOrden = (id) => phSolo(`<div class="top"><span style="display:flex;align-items:center;gap:2px;color:var(--azul);font-weight:600;font-size:14px">${ic("back")}Volver</span><span></span></div>`,
+  `<div class="h2" style="text-align:center">¿Quién arranca?</div>
+   <p class="gris" style="text-align:center;margin:0">Arrastrá desde las rayitas para cambiar el orden.</p>
+   <div class="marco-d"><div class="drag" id="${id}"></div></div>
+   <div class="btn blanco" style="height:40px;font-size:14px">${ic("shuffle")}Sortear quién arranca</div>
+   <div style="margin-top:auto" class="btn oro">${ic("play")}Empezar a jugar</div>`);
+document.getElementById("s4").innerHTML =
+  op('A · Suave <span class="marca">Recomendada</span>',
+    "La fila que agarrás se levanta un poquito, con sombra, y va pegada al dedo. Las otras se corren solas con una animación corta y al soltar se acomoda en su lugar. Es lo que hacen las listas del iPhone y de Google.",
+    pantallaOrden("dA") + '<button class="demo" data-l="A">' + ic("play") + "Ver cómo se mueve</button>") +
+  op("B · Con el hueco marcado",
+    "La fila no se levanta: se pinta apenas gris, y donde va a caer aparece un hueco con borde punteado. Las otras se corren igual. Deja muy claro dónde queda, pero se ve más de computadora.",
+    pantallaOrden("dB") + '<button class="demo" data-l="B">' + ic("play") + "Ver cómo se mueve</button>") +
+  op("C · Con rebote",
+    "Más juguetona: la fila se levanta más, un poco torcida, las otras se corren con un pequeño rebote y al soltar se asienta rebotando. En Android vibra apenas al agarrarla. Va con el tono de juego, pero es la más lenta.",
+    pantallaOrden("dC") + '<button class="demo" data-l="C">' + ic("play") + "Ver cómo se mueve</button>");
+const demos = {};
+for (const l of ["A", "B", "C"]) demos[l] = armarLista(document.getElementById("d" + l), ESTILOS[l]);
+document.querySelectorAll(".demo").forEach((b) => b.addEventListener("click", () => demos[b.dataset.l]()));
+
+/* ---------- 5 · Unirme a un grupo ---------- */
+const topEntrada = `<div class="top"><b style="font-size:20px">Casi<span style="color:var(--oro-osc)">Gano</span></b><em>FE</em></div>`;
+const tituloEntrada = `<div class="h2">Armá tu grupo de juego</div><div class="gris" style="font-size:14px">Creá un grupo y empezá a anotar las partidas con tus amigos.</div>`;
+const entradaA = phSolo(topEntrada, `<div class="centro">${tituloEntrada}
+  <div class="btn azul">Crear un grupo</div>
+  <div class="btn blanco">${ic("qr")}Tengo una invitación</div>
+  <div class="btn texto">${ic("search")}Buscar un grupo por nombre</div></div>`);
+const tarjetaE = (i, t, s) => `<div class="tarjeta"><span class="ic">${ic(i)}</span><div><b>${t}</b><small>${s}</small></div>${ic("chev", 'style="margin-left:auto;color:var(--gris)"')}</div>`;
+const entradaB = phSolo(topEntrada, `<div class="centro" style="text-align:left;justify-content:flex-start;padding-top:24px">${tituloEntrada}
+  ${tarjetaE("plus", "Crear un grupo", "Sos el administrador e invitás a los demás")}
+  ${tarjetaE("qr", "Tengo una invitación", "Escaneá el QR o pegá el link")}
+  ${tarjetaE("search", "Buscar un grupo", "Por el nombre, y le pedís entrar")}</div>`);
+const entradaC = phSolo(topEntrada, `<div class="centro">${tituloEntrada}
+  <div class="btn azul">Crear un grupo</div>
+  <div class="btn blanco">${ic("users")}Unirme a un grupo</div></div>
+  <div class="velo"></div><div class="hoja"><span class="asa"></span><b style="font-size:17px">Unirme a un grupo</b>
+  ${tarjetaE("qr", "Tengo una invitación", "Escaneá el QR o pegá el link")}
+  ${tarjetaE("search", "Buscar un grupo", "Por el nombre, y le pedís entrar")}</div>`);
+document.getElementById("s5a").innerHTML =
+  op('A · Dos botones debajo de "Crear un grupo" <span class="marca">Recomendada</span>',
+    '"Crear un grupo" sigue siendo el principal. Debajo, "Tengo una invitación" con borde y "Buscar un grupo por nombre" como texto. Reemplaza la línea "¿Tus amigos ya tienen un grupo? Pediles el link de invitación".',
+    entradaA) +
+  op("B · Tres tarjetas iguales",
+    "Las tres opciones como tarjetas, cada una con una línea que explica. Más claro para el que llega sin saber nada, pero crear un grupo pierde peso.",
+    entradaB) +
+  op('C · "Unirme a un grupo" abre una hoja',
+    "Solo dos botones: crear o unirme. \"Unirme\" abre una hoja con la invitación y la búsqueda. La pantalla queda más limpia, pero es un toque más.",
+    entradaC);
+
+const topVolver = (t) => `<div class="top"><span style="display:flex;align-items:center;gap:2px;color:var(--azul);font-weight:600;font-size:14px">${ic("back")}Volver</span><span style="font-weight:700">${t}</span><span style="width:50px"></span></div>`;
+const invitacion = phSolo(topVolver("Tengo una invitación"), `
+  <div class="sec">Escaneá el QR</div>
+  <div class="camara"><i></i><span>Apuntá al QR del celu del administrador</span></div>
+  <div class="gris" style="text-align:center">o</div>
+  <div class="sec">Pegá el link</div>
+  <div class="campo lleno">${ic("link")}casi-gano.vercel.app/i/K7P2Q</div>
+  <div class="btn oro">Ver la invitación</div>
+  <div class="gris" style="line-height:1.4">Lleva a la misma invitación de siempre: "¿Sos alguno de estos jugadores?" y listo.</div>`);
+const resultado = (n, c, yo) => `<div class="tarjeta"><span class="ic">${ic("users")}</span><div><b>${n}</b><small>${c} jugadores</small></div>${yo ? `<span class="chico" style="margin-left:auto;background:var(--suave);color:var(--gris)">${ic("clock")}Pedido</span>` : `<span class="chico" style="margin-left:auto;background:var(--dorado)">Pedir entrar</span>`}</div>`;
+const buscar = phSolo(topVolver("Buscar un grupo"), `
+  <div class="campo lleno">${ic("search")}amigos</div>
+  <div class="gris">3 grupos con "amigos"</div>
+  ${resultado("Acá no hay amigos", 8, true)}
+  ${resultado("Los amigos del jueves", 5)}
+  ${resultado("Amigos de la facu", 12)}
+  <div class="gris" style="line-height:1.4;margin-top:4px">Se ve solo el nombre del grupo y cuántos son. Entrás cuando un administrador acepta.</div>`);
+const esperando = phSolo(topEntrada, `<div class="centro">
+  <span style="align-self:center;width:64px;height:64px;border-radius:50%;background:var(--suave);color:var(--azul);display:flex;align-items:center;justify-content:center">${ic("clock", 'style="width:30px;height:30px"')}</span>
+  <div class="h2" style="font-size:22px">Le pediste entrar a "Acá no hay amigos"</div>
+  <div class="gris" style="font-size:14px;line-height:1.4">Cuando un administrador acepte, vas a entrar directo al grupo la próxima vez que abras CasiGano.</div>
+  <div class="btn blanco">Cancelar el pedido</div>
+  <div class="btn texto">Crear un grupo igual</div></div>`);
+const admin = ph(`<div class="h2">Grupo</div>
+  <div class="pedido"><div class="sec" style="font-size:13px">Quieren entrar</div>
+    <div class="fi"><span class="av" style="background:#0F766E">FE</span><div><b>Fede García</b><div class="gris">Lo pidió hoy a las 22:10</div></div></div>
+    <div style="display:flex;gap:8px"><span class="chico" style="flex:1;justify-content:center;background:var(--dorado);height:40px">${ic("check")}Aceptar</span><span class="chico" style="flex:1;justify-content:center;background:#fff;border:1px solid var(--borde);color:var(--azul);height:40px">${ic("x")}Rechazar</span></div></div>
+  <div class="btn blanco" style="height:44px">${ic("user")}Agregar jugador</div>
+  <div class="btn oro" style="height:44px">${ic("qr")}Invitar amigos</div>
+  <div class="lista">${["Santi", "Lu", "Tomi"].map((n, i) => `<div class="r">${av(n)}<div>${n}<div class="gris" style="font-weight:400">${i === 0 ? "Administrador" : "Miembro"}</div></div><small>${ic("chev")}</small></div>`).join("")}</div>`,
+  "Grupo", { Grupo: '<i class="punto n">1</i>' });
+document.getElementById("s5b").innerHTML =
+  op("Tengo una invitación", 'La cámara para el QR y, debajo, un campo para pegar el link. Las dos cosas llevan a la invitación que ya existe (el link /i/…). La cámara del celu también lee el QR sola, sin entrar a esta pantalla.', invitacion) +
+  op("Buscar un grupo", 'Desde 3 letras, hasta 10 resultados. Cada uno con el nombre y cuántos jugadores tiene, y "Pedir entrar". Al tocarlo pasa a "Pedido".', buscar) +
+  op("Mientras espera", "La pantalla de entrada cambia: dice a qué grupo le pidió entrar, deja cancelarlo y sigue pudiendo crear un grupo.", esperando) +
+  op("El administrador se entera", 'Un número dorado en "Grupo" de la barra de abajo y, arriba de todo en Grupo, "Quieren entrar" con Aceptar y Rechazar. Al aceptar, entra como miembro (como con el link).', admin);
+</script>
+</body>
+</html>
