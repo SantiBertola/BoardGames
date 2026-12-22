@@ -133,6 +133,9 @@ export async function joinGroupWithInvitation(
   const validation = validateJoinChoice(choice, {
     guestIds: invitation.players.filter((p) => p.userId === null).map((p) => p.id),
     playerNames: invitation.playerNames,
+    guestNames: Object.fromEntries(
+      invitation.players.filter((p) => p.userId === null).map((p) => [p.id, p.name]),
+    ),
   });
   if (!validation.ok) return validation;
   const { plan } = validation;
@@ -142,12 +145,15 @@ export async function joinGroupWithInvitation(
     if (outcome === "player-taken") {
       return { ok: false, error: "Ese jugador ya lo eligió otra persona. Elegí otro." };
     }
-    if (outcome === "name-taken" && "create" in plan) {
-      return { ok: false, field: "name", error: takenNameError(plan.create) };
+    if (outcome === "name-taken") {
+      const taken = "create" in plan ? plan.create : (plan.rename ?? "");
+      return { ok: false, field: "name", error: takenNameError(taken) };
     }
     const playerName =
       "link" in plan
-        ? (invitation.players.find((player) => player.id === plan.link)?.name ?? user.name)
+        ? (plan.rename ??
+          invitation.players.find((player) => player.id === plan.link)?.name ??
+          user.name)
         : plan.create;
     return { ok: true, groupId, playerName };
   } catch (error) {

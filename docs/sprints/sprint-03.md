@@ -105,6 +105,7 @@ Salió de la prueba como usuario del 2026-12-17 ([`sprint-03-prueba-de-usuario.m
 6. HU-19 · Aviso de partida sin terminar.
 7. Equipos y cooperativos: HU-35, HU-16, HU-17 y HU-26.
 8. Borrar un grupo ("Futuro", prioridad alta).
+9. **Unirme a un grupo sin el link** (pedido de Santi el 2026-12-22, al probar con la base vacía): en "Armá tu grupo de juego", un "Tengo una invitación" (escanear el QR o pegar el link) y **buscar un grupo por nombre y pedir entrar** (opción B, la que le gustó a Santi): la búsqueda muestra solo el nombre del grupo y cuántos son, entra cuando un administrador acepta, y el administrador se entera adentro de la app (un puntito en "Grupo" con "Fede quiere entrar · Aceptar / Rechazar"). En esa pantalla no se suma nada más (decidido por Santi). Con bocetos.
 
 ### Quedan afuera
 - **Por equipos y cooperativos** (HU-16, HU-17 y la nueva **HU-35 · Repartir en equipos**, 3 pts, [#77](https://github.com/SantiBertola/BoardGames/issues/77)): el 22 se juegan Catan, Splendor y Harmonies, los tres competitivos. Al armar una partida se puede elegir el modo, pero el reparto en equipos y su forma de finalizar llegan más adelante.
