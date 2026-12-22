@@ -161,7 +161,7 @@ test("un miembro sin partidas no ve los pasos que no puede hacer", async ({
   const tomi = await (await browser.newContext()).newPage();
   await registerTestUser(tomi, testInfo, "Tomi Prueba");
   await tomi.goto(link);
-  await tomi.getByRole("button", { name: "Unirme" }).click();
+  await tomi.getByRole("button", { name: "Entrar al grupo" }).click();
   await expect(tomi.getByText("¡Listo, Tomi Prueba! Ya estás en el grupo.")).toBeVisible({
     timeout: 15_000,
   });

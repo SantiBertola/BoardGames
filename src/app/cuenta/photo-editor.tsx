@@ -39,8 +39,27 @@ const OPEN_ERROR = "No pudimos abrir esa foto. Probá con otra.";
  * que el cambio se vea enseguida: el círculo muestra la foto o el meeple nuevo
  * mientras se guarda por detrás (`useOptimistic`). Si falla, vuelve el de antes
  * y avisa debajo del círculo.
+ *
+ * También la usa la bienvenida del invitado (docs/bocetos/sprint-03-bienvenida.md):
+ * con un círculo más grande (`circleClassName`), el nombre en el medio
+ * (`children`) y cuatro meeples a mano debajo (`quickPresets`).
  */
-export function PhotoEditor({ name, avatarUrl }: { name: string; avatarUrl: string | null }) {
+export function PhotoEditor({
+  name,
+  avatarUrl,
+  circleClassName = "size-15 text-2xl",
+  quickPresets,
+  className,
+  children,
+}: {
+  name: string;
+  avatarUrl: string | null;
+  circleClassName?: string;
+  /** Las claves de los meeples que se muestran a mano, debajo de `children`. */
+  quickPresets?: readonly string[];
+  className?: string;
+  children?: React.ReactNode;
+}) {
   const input = useRef<HTMLInputElement>(null);
   const [open, setOpen] = useState(false);
   const [image, setImage] = useState<HTMLImageElement | null>(null);
@@ -109,7 +128,7 @@ export function PhotoEditor({ name, avatarUrl }: { name: string; avatarUrl: stri
   }
 
   return (
-    <div className="flex flex-none flex-col items-center gap-0.5">
+    <div className={cn("flex flex-none flex-col items-center gap-0.5", className)}>
       <Sheet
         open={open}
         onOpenChange={(next) => {
@@ -121,7 +140,7 @@ export function PhotoEditor({ name, avatarUrl }: { name: string; avatarUrl: stri
           aria-label={shownUrl ? "Cambiar tu foto" : "Poner una foto"}
           className="relative rounded-full"
         >
-          <Avatar name={name} src={shownUrl} className="size-15 text-2xl" />
+          <Avatar name={name} src={shownUrl} className={circleClassName} />
           <span
             aria-hidden
             className="absolute -right-1 -bottom-1 flex size-7 items-center justify-center rounded-full border-2 border-background bg-gold text-gold-foreground"
@@ -153,24 +172,12 @@ export function PhotoEditor({ name, avatarUrl }: { name: string; avatarUrl: stri
               const current = shownUrl === presetAvatarUrl(key);
               return (
                 <li key={key}>
-                  <button
-                    type="button"
-                    aria-pressed={current}
+                  <PresetButton
+                    label={label}
+                    url={presetAvatarUrl(key)}
+                    current={current}
                     onClick={() => save(presetAvatarUrl(key), () => choosePresetAction(key))}
-                    className="flex w-full flex-col items-center gap-1 text-center text-[11px] leading-tight font-semibold"
-                  >
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={presetAvatarUrl(key)}
-                      alt=""
-                      className={cn(
-                        "size-15 rounded-full",
-                        current &&
-                          "shadow-[0_0_0_3px_var(--color-background),0_0_0_5px_var(--color-primary)]",
-                      )}
-                    />
-                    {label}
-                  </button>
+                  />
                 </li>
               );
             })}
@@ -206,8 +213,63 @@ export function PhotoEditor({ name, avatarUrl }: { name: string; avatarUrl: stri
           {error}
         </p>
       )}
+      {children}
+      {quickPresets && (
+        <section aria-label="O elegí uno" className="flex w-full flex-col gap-2">
+          <h3 className="font-sans text-xs font-bold tracking-wider text-muted-foreground uppercase">
+            O elegí uno
+          </h3>
+          <ul className="grid grid-cols-4 gap-x-1.5">
+            {PRESET_AVATARS.filter(({ key }) => quickPresets.includes(key)).map(
+              ({ key, label }) => (
+                <li key={key}>
+                  <PresetButton
+                    label={label}
+                    url={presetAvatarUrl(key)}
+                    current={shownUrl === presetAvatarUrl(key)}
+                    onClick={() => save(presetAvatarUrl(key), () => choosePresetAction(key))}
+                  />
+                </li>
+              ),
+            )}
+          </ul>
+        </section>
+      )}
       {image && <CropScreen image={image} onClose={close} onSave={upload} />}
     </div>
+  );
+}
+
+/** Un meeple para elegir: el círculo, con un anillo azul si es el que tenés, y su nombre. */
+function PresetButton({
+  label,
+  url,
+  current,
+  onClick,
+}: {
+  label: string;
+  url: string;
+  current: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      aria-pressed={current}
+      onClick={onClick}
+      className="flex w-full flex-col items-center gap-1 text-center text-[11px] leading-tight font-semibold"
+    >
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={url}
+        alt=""
+        className={cn(
+          "size-15 rounded-full",
+          current && "shadow-[0_0_0_3px_var(--color-background),0_0_0_5px_var(--color-primary)]",
+        )}
+      />
+      {label}
+    </button>
   );
 }
 

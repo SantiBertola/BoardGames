@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { CircleCheck, Plus } from "lucide-react";
+import { ChevronLeft, CircleCheck, Plus } from "lucide-react";
 import { Avatar } from "@/components/top-bar";
 import { Button } from "@/components/ui/button";
 import { FormError, FormField } from "@/components/form-field";
@@ -9,6 +9,10 @@ import { cn } from "@/lib/utils";
 import type { JoinState } from "../actions";
 import { NEW_PLAYER } from "../new-player";
 import { CONNECTION_ERROR, withConnectionError } from "@/app/connection";
+import { PhotoEditor } from "@/app/cuenta/photo-editor";
+
+/** Los meeples a mano en la bienvenida (los del boceto). */
+const WELCOME_PRESETS = ["ganador", "casi-gana", "calculador", "tramposo"] as const;
 
 type PlayerRecord = { matches: number; wins: number; lastGame: string | null };
 type Guest = { id: string; name: string; record: PlayerRecord };
@@ -19,6 +23,8 @@ type Props = {
   guests: Guest[];
   /** El nombre de la cuenta: se propone si es nuevo. */
   suggestedName: string;
+  /** Tu foto o tu meeple, si ya tenés (para la bienvenida). */
+  avatarUrl: string | null;
   action: (previous: JoinState, formData: FormData) => Promise<JoinState>;
 };
 
@@ -33,8 +39,14 @@ type Props = {
  * nombre de la cuenta ya escrito: el de Google suele ser "Santino Bertola" y en
  * el grupo es "Santi" (pedido por Santi el 2026-12-16). Ahí hay un "Volver" a la
  * lista, por si lo tocó sin querer. Si el grupo no tiene invitados, va directo ahí.
+ *
+ * Desde el 2026-12-22 (pedido de Santi, opción A de docs/bocetos/sprint-03-bienvenida.md),
+ * elegir tu tarjeta o "No, soy nuevo" lleva a la bienvenida "¡Hola, Fede!", que
+ * reemplaza a "¿Con qué nombre jugás?": tu nombre para corregir, tu foto o un
+ * meeple, y "Entrar al grupo". Recién ahí se une. "Ahora no" entra sin cambiar
+ * el nombre (el del invitado, o el de tu cuenta si sos nuevo).
  */
-export function JoinForm({ groupName, guests, suggestedName, action }: Props) {
+export function JoinForm({ groupName, guests, suggestedName, avatarUrl, action }: Props) {
   const [state, formAction, pending] = useActionState(
     withConnectionError(action, (_previous, formData: FormData) => ({
       error: CONNECTION_ERROR,
@@ -43,40 +55,22 @@ export function JoinForm({ groupName, guests, suggestedName, action }: Props) {
     null,
   );
   const [choice, setChoice] = useState<string | null>(null);
-  const [naming, setNaming] = useState(false);
-  const askName = guests.length === 0 || naming;
+  const [welcoming, setWelcoming] = useState(false);
 
-  if (askName) {
+  if (guests.length === 0 || (welcoming && choice !== null)) {
+    const guest = guests.find((candidate) => candidate.id === choice);
     return (
-      <form action={formAction} noValidate className="flex flex-1 flex-col gap-4">
-        <input type="hidden" name="playerId" value={NEW_PLAYER} />
-        <p className="text-muted-foreground">Para unirte a {groupName}</p>
-        <h1 className="-mt-3 text-2xl font-bold">¿Con qué nombre jugás?</h1>
-        <p className="-mt-2 text-sm text-muted-foreground">
-          Así te van a ver en las partidas de este grupo.
-        </p>
-        <FormField
-          name="name"
-          label="Tu nombre en el grupo"
-          autoComplete="off"
-          defaultValue={state?.name ?? suggestedName}
-          error={state?.field === "name" ? state.error : undefined}
-        />
-        <FormError message={state && !state.field ? state.error : undefined} />
-        <div className="mt-auto flex flex-col gap-2">
-          <JoinButton pending={pending} label="Unirme" />
-          {guests.length > 0 && (
-            <Button
-              type="button"
-              variant="ghost"
-              onClick={() => setNaming(false)}
-              className="h-10 text-base text-muted-foreground"
-            >
-              Volver
-            </Button>
-          )}
-        </div>
-      </form>
+      <Welcome
+        key={choice ?? NEW_PLAYER}
+        groupName={groupName}
+        guest={guest ?? null}
+        suggestedName={suggestedName}
+        avatarUrl={avatarUrl}
+        state={state}
+        pending={pending}
+        formAction={formAction}
+        onBack={guests.length > 0 ? () => setWelcoming(false) : undefined}
+      />
     );
   }
 
@@ -118,29 +112,113 @@ export function JoinForm({ groupName, guests, suggestedName, action }: Props) {
       </fieldset>
       <FormError message={state && !state.field ? state.error : undefined} />
       <div className="mt-auto flex flex-col gap-2">
-        {choice === NEW_PLAYER ? (
-          // Todavía no se une: primero elige su nombre en el grupo.
-          <Button
-            type="button"
-            onClick={() => setNaming(true)}
-            className="h-12 w-full bg-gold text-base font-bold text-gold-foreground hover:bg-gold/90"
-          >
-            Seguir
-          </Button>
-        ) : (
-          <JoinButton
-            pending={pending}
-            disabled={choice === null}
-            label={chosen ? `Soy ${chosen.name}, unirme` : "Unirme"}
+        {/* Todavía no se une: primero la bienvenida, con su nombre y su foto. */}
+        <Button
+          type="button"
+          disabled={choice === null}
+          onClick={() => setWelcoming(true)}
+          className="h-12 w-full bg-gold text-base font-bold text-gold-foreground hover:bg-gold/90"
+        >
+          {chosen ? `Soy ${chosen.name}, seguir` : "Seguir"}
+        </Button>
+      </div>
+    </form>
+  );
+}
+
+/**
+ * "¡Hola, Fede!" (opción A de docs/bocetos/sprint-03-bienvenida.md): el círculo
+ * con la camarita (la hoja "Tu foto" de siempre), tu nombre en el grupo para
+ * corregir, cuatro meeples a mano y "Entrar al grupo". La foto se guarda al
+ * elegirla, en tu cuenta; el nombre, al entrar.
+ */
+function Welcome({
+  groupName,
+  guest,
+  suggestedName,
+  avatarUrl,
+  state,
+  pending,
+  formAction,
+  onBack,
+}: {
+  groupName: string;
+  /** El invitado que eligió, o null si es nuevo. */
+  guest: Guest | null;
+  suggestedName: string;
+  avatarUrl: string | null;
+  state: JoinState;
+  pending: boolean;
+  formAction: (formData: FormData) => void;
+  onBack?: () => void;
+}) {
+  const original = guest?.name ?? suggestedName;
+  const [name, setName] = useState(state?.name ?? original);
+  // El saludo, con el nombre de pila: "Santino Bertola" es "¡Hola, Santino!".
+  const hello = (guest?.name ?? suggestedName.split(" ")[0]) || "";
+  const matches = guest?.record.matches ?? 0;
+
+  return (
+    <form action={formAction} noValidate className="flex flex-1 flex-col items-center gap-4">
+      <input type="hidden" name="playerId" value={guest?.id ?? NEW_PLAYER} />
+      <input type="hidden" name="originalName" value={original} />
+      {onBack ? (
+        <button
+          type="button"
+          onClick={onBack}
+          className="-my-2 flex h-10 items-center gap-0.5 self-start text-sm font-semibold text-primary"
+        >
+          <ChevronLeft aria-hidden className="size-4" />
+          Volver
+        </button>
+      ) : (
+        <span className="h-2" />
+      )}
+      <h1 className="text-center text-3xl font-bold">{hello ? `¡Hola, ${hello}!` : "¡Hola!"}</h1>
+      <p className="-mt-2 text-center text-sm text-muted-foreground">
+        Estás entrando a <b className="text-foreground">{groupName}</b>. Fijate si te reconocen.
+      </p>
+      <PhotoEditor
+        name={name || original}
+        avatarUrl={avatarUrl}
+        circleClassName="size-24 text-3xl"
+        quickPresets={WELCOME_PRESETS}
+        className="w-full gap-4"
+      >
+        <div className="w-full">
+          <FormField
+            name="name"
+            label="¿Con qué nombre jugás?"
+            autoComplete="off"
+            value={name}
+            onChange={(event) => setName(event.target.value)}
+            error={state?.field === "name" ? state.error : undefined}
           />
-        )}
-        {chosen && (
+          <p className="mt-1 text-xs text-muted-foreground">
+            Así te van a ver en la Tabla y en las partidas.
+          </p>
+        </div>
+      </PhotoEditor>
+      <FormError message={state && !state.field ? state.error : undefined} />
+      <div className="mt-auto flex w-full flex-col gap-1">
+        <JoinButton pending={pending} label="Entrar al grupo" />
+        {guest && (
           <p className="text-center text-sm text-muted-foreground">
-            {chosen.record.matches === 1 && "Te quedás con su partida. "}
-            {chosen.record.matches > 1 && `Te quedás con sus ${chosen.record.matches} partidas. `}
+            {matches === 1 && "Te quedás con su partida. "}
+            {matches > 1 && `Te quedás con sus ${matches} partidas. `}
             No se puede deshacer.
           </p>
         )}
+        <Button
+          type="submit"
+          name="skip"
+          value="1"
+          variant="ghost"
+          disabled={pending}
+          className="h-10 text-base text-muted-foreground"
+        >
+          Ahora no
+        </Button>
       </div>
     </form>
   );
@@ -206,7 +284,7 @@ function JoinButton({
         className,
       )}
     >
-      {pending ? "Uniéndote…" : label}
+      {pending ? "Entrando…" : label}
     </Button>
   );
 }
