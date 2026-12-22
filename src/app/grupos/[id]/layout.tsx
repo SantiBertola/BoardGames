@@ -51,6 +51,7 @@ async function GroupShell({
   ]);
   // Si no existe o no sos miembro, se ve igual: "no encontrado".
   if (!group) notFound();
+  const me = group.players.find((player) => player.isMe);
 
   return (
     <div className="flex flex-1 flex-col">
@@ -62,8 +63,10 @@ async function GroupShell({
           maxNameLength={MAX_GROUP_NAME_LENGTH}
         />
         <AccountLink
-          userName={user.name}
-          avatarUrl={avatars[group.players.find((player) => player.isMe)?.id ?? ""]}
+          // Tu nombre en este grupo (el de tu jugador), no el de la cuenta: si entraste
+          // como "Belén", arriba va "BE" y no las iniciales de tu cuenta (2026-12-22).
+          userName={me?.name ?? user.name}
+          avatarUrl={avatars[me?.id ?? ""]}
         />
       </TopBarFrame>
       <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-4 px-4 py-4">

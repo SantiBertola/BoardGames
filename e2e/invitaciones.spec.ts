@@ -83,30 +83,45 @@ test("invito a un amigo con el link y se queda con su jugador invitado", async (
   ).toBeVisible();
   // Solo los invitados: Santi ya tiene cuenta.
   await expect(friend.getByRole("radio")).toHaveCount(3);
-  // "No, soy nuevo" pregunta siempre el nombre, con el de la cuenta ya escrito, y se puede volver.
+  // "No, soy nuevo" lleva a la bienvenida, con el campo vacío y sin "Ahora no", y se puede volver.
   await friend.getByRole("radio", { name: "No, soy nuevo" }).check();
   await friend.getByRole("button", { name: "Seguir" }).click();
-  await expect(friend.getByRole("heading", { name: "¿Con qué nombre jugás?" })).toBeVisible();
-  await expect(friend.getByRole("textbox", { name: "Tu nombre en el grupo" })).toHaveValue(
-    "Tomás Prueba",
-  );
+  await expect(friend.getByRole("heading", { name: "¡Hola, Tomás!" })).toBeVisible();
+  await expect(friend.getByRole("textbox", { name: "¿Con qué nombre jugás?" })).toHaveValue("");
+  await expect(friend.getByRole("button", { name: "Ahora no" })).toHaveCount(0);
   await friend.getByRole("button", { name: "Volver" }).click();
 
+  // Elige a Tomi: la bienvenida con su nombre, que corrige, y un meeple a mano.
   await friend.getByRole("radio", { name: /Tomi/ }).check();
+  await friend.getByRole("button", { name: "Soy Tomi, seguir" }).click();
+  await expect(friend.getByRole("heading", { name: "¡Hola, Tomi!" })).toBeVisible();
   await expect(friend.getByText("No se puede deshacer.")).toBeVisible();
-  await friend.getByRole("button", { name: "Soy Tomi, unirme" }).click();
+  await expect(friend.getByRole("button", { name: "Ahora no" })).toBeVisible();
+  const name = friend.getByRole("textbox", { name: "¿Con qué nombre jugás?" });
+  await expect(name).toHaveValue("Tomi");
+  await friend
+    .getByRole("region", { name: "O elegí uno" })
+    .getByRole("button", { name: "El calculador" })
+    .click();
+  await expect(
+    friend.getByRole("button", { name: "Cambiar tu foto" }).locator("img"),
+  ).toHaveAttribute("src", "/avatares/calculador.svg");
+  await name.fill("Tomás");
+  await friend.getByRole("button", { name: "Entrar al grupo" }).click();
 
   // Al inicio del grupo, con el aviso.
   await expect(friend).toHaveURL(/\/grupos\/[^/?]+\?bienvenida/);
-  await expect(friend.getByText("¡Listo, Tomi! Ya estás en el grupo.")).toBeVisible();
+  await expect(friend.getByText("¡Listo, Tomás! Ya estás en el grupo.")).toBeVisible();
 
-  // En "Grupo", Tomi ya no es invitado: es él. Y como es miembro, no invita.
+  // En "Grupo", Tomi ya no es invitado: es él, como Tomás y con su meeple. Y como es miembro, no invita.
   await friend
     .getByRole("navigation", { name: "Secciones del grupo" })
     .getByRole("link", { name: "Grupo" })
     .click();
-  const tomi = friend.getByRole("listitem").filter({ hasText: "Tomi" });
+  const tomi = friend.getByRole("listitem").filter({ hasText: "Tomás" });
   await expect(tomi.getByText("Vos")).toBeVisible();
+  await expect(tomi.locator("img[src='/avatares/calculador.svg']")).toBeVisible();
+  await expect(friend.getByRole("listitem").filter({ hasText: /^Tomi/ })).toHaveCount(0);
   await expect(tomi.getByText("Miembro")).toBeVisible();
   await expect(tomi.getByText("Invitado")).toHaveCount(0);
   await expect(friend.getByRole("button", { name: "Invitar amigos" })).toHaveCount(0);
@@ -125,12 +140,19 @@ test("si soy nuevo y ya hay un jugador con mi nombre, elijo otro (HU-06)", async
   await groupWithGuests(page, "Sin invitados", []);
   const link = await invitationLink(page);
 
-  // El grupo no tiene invitados: directo a "¿Con qué nombre jugás?", con el de su cuenta.
+  // El grupo no tiene invitados: directo a la bienvenida, con el campo vacío.
   const friend = await openAsNewFriend(browser, link, testInfo, "Juli Prueba");
-  await expect(friend.getByRole("heading", { name: "¿Con qué nombre jugás?" })).toBeVisible();
-  const name = friend.getByRole("textbox", { name: "Tu nombre en el grupo" });
-  await expect(name).toHaveValue("Juli Prueba");
-  await friend.getByRole("button", { name: "Unirme" }).click();
+  await expect(friend.getByRole("heading", { name: "¡Hola, Juli!" })).toBeVisible();
+  await expect(friend.getByRole("button", { name: "Volver" })).toHaveCount(0);
+  const name = friend.getByRole("textbox", { name: "¿Con qué nombre jugás?" });
+  await expect(name).toHaveValue("");
+  await expect(friend.getByRole("button", { name: "Ahora no" })).toHaveCount(0);
+  // Sin nombre no entra.
+  await friend.getByRole("button", { name: "Entrar al grupo" }).click();
+  await expect(friend.getByText("Poné un nombre para el jugador.")).toBeVisible();
+  // Con el de la cuenta, que ya está, avisa.
+  await name.fill("Juli Prueba");
+  await friend.getByRole("button", { name: "Entrar al grupo" }).click();
   await expect(
     friend.getByText(
       'Ya hay un Juli Prueba en el grupo. Probá con otro, por ejemplo "Juli Prueba G.".',
@@ -138,8 +160,10 @@ test("si soy nuevo y ya hay un jugador con mi nombre, elijo otro (HU-06)", async
   ).toBeVisible();
 
   await name.fill("Juli G.");
-  await friend.getByRole("button", { name: "Unirme" }).click();
+  await friend.getByRole("button", { name: "Entrar al grupo" }).click();
   await expect(friend.getByText("¡Listo, Juli G.! Ya estás en el grupo.")).toBeVisible();
+  // Arriba a la derecha, las iniciales de su jugador en el grupo (Juli G.), no las de su cuenta.
+  await expect(friend.getByRole("link", { name: "Tu cuenta" })).toHaveText("JG");
   await friend.context().close();
 });
 
