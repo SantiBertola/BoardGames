@@ -157,10 +157,11 @@ test("un miembro sin partidas no ve los pasos que no puede hacer", async ({
   const link = ((await qr.getAttribute("aria-label")) ?? "").replace("Código QR del link ", "");
   await page.keyboard.press("Escape");
 
-  // Tomi entra con su cuenta; el grupo no tiene invitados, así que va directo a su nombre.
+  // Tomi entra con su cuenta; el grupo no tiene invitados, así que va directo a la bienvenida.
   const tomi = await (await browser.newContext()).newPage();
   await registerTestUser(tomi, testInfo, "Tomi Prueba");
   await tomi.goto(link);
+  await tomi.getByRole("textbox", { name: "¿Con qué nombre jugás?" }).fill("Tomi Prueba");
   await tomi.getByRole("button", { name: "Entrar al grupo" }).click();
   await expect(tomi.getByText("¡Listo, Tomi Prueba! Ya estás en el grupo.")).toBeVisible({
     timeout: 15_000,

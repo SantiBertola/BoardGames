@@ -21,8 +21,8 @@ type Props = {
   groupName: string;
   /** Los jugadores invitados (sin cuenta) y activos del grupo, con sus partidas. */
   guests: Guest[];
-  /** El nombre de la cuenta: se propone si es nuevo. */
-  suggestedName: string;
+  /** El nombre de la cuenta: solo para el saludo si es nuevo ("¡Hola, Federico!"). */
+  accountName: string;
   /** Tu foto o tu meeple, si ya tenés (para la bienvenida). */
   avatarUrl: string | null;
   action: (previous: JoinState, formData: FormData) => Promise<JoinState>;
@@ -35,18 +35,12 @@ type Props = {
  * El botón dorado dice a quién elegiste y, debajo, que no se deshace: es la
  * única confirmación (decidido por Santi el 2026-12-16).
  *
- * "No, soy nuevo" lleva siempre a "¿Con qué nombre jugás?" (boceto 4), con el
- * nombre de la cuenta ya escrito: el de Google suele ser "Santino Bertola" y en
- * el grupo es "Santi" (pedido por Santi el 2026-12-16). Ahí hay un "Volver" a la
- * lista, por si lo tocó sin querer. Si el grupo no tiene invitados, va directo ahí.
- *
- * Desde el 2026-12-22 (pedido de Santi, opción A de docs/bocetos/sprint-03-bienvenida.md),
- * elegir tu tarjeta o "No, soy nuevo" lleva a la bienvenida "¡Hola, Fede!", que
- * reemplaza a "¿Con qué nombre jugás?": tu nombre para corregir, tu foto o un
- * meeple, y "Entrar al grupo". Recién ahí se une. "Ahora no" entra sin cambiar
- * el nombre (el del invitado, o el de tu cuenta si sos nuevo).
+ * Elegir tu tarjeta o "No, soy nuevo" lleva a la bienvenida "¡Hola, Fede!"
+ * (pedido de Santi el 2026-12-22, opción A de docs/bocetos/sprint-03-bienvenida.md):
+ * tu nombre en el grupo, tu foto o un meeple, y "Entrar al grupo". Recién ahí se
+ * une. Si el grupo no tiene invitados, va directo ahí.
  */
-export function JoinForm({ groupName, guests, suggestedName, avatarUrl, action }: Props) {
+export function JoinForm({ groupName, guests, accountName, avatarUrl, action }: Props) {
   const [state, formAction, pending] = useActionState(
     withConnectionError(action, (_previous, formData: FormData) => ({
       error: CONNECTION_ERROR,
@@ -64,7 +58,7 @@ export function JoinForm({ groupName, guests, suggestedName, avatarUrl, action }
         key={choice ?? NEW_PLAYER}
         groupName={groupName}
         guest={guest ?? null}
-        suggestedName={suggestedName}
+        accountName={accountName}
         avatarUrl={avatarUrl}
         state={state}
         pending={pending}
@@ -128,14 +122,18 @@ export function JoinForm({ groupName, guests, suggestedName, avatarUrl, action }
 
 /**
  * "¡Hola, Fede!" (opción A de docs/bocetos/sprint-03-bienvenida.md): el círculo
- * con la camarita (la hoja "Tu foto" de siempre), tu nombre en el grupo para
- * corregir, cuatro meeples a mano y "Entrar al grupo". La foto se guarda al
- * elegirla, en tu cuenta; el nombre, al entrar.
+ * con la camarita (la hoja "Tu foto" de siempre), tu nombre en el grupo, cuatro
+ * meeples a mano y "Entrar al grupo". La foto se guarda al elegirla, en tu
+ * cuenta; el nombre, al entrar.
+ *
+ * Sirve para los dos casos (pedido de Santi el 2026-12-22): si eligió un
+ * invitado, el campo trae su nombre para corregir y "Ahora no" entra con ese; si
+ * es nuevo, el campo arranca vacío y no hay "Ahora no": el nombre es obligatorio.
  */
 function Welcome({
   groupName,
   guest,
-  suggestedName,
+  accountName,
   avatarUrl,
   state,
   pending,
@@ -145,23 +143,21 @@ function Welcome({
   groupName: string;
   /** El invitado que eligió, o null si es nuevo. */
   guest: Guest | null;
-  suggestedName: string;
+  accountName: string;
   avatarUrl: string | null;
   state: JoinState;
   pending: boolean;
   formAction: (formData: FormData) => void;
   onBack?: () => void;
 }) {
-  const original = guest?.name ?? suggestedName;
-  const [name, setName] = useState(state?.name ?? original);
+  const [name, setName] = useState(state?.name ?? guest?.name ?? "");
   // El saludo, con el nombre de pila: "Santino Bertola" es "¡Hola, Santino!".
-  const hello = (guest?.name ?? suggestedName.split(" ")[0]) || "";
+  const hello = (guest?.name ?? accountName.split(" ")[0]) || "";
   const matches = guest?.record.matches ?? 0;
 
   return (
     <form action={formAction} noValidate className="flex flex-1 flex-col items-center gap-4">
       <input type="hidden" name="playerId" value={guest?.id ?? NEW_PLAYER} />
-      <input type="hidden" name="originalName" value={original} />
       {onBack ? (
         <button
           type="button"
@@ -179,7 +175,7 @@ function Welcome({
         Estás entrando a <b className="text-foreground">{groupName}</b>. Fijate si te reconocen.
       </p>
       <PhotoEditor
-        name={name || original}
+        name={name || guest?.name || accountName}
         avatarUrl={avatarUrl}
         circleClassName="size-24 text-3xl"
         quickPresets={WELCOME_PRESETS}
@@ -209,16 +205,18 @@ function Welcome({
             No se puede deshacer.
           </p>
         )}
-        <Button
-          type="submit"
-          name="skip"
-          value="1"
-          variant="ghost"
-          disabled={pending}
-          className="h-10 text-base text-muted-foreground"
-        >
-          Ahora no
-        </Button>
+        {guest && (
+          <Button
+            type="submit"
+            name="skip"
+            value="1"
+            variant="ghost"
+            disabled={pending}
+            className="h-10 text-base text-muted-foreground"
+          >
+            Ahora no
+          </Button>
+        )}
       </div>
     </form>
   );

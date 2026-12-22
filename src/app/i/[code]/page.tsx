@@ -65,7 +65,7 @@ async function OpenInvitation({ invitation }: { invitation: Open }) {
       <JoinForm
         groupName={invitation.groupName}
         guests={guests}
-        suggestedName={invitation.userName ?? ""}
+        accountName={invitation.userName ?? ""}
         avatarUrl={avatarUrl}
         action={joinAction.bind(null, invitation.code)}
       />

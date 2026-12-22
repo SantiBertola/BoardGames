@@ -22,9 +22,9 @@ El 2026-12-22 eligió la **A** (la pantalla propia, antes de entrar) y, para los
 ## Cómo quedó
 
 - En la lista, el botón dorado pasa a "Soy Fede, seguir" (o "Seguir" con "No, soy nuevo"): todavía no se une. Recién se une con "Entrar al grupo".
-- El saludo usa el nombre del invitado o, si es nuevo, el primer nombre de la cuenta ("¡Hola, Federico!"). El campo trae el del invitado o el de la cuenta entero.
+- El saludo usa el nombre del invitado o, si es nuevo, el primer nombre de la cuenta ("¡Hola, Federico!"). El campo trae el del invitado; si es nuevo, arranca vacío (pedido por Santi el 2026-12-22: la vieja "¿Con qué nombre jugás?" ya no existe y esta pantalla sirve para los dos casos).
 - Debajo de "Entrar al grupo", si eligió un invitado, "Te quedás con sus 6 partidas. No se puede deshacer." (lo que antes decía la lista).
-- "Ahora no" entra sin cambiar el nombre: el del invitado, o el de la cuenta si es nuevo (si ese ya está, avisa como siempre).
+- "Ahora no" está solo si eligió un invitado, y entra con su nombre de antes. Para un nuevo no hay "Ahora no": el nombre es obligatorio y, si toca "Entrar al grupo" con el campo vacío, avisa "Poné un nombre para el jugador." (elegido por Santi el 2026-12-22, entre eso, entrar con el nombre de la cuenta como antes, o mostrar el nombre de la cuenta en gris dentro del campo).
 - "‹ Volver" arriba, para volver a la lista (no aparece si el grupo no tiene invitados).
 - El texto de arriba dice "Estás entrando a Acá no hay amigos. Fijate si te reconocen.": el boceto decía "Ya estás en…", pero todavía no entró.
 - La foto se guarda en la cuenta en el momento de elegirla (como en "Vos"); el nombre, al entrar. Se muestra una sola vez, al unirse.
