@@ -94,7 +94,7 @@ En "Armá tu grupo de juego" (la pantalla de `/` cuando no estás en ningún gru
 6. **Las cuatro primeras se construyen hoy, antes de la juntada.**
 
 ### Las dudas chicas (contestadas por Santi el 2026-12-22)
-- **Aviso:** tocar la tarjeta abre la partida. **El que no juega en ella solo la mira; el que juega puede anotar tiradas** (y pasar el turno). Hoy cualquier miembro del grupo puede anotar tiradas y pasar el turno: eso cambia. (❓ Un administrador que no juega pero lleva la app de la mesa, ¿puede anotar? Claude propone que sí, como hoy "Finalizar".)
+- **Aviso:** tocar la tarjeta abre la partida. **El que no juega en ella solo la mira; el que juega puede anotar tiradas** (y pasar el turno). Hoy cualquier miembro del grupo puede anotar tiradas y pasar el turno: eso cambia. **Un administrador que no juega también puede anotar** (decidido por Santi el 2026-12-22, como propuso Claude): así una mesa en la que nadie de los que juegan tiene cuenta igual se puede llevar, como hoy pasa con "Finalizar".
 - **Aviso:** con dos partidas en curso, la tuya; si no jugás en ninguna, "2 partidas en curso" y lleva a Partidas. Si te toca a vos, "Te toca a vos" en dorado.
 - **Campeón:** entran todos, cinco por renglón, aunque sean más de 10.
 - **PV:** tocando "PV" se ordena por el total, y el podio también (`?orden=pv`). Si nadie cargó PV en ese juego, la columna no aparece. No se avisa si alguien tiene PV en pocas partidas.
