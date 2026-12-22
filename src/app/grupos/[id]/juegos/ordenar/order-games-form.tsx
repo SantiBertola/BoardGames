@@ -33,7 +33,7 @@ export function OrderGamesForm({
   const [order, setOrder] = useState(() => games.map((game) => game.id));
   const [removed, setRemoved] = useState<string[]>([]);
   const byId = new Map(games.map((game) => [game.id, game]));
-  const { dragging, handleProps } = useDragReorder(order, (id, to) =>
+  const { dragging, handleProps, rowProps } = useDragReorder(order, (id, to) =>
     setOrder((current) => moveTo(current, id, to)),
   );
 
@@ -79,7 +79,7 @@ export function OrderGamesForm({
       {order.length > 0 ? (
         <ol
           aria-label="Juegos del grupo"
-          className="flex flex-col divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card"
+          className="flex flex-col divide-y divide-border rounded-2xl border border-border bg-card"
         >
           {order.map((id) => {
             const game = byId.get(id);
@@ -87,9 +87,10 @@ export function OrderGamesForm({
             return (
               <li
                 key={id}
+                {...rowProps(id)}
                 className={cn(
-                  "flex min-h-16 items-center gap-2.5 pr-1 pl-2 transition-colors",
-                  dragging === id && "bg-secondary shadow-inner",
+                  "flex min-h-16 items-center gap-2.5 bg-card pr-1 pl-2 first:rounded-t-2xl last:rounded-b-2xl",
+                  dragging === id && "rounded-2xl",
                 )}
               >
                 <button

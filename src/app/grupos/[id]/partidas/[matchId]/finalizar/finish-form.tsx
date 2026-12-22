@@ -62,7 +62,7 @@ export function FinishForm({
 
   const move = (playerId: string, to: number) =>
     setOrder((current) => moveTo(current, playerId, to));
-  const { dragging, handleProps } = useDragReorder(order, move);
+  const { dragging, handleProps, rowProps } = useDragReorder(order, move);
 
   // Con todos cargados, se piden los puntos de tabla de estas posiciones.
   useEffect(() => {
@@ -128,12 +128,14 @@ export function FinishForm({
             return (
               <li
                 key={playerId}
+                {...rowProps(playerId)}
                 className={cn(
-                  "relative flex flex-col border-t border-border first:rounded-t-2xl first:border-t-0 last:rounded-b-2xl",
-                  dragging === playerId && "bg-secondary",
+                  "relative flex flex-col border-t border-border bg-card first:rounded-t-2xl first:border-t-0 last:rounded-b-2xl",
+                  dragging === playerId && "rounded-2xl",
                 )}
               >
-                {index > 0 && (
+                {/* Mientras arrastrás, los "=" se esconden y vuelven al soltar. */}
+                {index > 0 && dragging === null && (
                   // El "=" sobre la línea entre esta fila y la de arriba, debajo y
                   // arriba de los números de posición: tocarlo las empata o las separa.
                   <button
