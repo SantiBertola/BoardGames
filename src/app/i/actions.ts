@@ -34,7 +34,11 @@ export async function signInFromInvitationAction(
 export type JoinState = { error: string; field?: "name"; name?: string } | null;
 
 /**
- * "Soy Tomi, unirme" o "Unirme" (HU-06). Si sale bien, borra la invitación
+ * "Entrar al grupo" o "Ahora no" en la bienvenida (HU-06; la bienvenida, pedida
+ * por Santi el 2026-12-22). Con "Entrar al grupo" va el nombre que escribió (si
+ * eligió un invitado y lo cambió, se lo cambia); "Ahora no" está solo para un
+ * invitado y lo vincula con su nombre de antes. Un nuevo siempre escribe su
+ * nombre (pedido por Santi el 2026-12-22). Si sale bien, borra la invitación
  * pendiente y lleva al inicio del grupo con el aviso de bienvenida (decidido por
  * Santi el 2026-12-16).
  */
@@ -46,10 +50,11 @@ export async function joinAction(
   const playerId = String(formData.get("playerId") ?? "");
   const name = String(formData.get("name") ?? "");
   if (playerId === "") return { error: 'Elegí quién sos, o "No, soy nuevo".' };
+  const skip = formData.get("skip") !== null && playerId !== NEW_PLAYER;
 
   const result = await joinGroupWithInvitation(
     code,
-    playerId === NEW_PLAYER ? { newName: name } : { playerId },
+    playerId === NEW_PLAYER ? { newName: name } : skip ? { playerId } : { playerId, rename: name },
   );
   if (!result.ok) return { error: result.error, field: result.field, name };
 

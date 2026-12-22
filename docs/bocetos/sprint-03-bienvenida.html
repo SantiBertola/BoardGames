@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bocetos · La bienvenida del invitado</title>
+<style>
+  :root { --azul: #25375E; --dorado: #FFD60A; --texto: #141C2E; --fondo: #F8F9FC; --suave: #E8ECF5; --gris: #5B6478; --borde: #D9DEEA; }
+  * { box-sizing: border-box; }
+  body { font-family: Figtree, system-ui, sans-serif; margin: 24px; color: var(--texto); background: #ECEEF3; }
+  h1 { font-family: Fraunces, Georgia, serif; font-size: 26px; margin: 0 0 6px; }
+  h2.tit { font-family: Fraunces, Georgia, serif; font-size: 22px; margin: 36px 0 4px; }
+  p.nota { color: var(--gris); font-size: 14px; max-width: 820px; margin: 4px 0 14px; line-height: 1.45; }
+  .fila { display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start; }
+  .op { display: flex; flex-direction: column; gap: 8px; width: 320px; }
+  .op h3 { margin: 0; font-size: 15px; }
+  .op p { margin: 0; font-size: 13px; color: var(--gris); line-height: 1.4; }
+  .marca { display: inline-block; font: 700 11px Figtree, sans-serif; background: var(--dorado); border-radius: 6px; padding: 2px 7px; vertical-align: middle; }
+  .ph { width: 320px; height: 620px; background: var(--fondo); border: 8px solid #1B2238; border-radius: 34px; overflow: hidden; box-shadow: 0 10px 24px rgba(20,28,46,.18); display: flex; flex-direction: column; position: relative; }
+  .top { height: 48px; display: flex; align-items: center; justify-content: space-between; padding: 0 12px; border-bottom: 1px solid var(--borde); flex: none; background: var(--fondo); }
+  .top b { font: 700 17px Fraunces, Georgia, serif; }
+  .top em { width: 32px; height: 32px; border-radius: 50%; background: var(--azul); color: #fff; display: flex; align-items: center; justify-content: center; font: 700 12px Figtree, sans-serif; font-style: normal; }
+  .cont { flex: 1; padding: 16px; display: flex; flex-direction: column; gap: 12px; overflow: hidden; }
+  .centro { align-items: center; text-align: center; }
+  .h2 { font: 700 28px Fraunces, Georgia, serif; }
+  .gris { color: var(--gris); font-size: 13px; line-height: 1.4; }
+  .circulo { position: relative; width: 96px; height: 96px; border-radius: 50%; background: var(--azul); color: #fff; display: flex; align-items: center; justify-content: center; font: 700 34px Figtree, sans-serif; flex: none; }
+  .circulo .cam { position: absolute; right: -2px; bottom: -2px; width: 32px; height: 32px; border-radius: 50%; background: var(--dorado); border: 3px solid var(--fondo); display: flex; align-items: center; justify-content: center; }
+  .campo { width: 100%; text-align: left; display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; }
+  .campo div { height: 46px; border: 1px solid var(--borde); border-radius: 12px; background: #fff; display: flex; align-items: center; padding: 0 12px; font-size: 16px; font-weight: 500; }
+  .campo small { color: var(--gris); font-weight: 400; font-size: 12px; }
+  .meeples { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px 4px; width: 100%; }
+  .meeples span { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 10px; font-weight: 600; text-align: center; line-height: 1.1; }
+  .meeples img { width: 52px; height: 52px; border-radius: 50%; }
+  .sub { font-size: 11px; font-weight: 700; letter-spacing: .08em; color: var(--gris); text-transform: uppercase; align-self: flex-start; }
+  .btn { height: 48px; width: 100%; border-radius: 12px; display: flex; align-items: center; justify-content: center; gap: 6px; font-weight: 700; font-size: 15px; flex: none; }
+  .btn.oro { background: var(--dorado); color: var(--texto); }
+  .btn.borde { border: 1px solid var(--borde); background: #fff; color: var(--azul); }
+  .btn.texto { color: var(--gris); font-weight: 600; height: 40px; }
+  .abajo { margin-top: auto; width: 100%; display: flex; flex-direction: column; gap: 4px; }
+  .velo { position: absolute; inset: 48px 0 0; background: rgba(20,28,46,.45); }
+  .hoja { position: absolute; left: 0; right: 0; bottom: 0; background: var(--fondo); border-radius: 24px 24px 0 0; padding: 8px 16px 16px; display: flex; flex-direction: column; gap: 10px; align-items: center; }
+  .agarre { width: 40px; height: 6px; border-radius: 99px; background: var(--borde); }
+  .fondo-inicio { padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+  .bloque { background: #fff; border: 1px solid var(--borde); border-radius: 14px; height: 70px; }
+  .bloque.azul { background: var(--azul); height: 90px; border: 0; }
+  .fila-chica { display: flex; gap: 10px; align-items: center; width: 100%; }
+  .circulo.chico { width: 64px; height: 64px; font-size: 22px; }
+  .circulo.chico .cam { width: 26px; height: 26px; }
+</style>
+</head>
+<body>
+<h1>La bienvenida del invitado</h1>
+<p class="nota">Pedido de Santi el 2026-12-22, al probar con la base vacía. Hoy, cuando un amigo entra con el link y elige su tarjeta de invitado ("Fede · 6 partidas"), le queda el nombre que le puso el administrador y nadie le dice que puede ponerse una foto. La idea: apenas elige su tarjeta, que pueda corregir su nombre y ponerse una foto o un meeple, sin que nada sea obligatorio. El ejemplo: Fede entra al grupo "Acá no hay amigos".</p>
+<p class="nota">En las dos opciones, el nombre es el del <b>jugador en el grupo</b> (el que se ve en la Tabla y en las partidas), y la foto es la de su cuenta, la misma de "Vos". La cámara abre la misma hoja "Tu foto" (subir una foto o elegir uno), y "Acomodá tu foto" es la de siempre.</p>
+
+<h2 class="tit">Dónde aparece</h2>
+<div class="fila">
+
+  <div class="op">
+    <h3>A · Una pantalla propia, antes de entrar <span class="marca">Recomendada</span></h3>
+    <p>Después de elegir la tarjeta, una pantalla "¡Hola, Fede!" sin las barras del grupo: el círculo con la camarita, el nombre para corregir, los meeples a mano y "Entrar al grupo". "Ahora no" entra igual, sin cambiar nada. Después, el inicio del grupo con "¡Listo, Fede! Ya estás en el grupo.", como hoy.</p>
+    <div class="ph">
+      <div class="cont centro">
+        <div style="height:18px"></div>
+        <div class="h2">¡Hola, Fede!</div>
+        <div class="gris">Ya estás en <b>Acá no hay amigos</b>. Antes de entrar, fijate si te reconocen.</div>
+        <div class="circulo">FE<span class="cam"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#141C2E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg></span></div>
+        <div class="campo">¿Con qué nombre jugás?<div>Fede</div><small>Así te van a ver en la Tabla y en las partidas.</small></div>
+        <span class="sub">O elegí uno</span>
+        <div class="meeples">
+          <span><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgZmlsbD0iIzI1Mzc1RSIvPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDUgOCkgc2NhbGUoLjkpIj48cGF0aCBkPSJNMzggMzdDMjkgMzggOSA0MCA3IDUwYy0yIDkgMTIgMTEgMjMgOWwtOCAyOWMtMSA0IDIgNiA2IDZoMTRsOC0xNSA4IDE1aDE0YzQgMCA3LTIgNi02bC04LTI5YzExIDIgMjUgMCAyMy05LTItMTAtMjItMTItMzEtMTN6IiBmaWxsPSIjRkZENjBBIiBzdHJva2U9IiMxNDFDMkUiIHN0cm9rZS13aWR0aD0iMS42IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PGNpcmNsZSBjeD0iNTAiIGN5PSIyNCIgcj0iMTYiIGZpbGw9IiNGRkQ2MEEiIHN0cm9rZT0iIzE0MUMyRSIgc3Ryb2tlLXdpZHRoPSIxLjYiLz48Y2lyY2xlIGN4PSI0NCIgY3k9IjI0IiByPSIyLjYiIGZpbGw9IiMxNDFDMkUiLz48Y2lyY2xlIGN4PSI1NiIgY3k9IjI0IiByPSIyLjYiIGZpbGw9IiMxNDFDMkUiLz48cGF0aCBkPSJNNDMgMzBxNyA2IDE0IDAiIHN0cm9rZT0iIzE0MUMyRSIgc3Ryb2tlLXdpZHRoPSIyLjQiIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwYXRoIGQ9Ik0zNiAxMmw1LTkgOSA3IDktNyA1IDl6IiBmaWxsPSIjRkZENjBBIiBzdHJva2U9IiMxNDFDMkUiIHN0cm9rZS13aWR0aD0iMS42IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PC9nPjwvc3ZnPgo=" alt="">El ganador</span>
+          <span><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgZmlsbD0iI0U4RUNGNSIvPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDUgOCkgc2NhbGUoLjkpIj48cGF0aCBkPSJNMzggMzdDMjkgMzggOSA0MCA3IDUwYy0yIDkgMTIgMTEgMjMgOWwtOCAyOWMtMSA0IDIgNiA2IDZoMTRsOC0xNSA4IDE1aDE0YzQgMCA3LTIgNi02bC04LTI5YzExIDIgMjUgMCAyMy05LTItMTAtMjItMTItMzEtMTN6IiBmaWxsPSIjNUI4REVGIiBzdHJva2U9IiMxNDFDMkUiIHN0cm9rZS13aWR0aD0iMS42IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PGNpcmNsZSBjeD0iNTAiIGN5PSIyNCIgcj0iMTYiIGZpbGw9IiM1QjhERUYiIHN0cm9rZT0iIzE0MUMyRSIgc3Ryb2tlLXdpZHRoPSIxLjYiLz48Y2lyY2xlIGN4PSI0NCIgY3k9IjI0IiByPSIyLjYiIGZpbGw9IiMxNDFDMkUiLz48Y2lyY2xlIGN4PSI1NiIgY3k9IjI0IiByPSIyLjYiIGZpbGw9IiMxNDFDMkUiLz48cGF0aCBkPSJNNDMgMzJxNC0zIDcgMHQ3LTEiIHN0cm9rZT0iIzE0MUMyRSIgc3Ryb2tlLXdpZHRoPSIyLjQiIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwYXRoIGQ9Ik02NCAxNHE0IDYgMCA4cS00LTIgMC04eiIgZmlsbD0iIzdDQzRGRiIvPjwvZz48L3N2Zz4K" alt="">El que casi gana</span>
+          <span><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgZmlsbD0iI0RERjNFOCIvPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDUgOCkgc2NhbGUoLjkpIj48cGF0aCBkPSJNMzggMzdDMjkgMzggOSA0MCA3IDUwYy0yIDkgMTIgMTEgMjMgOWwtOCAyOWMtMSA0IDIgNiA2IDZoMTRsOC0xNSA4IDE1aDE0YzQgMCA3LTIgNi02bC04LTI5YzExIDIgMjUgMCAyMy05LTItMTAtMjItMTItMzEtMTN6IiBmaWxsPSIjMkY5RTZCIiBzdHJva2U9IiMxNDFDMkUiIHN0cm9rZS13aWR0aD0iMS42IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PGNpcmNsZSBjeD0iNTAiIGN5PSIyNCIgcj0iMTYiIGZpbGw9IiMyRjlFNkIiIHN0cm9rZT0iIzE0MUMyRSIgc3Ryb2tlLXdpZHRoPSIxLjYiLz48Y2lyY2xlIGN4PSI0NCIgY3k9IjI0IiByPSI1IiBmaWxsPSIjZmZmIiBzdHJva2U9IiMxNDFDMkUiIHN0cm9rZS13aWR0aD0iMiIvPjxjaXJjbGUgY3g9IjU2IiBjeT0iMjQiIHI9IjUiIGZpbGw9IiNmZmYiIHN0cm9rZT0iIzE0MUMyRSIgc3Ryb2tlLXdpZHRoPSIyIi8+PHBhdGggZD0iTTQ5IDI0aDIiIHN0cm9rZT0iIzE0MUMyRSIgc3Ryb2tlLXdpZHRoPSIyIi8+PGNpcmNsZSBjeD0iNDQiIGN5PSIyNCIgcj0iMi42IiBmaWxsPSIjMTQxQzJFIi8+PGNpcmNsZSBjeD0iNTYiIGN5PSIyNCIgcj0iMi42IiBmaWxsPSIjMTQxQzJFIi8+PHBhdGggZD0iTTQ2IDMyaDgiIHN0cm9rZT0iIzE0MUMyRSIgc3Ryb2tlLXdpZHRoPSIyLjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjwvZz48L3N2Zz4K" alt="">El calculador</span>
+          <span><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgZmlsbD0iI0ZERUJEOCIvPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDUgOCkgc2NhbGUoLjkpIj48cGF0aCBkPSJNMzggMzdDMjkgMzggOSA0MCA3IDUwYy0yIDkgMTIgMTEgMjMgOWwtOCAyOWMtMSA0IDIgNiA2IDZoMTRsOC0xNSA4IDE1aDE0YzQgMCA3LTIgNi02bC04LTI5YzExIDIgMjUgMCAyMy05LTItMTAtMjItMTItMzEtMTN6IiBmaWxsPSIjRjA4QTI0IiBzdHJva2U9IiMxNDFDMkUiIHN0cm9rZS13aWR0aD0iMS42IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PGNpcmNsZSBjeD0iNTAiIGN5PSIyNCIgcj0iMTYiIGZpbGw9IiNGMDhBMjQiIHN0cm9rZT0iIzE0MUMyRSIgc3Ryb2tlLXdpZHRoPSIxLjYiLz48cGF0aCBkPSJNNDEgMjRoNiIgc3Ryb2tlPSIjMTQxQzJFIiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PGNpcmNsZSBjeD0iNTYiIGN5PSIyNCIgcj0iMi42IiBmaWxsPSIjMTQxQzJFIi8+PHBhdGggZD0iTTQ0IDMwcTggNCAxMy0yIiBzdHJva2U9IiMxNDFDMkUiIHN0cm9rZS13aWR0aD0iMi40IiBmaWxsPSJub25lIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48L2c+PC9zdmc+Cg==" alt="">El tramposo</span>
+        </div>
+        <div class="abajo">
+          <div class="btn oro">Entrar al grupo</div>
+          <div class="btn texto">Ahora no</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="op">
+    <h3>B · Una hoja sobre el inicio del grupo</h3>
+    <p>Entra directo al inicio del grupo, como hoy, y abajo sube una hoja "¡Bienvenido, Fede!" con el círculo, el nombre y "Listo". Se cierra deslizándola o con "Ahora no". Ve el grupo detrás desde el primer momento, pero la hoja tapa el inicio y es más fácil cerrarla sin leerla.</p>
+    <div class="ph">
+      <div class="top"><b>Acá no hay amigos ⌄</b><em>FE</em></div>
+      <div class="fondo-inicio"><div class="bloque azul"></div><div class="bloque"></div><div class="bloque"></div></div>
+      <div class="velo"></div>
+      <div class="hoja">
+        <span class="agarre"></span>
+        <div class="h2" style="font-size:22px">¡Bienvenido, Fede!</div>
+        <div class="fila-chica">
+          <div class="circulo chico">FE<span class="cam"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#141C2E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg></span></div>
+          <div class="campo" style="flex:1">Tu nombre en el grupo<div>Fede</div></div>
+        </div>
+        <div class="gris" style="align-self:flex-start">Tocá el círculo para ponerte una foto o un meeple.</div>
+        <div class="btn oro">Listo</div>
+        <div class="btn texto">Ahora no</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<h2 class="tit">Lo que queda por decidir</h2>
+<p class="nota">1. <b>Los que entran con "No, soy nuevo"</b> ya escribieron su nombre en "¿Con qué nombre jugás?". Propongo que a ellos les aparezca lo mismo pero solo con la foto (el nombre ya lo eligieron), o nada, como hoy.<br>
+2. <b>¿Se muestra una sola vez?</b> Propongo que sí: solo al entrar al grupo. Después, el nombre se cambia… todavía en ningún lado (queda "cambiar tu nombre" para el Sprint 4) y la foto desde "Vos".<br>
+3. <b>Si el nombre nuevo ya lo tiene otro del grupo</b> ("Juli" y ya hay una Juli), el mismo aviso que al agregar un jugador, sin salir de la pantalla.</p>
+</body>
+</html>

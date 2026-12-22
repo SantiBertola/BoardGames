@@ -83,6 +83,45 @@ describe("validateJoinChoice", () => {
     const result = validateJoinChoice({ newName: "  " }, group);
     expect(result).toMatchObject({ ok: false, field: "name" });
   });
+
+  describe("con el nombre de la bienvenida", () => {
+    const withNames = { ...group, guestNames: { tomi: "Tomi", juli: "Juli" } };
+
+    it("le cambia el nombre al invitado que eligió", () => {
+      expect(validateJoinChoice({ playerId: "tomi", rename: " Tomás  " }, withNames)).toEqual({
+        ok: true,
+        plan: { link: "tomi", rename: "Tomás" },
+      });
+    });
+
+    it("si lo dejó igual, solo lo vincula", () => {
+      expect(validateJoinChoice({ playerId: "tomi", rename: "Tomi " }, withNames)).toEqual({
+        ok: true,
+        plan: { link: "tomi" },
+      });
+    });
+
+    it("puede cambiar solo las mayúsculas de su propio nombre", () => {
+      expect(validateJoinChoice({ playerId: "tomi", rename: "TOMI" }, withNames)).toEqual({
+        ok: true,
+        plan: { link: "tomi", rename: "TOMI" },
+      });
+    });
+
+    it("no puede usar el nombre de otro jugador", () => {
+      expect(validateJoinChoice({ playerId: "tomi", rename: "ines" }, withNames)).toMatchObject({
+        ok: false,
+        field: "name",
+      });
+    });
+
+    it("no puede dejarlo vacío", () => {
+      expect(validateJoinChoice({ playerId: "tomi", rename: " " }, withNames)).toMatchObject({
+        ok: false,
+        field: "name",
+      });
+    });
+  });
 });
 
 describe("takenNameError", () => {
