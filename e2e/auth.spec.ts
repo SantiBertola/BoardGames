@@ -61,7 +61,7 @@ test("no puedo registrarme con un email que ya tiene cuenta", async ({
 }, testInfo) => {
   const user = { name: "Beto Prueba", email: newEmail(testInfo), password: PASSWORD };
   await register(page, user);
-  await expect(page).toHaveURL("/");
+  await expect(page).toHaveURL("/bienvenida");
 
   // Otra persona (otro navegador, sin sesión) intenta usar el mismo email.
   const other = await browser.newPage();
@@ -91,7 +91,7 @@ test("con la contraseña incorrecta veo un error que no dice cuál de los dos fa
   const user = { name: "Dani Prueba", email: newEmail(testInfo), password: PASSWORD };
   const setup = await browser.newPage();
   await register(setup, user);
-  await expect(setup).toHaveURL("/");
+  await expect(setup).toHaveURL("/bienvenida");
   await setup.close();
 
   await signIn(page, { email: user.email, password: "otra-clave-999" });
