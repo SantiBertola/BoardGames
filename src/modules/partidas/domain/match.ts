@@ -295,6 +295,41 @@ export function turnAfterArranging(
   return seats.some((seat) => seat.playerId === options.current) ? options.current : first;
 }
 
+/**
+ * Quién puede llevar una partida en curso: pasar el turno, anotar tiradas y
+ * deshacerlas (decidido por Santi el 2026-12-22, `docs/bocetos/sprint-03-prueba-22.md`).
+ * Los que juegan en ella y los administradores, aunque no jueguen (así una mesa en
+ * la que nadie tiene cuenta igual se puede llevar, como con "Finalizar"). Los demás
+ * miembros solo la miran.
+ */
+export function canPlayMatch(
+  role: Role,
+  myPlayerId: string | null,
+  participantIds: readonly string[],
+): boolean {
+  if (canManageMatches(role)) return true;
+  return myPlayerId !== null && participantIds.includes(myPlayerId);
+}
+
+/** Lo que muestra el aviso de la partida en curso en las otras pestañas. */
+export type LiveMatchNotice<M> = { kind: "match"; match: M } | { kind: "many"; count: number };
+
+/**
+ * El aviso de la partida en curso (boceto 1 · C de `sprint-03-prueba-22`): con
+ * una en curso, esa; con varias, la tuya (en la que jugás); si no jugás en
+ * ninguna, "N partidas en curso". Sin partidas en curso, nada.
+ */
+export function pickLiveMatch<M extends { status: MatchStatus; participantIds: readonly string[] }>(
+  matches: readonly M[],
+  myPlayerId: string | null,
+): LiveMatchNotice<M> | null {
+  const live = matches.filter((match) => match.status === "IN_PROGRESS");
+  if (live.length === 0) return null;
+  if (live.length === 1) return { kind: "match", match: live[0] };
+  const mine = myPlayerId ? live.find((match) => match.participantIds.includes(myPlayerId)) : null;
+  return mine ? { kind: "match", match: mine } : { kind: "many", count: live.length };
+}
+
 /** "Pasar turno": solo en una partida en curso que lleva los turnos. */
 export function canPassTurn(match: { status: MatchStatus; tracksTurns: boolean }): boolean {
   return match.status === "IN_PROGRESS" && match.tracksTurns;
