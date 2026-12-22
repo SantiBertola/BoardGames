@@ -65,3 +65,18 @@ export function validateSignIn(input: SignInInput): Validation<SignInInput> {
   if (Object.keys(errors).length > 0) return { ok: false, errors };
   return { ok: true, value: { email, password: input.password } };
 }
+
+export type NameValidation = { ok: true; value: string } | { ok: false; error: string };
+
+/**
+ * El nombre que elegís en la bienvenida de la primera vez ("¿Con qué nombre
+ * jugás?"): sin espacios de más, obligatorio y con el mismo largo que al crear la
+ * cuenta. Es el que después llevás a los grupos que armás.
+ */
+export function validateDisplayName(name: string): NameValidation {
+  const value = name.trim().replace(/\s+/g, " ");
+  if (value === "") return { ok: false, error: "Poné cómo te llamás." };
+  if (value.length > MAX_NAME_LENGTH)
+    return { ok: false, error: `El nombre puede tener hasta ${MAX_NAME_LENGTH} caracteres.` };
+  return { ok: true, value };
+}

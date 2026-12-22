@@ -8,6 +8,7 @@ import {
   isInvitationCode,
   joinGroupWithInvitation,
 } from "@/modules/grupos";
+import { welcomeFromInvitation } from "@/modules/identidad";
 import { NEW_PLAYER } from "./new-player";
 
 /**
@@ -58,6 +59,9 @@ export async function joinAction(
   );
   if (!result.ok) return { error: result.error, field: result.field, name };
 
+  // Si era su primera vez, el nombre que eligió acá es el de su cuenta, y no se
+  // le vuelve a preguntar en "¡Hola!" (pedido de Santi el 2026-12-22).
+  await welcomeFromInvitation(result.playerName);
   (await cookies()).delete(PENDING_INVITATION_COOKIE);
   redirect(`/grupos/${result.groupId}?bienvenida`);
 }

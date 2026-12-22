@@ -12,7 +12,7 @@ import {
   listMyGroups,
   pickGroupToOpen,
 } from "@/modules/grupos";
-import { type CurrentUser, getCurrentUser } from "@/modules/identidad";
+import { type CurrentUser, getCurrentUser, needsWelcome } from "@/modules/identidad";
 import { APP_NAME, APP_PITCH, APP_TAGLINE } from "@/shared/app-info";
 
 /**
@@ -24,6 +24,9 @@ import { APP_NAME, APP_PITCH, APP_TAGLINE } from "@/shared/app-info";
  *   si ya no sos miembro, al primero de tu lista.
  * - Con sesión y una invitación pendiente (HU-06): de vuelta al link, para
  *   terminar de unirse. Es lo que pasa al crear la cuenta o ingresar desde una invitación.
+ * - Con sesión, la primera vez: a "¡Hola!" (`/bienvenida`), a elegir su nombre y su
+ *   foto (pedido de Santi el 2026-12-22). Con una invitación no: su bienvenida es la
+ *   del grupo.
  *
  * Todo depende de la sesión y no hay nada fijo que mostrar mientras tanto, así
  * que la página no usa Suspense: el servidor decide antes de mandar nada y, si
@@ -42,6 +45,7 @@ export default async function Home() {
   const cookieStore = await cookies();
   const pendingInvitation = cookieStore.get(PENDING_INVITATION_COOKIE)?.value;
   if (isInvitationCode(pendingInvitation)) redirect(`/i/${pendingInvitation}`);
+  if (await needsWelcome()) redirect("/bienvenida");
 
   const groups = await listMyGroups();
   const lastGroupId = cookieStore.get(LAST_GROUP_COOKIE)?.value;

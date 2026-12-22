@@ -11,7 +11,10 @@ export function newTestEmail(testInfo: { project: { name: string } }): string {
   return `${testInfo.project.name}-${Date.now()}-${random}@${E2E_EMAIL_DOMAIN}`;
 }
 
-/** Crea una cuenta nueva desde la pantalla "Crear cuenta" y espera llegar al inicio. */
+/**
+ * Crea una cuenta nueva desde la pantalla "Crear cuenta", pasa por "¡Hola!" (la
+ * bienvenida de la primera vez) con el mismo nombre y espera llegar al inicio.
+ */
 export async function registerTestUser(
   page: Page,
   testInfo: { project: { name: string } },
@@ -22,6 +25,14 @@ export async function registerTestUser(
   await page.getByLabel("Email").fill(newTestEmail(testInfo));
   await page.getByLabel("Contraseña").fill(E2E_PASSWORD);
   await page.getByRole("button", { name: "Crear cuenta" }).click();
+  await passWelcome(page, name);
+}
+
+/** "¡Hola!" de la primera vez: escribe el nombre, "Seguir" y espera el inicio. */
+export async function passWelcome(page: Page, name: string): Promise<void> {
+  await page.waitForURL("/bienvenida");
+  await page.getByRole("textbox", { name: "¿Con qué nombre jugás?" }).fill(name);
+  await page.getByRole("button", { name: "Seguir" }).click();
   await page.waitForURL("/");
 }
 
