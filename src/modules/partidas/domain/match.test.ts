@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
+  FINISHING_MINUTES,
+  finishingPlayerId,
   parsePlayedDate,
   type BusyPlayers,
   type GameLimits,
@@ -502,5 +504,35 @@ describe("pickLiveMatch (el aviso de la partida en curso)", () => {
   it("con dos en curso y no jugás en ninguna, cuántas hay", () => {
     expect(pickLiveMatch([catan, splendor], "juli")).toEqual({ kind: "many", count: 2 });
     expect(pickLiveMatch([catan, splendor], null)).toEqual({ kind: "many", count: 2 });
+  });
+});
+
+describe("finishingPlayerId", () => {
+  const now = new Date("2026-12-22T22:00:00Z");
+  const minutesAgo = (minutes: number) => new Date(now.getTime() - minutes * 60_000);
+  const match = {
+    status: "IN_PROGRESS" as const,
+    finishingByPlayerId: "santi",
+    finishingAt: minutesAgo(2),
+  };
+
+  it("dice quién está cargando los resultados", () => {
+    expect(finishingPlayerId(match, now)).toBe("santi");
+  });
+
+  it("sin marca, nadie", () => {
+    expect(finishingPlayerId({ ...match, finishingByPlayerId: null, finishingAt: null }, now)).toBe(
+      null,
+    );
+  });
+
+  it("pasados los minutos, la marca ya no cuenta", () => {
+    expect(
+      finishingPlayerId({ ...match, finishingAt: minutesAgo(FINISHING_MINUTES) }, now),
+    ).toBeNull();
+  });
+
+  it("una partida que ya no está en curso no tiene a nadie cargando", () => {
+    expect(finishingPlayerId({ ...match, status: "FINISHED" }, now)).toBeNull();
   });
 });

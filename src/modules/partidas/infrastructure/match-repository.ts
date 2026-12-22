@@ -23,6 +23,9 @@ export type MatchRecord = {
   tracksTurns: boolean;
   tracksDice: boolean;
   diceCount: number;
+  /** Quién está cargando los resultados y desde cuándo (2026-12-22). */
+  finishingByPlayerId: string | null;
+  finishingAt: Date | null;
   createdAt: Date;
   participations: {
     playerId: string;
@@ -47,6 +50,8 @@ const matchFields = {
   tracksTurns: true,
   tracksDice: true,
   diceCount: true,
+  finishingByPlayerId: true,
+  finishingAt: true,
   createdAt: true,
   participations: {
     select: {
@@ -265,6 +270,25 @@ export async function updateTurn(
   return count > 0;
 }
 
+/**
+ * Marca que `playerId` está cargando los resultados (abrió "Finalizar"), solo en
+ * una partida en curso. Si otro administrador la tenía, pasa a ser de este.
+ */
+export async function markFinishing(matchId: string, playerId: string): Promise<void> {
+  await getDb().match.updateMany({
+    where: { id: matchId, status: "IN_PROGRESS" },
+    data: { finishingByPlayerId: playerId, finishingAt: new Date() },
+  });
+}
+
+/** Saca la marca, si todavía es de `playerId` (salió de "Finalizar" sin finalizar). */
+export async function clearFinishing(matchId: string, playerId: string): Promise<void> {
+  await getDb().match.updateMany({
+    where: { id: matchId, finishingByPlayerId: playerId },
+    data: { finishingByPlayerId: null, finishingAt: null },
+  });
+}
+
 // ─── Los dados (pedido de Santi el 2026-12-19) ────────────────────────────────
 
 export type DiceRollRecord = {
@@ -372,7 +396,13 @@ export async function saveResult(
   return getDb().$transaction(async (tx) => {
     const { count } = await tx.match.updateMany({
       where: { id: matchId, status: "IN_PROGRESS" },
-      data: { status: "FINISHED", finishedAt: new Date(), turnPlayerId: null },
+      data: {
+        status: "FINISHED",
+        finishedAt: new Date(),
+        turnPlayerId: null,
+        finishingByPlayerId: null,
+        finishingAt: null,
+      },
     });
     if (count === 0) return false;
     for (const { playerId, position, gameScore, standingPoints } of rows) {

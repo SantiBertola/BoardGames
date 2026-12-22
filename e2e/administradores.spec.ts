@@ -40,9 +40,9 @@ async function joinWithLink(
   await tomi.getByRole("textbox", { name: "Contraseña" }).fill(E2E_PASSWORD);
   await tomi.getByRole("button", { name: "Crear cuenta" }).click();
   await expect(tomi).toHaveURL(link);
-  await expect(tomi.getByRole("heading", { name: "¿Con qué nombre jugás?" })).toBeVisible();
-  await tomi.getByRole("textbox", { name: "Tu nombre en el grupo" }).fill("Tomi");
-  await tomi.getByRole("button", { name: "Unirme" }).click();
+  await expect(tomi.getByRole("heading", { name: "¡Hola, Tomi!" })).toBeVisible();
+  await tomi.getByRole("textbox", { name: "¿Con qué nombre jugás?" }).fill("Tomi");
+  await tomi.getByRole("button", { name: "Entrar al grupo" }).click();
   await expect(tomi.getByText("¡Listo, Tomi! Ya estás en el grupo.")).toBeVisible();
   return tomi;
 }
