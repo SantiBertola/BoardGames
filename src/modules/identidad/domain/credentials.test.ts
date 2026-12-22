@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { normalizeEmail, validateRegistration, validateSignIn } from "./credentials";
+import {
+  MAX_NAME_LENGTH,
+  normalizeEmail,
+  validateDisplayName,
+  validateRegistration,
+  validateSignIn,
+} from "./credentials";
 
 const valid = { name: "Santi", email: "santi@example.com", password: "12345678" };
 
@@ -65,5 +71,20 @@ describe("validateSignIn", () => {
 describe("normalizeEmail", () => {
   it("saca espacios y pasa a minúsculas", () => {
     expect(normalizeEmail("  Hola@Mail.Com ")).toBe("hola@mail.com");
+  });
+});
+
+describe("validateDisplayName (la bienvenida de la primera vez)", () => {
+  it("acepta el nombre y le saca los espacios de más", () => {
+    expect(validateDisplayName("  Santi   B. ")).toEqual({ ok: true, value: "Santi B." });
+  });
+
+  it.each(["", "   "])("pide un nombre si está vacío (%j)", (name) => {
+    expect(validateDisplayName(name)).toEqual({ ok: false, error: "Poné cómo te llamás." });
+  });
+
+  it("limita el largo como al crear la cuenta", () => {
+    expect(validateDisplayName("a".repeat(MAX_NAME_LENGTH)).ok).toBe(true);
+    expect(validateDisplayName("a".repeat(MAX_NAME_LENGTH + 1)).ok).toBe(false);
   });
 });

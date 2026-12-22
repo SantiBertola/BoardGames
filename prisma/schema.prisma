@@ -28,6 +28,9 @@ model User {
   /// Lo que se ve en el círculo de la persona: "foto:<id de UserPhoto>", la clave
   /// de un avatar predeterminado, o vacío (la inicial).
   avatar         String?
+  /// Cuándo pasó por "¡Hola!" (la bienvenida de la primera vez: su nombre y su
+  /// foto). Vacío = todavía no: `/` lo lleva ahí. Pedido de Santi el 2026-12-22.
+  welcomedAt     DateTime?
   createdAt      DateTime     @default(now())
   updatedAt      DateTime     @updatedAt
   sessions       Session[]

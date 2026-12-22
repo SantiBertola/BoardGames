@@ -24,6 +24,12 @@ export {
   setMyPhoto,
   setMyPresetAvatar,
 } from "./application/photos";
+export {
+  type WelcomeResult,
+  finishWelcome,
+  needsWelcome,
+  welcomeFromInvitation,
+} from "./application/welcome";
 export { avatarUrl, MAX_PHOTO_BYTES, PHOTO_ERROR } from "./domain/avatar";
 export { authRouteHandler } from "./infrastructure/route-handler";
 export {
