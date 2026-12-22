@@ -32,6 +32,12 @@ export const metadata: Metadata = { title: "Tabla" };
  * se calcula solo con sus partidas, debajo del botón va "Catan · cuentan 5
  * partidas" y al pie, "No jugaron Catan: …". No se recuerda: al volver a la
  * pestaña desde la barra de abajo, se ve la de todos los juegos (Santi).
+ *
+ * Puntos de victoria (boceto 3 · B de docs/bocetos/sprint-03-prueba-22.md, elegido
+ * por Santi el 2026-12-22): con un juego elegido y si alguien cargó PV en ese juego,
+ * una columna "PV" entre "%" y "Pts" con el total de cada uno ("–" si no tiene
+ * ninguna partida con PV). Tocando "PV" se ordena por el total (`?orden=pv`, el
+ * podio también).
  */
 export default function StandingsPage({ params, searchParams }: PageProps<"/grupos/[id]/tabla">) {
   return (
@@ -43,10 +49,13 @@ export default function StandingsPage({ params, searchParams }: PageProps<"/grup
 
 async function Standings({ params, searchParams }: PageProps<"/grupos/[id]/tabla">) {
   const [{ id }, { orden, juego }] = await Promise.all([params, searchParams]);
-  const order: StandingsOrder = orden === "porcentaje" ? "winRate" : "points";
-  const standings = await getStandings(id, order, typeof juego === "string" ? juego : null);
+  const requested: StandingsOrder =
+    orden === "porcentaje" ? "winRate" : orden === "pv" ? "victoryPoints" : "points";
+  const standings = await getStandings(id, requested, typeof juego === "string" ? juego : null);
   if (!standings) notFound();
   const { rows, notPlayed, matchesCounted, allMatchesCounted, games, game, canManage } = standings;
+  // Por PV solo si se ve la columna: si no, por puntos.
+  const { order, showVictoryPoints } = standings;
   const href = (target: StandingsOrder, gameId: string | null) => standingsHref(id, target, gameId);
 
   if (rows.length === 0) {
@@ -109,6 +118,7 @@ async function Standings({ params, searchParams }: PageProps<"/grupos/[id]/tabla
         order={order}
         sortHref={(target) => href(target, game?.id ?? null)}
         profileBase={`/grupos/${id}/tabla`}
+        victoryPointsOf={showVictoryPoints && game ? game.name : null}
       />
       {notPlayed.length > 0 && (
         <p className="text-sm text-muted-foreground">
@@ -125,7 +135,9 @@ async function Standings({ params, searchParams }: PageProps<"/grupos/[id]/tabla
         (las cooperativas no suman).{" "}
         {order === "winRate"
           ? "Ordenada por % de victorias; con el mismo %, va primero el que ganó más."
-          : "Empate en puntos: más victorias; después, menos partidas jugadas."}
+          : order === "victoryPoints"
+            ? "Ordenada por PV; con los mismos PV, por puntos de tabla."
+            : "Empate en puntos: más victorias; después, menos partidas jugadas."}
       </p>
     </div>
   );
@@ -138,6 +150,7 @@ async function Standings({ params, searchParams }: PageProps<"/grupos/[id]/tabla
 function standingsHref(groupId: string, order: StandingsOrder, gameId: string | null) {
   const query = new URLSearchParams();
   if (order === "winRate") query.set("orden", "porcentaje");
+  if (order === "victoryPoints") query.set("orden", "pv");
   if (gameId) query.set("juego", gameId);
   const search = query.toString();
   return `/grupos/${groupId}/tabla${search ? `?${search}` : ""}`;
@@ -179,12 +192,16 @@ function SortHeader({
   );
 }
 
-/** La tabla completa: puesto, jugador, partidas jugadas, ganadas, % y puntos. */
+/**
+ * La tabla completa: puesto, jugador, partidas jugadas, ganadas, %, PV (con un
+ * juego elegido, si alguien los cargó) y puntos.
+ */
 function StandingsTable({
   rows,
   order,
   sortHref,
   profileBase,
+  victoryPointsOf,
 }: {
   rows: StandingView[];
   order: StandingsOrder;
@@ -192,25 +209,29 @@ function StandingsTable({
   profileBase: string;
   /** La dirección de la tabla ordenada de otra forma (con el mismo juego). */
   sortHref: (order: StandingsOrder) => string;
+  /** El juego elegido, si va la columna PV; null si no va. */
+  victoryPointsOf: string | null;
 }) {
+  // Con la columna PV, las demás se angostan para que el nombre no quede en "To…".
+  const pv = victoryPointsOf !== null;
   return (
     <div className="flex flex-col gap-1.5">
       <table className="w-full overflow-hidden rounded-2xl border border-border bg-card text-sm">
         <caption className="sr-only">Tabla de posiciones</caption>
         <thead>
           <tr className="h-8 bg-background text-[11px] font-bold tracking-wide text-muted-foreground uppercase">
-            <th scope="col" className="w-12 pl-3 text-left">
+            <th scope="col" className={cn("pl-3 text-left", pv ? "w-10" : "w-12")}>
               #
             </th>
             <th scope="col" className="text-left">
               Jugador
             </th>
-            <th scope="col" className="w-10 text-center">
+            <th scope="col" className={cn("text-center", pv ? "w-7" : "w-10")}>
               <abbr title="Partidas jugadas" className="no-underline">
                 PJ
               </abbr>
             </th>
-            <th scope="col" className="w-10 text-center">
+            <th scope="col" className={cn("text-center", pv ? "w-7" : "w-10")}>
               <abbr title="Ganadas" className="no-underline">
                 G
               </abbr>
@@ -219,15 +240,25 @@ function StandingsTable({
               href={sortHref("winRate")}
               active={order === "winRate"}
               title="Porcentaje de victorias"
-              className="w-14 text-center"
+              className={cn("text-center", pv ? "w-12" : "w-14")}
             >
               %
             </SortHeader>
+            {victoryPointsOf && (
+              <SortHeader
+                href={sortHref("victoryPoints")}
+                active={order === "victoryPoints"}
+                title="Puntos de victoria"
+                className="w-10 text-center"
+              >
+                PV
+              </SortHeader>
+            )}
             <SortHeader
               href={sortHref("points")}
               active={order === "points"}
               title="Puntos de tabla"
-              className="w-14 pr-3 text-right"
+              className={cn("pr-3 text-right", pv ? "w-10" : "w-14")}
             >
               Pts
             </SortHeader>
@@ -287,6 +318,16 @@ function StandingsTable({
               >
                 {row.winPercentage}&nbsp;%
               </td>
+              {victoryPointsOf && (
+                <td
+                  className={cn(
+                    "text-center text-primary",
+                    order === "victoryPoints" ? "font-heading text-lg font-bold" : "font-semibold",
+                  )}
+                >
+                  {row.victoryPoints ?? "–"}
+                </td>
+              )}
               <td
                 className={cn(
                   "pr-3 text-right text-primary",
@@ -300,8 +341,9 @@ function StandingsTable({
         </tbody>
       </table>
       <p className="text-xs text-muted-foreground">
-        PJ: partidas jugadas · G: ganadas · %: de victorias · Pts: puntos de tabla. Tocá % o Pts
-        para ordenar.
+        {victoryPointsOf
+          ? `PJ: partidas jugadas · G: ganadas · %: de victorias · PV: puntos de victoria sumados en todas sus partidas de ${victoryPointsOf} · Pts: puntos de tabla. Tocá %, PV o Pts para ordenar.`
+          : "PJ: partidas jugadas · G: ganadas · %: de victorias · Pts: puntos de tabla. Tocá % o Pts para ordenar."}
       </p>
     </div>
   );

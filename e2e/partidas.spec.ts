@@ -574,6 +574,71 @@ test("la tabla de un juego: se elige en la hoja y cuenta solo sus partidas (HU-2
   ).toBeVisible();
 });
 
+test("los PV en la tabla de un juego: el total de cada uno, y se ordena por PV (2026-12-22)", async ({
+  page,
+}, testInfo) => {
+  await registerTestUser(page, testInfo, "Ana Prueba");
+  const groupUrl = await groupWithGuests(page, ["Tomi", "Lu"]);
+  const gameName = await addGame(page, testInfo);
+
+  /** Juega una partida, con los jugadores en el orden en que terminan y sus PV (o sin). */
+  async function play(finishOrder: string[], victoryPoints: Record<string, string> = {}) {
+    await page.goto(`${groupUrl}/partidas/nueva`);
+    for (const name of finishOrder) await player(page, name).click();
+    await game(page, gameName).click();
+    await page.getByRole("button", { name: "Comenzar", exact: true }).click();
+    await page.getByRole("button", { name: "Empezar a jugar" }).click();
+    await page.getByRole("link", { name: "Finalizar y cargar posiciones" }).click();
+    const faltan = page.getByRole("region", { name: "Faltan" });
+    for (const name of finishOrder) await faltan.getByRole("button", { name }).click();
+    for (const [name, points] of Object.entries(victoryPoints)) {
+      await page.getByRole("textbox", { name: `Puntos de victoria de ${name}` }).fill(points);
+    }
+    await page.getByRole("button", { name: "Confirmar resultado" }).click();
+    await expect(page.getByRole("region", { name: "Partida finalizada" })).toBeVisible();
+  }
+
+  // Tomi gana las dos; en la primera se cargan PV (Ana hace más de los que gana Tomi),
+  // en la segunda no. Lu juega solo la segunda: no tiene PV.
+  await play(["Tomi", "Ana Prueba"], { Tomi: "10", "Ana Prueba": "9" });
+  await play(["Tomi", "Lu", "Ana Prueba"]);
+  await play(["Ana Prueba", "Tomi"], { "Ana Prueba": "12", Tomi: "3" });
+
+  // Con todos los juegos, no hay columna PV.
+  await page.goto(`${groupUrl}/tabla`);
+  const rows = page.getByRole("table").getByRole("row");
+  await expect(rows.first()).toHaveText(/#JugadorPJG%Pts/);
+
+  // Con el juego elegido, "PV" entre "%" y "Pts": el total, y "–" para Lu.
+  await page.getByRole("button", { name: "Ver la tabla de: Todos los juegos" }).click();
+  await page
+    .getByRole("dialog", { name: "Ver la tabla de" })
+    .getByRole("link", { name: new RegExp(gameName) })
+    .click();
+  await expect(rows).toHaveText([
+    /#JugadorPJG%PVPts/,
+    /1TOTomi3267\u00a0%13/,
+    /2APAna Prueba\(vos\)3133\u00a0%21/,
+    /3LULu100\u00a0%–/,
+  ]);
+
+  // Tocando "PV" se ordena por el total, con el juego elegido; el podio también.
+  await page.getByRole("link", { name: "Ordenar por puntos de victoria" }).click();
+  await expect(page).toHaveURL(/orden=pv/);
+  await expect(page).toHaveURL(/juego=/);
+  await expect(rows.nth(1)).toHaveText(/1APAna Prueba/);
+  await expect(page.getByRole("list", { name: "Podio" }).getByRole("listitem")).toHaveText([
+    /^TTomi/,
+    /^AAna Prueba/,
+    /^LLu/,
+  ]);
+
+  // Con todos los juegos, `?orden=pv` no tiene columna: queda por puntos.
+  await page.goto(`${groupUrl}/tabla?orden=pv`);
+  await expect(rows.first()).toHaveText(/#JugadorPJG%Pts/);
+  await expect(rows.nth(1)).toHaveText(/1TOTomi/);
+});
+
 test("cargo una partida ya jugada, de ayer, y queda finalizada en su día (HU-20)", async ({
   page,
 }, testInfo) => {

@@ -15,6 +15,8 @@ export type MatchResult = {
     playerId: string;
     position: number | null;
     standingPoints: number | null;
+    /** Los puntos de victoria (PV) del juego, si se cargaron al finalizar (opcionales). */
+    gameScore?: number | null;
   }[];
 };
 
@@ -26,6 +28,12 @@ export type StandingRow = {
   points: number;
   wins: number;
   played: number;
+  /**
+   * El total de puntos de victoria (PV) de sus partidas, para la Tabla de un juego
+   * (boceto 3 · B de sprint-03-prueba-22). Las partidas sin PV no suman; null si no
+   * tiene ninguna con PV ("–").
+   */
+  victoryPoints: number | null;
 };
 
 /** Si una partida cuenta para la tabla. */
@@ -37,7 +45,7 @@ export function countsForStandings(match: Pick<MatchResult, "mode">): boolean {
  * Cómo se ordena la tabla: por puntos (el de siempre) o por porcentaje de
  * victorias (pedido por Santi el 2026-12-17: se elige tocando la columna).
  */
-export type StandingsOrder = "points" | "winRate";
+export type StandingsOrder = "points" | "winRate" | "victoryPoints";
 
 type Totals = Omit<StandingRow, "position">;
 
@@ -59,6 +67,24 @@ function byWinRate(a: Totals, b: Totals) {
   return b.wins * a.played - a.wins * b.played || b.wins - a.wins || byPoints(a, b);
 }
 
+/**
+ * Por total de PV (pedido por Santi el 2026-12-22, `?orden=pv`): más PV primero;
+ * los que no tienen ninguna partida con PV, al final; con los mismos, por puntos.
+ */
+function byVictoryPoints(a: Totals, b: Totals) {
+  if (a.victoryPoints === null || b.victoryPoints === null) {
+    if (a.victoryPoints !== b.victoryPoints) return a.victoryPoints === null ? 1 : -1;
+    return byPoints(a, b);
+  }
+  return b.victoryPoints - a.victoryPoints || byPoints(a, b);
+}
+
+const COMPARE: Record<StandingsOrder, (a: Totals, b: Totals) => number> = {
+  points: byPoints,
+  winRate: byWinRate,
+  victoryPoints: byVictoryPoints,
+};
+
 /** El porcentaje de victorias, redondeado: 2 de 3 = 67. */
 export function winPercentage(row: Pick<StandingRow, "wins" | "played">): number {
   return row.played === 0 ? 0 : Math.round((100 * row.wins) / row.played);
@@ -76,7 +102,7 @@ export function buildStandings(
   matches: readonly MatchResult[],
   order: StandingsOrder = "points",
 ): StandingRow[] {
-  const compare = order === "winRate" ? byWinRate : byPoints;
+  const compare = COMPARE[order];
   const totals = new Map<string, Totals>();
   for (const match of matches) {
     if (!countsForStandings(match)) continue;
@@ -86,8 +112,12 @@ export function buildStandings(
         points: 0,
         wins: 0,
         played: 0,
+        victoryPoints: null,
       };
       row.points += participant.standingPoints ?? 0;
+      if (typeof participant.gameScore === "number") {
+        row.victoryPoints = (row.victoryPoints ?? 0) + participant.gameScore;
+      }
       row.wins += participant.position === 1 ? 1 : 0;
       row.played += 1;
       totals.set(participant.playerId, row);
@@ -134,4 +164,9 @@ export function countMatchesByGame(
  */
 export function pickGame(games: readonly GameCount[], raw: unknown): string | null {
   return typeof raw === "string" && games.some((game) => game.gameId === raw) ? raw : null;
+}
+
+/** Si alguien cargó PV en las partidas de la tabla: si nadie, la columna PV no aparece. */
+export function hasVictoryPoints(rows: readonly Pick<StandingRow, "victoryPoints">[]): boolean {
+  return rows.some((row) => row.victoryPoints !== null);
 }

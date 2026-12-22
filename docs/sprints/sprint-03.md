@@ -99,7 +99,7 @@ Salió de la prueba como usuario del 2026-12-17 ([`sprint-03-prueba-de-usuario.m
 
     - **2 · El campeón de la juntada con todos (A), hecho el 2026-12-22:** debajo del campeón, las caras de todos los demás que jugaron ese día (su foto o su meeple), con el nombre y "1 de 3". Los que ganaron alguna llevan el número de victorias en dorado en la esquina; los que no, la cara apagada. Cinco por renglón, y entran todos (también con más de 10). Antes iban como mucho dos, en una línea.
 
-    - **3 · PV en la Tabla por juego (B, el total):** por hacer.
+    - **3 · PV en la Tabla por juego (B, el total), hecho el 2026-12-22:** con un juego elegido y si alguien cargó PV en ese juego, la columna "PV" entre "%" y "Pts", con el total de cada uno (las partidas sin PV no suman; "–" si no tiene ninguna). Tocando "PV" se ordena por el total (`?orden=pv`), el podio también. Sin aviso de partidas sin PV. Con la columna, las demás se angostan para que el nombre se siga leyendo (decidido por Claude al verlo en el celu).
 
     - **4 · El arrastre suave (A):** por hacer.
     - Para después del 22 (salió de la misma prueba): corregir una partida (HU-21), recuperar la contraseña (HU-03, necesita dominio), compartir el resultado por WhatsApp, un perfil con las partidas del jugador y "contra quién gano", juegos más jugados (HU-27), instalar la app (HU-29), cambiar tu nombre, que la aclaración de "PV" no aparezca en el detalle si nadie cargó puntos de victoria, y que en "¿Quién arranca?" la mesa no quede debajo del botón.
