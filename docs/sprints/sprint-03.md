@@ -100,7 +100,7 @@ Salió de la prueba como usuario del 2026-12-17 ([`sprint-03-prueba-de-usuario.m
 
     - **3 · PV en la Tabla por juego (B, el total), hecho el 2026-12-22:** con un juego elegido y si alguien cargó PV en ese juego, la columna "PV" entre "%" y "Pts", con el total de cada uno (las partidas sin PV no suman; "–" si no tiene ninguna). Tocando "PV" se ordena por el total (`?orden=pv`), el podio también. Sin aviso de partidas sin PV. Con la columna, las demás se angostan para que el nombre se siga leyendo (decidido por Claude al verlo en el celu).
 
-    - **4 · El arrastre suave (A):** por hacer.
+    - **4 · El arrastre suave (A), hecho el 2026-12-22:** en "¿Quién arranca?", finalizar y "Ordenar los juegos", la fila que agarrás se levanta (apenas más grande y con sombra) y va pegada al dedo; las otras se corren solas en 0,2 s y al soltar se acomoda en su lugar. Los números de posición cambian mientras arrastrás y, en finalizar, los "=" de empate se esconden y vuelven al soltar. Con "reducir movimiento", sin animación. El mosaico de Juegos queda como está.
     - Para después del 22 (salió de la misma prueba): corregir una partida (HU-21), recuperar la contraseña (HU-03, necesita dominio), compartir el resultado por WhatsApp, un perfil con las partidas del jugador y "contra quién gano", juegos más jugados (HU-27), instalar la app (HU-29), cambiar tu nombre, que la aclaración de "PV" no aparezca en el detalle si nadie cargó puntos de victoria, y que en "¿Quién arranca?" la mesa no quede debajo del botón.
 
 ### Después del 22 (para el planning del Sprint 4), en este orden

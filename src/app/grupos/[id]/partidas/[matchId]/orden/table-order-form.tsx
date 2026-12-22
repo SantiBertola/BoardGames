@@ -78,7 +78,7 @@ export function TableOrderForm({
     setOrder((current) => moveTo(current, playerId, to));
   }
 
-  const { dragging, handleProps } = useDragReorder(order, move);
+  const { dragging, handleProps, rowProps } = useDragReorder(order, move);
 
   return (
     <form action={formAction} className="flex flex-1 flex-col gap-4">
@@ -100,7 +100,7 @@ export function TableOrderForm({
 
       <ol
         aria-label="Orden de la mesa"
-        className="flex flex-col divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card"
+        className="flex flex-col divide-y divide-border rounded-2xl border border-border bg-card"
       >
         {order.map((playerId, index) => {
           const name = names.get(playerId) ?? "";
@@ -108,9 +108,10 @@ export function TableOrderForm({
           return (
             <li
               key={playerId}
+              {...rowProps(playerId)}
               className={cn(
-                "flex min-h-14 items-center gap-2 pr-1 pl-3 transition-colors",
-                dragging === playerId && "bg-secondary shadow-inner",
+                "flex min-h-14 items-center gap-2 bg-card pr-1 pl-3 first:rounded-t-2xl last:rounded-b-2xl",
+                dragging === playerId && "rounded-2xl",
               )}
             >
               <span
