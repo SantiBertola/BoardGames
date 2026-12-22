@@ -6,6 +6,7 @@ import {
   buildStandings,
   countMatchesByGame,
   countsForStandings,
+  hasVictoryPoints,
   pickGame,
   winPercentage,
 } from "../domain/standings";
@@ -23,6 +24,8 @@ export type StandingView = {
   played: number;
   /** Porcentaje de victorias, redondeado (2 de 3 = 67). */
   winPercentage: number;
+  /** El total de PV (solo con un juego elegido); null si no tiene partidas con PV. */
+  victoryPoints: number | null;
 };
 
 /** Un juego para elegir la tabla (HU-25): su caja y cuántas partidas que cuentan tiene. */
@@ -36,7 +39,13 @@ export type StandingsGame = {
 /** Lo que muestra la pestaña Tabla. */
 export type GroupStandings = {
   rows: StandingView[];
+  /** El orden con el que quedó: por PV solo si se ve la columna PV. */
   order: StandingsOrder;
+  /**
+   * Si va la columna "PV" (boceto 3 · B de sprint-03-prueba-22): solo con un juego
+   * elegido y si alguien cargó PV en sus partidas.
+   */
+  showVictoryPoints: boolean;
   /**
    * Los jugadores activos que todavía no jugaron ninguna partida que cuente (con
    * un juego elegido, ninguna de ese juego).
@@ -93,7 +102,10 @@ export async function getStandings(
   const names = new Map(players.map((player) => [player.id, player.name]));
   const guests = new Set(players.filter((player) => player.isGuest).map((player) => player.id));
   const me = group.players.find((player) => player.isMe)?.id;
-  const rows = buildStandings(counted, order).map((row) => ({
+  // Los PV solo se comparan dentro de un mismo juego: con todos, no hay columna.
+  const showVictoryPoints = chosen !== null && hasVictoryPoints(buildStandings(counted));
+  const effectiveOrder = order === "victoryPoints" && !showVictoryPoints ? "points" : order;
+  const rows = buildStandings(counted, effectiveOrder).map((row) => ({
     ...row,
     winPercentage: winPercentage(row),
     name: names.get(row.playerId) ?? "Jugador",
@@ -105,7 +117,8 @@ export async function getStandings(
 
   return {
     rows,
-    order,
+    order: effectiveOrder,
+    showVictoryPoints,
     // group.players son los activos: un desactivado sin partidas no aparece en ningún lado.
     notPlayed: group.players
       .filter((player) => !inTable.has(player.id))

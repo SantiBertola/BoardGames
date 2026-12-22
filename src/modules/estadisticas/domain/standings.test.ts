@@ -4,6 +4,7 @@ import {
   buildStandings,
   countMatchesByGame,
   countsForStandings,
+  hasVictoryPoints,
   pickGame,
   winPercentage,
 } from "./standings";
@@ -40,9 +41,9 @@ describe("buildStandings", () => {
       ]),
     ]);
     expect(rows).toEqual([
-      { playerId: "tomi", position: 1, points: 4, wins: 1, played: 2 },
-      { playerId: "santi", position: 2, points: 3, wins: 1, played: 1 },
-      { playerId: "juli", position: 3, points: 2, wins: 0, played: 2 },
+      { playerId: "tomi", position: 1, points: 4, wins: 1, played: 2, victoryPoints: null },
+      { playerId: "santi", position: 2, points: 3, wins: 1, played: 1, victoryPoints: null },
+      { playerId: "juli", position: 3, points: 2, wins: 0, played: 2, victoryPoints: null },
     ]);
   });
 
@@ -127,7 +128,7 @@ describe("buildStandings", () => {
 
   it("una partida sin puntos de tabla cuenta como jugada, con 0 puntos", () => {
     expect(buildStandings([match([["santi", 1, null]])])).toEqual([
-      { playerId: "santi", position: 1, points: 0, wins: 1, played: 1 },
+      { playerId: "santi", position: 1, points: 0, wins: 1, played: 1, victoryPoints: null },
     ]);
   });
 
@@ -251,5 +252,78 @@ describe("pickGame (HU-25)", () => {
     expect(pickGame(games, undefined)).toBeNull();
     expect(pickGame(games, "pandemic")).toBeNull();
     expect(pickGame(games, ["catan", "splendor"])).toBeNull();
+  });
+});
+
+describe("los puntos de victoria (PV) en la Tabla de un juego (2026-12-22)", () => {
+  /** Una partida con PV: [jugador, posición, PV o null si no se cargaron]. */
+  const withPV = (rows: [string, number, number | null][]): MatchResult => ({
+    mode: "COMPETITIVE",
+    participants: rows.map(([playerId, position, gameScore]) => ({
+      playerId,
+      position,
+      standingPoints: position === 1 ? 2 : 1,
+      gameScore,
+    })),
+  });
+
+  it("suma el total de PV de cada uno; las partidas sin PV no suman", () => {
+    const rows = buildStandings([
+      withPV([
+        ["lu", 1, 10],
+        ["juli", 2, 9],
+      ]),
+      withPV([
+        ["lu", 1, null],
+        ["juli", 2, null],
+      ]),
+      withPV([
+        ["juli", 1, 10],
+        ["lu", 2, 8],
+      ]),
+    ]);
+    const pv = Object.fromEntries(rows.map((row) => [row.playerId, row.victoryPoints]));
+    expect(pv).toEqual({ lu: 18, juli: 19 });
+  });
+
+  it("el que no tiene ninguna partida con PV queda sin número (null, '–')", () => {
+    const rows = buildStandings([
+      withPV([
+        ["lu", 1, 10],
+        ["fede", 2, null],
+      ]),
+    ]);
+    expect(rows.find((row) => row.playerId === "fede")?.victoryPoints).toBeNull();
+    expect(hasVictoryPoints(rows)).toBe(true);
+  });
+
+  it("si nadie cargó PV, la columna no aparece", () => {
+    const rows = buildStandings([
+      withPV([
+        ["lu", 1, null],
+        ["fede", 2, null],
+      ]),
+    ]);
+    expect(hasVictoryPoints(rows)).toBe(false);
+  });
+
+  it("ordenada por PV: más PV primero, los sin PV al final y, con los mismos, por puntos", () => {
+    const rows = buildStandings(
+      [
+        withPV([
+          ["lu", 1, 10],
+          ["juli", 2, 12],
+          ["tomi", 3, 12],
+          ["fede", 4, null],
+        ]),
+      ],
+      "victoryPoints",
+    );
+    expect(rows.map((row) => [row.playerId, row.position])).toEqual([
+      ["juli", 1],
+      ["tomi", 1],
+      ["lu", 3],
+      ["fede", 4],
+    ]);
   });
 });
