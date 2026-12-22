@@ -113,9 +113,42 @@ function championDetail(gathering: Gathering): string {
   return `${victories(first.wins)} en ${matchesText(first.played)}`;
 }
 
-/** "Tomi 1 victoria" o, si no ganó ninguna, "Santi 0 de 2". */
-function otherText(row: GatheringStanding) {
-  return row.wins > 0 ? victories(row.wins) : `0 de ${row.played}`;
+/**
+ * Uno de los demás que jugaron la juntada (boceto 2 · A de `sprint-03-prueba-22`,
+ * elegido por Santi el 2026-12-22): su cara (foto o meeple), el nombre y "1 de 3".
+ * Si ganó alguna, el número de victorias en dorado en la esquina; si no, la cara
+ * un poco apagada. Entran cinco por renglón, y entran todos.
+ */
+function OtherFace({ row, name }: { row: GatheringStanding; name: string }) {
+  return (
+    <li className="flex min-w-0 flex-col items-center gap-0.5">
+      <span className="relative">
+        <span
+          aria-hidden
+          className={`flex size-[38px] items-center justify-center overflow-hidden rounded-full bg-primary text-xs font-bold text-primary-foreground ${row.wins === 0 ? "opacity-55" : ""}`}
+        >
+          <AvatarFace playerId={row.playerId}>{initials(name)}</AvatarFace>
+        </span>
+        {row.wins > 0 && (
+          <span
+            aria-hidden
+            className="absolute -top-1 -right-1.5 flex h-[17px] min-w-[17px] items-center justify-center rounded-full border-[1.5px] border-white bg-gold px-[3px] text-[10px] font-bold text-gold-foreground"
+          >
+            {row.wins}
+          </span>
+        )}
+      </span>
+      <b className="max-w-full truncate text-[11px]">{name}</b>
+      <span className="text-[11px] text-muted-foreground">
+        <span aria-hidden>
+          {row.wins} de {row.played}
+        </span>
+        <span className="sr-only">
+          {victories(row.wins)} en {matchesText(row.played)}
+        </span>
+      </span>
+    </li>
+  );
 }
 
 /**
@@ -164,14 +197,14 @@ function ChampionCard({
         </span>
       </span>
       {gathering.others.length > 0 && (
-        <span className="flex flex-wrap gap-x-4 gap-y-1 border-t border-gold/40 pt-2 text-[13px] text-muted-foreground">
-          {gathering.others.slice(0, 2).map((row) => (
-            <span key={row.playerId}>
-              <span className="font-bold text-foreground">{names.get(row.playerId)}</span>{" "}
-              {otherText(row)}
-            </span>
+        <ul
+          aria-label="Los demás que jugaron"
+          className="grid grid-cols-5 gap-x-1 gap-y-2 border-t border-gold/40 pt-2.5"
+        >
+          {gathering.others.map((row) => (
+            <OtherFace key={row.playerId} row={row} name={names.get(row.playerId) ?? "Jugador"} />
           ))}
-        </span>
+        </ul>
       )}
     </section>
   );
