@@ -1,6 +1,6 @@
 # Bocetos · Lo que salió de la prueba del 22
 
-> Estado: **para que elija Santi** (armados el 2026-12-22). Siguen `docs/identidad-visual.md`: azul pizarra y dorado, Fraunces y Figtree, sin emojis y botones de 48 px.
+> Estado: **elegido por Santi el 2026-12-22** (ver al final): 1C, 2A, 3B, 4A, que se construyen hoy antes de la juntada, y la 5A solo con "Tengo una invitación", para el Sprint 4. Siguen `docs/identidad-visual.md`: azul pizarra y dorado, Fraunces y Figtree, sin emojis y botones de 48 px.
 
 **Ver los bocetos:** abrir [`sprint-03-prueba-22.html`](sprint-03-prueba-22.html) en el navegador. La sección 4 se puede arrastrar de verdad (o tocar "Ver cómo se mueve").
 
@@ -84,3 +84,13 @@ En "Armá tu grupo de juego" (la pantalla de `/` cuando no estás en ningún gru
 4. Arrastrar: ¿A, B o C? ¿También el mosaico de Juegos?
 5. Unirme a un grupo (Sprint 4): ¿A, B o C para la pantalla de entrada? ¿Va el recorrido? ¿Qué pasa si lo rechazan y si el pedido vence?
 6. De 1 a 4, ¿qué entra hoy antes de la juntada y qué va después del 22?
+
+## Lo que eligió Santi (2026-12-22)
+1. **Aviso de partida en curso: la C**, la tarjeta flotante azul arriba de la barra de abajo, con la caja del juego, de quién es el turno y "Ver".
+2. **Campeón de la juntada: la A**, las caras de todos los que jugaron ese día, con el número de victorias en dorado en la esquina.
+3. **PV en la Tabla por juego: la B, el total** (no el promedio que proponía Claude). Las partidas sin PV no suman nada a esa columna; si alguien no tiene ninguna partida de ese juego con PV, "–".
+4. **Arrastrar: la A, suave**: la fila levantada con sombra y las otras corriéndose solas.
+5. **Pantalla de entrada: la A, pero solo con "Tengo una invitación"** (escanear el QR o pegar el link), debajo de "Crear un grupo". **Buscar un grupo por nombre y pedir entrar no se hace** ("total no va para ahora"): se sacan la búsqueda, la espera y los pedidos en Grupo. Va al Sprint 4.
+6. **Las cuatro primeras se construyen hoy, antes de la juntada.**
+
+Las dudas chicas no las contestó (Santi pidió "te envío eso"). Al construir, va lo que propone Claude en cada sección, salvo que Santi diga otra cosa: en el aviso, "Te toca a vos" en dorado, con dos partidas en curso la tuya (o "2 partidas en curso" y lleva a Partidas), y "unirme" es abrir la partida (no suma jugadores); en el campeón, entran todos, cinco por renglón; en la Tabla, la columna PV aparece solo si alguien cargó PV en ese juego y tocando "PV" se ordena por eso (`?orden=pv`); en el arrastre, los números cambian mientras arrastrás, los "=" de finalizar se esconden mientras dura y sin animación con "reducir movimiento" (el mosaico de Juegos queda como está). En la invitación, la cámara para leer el QR solo donde el navegador la deje usar; si no, el campo para pegar el link.
