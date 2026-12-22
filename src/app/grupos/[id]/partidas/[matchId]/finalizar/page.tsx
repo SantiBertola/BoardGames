@@ -5,6 +5,7 @@ import { canFinishMatch, getMatch } from "@/modules/partidas";
 import { finishMatchAction, previewPointsAction } from "../../actions";
 import { BackLink } from "../../match-ui";
 import { FinishForm } from "./finish-form";
+import { FinishingMark } from "./finishing-mark";
 
 export const metadata: Metadata = { title: "Finalizar" };
 
@@ -36,6 +37,7 @@ async function Finish({
     <>
       <BackLink href={matchUrl} label={match.game.name} />
       <h2 className="-mt-2 text-2xl font-bold break-words">Finalizar · {match.game.name}</h2>
+      {match.mode === "COMPETITIVE" && <FinishingMark url={`${matchUrl}/cargando`} />}
       {match.mode === "COMPETITIVE" ? (
         <FinishForm
           players={match.participants.map(({ playerId, name, isGuest }) => ({

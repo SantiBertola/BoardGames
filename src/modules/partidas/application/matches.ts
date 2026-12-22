@@ -26,6 +26,7 @@ import {
   canPassTurn,
   canStartMatch,
   findBusyPlayer,
+  finishingPlayerId,
   nextTurn,
   parsePlayedDate,
   turnAfterArranging,
@@ -60,8 +61,10 @@ import {
   findDeletedMatches,
   insertMatch,
   insertPlayedMatch,
+  clearFinishing,
   markCancelled,
   markDeleted,
+  markFinishing,
   markRestored,
   saveResult,
   saveTable,
@@ -119,6 +122,11 @@ export type MatchView = {
   participants: MatchParticipant[];
   /** Si quien mira es administrador del grupo. */
   canManage: boolean;
+  /**
+   * Quién está cargando los resultados en otro celu ("Santi está cargando los
+   * resultados…", 2026-12-22), o null. `isMe`: lo estás cargando vos.
+   */
+  finishingBy: { playerId: string; name: string; isMe: boolean } | null;
 };
 
 /** Los dados de una partida: las barras y la última tirada (para "Último: 8 · Santi"). */
@@ -174,7 +182,37 @@ function toView(
       : null,
     participants: bySeatOrPosition,
     canManage,
+    finishingBy: finishingOf(match, players),
   };
+}
+
+/** Quién está cargando los resultados, con su nombre (`isMe` lo completa `getMatch`). */
+function finishingOf(
+  match: MatchRecord,
+  players: ReadonlyMap<string, GroupPlayer>,
+): MatchView["finishingBy"] {
+  const playerId = finishingPlayerId(match, new Date());
+  if (!playerId) return null;
+  return { playerId, name: players.get(playerId)?.name ?? "Alguien", isMe: false };
+}
+
+/**
+ * Por qué no se puede tocar la partida en curso (anotar una tirada, pasar el
+ * turno, deshacer): ya terminó, o alguien está cargando los resultados en otro
+ * celu. Null si se puede.
+ */
+function blockedReason(
+  match: MatchRecord,
+  group: { players: { id: string; name: string; isMe: boolean }[] },
+): string | null {
+  if (match.status !== "IN_PROGRESS") return "La partida terminó.";
+  const finishing = finishingPlayerId(match, new Date());
+  const me = group.players.find((player) => player.isMe);
+  if (finishing && finishing !== me?.id) {
+    const name = group.players.find((player) => player.id === finishing)?.name ?? "Alguien";
+    return `${name} está cargando los resultados.`;
+  }
+  return null;
 }
 
 /** Los juegos y los jugadores de unas partidas, para armar sus vistas. */
@@ -201,7 +239,12 @@ export async function getMatch(groupId: string, matchId: string): Promise<MatchV
     viewsOf(groupId, [match], canManageMatches(group.role)),
     findRolls(matchId),
   ]);
-  return { ...view, dice: diceOf(view, rolls) };
+  const me = group.players.find((player) => player.isMe);
+  const finishingBy = view.finishingBy && {
+    ...view.finishingBy,
+    isMe: view.finishingBy.playerId === me?.id,
+  };
+  return { ...view, finishingBy, dice: diceOf(view, rolls) };
 }
 
 /**
@@ -544,10 +587,11 @@ export async function passTurn(
   matchId: string,
   from: string,
 ): Promise<TurnResult> {
-  const match = await findMatch(groupId, matchId);
+  const [match, group] = await Promise.all([findMatch(groupId, matchId), getMyGroup(groupId)]);
   // findMatch no alcanza para saber si sos del grupo: getMyGroup sí.
-  if (!match || !(await getMyGroup(groupId))) return { ok: false, error: SESSION_CLOSED };
-  if (match.status !== "IN_PROGRESS") return { ok: false, error: "Esta partida no está en curso." };
+  if (!match || !group) return { ok: false, error: SESSION_CLOSED };
+  const blocked = blockedReason(match, group);
+  if (blocked) return { ok: false, error: blocked };
   if (!canPassTurn(match)) return { ok: false, error: "Esta partida no lleva los turnos." };
 
   const seatOrder = seatOrderOf(match);
@@ -580,8 +624,10 @@ export async function recordRoll(
   total: number,
   from: string | null,
 ): Promise<TurnResult> {
-  const match = await findMatch(groupId, matchId);
-  if (!match || !(await getMyGroup(groupId))) return { ok: false, error: SESSION_CLOSED };
+  const [match, group] = await Promise.all([findMatch(groupId, matchId), getMyGroup(groupId)]);
+  if (!match || !group) return { ok: false, error: SESSION_CLOSED };
+  const blocked = blockedReason(match, group);
+  if (blocked) return { ok: false, error: blocked };
   if (!canRecordRoll(match)) return { ok: false, error: "Esta partida no anota los dados." };
   if (!isValidRoll(match.diceCount, total)) {
     return { ok: false, error: "Ese número no puede salir con estos dados." };
@@ -621,9 +667,10 @@ export async function undoLastRoll(
   matchId: string,
   rollId: string,
 ): Promise<TurnResult> {
-  const match = await findMatch(groupId, matchId);
-  if (!match || !(await getMyGroup(groupId))) return { ok: false, error: SESSION_CLOSED };
-  if (match.status !== "IN_PROGRESS") return { ok: false, error: "Esta partida no está en curso." };
+  const [match, group] = await Promise.all([findMatch(groupId, matchId), getMyGroup(groupId)]);
+  if (!match || !group) return { ok: false, error: SESSION_CLOSED };
+  const blocked = blockedReason(match, group);
+  if (blocked) return { ok: false, error: blocked };
   try {
     const rolls = await findRolls(matchId);
     const roll = rolls.at(-1);
@@ -666,6 +713,30 @@ function standingPointsFor(positions: number[]): number[] | null {
  * Los puntos de tabla para mostrar antes de confirmar (bocetos: "para que nadie se
  * sorprenda con el empate"). Null si todavía no se pueden calcular.
  */
+/**
+ * Abrir "Finalizar": marca que estás cargando los resultados, así los otros celus
+ * lo ven y no anotan nada mientras tanto (pedido de Santi el 2026-12-22). Solo
+ * los administradores, en una partida en curso.
+ */
+export async function startFinishing(groupId: string, matchId: string): Promise<void> {
+  const group = await getMyGroup(groupId);
+  const me = group?.players.find((player) => player.isMe);
+  if (!group || !me || !canManageMatches(group.role)) return;
+  const match = await findMatch(groupId, matchId);
+  if (!match || !canFinishMatch(match.status)) return;
+  await markFinishing(matchId, me.id);
+}
+
+/** Salir de "Finalizar" sin finalizar: saca la marca, si sigue siendo tuya. */
+export async function stopFinishing(groupId: string, matchId: string): Promise<void> {
+  const group = await getMyGroup(groupId);
+  const me = group?.players.find((player) => player.isMe);
+  if (!group || !me) return;
+  const match = await findMatch(groupId, matchId);
+  if (!match) return;
+  await clearFinishing(matchId, me.id);
+}
+
 export async function previewStandingPoints(positions: number[]): Promise<number[] | null> {
   if (!(await getCurrentUser())) return null;
   const valid =

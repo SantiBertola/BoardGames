@@ -308,6 +308,29 @@ export function canFinishMatch(status: MatchStatus): boolean {
 }
 
 /**
+ * Cuánto dura la marca de "cargando los resultados" si quien la puso no vuelve
+ * (por ejemplo, se le cerró el celu en "Finalizar"): después ya no cuenta.
+ */
+export const FINISHING_MINUTES = 10;
+
+/**
+ * Quién está cargando los resultados de una partida en curso, o null (pedido de
+ * Santi el 2026-12-22). Abrir "Finalizar" pone la marca; salir de ahí o finalizar
+ * la saca. Mientras cuenta, los otros celus ven "Santi está cargando los
+ * resultados…" y no pueden anotar tiradas ni pasar el turno.
+ */
+export function finishingPlayerId(
+  match: { status: MatchStatus; finishingByPlayerId: string | null; finishingAt: Date | null },
+  now: Date,
+): string | null {
+  if (match.status !== "IN_PROGRESS" || !match.finishingByPlayerId || !match.finishingAt) {
+    return null;
+  }
+  const minutes = (now.getTime() - match.finishingAt.getTime()) / 60_000;
+  return minutes < FINISHING_MINUTES ? match.finishingByPlayerId : null;
+}
+
+/**
  * Las posiciones a partir del orden en que terminaron: el primero es 1.º, y cada
  * uno es el siguiente puesto, salvo que esté empatado con el de arriba (comparten
  * la posición y se saltean las siguientes). Con Tomi empatado con Santi:

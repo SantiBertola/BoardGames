@@ -32,6 +32,8 @@ export {
   createMatch,
   deleteMatch,
   finishMatch,
+  startFinishing,
+  stopFinishing,
   getDiceDefaults,
   getMatch,
   getMatchSetupOptions,
