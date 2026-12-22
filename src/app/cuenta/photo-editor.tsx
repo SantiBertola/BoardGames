@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useEffect, useOptimistic, useRef, useState, useTransition } from "react";
 import { Camera, ZoomIn, ZoomOut } from "lucide-react";
 import { Avatar } from "@/components/top-bar";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
@@ -32,20 +32,33 @@ const OPEN_ERROR = "No pudimos abrir esa foto. Probá con otra.";
  *   galería (1A), y después "Acomodá tu foto" (2B);
  * - "O elegí uno": los ocho meeples con cara (5B, elegida por Santi el 2026-12-21);
  * - "Volver a la inicial", si tenés foto o avatar.
+ *
+ * Al probarlo en el iPhone (2026-12-22), Santi pidió dos cosas: que la hoja no
+ * desaparezca al tocar "Subir una foto" (queda abierta debajo del menú del celu
+ * y se cierra recién cuando elegiste una foto; si cancelás, seguís en la hoja) y
+ * que el cambio se vea enseguida: el círculo muestra la foto o el meeple nuevo
+ * mientras se guarda por detrás (`useOptimistic`). Si falla, vuelve el de antes
+ * y avisa debajo del círculo.
  */
 export function PhotoEditor({ name, avatarUrl }: { name: string; avatarUrl: string | null }) {
   const input = useRef<HTMLInputElement>(null);
   const [open, setOpen] = useState(false);
   const [image, setImage] = useState<HTMLImageElement | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [pending, startTransition] = useTransition();
+  const [, startTransition] = useTransition();
+  // Lo que se ve en el círculo: la foto o el meeple nuevo mientras se guarda.
+  const [shownUrl, showUrl] = useOptimistic(avatarUrl);
 
   function choose(file: File | undefined) {
     if (!file) return;
     setError(null);
     const url = URL.createObjectURL(file);
     const element = new Image();
-    element.onload = () => setImage(element);
+    element.onload = () => {
+      // Recién ahora se cierra la hoja: "Acomodá tu foto" queda arriba.
+      setOpen(false);
+      setImage(element);
+    };
     element.onerror = () => {
       URL.revokeObjectURL(url);
       setError(OPEN_ERROR);
@@ -60,17 +73,37 @@ export function PhotoEditor({ name, avatarUrl }: { name: string; avatarUrl: stri
     if (input.current) input.current.value = "";
   }
 
-  /** Guarda un meeple o vuelve a la inicial, y cierra la hoja si salió bien. */
-  function save(action: () => Promise<{ ok: boolean; error?: string } | void>) {
+  /**
+   * Muestra `url` enseguida, cierra lo que esté abierto y guarda por detrás. Si
+   * falla, el círculo vuelve solo al de antes (termina la transición) y avisa.
+   */
+  function save(url: string | null, action: () => Promise<{ ok: boolean; error?: string } | void>) {
     setError(null);
     startTransition(async () => {
+      showUrl(url);
+      setOpen(false);
       try {
         const result = await action();
         if (result && !result.ok) setError(result.error ?? OPEN_ERROR);
-        else setOpen(false);
       } catch (caught) {
         if (!isConnectionError(caught)) throw caught;
         setError(CONNECTION_ERROR);
+      }
+    });
+  }
+
+  /** "Usar esta foto": se ve ya en el círculo y se sube por detrás. */
+  function upload(blob: Blob) {
+    const preview = URL.createObjectURL(blob);
+    const data = new FormData();
+    data.set("foto", blob, blob.type === "image/webp" ? "foto.webp" : "foto.jpg");
+    close();
+    save(preview, async () => {
+      try {
+        return await uploadPhotoAction(data);
+      } finally {
+        // Cuando termina, el círculo ya muestra la foto guardada (o la de antes).
+        setTimeout(() => URL.revokeObjectURL(preview), 1000);
       }
     });
   }
@@ -85,10 +118,10 @@ export function PhotoEditor({ name, avatarUrl }: { name: string; avatarUrl: stri
         }}
       >
         <SheetTrigger
-          aria-label={avatarUrl ? "Cambiar tu foto" : "Poner una foto"}
+          aria-label={shownUrl ? "Cambiar tu foto" : "Poner una foto"}
           className="relative rounded-full"
         >
-          <Avatar name={name} src={avatarUrl} className="size-15 text-2xl" />
+          <Avatar name={name} src={shownUrl} className="size-15 text-2xl" />
           <span
             aria-hidden
             className="absolute -right-1 -bottom-1 flex size-7 items-center justify-center rounded-full border-2 border-background bg-gold text-gold-foreground"
@@ -105,10 +138,8 @@ export function PhotoEditor({ name, avatarUrl }: { name: string; avatarUrl: stri
           <SheetTitle className="text-lg font-bold">Tu foto</SheetTitle>
           <button
             type="button"
-            onClick={() => {
-              setOpen(false);
-              input.current?.click();
-            }}
+            // La hoja queda abierta debajo del menú del celu (ver arriba).
+            onClick={() => input.current?.click()}
             className="flex h-12 items-center justify-center gap-2 rounded-xl bg-gold text-base font-bold text-gold-foreground"
           >
             <Camera aria-hidden className="size-5" />
@@ -119,14 +150,13 @@ export function PhotoEditor({ name, avatarUrl }: { name: string; avatarUrl: stri
           </h3>
           <ul className="grid grid-cols-4 gap-x-1.5 gap-y-3">
             {PRESET_AVATARS.map(({ key, label }) => {
-              const current = avatarUrl === presetAvatarUrl(key);
+              const current = shownUrl === presetAvatarUrl(key);
               return (
                 <li key={key}>
                   <button
                     type="button"
-                    disabled={pending}
                     aria-pressed={current}
-                    onClick={() => save(() => choosePresetAction(key))}
+                    onClick={() => save(presetAvatarUrl(key), () => choosePresetAction(key))}
                     className="flex w-full flex-col items-center gap-1 text-center text-[11px] leading-tight font-semibold"
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -150,11 +180,10 @@ export function PhotoEditor({ name, avatarUrl }: { name: string; avatarUrl: stri
               {error}
             </p>
           )}
-          {avatarUrl && (
+          {shownUrl && (
             <button
               type="button"
-              disabled={pending}
-              onClick={() => save(clearAvatarAction)}
+              onClick={() => save(null, clearAvatarAction)}
               className="flex h-12 items-center justify-center text-base font-semibold text-muted-foreground"
             >
               Volver a la inicial
@@ -177,7 +206,7 @@ export function PhotoEditor({ name, avatarUrl }: { name: string; avatarUrl: stri
           {error}
         </p>
       )}
-      {image && <CropScreen image={image} onClose={close} />}
+      {image && <CropScreen image={image} onClose={close} onSave={upload} />}
     </div>
   );
 }
@@ -185,14 +214,22 @@ export function PhotoEditor({ name, avatarUrl }: { name: string; avatarUrl: stri
 /**
  * "Acomodá tu foto" (opción 2B): la foto detrás de un círculo, se arrastra con el
  * dedo y se acerca con la barrita o pellizcando. "Usar esta foto" la recorta, la
- * achica a 256 × 256 en el celu y la manda.
+ * achica a 256 × 256 en el celu y se la pasa a `onSave`, que la sube.
  */
-function CropScreen({ image, onClose }: { image: HTMLImageElement; onClose: () => void }) {
+function CropScreen({
+  image,
+  onClose,
+  onSave,
+}: {
+  image: HTMLImageElement;
+  onClose: () => void;
+  onSave: (blob: Blob) => void;
+}) {
   const size: Size = { width: image.naturalWidth, height: image.naturalHeight };
   const [zoom, setZoom] = useState(MIN_ZOOM);
   const [offset, setOffset] = useState<Point>({ x: 0, y: 0 });
   const [error, setError] = useState<string | null>(null);
-  const [saving, startSaving] = useTransition();
+  const [saving, setSaving] = useState(false);
   // Los dedos apoyados: uno arrastra, dos pellizcan.
   const pointers = useRef(new Map<number, Point>());
   const pinch = useRef<{ distance: number; zoom: number } | null>(null);
@@ -240,25 +277,13 @@ function CropScreen({ image, onClose }: { image: HTMLImageElement; onClose: () =
     if (pointers.current.size < 2) pinch.current = null;
   }
 
-  function save() {
+  async function save() {
     setError(null);
-    startSaving(async () => {
-      const blob = await cropToBlob(image, size, zoom, offset);
-      if (!blob) {
-        setError(OPEN_ERROR);
-        return;
-      }
-      const data = new FormData();
-      data.set("foto", blob, blob.type === "image/webp" ? "foto.webp" : "foto.jpg");
-      try {
-        const result = await uploadPhotoAction(data);
-        if (result.ok) onClose();
-        else setError(result.error);
-      } catch (caught) {
-        if (!isConnectionError(caught)) throw caught;
-        setError(CONNECTION_ERROR);
-      }
-    });
+    setSaving(true);
+    const blob = await cropToBlob(image, size, zoom, offset);
+    setSaving(false);
+    if (blob) onSave(blob);
+    else setError(OPEN_ERROR);
   }
 
   const scale = displayScale(size, FRAME, zoom);
@@ -267,7 +292,7 @@ function CropScreen({ image, onClose }: { image: HTMLImageElement; onClose: () =
       role="dialog"
       aria-modal="true"
       aria-labelledby="acomodar-titulo"
-      // Arriba de la hoja "Tu foto" (z-50), que todavía se está cerrando.
+      // Arriba de la hoja "Tu foto" (z-50), que se cierra al abrirse esta.
       className="fixed inset-0 z-[60] flex flex-col bg-[#10141F]"
     >
       <header className="flex h-14 flex-none items-center border-b border-border bg-background px-2">
@@ -339,7 +364,7 @@ function CropScreen({ image, onClose }: { image: HTMLImageElement; onClose: () =
           disabled={saving}
           className="flex h-12 items-center justify-center rounded-xl bg-gold text-base font-bold text-gold-foreground disabled:opacity-60"
         >
-          {saving ? "Guardando…" : "Usar esta foto"}
+          Usar esta foto
         </button>
       </div>
     </div>
