@@ -142,8 +142,8 @@ test('tocando mi inicial veo "Vos" y desde ahí cierro sesión', async ({ page }
   // La pantalla "Vos" no tiene la barra de abajo.
   await expect(sections(page)).toHaveCount(0);
 
-  // Mi perfil en el grupo del que vengo, todavía sin partidas.
-  const profile = page.getByRole("region", { name: "Tu perfil en Los de los jueves" });
+  // Mi perfil en todos mis grupos, todavía sin partidas.
+  const profile = page.getByRole("region", { name: "Tu perfil en todos tus grupos" });
   await expect(profile.getByText("Todavía no jugaste ninguna partida.")).toBeVisible();
 
   await page.getByRole("button", { name: "Cerrar sesión" }).click();
