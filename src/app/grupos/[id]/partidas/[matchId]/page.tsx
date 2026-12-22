@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
-import { Flag, History, Play, Repeat } from "lucide-react";
+import { Flag, Hourglass, History, Play, Repeat } from "lucide-react";
 import { CATEGORY_LABELS } from "@/modules/catalogo";
 import {
   type MatchView,
@@ -115,6 +115,10 @@ async function Match({ params }: Pick<PageProps<"/grupos/[id]/partidas/[matchId]
  *
  * Si anota los dados (2026-12-19): con turnos, "Pasar turno" pasa a ser "Anotar
  * tirada"; sin turnos, una caja "Dados" con "Anotar tirada".
+ *
+ * Si otro está cargando los resultados en su celu (2026-12-22), en lugar del reloj
+ * y de los botones, "Santi está cargando los resultados…": nadie anota nada
+ * mientras tanto, y cuando confirma, esta misma pantalla pasa sola al podio.
  */
 function InProgress({
   match,
@@ -131,6 +135,7 @@ function InProgress({
   const turnIndex = match.participants.findIndex((p) => p.playerId === match.turnPlayerId);
   const turn = match.participants[turnIndex];
   const next = match.participants[(turnIndex + 1) % match.participants.length];
+  const finishing = match.finishingBy && !match.finishingBy.isMe ? match.finishingBy : null;
   const dice: DiceControlsProps | null = match.dice && {
     totals: diceTotals(match.diceCount),
     last: match.dice.last,
@@ -154,10 +159,21 @@ function InProgress({
         En curso
         <StartTime startedAt={startedAt} />
       </p>
-      <MatchClock
-        startedAt={startedAt}
-        className="font-heading text-6xl leading-none font-bold text-primary tabular-nums"
-      />
+      {finishing ? (
+        <div
+          role="status"
+          className="flex w-full flex-col items-center gap-1 rounded-2xl bg-primary px-4 py-4 text-center text-primary-foreground"
+        >
+          <Hourglass aria-hidden className="size-7 animate-pulse text-gold" />
+          <p className="text-lg font-bold">{finishing.name} está cargando los resultados…</p>
+          <p className="text-sm opacity-80">Esperá: cuando termine, el podio aparece acá.</p>
+        </div>
+      ) : (
+        <MatchClock
+          startedAt={startedAt}
+          className="font-heading text-6xl leading-none font-bold text-primary tabular-nums"
+        />
+      )}
       <TableView
         seats={match.participants.map((participant) => ({
           playerId: participant.playerId,
@@ -166,7 +182,7 @@ function InProgress({
         }))}
         gameName={match.game.name}
         imageUrl={match.game.thumbnailUrl ?? match.game.imageUrl}
-        highlightId={match.turnPlayerId}
+        highlightId={finishing ? null : match.turnPlayerId}
         size={240}
       />
       {first && (
@@ -174,7 +190,7 @@ function InProgress({
           Arrancó {first.name} y se juega hacia la derecha · {CATEGORY_LABELS[match.mode]}
         </p>
       )}
-      {turn && dice ? (
+      {finishing ? null : turn && dice ? (
         <DiceTurnControls
           {...dice}
           name={turn.name}
@@ -186,7 +202,7 @@ function InProgress({
       ) : (
         dice && <DiceBox {...dice} />
       )}
-      {match.canManage && (
+      {match.canManage && !finishing && (
         <Link
           href={`${matchUrl}/finalizar`}
           className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-gold text-base font-bold text-gold-foreground shadow-sm"

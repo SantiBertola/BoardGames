@@ -5,6 +5,7 @@ import { Avatar, TopBarFrame } from "@/components/top-bar";
 import { Button } from "@/components/ui/button";
 import { Wordmark } from "@/components/wordmark";
 import { INVITATION_DAYS, getInvitation } from "@/modules/grupos";
+import { getMyAvatarUrl } from "@/modules/identidad";
 import { countMatchesForInvitation } from "@/modules/partidas";
 import { APP_NAME } from "@/shared/app-info";
 import { joinAction, signInFromInvitationAction } from "../actions";
@@ -19,8 +20,9 @@ export const instant = false;
 /**
  * Lo que ve quien abre un link de invitación (HU-06, docs/bocetos/sprint-03-invitaciones.html):
  * - sin sesión, la tarjeta de la invitación (2A) con "Crear mi cuenta" y "Ya tengo cuenta";
- * - con sesión, "¿Sos alguno de estos jugadores?" (3C) o, si el grupo no tiene
- *   invitados, "¿Con qué nombre jugás?";
+ * - con sesión, "¿Sos alguno de estos jugadores?" (3C) y la bienvenida "¡Hola,
+ *   Fede!" (docs/bocetos/sprint-03-bienvenida.md), o directo la bienvenida si el
+ *   grupo no tiene invitados;
  * - si venció, "Esta invitación venció";
  * - si ya es miembro, directo al grupo.
  * Va sin las barras del grupo: todavía no está adentro.
@@ -52,6 +54,7 @@ async function OpenInvitation({ invitation }: { invitation: Open }) {
   const counts = await countMatchesForInvitation(invitation.groupId);
 
   if (invitation.signedIn) {
+    const avatarUrl = await getMyAvatarUrl();
     const guests = invitation.players
       .filter((player) => player.isGuest)
       .map((player) => ({
@@ -62,7 +65,8 @@ async function OpenInvitation({ invitation }: { invitation: Open }) {
       <JoinForm
         groupName={invitation.groupName}
         guests={guests}
-        suggestedName={invitation.userName ?? ""}
+        accountName={invitation.userName ?? ""}
+        avatarUrl={avatarUrl}
         action={joinAction.bind(null, invitation.code)}
       />
     );

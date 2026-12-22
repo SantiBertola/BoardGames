@@ -133,7 +133,8 @@ export async function joinGroup(
         // antes, no se toca y se deshace la membresía.
         const { count } = await tx.player.updateMany({
           where: { id: plan.link, groupId, userId: null, active: true },
-          data: { userId },
+          // Con el nombre que corrigió en la bienvenida, si lo cambió.
+          data: plan.rename === undefined ? { userId } : { userId, name: plan.rename },
         });
         if (count !== 1) throw new JoinRejected("player-taken");
         return "ok";
@@ -144,8 +145,10 @@ export async function joinGroup(
     });
   } catch (error) {
     if (error instanceof JoinRejected) return error.outcome;
-    // El nombre lo tomó otro entre nuestro chequeo y el insert (`@@unique([groupId, name])`).
-    if (isUniqueViolation(error) && "create" in plan) return "name-taken";
+    // El nombre lo tomó otro entre nuestro chequeo y el guardado (`@@unique([groupId, name])`).
+    if (isUniqueViolation(error) && ("create" in plan || plan.rename !== undefined)) {
+      return "name-taken";
+    }
     throw error;
   }
 }

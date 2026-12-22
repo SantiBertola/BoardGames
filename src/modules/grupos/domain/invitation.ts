@@ -56,12 +56,16 @@ export function isInvitationExpired(invitation: { expiresAt: Date }, now: Date):
 
 /**
  * Lo que eligió quien se une, en "¿Sos alguno de estos jugadores?": uno de los
- * invitados, o "No, soy nuevo" con el nombre con el que va a jugar.
+ * invitados (con el nombre que escribió en la bienvenida, si lo cambió), o "No,
+ * soy nuevo" con el nombre con el que va a jugar.
  */
-export type JoinChoice = { playerId: string } | { newName: string };
+export type JoinChoice = { playerId: string; rename?: string } | { newName: string };
 
-/** Lo que hay que guardar al unirse: vincular un invitado, o crear un jugador nuevo. */
-export type JoinPlan = { link: string } | { create: string };
+/**
+ * Lo que hay que guardar al unirse: vincular un invitado (y cambiarle el nombre,
+ * si lo corrigió), o crear un jugador nuevo.
+ */
+export type JoinPlan = { link: string; rename?: string } | { create: string };
 
 export type JoinValidation =
   { ok: true; plan: JoinPlan } | { ok: false; field?: "name"; error: string };
@@ -69,19 +73,36 @@ export type JoinValidation =
 /**
  * Valida lo que eligió quien se une.
  * - Un invitado: tiene que ser uno de los invitados activos sin cuenta del grupo
- *   (un jugador ya vinculado no se puede elegir).
+ *   (un jugador ya vinculado no se puede elegir). Si en la bienvenida le cambió
+ *   el nombre (pedido por Santi el 2026-12-22), el nuevo no puede repetir el de
+ *   otro jugador; el suyo de antes no cuenta, así puede pasar de "fede" a "Fede".
  * - Nuevo: el nombre no puede repetir el de otro jugador del grupo, sin contar
  *   mayúsculas, espacios ni acentos (decidido por Santi el 2026-12-11).
  */
 export function validateJoinChoice(
   choice: JoinChoice,
-  group: { guestIds: readonly string[]; playerNames: readonly string[] },
+  group: {
+    guestIds: readonly string[];
+    playerNames: readonly string[];
+    /** El nombre de cada invitado, por id: para saber si lo cambió. */
+    guestNames?: Readonly<Record<string, string>>;
+  },
 ): JoinValidation {
   if ("playerId" in choice) {
     if (!group.guestIds.includes(choice.playerId)) {
       return { ok: false, error: "Ese jugador ya no está disponible. Elegí otro." };
     }
-    return { ok: true, plan: { link: choice.playerId } };
+    const current = group.guestNames?.[choice.playerId];
+    if (choice.rename === undefined || current === undefined) {
+      return { ok: true, plan: { link: choice.playerId } };
+    }
+    const name = validatePlayerName(choice.rename);
+    if (!name.ok) return { ok: false, field: "name", error: name.error };
+    if (name.value === current) return { ok: true, plan: { link: choice.playerId } };
+    if (isPlayerNameTaken(name.value, withoutOne(group.playerNames, current))) {
+      return { ok: false, field: "name", error: takenNameError(name.value) };
+    }
+    return { ok: true, plan: { link: choice.playerId, rename: name.value } };
   }
   const name = validatePlayerName(choice.newName);
   if (!name.ok) return { ok: false, field: "name", error: name.error };
@@ -89,6 +110,12 @@ export function validateJoinChoice(
     return { ok: false, field: "name", error: takenNameError(name.value) };
   }
   return { ok: true, plan: { create: name.value } };
+}
+
+/** La lista sin una aparición de `name` (el nombre de antes del que se lo cambia). */
+function withoutOne(names: readonly string[], name: string): string[] {
+  const index = names.indexOf(name);
+  return index === -1 ? [...names] : [...names.slice(0, index), ...names.slice(index + 1)];
 }
 
 /** "Ya hay un Tomi en el grupo. Probá con otro, por ejemplo "Tomi G."." (boceto 4). */

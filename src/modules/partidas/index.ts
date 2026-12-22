@@ -33,6 +33,8 @@ export {
   createMatch,
   deleteMatch,
   finishMatch,
+  startFinishing,
+  stopFinishing,
   getDiceDefaults,
   getLiveMatchCard,
   getMatch,
