@@ -97,7 +97,7 @@ Salió de la prueba como usuario del 2026-12-17 ([`sprint-03-prueba-de-usuario.m
   - **Lo que salió de la prueba del martes 22** (bocetos en `docs/bocetos/sprint-03-prueba-22.*`; Santi eligió 1C, 2A, 3B y 4A y pidió las cuatro antes de la juntada, cada una en su PR):
     - **1 · El aviso de la partida en curso (C), hecho el 2026-12-22:** en Tabla, Juegos y Grupo (y sus fichas), una tarjeta azul flotante arriba de la barra de abajo con la caja del juego, "Le toca a Lu · 32 min" (o "Te toca a vos" en dorado) y "Ver", que abre la partida. No va en Inicio ni en Partidas (ya tienen la tarjeta azul), ni dentro de la partida, ni en las pantallas sin barra. Con dos en curso, la tuya; si no jugás en ninguna, "2 partidas en curso" y lleva a Partidas. **Permiso nuevo:** pasar el turno, anotar tiradas y deshacerlas lo pueden hacer los que juegan esa partida y los administradores (aunque no jueguen); los demás miembros la miran, sin esos botones.
 
-    - **2 · El campeón de la juntada con todos (A):** por hacer.
+    - **2 · El campeón de la juntada con todos (A), hecho el 2026-12-22:** debajo del campeón, las caras de todos los demás que jugaron ese día (su foto o su meeple), con el nombre y "1 de 3". Los que ganaron alguna llevan el número de victorias en dorado en la esquina; los que no, la cara apagada. Cinco por renglón, y entran todos (también con más de 10). Antes iban como mucho dos, en una línea.
 
     - **3 · PV en la Tabla por juego (B, el total):** por hacer.
 

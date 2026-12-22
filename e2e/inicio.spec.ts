@@ -103,7 +103,11 @@ test("sin partidas, los pasos se tachan solos; con partidas hoy, aparece el camp
   const champion = page.getByRole("region", { name: "Campeón de la juntada" });
   await expect(champion).toContainText("Tomi");
   await expect(champion).toContainText("2 victorias en 2 partidas");
-  await expect(champion).toContainText("Juli 0 de 2");
+  // Debajo, las caras de todos los demás que jugaron, con "0 de 2" (boceto 2 · A
+  // de sprint-03-prueba-22).
+  await expect(
+    champion.getByRole("list", { name: "Los demás que jugaron" }).getByRole("listitem"),
+  ).toHaveText([/Juli0 de 2/, /Santi Prueba0 de 2/]);
   await expect(page.getByRole("region", { name: "Hoy" }).getByRole("listitem")).toHaveCount(2);
 
   // A la 1:30 la juntada sigue: una partida cargada con "Hoy" queda en el mismo día.
@@ -117,6 +121,9 @@ test("sin partidas, los pasos se tachan solos; con partidas hoy, aparece el camp
   await expect(page.getByRole("region", { name: "Campeón de la juntada" })).toContainText(
     "2 victorias en 3 partidas",
   );
+  await expect(
+    page.getByRole("list", { name: "Los demás que jugaron" }).getByRole("listitem"),
+  ).toHaveText([/Juli1 de 3/, /Santi Prueba0 de 3/]);
 
   // Con una partida armada, todavía se está jugando: "Va ganando la juntada".
   await page.getByRole("link", { name: "Nueva partida" }).click();
