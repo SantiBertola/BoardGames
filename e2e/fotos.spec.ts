@@ -28,7 +28,7 @@ async function fakePhoto(page: Page): Promise<Buffer> {
 
 const myCircle = (page: Page) =>
   page.getByRole("button", { name: /Poner una foto|Cambiar tu foto/ });
-const sheet = (page: Page) => page.getByRole("dialog", { name: "Tu foto" });
+const sheet = (page: Page) => page.getByRole("dialog", { name: "Tu foto", exact: true });
 
 test("subir una foto, elegir un meeple y volver a la inicial", async ({ page }, testInfo) => {
   await registerTestUser(page, testInfo, "Fede Fotos");
@@ -54,11 +54,17 @@ test("subir una foto, elegir un meeple y volver a la inicial", async ({ page }, 
   await myCircle(page).click();
   const chooser = page.waitForEvent("filechooser");
   await sheet(page).getByRole("button", { name: "Subir una foto" }).click();
-  await (
-    await chooser
-  ).setFiles({ name: "yo.png", mimeType: "image/png", buffer: await fakePhoto(page) });
+  const fileChooser = await chooser;
+  // Mientras el menú del celu está abierto, la hoja sigue ahí debajo.
+  await expect(sheet(page)).toBeVisible();
+  await fileChooser.setFiles({
+    name: "yo.png",
+    mimeType: "image/png",
+    buffer: await fakePhoto(page),
+  });
   const crop = page.getByRole("dialog", { name: "Acomodá tu foto" });
   await expect(crop).toBeVisible();
+  await expect(sheet(page)).toBeHidden();
   await crop.getByRole("slider", { name: "Acercar" }).fill("2");
   await crop.getByRole("button", { name: "Usar esta foto" }).click();
   await expect(crop).toBeHidden();
