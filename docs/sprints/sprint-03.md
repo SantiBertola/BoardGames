@@ -178,7 +178,7 @@ Primera parte de código de Santi (acción de la retro del Sprint 2).
 - **Los amigos entraron todos con el QR** de "Invitar amigos" y se armaron la cuenta desde sus celulares, con la bienvenida.
 - **Santi nombró administradores a todos los del grupo** (HU-07). Ahora cualquiera puede armar, finalizar, borrar y jugar la revancha.
 - **El mosaico de Juegos queda:** "quedó excelente así". Deja de estar a prueba.
-- **Lo que hay que mirar: el campeón de la juntada.** Como las partidas viejas se cargaron con la fecha del 22, el inicio las contó como partidas de la juntada para elegir al campeón: Santi esperaba que el campeón saliera solo de las 2 de Catan jugadas ahí. La app hace lo que dice la regla (cuentan todas las partidas del día, también las cargadas después), pero la regla no pensó en cargar partidas viejas con la fecha de hoy. (❓ Santi elige cómo seguir; opciones en las candidatas del Sprint 4.)
+- **Lo que hay que mirar: el campeón de la juntada.** Como las partidas viejas se cargaron con la fecha del 22, el inicio las contó como partidas de la juntada para elegir al campeón: Santi esperaba que el campeón saliera solo de las 2 de Catan jugadas ahí. La app hace lo que dice la regla (cuentan todas las partidas del día, también las cargadas después), pero la regla no pensó en cargar partidas viejas con la fecha de hoy. Santi eligió el 2026-12-23 preguntar al cargar (opción B de las candidatas del Sprint 4).
 - **iPhone y Android:** no apareció ningún problema. Uno de los chicos tiene Android: es la primera prueba en un Android de verdad.
 
 **Hechos en el sprint:** 17 puntos comprometidos y 16 de "si sobra tiempo" (33 en total), más todo lo que se sumó hasta el 22 (ver arriba): HU-22, el inicio nuevo, los turnos opcionales, HU-25, los dados, HU-34 con ordenar y sacar, HU-28, la pantalla "Vos", ordenar en el mosaico, el "=" del empate, las fotos de perfil, la revancha, "Santi está cargando los resultados…", el aviso de la partida en curso, el campeón con todos, los PV en la Tabla por juego, el arrastre suave y "¡Hola!" la primera vez que alguien entra. Lo único que quedó del todo afuera fueron los equipos y los cooperativos.
@@ -189,8 +189,8 @@ Primera parte de código de Santi (acción de la retro del Sprint 2).
   - **A.** Para el campeón cuentan solo las partidas que se jugaron con la app (las que tienen reloj). Las cargadas después siguen sumando en la Tabla. Contra: si se corta la red en una juntada y se cargan después, no cuentan para el campeón.
   - **B.** Al cargar una partida ya jugada con la fecha de hoy, preguntar "¿Es de la juntada de hoy?". Contra: una pregunta más, y hay que guardar la respuesta.
   - **C.** Dejarlo como está: fue porque se cargaron partidas viejas con una fecha que no era la suya.
-  - (❓ Santi elige. Si cambia algo a la vista, bocetos antes.)
+  - **Santi eligió la B el 2026-12-23.** Antes de construirla, bocetos con opciones (dónde y cómo aparece la pregunta).
 - **Pocos administradores:** con todos como administradores, ya no hay diferencia entre roles en el grupo de Santi. No es un problema hoy; queda anotado por si más adelante hace falta algo como "solo el que la cargó la borra".
 
 ## Retro
-(Se arma con Santi.)
+Queda para otro día: el 2026-12-23 Santi pidió dejar todo anotado y seguir en otro momento. Temas para charlar: qué anduvo bien en el sprint, qué cambiar en la forma de trabajar, los puntos de referencia para el Sprint 4 y cómo empieza Santi a escribir código.
