@@ -159,7 +159,7 @@ Primera parte de código de Santi (acción de la retro del Sprint 2).
 - [ ] **Santi escribe código:** el cálculo de puntos con empates (ver arriba). Lo escribió Claude el 2026-12-15, a pedido de Santi; Santi arranca con las historias nuevas después del 22.
 - [x] **Base de datos aparte para desarrollo**, con la rama `dev` de Neon y la migración en el build de Vercel (ver arriba).
 - [x] Crear los tags y releases `v0.1.0` y `v0.2.0`. Hechos por otra sesión de Claude.
-- [ ] Pedirle a alguien del grupo que pruebe en Android: el 22, en la juntada. (❓ ¿Alguno de los chicos entró con Android? Si nadie se quejó, ¿lo damos por probado?)
+- [x] Pedirle a alguien del grupo que pruebe en Android: el 22, en la juntada. Uno de los chicos entró con Android y anduvo "de maravilla también".
 - [x] Preguntarle al grupo qué opina del mosaico de Juegos: el 22, en persona. "Quedó excelente así": el mosaico se queda.
 
 ## Riesgos
@@ -178,14 +178,18 @@ Primera parte de código de Santi (acción de la retro del Sprint 2).
 - **Los amigos entraron todos con el QR** de "Invitar amigos" y se armaron la cuenta desde sus celulares, con la bienvenida.
 - **Santi nombró administradores a todos los del grupo** (HU-07). Ahora cualquiera puede armar, finalizar, borrar y jugar la revancha.
 - **El mosaico de Juegos queda:** "quedó excelente así". Deja de estar a prueba.
-- **Lo que hay que mirar: el campeón de la juntada.** Como las partidas viejas se cargaron con la fecha del 22, el inicio las contó como partidas de la juntada para elegir al campeón. (❓ ¿Qué se vio raro: un campeón que no ganó ese día, o algo más? ¿Las partidas viejas se cargaron con "Hoy" porque no se acordaban de las fechas, o porque no encontraron cómo poner otra?)
-- **iPhone y Android:** no apareció ningún problema. (❓ ¿Alguno entró con Android?)
+- **Lo que hay que mirar: el campeón de la juntada.** Como las partidas viejas se cargaron con la fecha del 22, el inicio las contó como partidas de la juntada para elegir al campeón: Santi esperaba que el campeón saliera solo de las 2 de Catan jugadas ahí. La app hace lo que dice la regla (cuentan todas las partidas del día, también las cargadas después), pero la regla no pensó en cargar partidas viejas con la fecha de hoy. (❓ Santi elige cómo seguir; opciones en las candidatas del Sprint 4.)
+- **iPhone y Android:** no apareció ningún problema. Uno de los chicos tiene Android: es la primera prueba en un Android de verdad.
 
 **Hechos en el sprint:** 17 puntos comprometidos y 16 de "si sobra tiempo" (33 en total), más todo lo que se sumó hasta el 22 (ver arriba): HU-22, el inicio nuevo, los turnos opcionales, HU-25, los dados, HU-34 con ordenar y sacar, HU-28, la pantalla "Vos", ordenar en el mosaico, el "=" del empate, las fotos de perfil, la revancha, "Santi está cargando los resultados…", el aviso de la partida en curso, el campeón con todos, los PV en la Tabla por juego, el arrastre suave y "¡Hola!" la primera vez que alguien entra. Lo único que quedó del todo afuera fueron los equipos y los cooperativos.
 
 ### Candidatas para el Sprint 4 que salieron de la juntada
 - **Buscar a una persona y sumarla al grupo** (pedido de uno de los chicos en la juntada: quiso buscar a su novia "como en un buscador, como de agregar amigos"). Es distinto de la idea 9 de "Después del 22" (buscar un *grupo* y pedir entrar): acá un integrante busca a *una persona* que ya tiene cuenta y la suma o la invita. Toca la privacidad (quién aparece en la búsqueda y con qué datos), así que va con bocetos con opciones. (❓ Santi decide si va al Sprint 4 o queda para más adelante.)
-- **El campeón de la juntada con las partidas cargadas después** (ver arriba): que las partidas de "Cargar una partida ya jugada" no cuenten para el campeón del día, o un aviso al cargar varias con la misma fecha. Depende de lo que conteste Santi; si hay que cambiar algo a la vista, bocetos antes.
+- **El campeón de la juntada con las partidas cargadas después** (ver arriba). Opciones:
+  - **A.** Para el campeón cuentan solo las partidas que se jugaron con la app (las que tienen reloj). Las cargadas después siguen sumando en la Tabla. Contra: si se corta la red en una juntada y se cargan después, no cuentan para el campeón.
+  - **B.** Al cargar una partida ya jugada con la fecha de hoy, preguntar "¿Es de la juntada de hoy?". Contra: una pregunta más, y hay que guardar la respuesta.
+  - **C.** Dejarlo como está: fue porque se cargaron partidas viejas con una fecha que no era la suya.
+  - (❓ Santi elige. Si cambia algo a la vista, bocetos antes.)
 - **Pocos administradores:** con todos como administradores, ya no hay diferencia entre roles en el grupo de Santi. No es un problema hoy; queda anotado por si más adelante hace falta algo como "solo el que la cargó la borra".
 
 ## Retro
