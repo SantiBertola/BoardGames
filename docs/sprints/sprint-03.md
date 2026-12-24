@@ -159,8 +159,8 @@ Primera parte de código de Santi (acción de la retro del Sprint 2).
 - [ ] **Santi escribe código:** el cálculo de puntos con empates (ver arriba). Lo escribió Claude el 2026-12-15, a pedido de Santi; Santi arranca con las historias nuevas después del 22.
 - [x] **Base de datos aparte para desarrollo**, con la rama `dev` de Neon y la migración en el build de Vercel (ver arriba).
 - [x] Crear los tags y releases `v0.1.0` y `v0.2.0`. Hechos por otra sesión de Claude.
-- [ ] Pedirle a alguien del grupo que pruebe en Android: el 22, en la juntada.
-- [ ] Preguntarle al grupo qué opina del mosaico de Juegos: el 22, en persona.
+- [ ] Pedirle a alguien del grupo que pruebe en Android: el 22, en la juntada. (❓ ¿Alguno de los chicos entró con Android? Si nadie se quejó, ¿lo damos por probado?)
+- [x] Preguntarle al grupo qué opina del mosaico de Juegos: el 22, en persona. "Quedó excelente así": el mosaico se queda.
 
 ## Riesgos
 - **Es mucho para una semana con un final.** Si se atrasa, lo primero que sale es lo de "si sobra tiempo". Lo indispensable es armar, comenzar y finalizar: sin la HU-23 las partidas se guardan igual y se ven después.
@@ -168,3 +168,25 @@ Primera parte de código de Santi (acción de la retro del Sprint 2).
 - **La función de Santi está en el camino de la juntada:** fecha límite el domingo 20, y si no está, se termina en pareja esa noche.
 - **La primera migración automática:** se prueba en la rama `dev` y con el ensayo del lunes 21, no el día de la juntada.
 - **Un corte de red en la juntada:** se anotan las partidas en un papel y se cargan después (HU-20).
+
+## Review
+> En la juntada de fin de año del martes 2026-12-22, la primera vez que el grupo usó CasiGano. Santi la contó el 2026-12-23.
+
+**Objetivo cumplido:** el 22 se guardaron en CasiGano las partidas de la juntada y se vieron en la app. En palabras de Santi: "fue un éxito, todo funcionó de maravilla, les re gustó". No notó ningún error ni algo para mejorar.
+
+- **Lo que se guardó:** las 2 partidas de Catan que jugaron ese día y, con "Cargar una partida ya jugada", las de las últimas juntadas. Esas se cargaron todas con la fecha del 22.
+- **Los amigos entraron todos con el QR** de "Invitar amigos" y se armaron la cuenta desde sus celulares, con la bienvenida.
+- **Santi nombró administradores a todos los del grupo** (HU-07). Ahora cualquiera puede armar, finalizar, borrar y jugar la revancha.
+- **El mosaico de Juegos queda:** "quedó excelente así". Deja de estar a prueba.
+- **Lo que hay que mirar: el campeón de la juntada.** Como las partidas viejas se cargaron con la fecha del 22, el inicio las contó como partidas de la juntada para elegir al campeón. (❓ ¿Qué se vio raro: un campeón que no ganó ese día, o algo más? ¿Las partidas viejas se cargaron con "Hoy" porque no se acordaban de las fechas, o porque no encontraron cómo poner otra?)
+- **iPhone y Android:** no apareció ningún problema. (❓ ¿Alguno entró con Android?)
+
+**Hechos en el sprint:** 17 puntos comprometidos y 16 de "si sobra tiempo" (33 en total), más todo lo que se sumó hasta el 22 (ver arriba): HU-22, el inicio nuevo, los turnos opcionales, HU-25, los dados, HU-34 con ordenar y sacar, HU-28, la pantalla "Vos", ordenar en el mosaico, el "=" del empate, las fotos de perfil, la revancha, "Santi está cargando los resultados…", el aviso de la partida en curso, el campeón con todos, los PV en la Tabla por juego, el arrastre suave y "¡Hola!" la primera vez que alguien entra. Lo único que quedó del todo afuera fueron los equipos y los cooperativos.
+
+### Candidatas para el Sprint 4 que salieron de la juntada
+- **Buscar a una persona y sumarla al grupo** (pedido de uno de los chicos en la juntada: quiso buscar a su novia "como en un buscador, como de agregar amigos"). Es distinto de la idea 9 de "Después del 22" (buscar un *grupo* y pedir entrar): acá un integrante busca a *una persona* que ya tiene cuenta y la suma o la invita. Toca la privacidad (quién aparece en la búsqueda y con qué datos), así que va con bocetos con opciones. (❓ Santi decide si va al Sprint 4 o queda para más adelante.)
+- **El campeón de la juntada con las partidas cargadas después** (ver arriba): que las partidas de "Cargar una partida ya jugada" no cuenten para el campeón del día, o un aviso al cargar varias con la misma fecha. Depende de lo que conteste Santi; si hay que cambiar algo a la vista, bocetos antes.
+- **Pocos administradores:** con todos como administradores, ya no hay diferencia entre roles en el grupo de Santi. No es un problema hoy; queda anotado por si más adelante hace falta algo como "solo el que la cargó la borra".
+
+## Retro
+(Se arma con Santi.)
